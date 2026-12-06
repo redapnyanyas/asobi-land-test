@@ -22,7 +22,7 @@ $('openColor').onclick=()=>{renderColors();show('colorGallery')};$('openKana').o
 $('colorFile').onchange=async e=>{const files=Array.from(e.target.files);e.target.value='';if(!files.length)return;try{for(const file of files){const data=normalizedImage(await loadPicture(file),false);await exOp('color','readwrite',s=>s.put({id:exId(),data}))}await refreshExtra()}catch(err){alert('画像を登録できませんでした')}};
 /* Coloring: separate outline and paint layers, fill with a small gap closing mask. */
 const paint=$('paintCanvas'),pctx=paint.getContext('2d'),paintLayer=document.createElement('canvas'),px=paintLayer.getContext('2d',{willReadFrequently:true});paintLayer.width=paintLayer.height=600;
-let outline=new Image(),outlineLayer=null,outlineData=null,paintTool='pen',paintColor='#e93432',brush=24,paintHistory=[],paintFuture=[],painting=false,lastPaint=null,paintPointer=null;
+let outline=new Image(),outlineLayer=null,outlineData=null,paintTool='bucket',paintColor='#e93432',brush=24,paintHistory=[],paintFuture=[],painting=false,lastPaint=null,paintPointer=null;
 // Track exact bucket-painted pixels and underlying pen pixels for clean recoloring.
 let bucketOwner=new Uint32Array(600*600),bucketBase=new Uint8ClampedArray(600*600*4),bucketSerial=0;
 function resetBucketRegions(){bucketOwner.fill(0);bucketSerial=0;}
@@ -52,90 +52,68 @@ function drawPaintSegment(a,b,pressure=0.5,pen=false){
 }
 function bucket(x,y){
  if(!outlineData)return;
- const w=600,h=600,N=w*h,sx=Math.max(0,Math.min(599,Math.floor(x))),sy=Math.max(0,Math.min(599,Math.floor(y))),start=sy*w+sx;
- const source=px.getImageData(0,0,w,h),p=source.data,blocked=new Uint8Array(N);
- const regionId=bucketOwner[start];
+ const w=600,h=600,N=w*h,start=Math.max(0,Math.min(599,Math.floor(y)))*w+Math.max(0,Math.min(599,Math.floor(x)));
+ const source=px.getImageData(0,0,w,h),p=source.data,rgb=hexRgb(paintColor),byColor=paintTool==='bucketColor';
+ // Only fully opaque original ink is a barrier. The visible antialiasing belongs
+ // to the paint beneath the outline; never dilate the barrier into narrow passages.
+ const blocked=new Uint8Array(N);
+ for(let i=0;i<N;i++){
+  const k=i*4;blocked[i]=((outlineData[k]+outlineData[k+1]+outlineData[k+2])/3<=154)?1:0;
+ }
+ if(blocked[start])return;
+ const regionId=byColor?bucketOwner[start]:0;
  if(regionId){
-  const rgb=hexRgb(paintColor);
   for(let i=0;i<N;i++)if(bucketOwner[i]===regionId){
    const k=i*4,alpha=bucketBase[k+3]/255;
-   p[k]=Math.round(bucketBase[k]*alpha+rgb[0]*(1-alpha));
-   p[k+1]=Math.round(bucketBase[k+1]*alpha+rgb[1]*(1-alpha));
-   p[k+2]=Math.round(bucketBase[k+2]*alpha+rgb[2]*(1-alpha));
+   for(let c=0;c<3;c++)p[k+c]=Math.round(bucketBase[k+c]*alpha+rgb[c]*(1-alpha));
    p[k+3]=255;
   }
   px.putImageData(source,0,0);paintRender();return;
  }
- // Original artwork lines remain permanent barriers.
- for(let i=0;i<N;i++){
-  const k=i*4;
-  if((outlineData[k]+outlineData[k+1]+outlineData[k+2])/3<128)blocked[i]=1;
- }
- // Seal small gaps in the original drawing, preserving the old bucket behaviour.
- const solid=blocked.slice();
- for(let yy=2;yy<h-2;yy++)for(let xx=2;xx<w-2;xx++){
-  const i=yy*w+xx;if(!blocked[i])continue;
-  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)solid[i+dy*w+dx]=1;
- }
- const sk=start*4,targetAlpha=p[sk+3],rgb=hexRgb(paintColor);
- if(solid[start])return;
- // Compare against the existing color layer as well as the original outline.
- // In particular, a newly drawn closed pen line now forms a fill boundary.
- const unpainted=targetAlpha<110;
+ const sk=start*4,targetAlpha=p[sk+3],unpainted=targetAlpha<110;
+ const target=[p[sk],p[sk+1],p[sk+2]];
  const canFill=i=>{
-  if(solid[i])return false;
+  if(blocked[i])return false;
+  if(!byColor)return true;
   const k=i*4,a=p[k+3];
   if(unpainted)return a<110;
-  if(a<35||Math.abs(a-targetAlpha)>95)return false;
-  return Math.abs(p[k]-p[sk])<=62&&Math.abs(p[k+1]-p[sk+1])<=62&&Math.abs(p[k+2]-p[sk+2])<=62;
+  return a>=35&&Math.abs(a-targetAlpha)<=95&&target.every((v,c)=>Math.abs(p[k+c]-v)<=62);
  };
- const seen=new Uint8Array(N),stack=new Int32Array(N),ids=[];
- let top=0;stack[top++]=start;seen[start]=1;
- while(top){
-  const i=stack[--top];ids.push(i);
-  const xx=i%w,yy=(i/w)|0;
-  const neighbors=[xx>0?i-1:-1,xx<w-1?i+1:-1,yy>0?i-w:-1,yy<h-1?i+w:-1];
-  for(const j of neighbors)if(j>=0&&!seen[j]&&canFill(j)){seen[j]=1;stack[top++]=j}
+ const seen=new Uint8Array(N),queue=new Int32Array(N);
+ let head=0,tail=0;queue[tail++]=start;seen[start]=1;
+ const add=j=>{if(!seen[j]&&canFill(j)){seen[j]=1;queue[tail++]=j}};
+ while(head<tail){
+  const i=queue[head++],xx=i%w,yy=(i/w)|0;
+  if(xx>0)add(i-1);if(xx<w-1)add(i+1);if(yy>0)add(i-w);if(yy<h-1)add(i+w);
  }
- // Expand only into previously empty pixels near the source outline.
- // Never paint over an existing colored region or a hand-drawn divider.
- if(unpainted){
-  const original=ids.length;
-  for(let z=0;z<original;z++){
-   const i=ids[z],xx=i%w,yy=(i/w)|0;
-   for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
-    if(dx*dx+dy*dy>9)continue;
-    const nx=xx+dx,ny=yy+dy;
-    if(nx<0||ny<0||nx>=w||ny>=h)continue;
-    const j=ny*w+nx;
-    if(seen[j]||blocked[j]||p[j*4+3]>=235)continue;
-    seen[j]=1;ids.push(j);
+ // In color-aware mode, underpaint the translucent edge of hand-drawn ink
+ // without replacing the divider itself or bridging across it.
+ if(byColor&&unpainted){
+  const count=tail;
+  for(let z=0;z<count;z++){
+   const i=queue[z],xx=i%w,yy=(i/w)|0;
+   for(const j of [xx>0?i-1:-1,xx<w-1?i+1:-1,yy>0?i-w:-1,yy<h-1?i+w:-1]){
+    if(j<0||seen[j]||blocked[j]||bucketOwner[j])continue;
+    const alpha=p[j*4+3];
+    if(alpha>=110&&alpha<235){seen[j]=1;queue[tail++]=j;}
    }
   }
  }
- const newRegion=++bucketSerial;
- for(const i of ids){
-  const k=i*4,alpha=p[k+3]/255;
-  if(bucketOwner[i])continue;
-  bucketOwner[i]=newRegion;
-  bucketBase[k]=p[k];bucketBase[k+1]=p[k+1];bucketBase[k+2]=p[k+2];bucketBase[k+3]=p[k+3];
-  // For a fresh fill, lay color underneath translucent pen anti-aliasing.
-  // This removes the white fringe without erasing the child's divider stroke.
-  // Recompose from the ink that existed BEFORE the first bucket fill.
-  // This keeps antialiasing but replaces the old bucket color completely.
-  if(unpainted&&alpha>0){
-   p[k]=Math.round(p[k]*alpha+rgb[0]*(1-alpha));
-   p[k+1]=Math.round(p[k+1]*alpha+rgb[1]*(1-alpha));
-   p[k+2]=Math.round(p[k+2]*alpha+rgb[2]*(1-alpha));
-  }else{
-   // Painting on an existing pen stroke replaces its color, not blends it.
-   p[k]=rgb[0];p[k+1]=rgb[1];p[k+2]=rgb[2];
+ if(!byColor)resetBucketRegions();
+ const newRegion=byColor?++bucketSerial:0;
+ for(let z=0;z<tail;z++){
+  const i=queue[z],k=i*4;
+  const alpha=byColor&&unpainted&&!bucketOwner[i]?p[k+3]/255:0;
+  if(byColor){
+   bucketOwner[i]=newRegion;
+   bucketBase[k]=p[k];bucketBase[k+1]=p[k+1];bucketBase[k+2]=p[k+2];bucketBase[k+3]=Math.round(alpha*255);
   }
+  for(let c=0;c<3;c++)p[k+c]=Math.round(p[k+c]*alpha+rgb[c]*(1-alpha));
   p[k+3]=255;
  }
  px.putImageData(source,0,0);paintRender();
 }
-paint.addEventListener('pointerdown',e=>{if(painting)return;e.preventDefault();paint.setPointerCapture(e.pointerId);painting=true;paintPointer=e.pointerId;const p=pointOnCanvas(e,paint);snapshot();if(paintTool==='pen'||paintTool==='eraser'){resetBucketRegions();drawPaintSegment(p,{x:p.x+.12,y:p.y+.12},e.pressure,e.pointerType==='pen');paintRender()}if(paintTool==='bucket'){bucket(p.x,p.y);painting=false;paintPointer=null;return}lastPaint=p;drawPaintSegment(p,p,e.pressure,e.pointerType==='pen');paintRender()});
+paint.addEventListener('pointerdown',e=>{if(painting)return;e.preventDefault();paint.setPointerCapture(e.pointerId);painting=true;paintPointer=e.pointerId;const p=pointOnCanvas(e,paint);snapshot();if(paintTool==='pen'||paintTool==='eraser'){resetBucketRegions();drawPaintSegment(p,{x:p.x+.12,y:p.y+.12},e.pressure,e.pointerType==='pen');paintRender()}if(paintTool==='bucket'||paintTool==='bucketColor'){bucket(p.x,p.y);painting=false;paintPointer=null;return}lastPaint=p;drawPaintSegment(p,p,e.pressure,e.pointerType==='pen');paintRender()});
 paint.addEventListener('pointermove',e=>{if(!painting||e.pointerId!==paintPointer||!lastPaint)return;e.preventDefault();const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];for(const ev of events){const p=pointOnCanvas(ev,paint);if(Math.hypot(p.x-lastPaint.x,p.y-lastPaint.y)<.2)continue;drawPaintSegment(lastPaint,p,ev.pressure,ev.pointerType==='pen');lastPaint=p}paintRender()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>paint.addEventListener(t,e=>{if(e.pointerId===paintPointer){painting=false;lastPaint=null;paintPointer=null;paintRender()}}));
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{paintTool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('chosen',x===b))});
