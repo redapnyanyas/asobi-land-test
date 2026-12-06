@@ -553,3 +553,7 @@ main>#game:not(.hidden){
 #game.slide-game .slide-cell,#game.slide-game.slide-five .slide-cell{
  background-size:calc(var(--grid-size) * 100%) calc(var(--grid-size) * 100%)!important;
 }
+
+#coloring .paint-tools>.bucket-choice{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:4px 7px;white-space:nowrap;font-size:clamp(11px,1.5vw,15px)}
+#coloring .bucket-choice svg{flex:none;width:40px;height:33px}
+#coloring .bucket-choice.chosen{outline:3px solid #a53619;outline-offset:-3px}
