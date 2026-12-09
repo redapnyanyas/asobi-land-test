@@ -81,10 +81,10 @@ const shapes=[['まるまる','☁️'],['ぐるぐる','🍦'],['クレミア�
 const flavors=[['バニラ','🥛','#fff0d2'],['いちご','🍓','#f5a0bc'],['ラズベリー','🍓','#e93649'],['まっちゃ','🍃','#91ba72'],['チョコ','🍫','#8d5c40'],['ラムネ','🫧','#85d8f2'],['みかん','🍊','#f7a13d'],['ラベンダー','🪻','#bba3dd'],['レモン','🍋','#f4e34f']];
 const sauces=[['なし','🚫'],['チョコ','🍫'],['ホワイト','🥛'],['カラースプレー','🌈'],['ピンクチョコ','🩷'],['いちご','🍓']];
 const sprinkleKinds=[
- {id:3,name:'カラースプレー',kind:'rainbow',colors:['#ed556d','#ee91b0','#f39c41','#f2d554','#68b869','#fff3dd','#895337']},
- {id:7,name:'あかけい',kind:'rod',colors:['#e94768','#f18aab','#bd274c','#ffe0e5']},
- {id:8,name:'きいろけい',kind:'rod',colors:['#f2cb32','#ed9635','#fbe99b','#fff4d8']},
- {id:9,name:'あおけい',kind:'rod',colors:['#398dca','#81cadc','#5472c1','#d4eaf6']},
+ {id:3,name:'カラースプレー レインボー',kind:'rainbow',colors:['#ed556d','#ee91b0','#f39c41','#f2d554','#68b869','#fff3dd','#895337']},
+ {id:7,name:'カラースプレー あか',kind:'rod',colors:['#e94768','#f18aab','#bd274c','#ffe0e5']},
+ {id:8,name:'カラースプレー きいろ',kind:'rod',colors:['#f2cb32','#ed9635','#fbe99b','#fff4d8']},
+ {id:9,name:'カラースプレー あお',kind:'rod',colors:['#398dca','#81cadc','#5472c1','#d4eaf6']},
  {id:10,name:'チョコチップ',kind:'chip',colors:['#66402e','#49291f','#83523c']},
  {id:11,name:'ドライいちご',kind:'berry',colors:['#c64255','#e46c77','#f19391']},
  {id:12,name:'ナッツ',kind:'nut',colors:['#bc8b4e','#e2bd86','#9d6b37','#f1d5aa']},
@@ -320,6 +320,7 @@ function prepareCreamExtensionOne(file,shape,onReady){
     ctx.putImageData(img,0,0);ctx.drawImage(im,0,0);
     extendedCreamSources[shape]=out.toDataURL('image/png');
     extendedCreamFactor[shape]=(h+extra)/h;
+    sprinkleAlpha[shape]={w,h:h+extra,rgba:ctx.getImageData(0,0,w,h+extra).data};
     onReady();
    }catch(error){console.warn('cream texture continuation unavailable',error);}
   };
@@ -446,10 +447,8 @@ function sauceSvg(){
  const shade='<g mask="url(#chocoSauceOnly)" opacity=".20" style="mix-blend-mode:soft-light"><image href="'+creamSource(state.shape)+'" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+creamImageGeometry(p,state.shape).h+'" preserveAspectRatio="none"/></g>';
  return '<defs>'+maskShape+maskSauce+'</defs><g mask="url(#chocoShapeMask)">'+art+shade+'</g>';
 }
-// A small, deterministic accent layer: the existing sprinkle PNG remains
-// clipped as before. Only these boundary-crossing individual grains are free.
-// Locate opaque edges from the original scoop alpha once per shape.
-const sprinkleEdgePoints={};
+// Whole photographic grains: sample the cream silhouette before placement.
+const sprinkleAlpha={};
 function prepareSprinkleEdges(files,onReady){
  files.forEach((file,shape)=>{
   const im=new Image();
@@ -457,89 +456,53 @@ function prepareSprinkleEdges(files,onReady){
    try{
     const w=im.naturalWidth,h=im.naturalHeight;
     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-    const cx=canvas.getContext('2d',{willReadFrequently:true});
-    cx.drawImage(im,0,0);
-    const rgba=cx.getImageData(0,0,w,h).data;
-    const alpha=(x,y)=>rgba[(y*w+x)*4+3];
-    const pts=[];
-    // Test: 32 edge grains (twice the previous 16), concentrated higher
-    // on the swirl. Two opposing edge samples per height band.
-    // Preserve the existing flat colors until the material finish is approved.
-    for(let i=0;i<32;i++){
-     const side=i%2===0?-1:1;
-     const band=Math.floor(i/2);
-     const y=Math.round(h*(.12+.56*Math.pow(band/15,1.65)+(i%2)*.008));
-     if(y<0||y>=h)continue;
-     let boundary=-1;
-     if(side<0){
-      for(let x=0;x<w;x++){if(alpha(x,y)>=170){boundary=x;break;}}
-     }else{
-      for(let x=w-1;x>=0;x--){if(alpha(x,y)>=170){boundary=x;break;}}
-     }
-     if(boundary<0)continue;
-     // Move just inside the actual silhouette, keeping the grain center
-     // on cream but allowing a visible part to protrude outside.
-     let x=boundary-side*(2+(i%3));
-     x=Math.max(0,Math.min(w-1,x));
-     if(alpha(x,y)<120)x=boundary;
-     pts.push({x:x/w,y:y/h,angle:(i*67+23)%150-75,
-       width:5.5+(i%4)*.8,color:i%7});
-    }
-    sprinkleEdgePoints[shape]=pts;
-    onReady();
-   }catch(e){console.warn('Sprinkle edge calculation skipped',e);}
-  };
-  im.onerror=()=>{};
-  im.src=file;
+    const cx=canvas.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0);
+    if(!extendedCreamSources[shape])sprinkleAlpha[shape]={w,h,rgba:cx.getImageData(0,0,w,h).data};onReady();
+   }catch(e){console.warn('Sprinkle silhouette unavailable',e);}
+  };im.src=file;
  });
 }
-const sprinkleEdgePalette=['#ed556d','#ee91b0','#f39c41','#f2d554','#68b869','#fff3dd','#895337'];
-function sprinkleGrain(k,i,x,y,angle,width=6.5){
- const c=k.colors[i%k.colors.length],light=colorVariant(c,.4),dark=colorVariant(c,-.32);
- const w=width,h=2.8+(i%3)*.3;
- let art='';
- if(k.kind==='rod'||k.kind==='rainbow')art=`<rect x="${-w/2+.45}" y="${-h/2+.9}" width="${w}" height="${h}" rx="${h/2}" fill="#63402d" opacity=".22"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${dark}"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h*.76}" rx="${h*.38}" fill="${c}"/><path d="M${-w/2+1} ${-h/2+.8} h${w-2}" stroke="${light}" stroke-width=".65" stroke-linecap="round"/>`;
- else if(k.kind==='pearl')art=`<circle cx=".45" cy=".9" r="2.2" fill="#694d40" opacity=".22"/><circle r="2.3" fill="${dark}"/><circle cy="-.4" r="2" fill="${c}"/><circle cx="-.65" cy="-1.1" r=".75" fill="#fff" opacity=".9"/>`;
- else if(k.kind==='chip')art=`<path d="M-3 2 Q-3.7 1.7 -2.5 -1 L0 -3.5 2.5 -1 Q3.7 1.7 3 2Z" fill="${dark}"/><path d="M-2.5 1 L0 -3 2 1Z" fill="${c}"/><path d="M-1.8 .4 L-.25 -1.8" stroke="${light}" stroke-width=".65" stroke-linecap="round"/>`;
- else if(k.kind==='berry')art=`<path d="M-3 -1 L-1.8 -3 1 -2.4 3 -1 2.2 2.5 -.5 3 -3 1Z" fill="${dark}"/><path d="M-2.4 -1 L-1.4 -2.4 1.1 -1.9 2.6 -.7 1.8 1.8 -.4 2.2Z" fill="${c}"/><circle cx="-.8" cy="-.8" r=".45" fill="#ffd0a5"/><circle cx="1.2" cy=".7" r=".4" fill="#ffd0a5"/>`;
- else art=`<path d="M-3 -1.6 L-1.3 -3 2.5 -2.2 3.2 .9 1.3 2.8 -2.5 1.8Z" fill="${dark}"/><path d="M-2.5 -1.5 L-1.1 -2.5 2 -1.9 2.5 .5 .8 2 -2 1.3Z" fill="${c}"/><path d="M-1.6 -1.5 L1.25 -.9" stroke="${light}" stroke-width=".7" stroke-linecap="round"/>`;
- return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle})">${art}</g>`;
+const sprinkleRows={7:0,8:1,9:2,10:3,11:4,12:5,13:6};
+function sprinkleAtlasDefs(id){
+ return `<defs><image id="${id}" href="sprinkle-atlas.png" width="256" height="448"/></defs>`;
 }
-function edgeSprinklesSvg(shape,p){
- const k=selectedSprinkle();if(!k)return '';
- if(k.kind!=='rainbow')return (sprinkleEdgePoints[shape]||[]).filter((_,i)=>k.kind==='rod'||i%2===0).map((q,i)=>sprinkleGrain(k,i,p.x+q.x*p.w,p.y+q.y*p.h,q.angle,q.width)).join('');
- const pts=sprinkleEdgePoints[shape]||[];
- // Unlike the underlying sprinkle PNG, this layer has no silhouette mask.
- return pts.map((q,i)=>{
-  const x=p.x+q.x*p.w,y=p.y+q.y*p.h;
-  const width=q.width,thick=2.7+(i%3)*.35;
-  const c=sprinkleEdgePalette[q.color],light=colorVariant(c,.46),dark=colorVariant(c,-.36);
-  // Each grain is a miniature rounded cylinder with gloss, side shadow and
-  // a tiny cast shadow. No blur filters are needed.
-  const x0=(-width/2).toFixed(2),y0=(-thick/2).toFixed(2);
-  return '<g transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+q.angle+')">'+
-   '<rect x="'+(Number(x0)+.4)+'" y="'+(Number(y0)+1.05)+'" width="'+width+'" height="'+thick+'" rx="'+(thick/2)+'" fill="#654332" opacity=".25"/>'+
-   '<rect x="'+x0+'" y="'+y0+'" width="'+width+'" height="'+thick+'" rx="'+(thick/2)+'" fill="'+dark+'"/>'+
-   '<rect x="'+x0+'" y="'+y0+'" width="'+width+'" height="'+(thick*.78)+'" rx="'+(thick*.39)+'" fill="'+c+'"/>'+
-   '<path d="M'+(-width/2+1.2)+' '+(-thick/2+.78)+' h'+(width-2.4)+'" stroke="'+light+'" opacity=".88" stroke-width=".8" stroke-linecap="round"/>'+
-   '<path d="M'+(-width/2+1.7)+' '+(-thick/2+.44)+' h'+(width*.36)+'" stroke="#fff" opacity=".54" stroke-width=".5" stroke-linecap="round"/></g>';
- }).join('');
+function sprinkleGrain(k,i,x,y,angle,width=8,atlasId='sprinkleAtlas'){
+ const row=k.id===3?Math.floor(i/4)%3:sprinkleRows[k.id],col=i%4;
+ return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle})"><svg x="${-width/2}" y="${-width/2}" width="${width}" height="${width}" viewBox="${col*64} ${row*64} 64 64" overflow="hidden"><use href="#${atlasId}"/></svg></g>`;
 }
-
+function sprinkleScatter(k,g,alpha,shape){
+ if(!alpha)return [];
+ let seed=(shape+1)*7919+k.id*31337;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const opaque=(x,y)=>{
+  const ix=Math.floor(x*alpha.w),iy=Math.floor(y*alpha.h);
+  return ix>=0&&iy>=0&&ix<alpha.w&&iy<alpha.h&&alpha.rgba[(iy*alpha.w+ix)*4+3]>180;
+ };
+ const small=k.kind==='rod'||k.kind==='rainbow',pearl=k.kind==='pearl';
+ const count=small?100:pearl?72:56, points=[];
+ for(let j=0;j<12000&&points.length<count;j++){
+  const x=rand(),y=rand();
+  if(rand()>.075+.925*Math.pow(1-y,2.1)||!opaque(x,y))continue;
+  const size=(small?8.4:pearl?6.1:10.2)*(.78+rand()*.44);
+  let inside=0;
+  for(let n=0;n<8;n++){
+   const angle=n*Math.PI/4,r=size*.42;
+   if(opaque(x+Math.cos(angle)*r/g.w,y+Math.sin(angle)*r/g.h))inside++;
+  }
+  // No clipping: larger toppings are placed wholly inside the cream.
+  if(inside<(small?5:8))continue;
+  const px=g.x+x*g.w,py=g.y+y*g.h;
+  if(points.some(q=>Math.hypot(q.x-px,q.y-py)<(small?4.3:6)))continue;
+  points.push({x:px,y:py,size,angle:Math.round(rand()*360),variant:Math.floor(rand()*(k.id===3?12:4))});
+ }
+ return points;
+}
+function edgeSprinklesSvg(){return '';}
 function sprinklesSvg(){
  const k=selectedSprinkle();if(!k)return '';
- if(k.kind!=='rainbow'){
-  const p=toppingBounds(),count=k.kind==='rod'?110:k.kind==='pearl'?88:65;let art='';
-  // Stable quasi-random scatter over the entire scoop, clipped by its original alpha.
-  for(let i=0;i<count;i++){const x=p.x+p.w*((i*.61803398875+.13)%1),y=p.y+p.h*((i*.41421356237+.07)%1);art+=sprinkleGrain(k,i,x,y,(i*137)%180-90,5.3+(i%4)*.8);}
-  return '<g mask="url(#toppingIceAlpha)">'+art+'</g>';
- }
- if(toppingReady[3])return toppingImage(toppingAssetNames[3]);
- let t='';
- for(let i=0;i<24;i++){let x=83+(i*37)%86,y=163+(i*29)%78;
-  t+='<rect x="'+x+'" y="'+y+'" width="9" height="3" rx="1" transform="rotate('+(i*31)+' '+x+' '+y+')" fill="'+['#ff5786','#3e9de0','#f1c22b','#72b45b'][i%4]+'"/>';
- }
- return t;
+ const g=creamImageGeometry(toppingBounds(),state.shape);
+ const points=sprinkleScatter(k,g,sprinkleAlpha[state.shape],state.shape);
+ return sprinkleAtlasDefs('sprinkleAtlas')+points.map(q=>sprinkleGrain(k,q.variant,q.x,q.y,q.angle,q.size)).join('');
 }
 // Optional side-view chrome stand, shown on top of the cone only after stand.png
 // is committed. The cup intentionally has no stand.
@@ -628,7 +591,8 @@ function deleteTopping(id){
 function renderSauceGroups(){
  const card=(i,selected,label,emoji)=>`<button type="button" class="choice ${selected?'selected':''}" data-choice-index="${i}" aria-pressed="${selected}"><span class="emoji">${emoji}</span><span>${label}</span></button>`;
  return '<h3 class="pour-title">ソース</h3>'+[0,1,2,4,5].map(i=>card(i,state.sauce===i,sauces[i][0],sauces[i][1])).join('')+'<h3 class="pour-title">ふりかけ</h3>'+card(6,!state.sprinkles,'なし','🚫')+sprinkleKinds.map(k=>{
- const art=Array.from({length:7},(_,i)=>sprinkleGrain(k,i,9+(i*13)%31,9+(i*17)%25,(i*57)%180-90,7)).join('');
+ const id='sprinklePreview'+k.id;
+ const art=sprinkleAtlasDefs(id)+Array.from({length:7},(_,i)=>sprinkleGrain(k,k.id===3?i*2:i,9+(i*13)%31,9+(i*17)%25,(i*57)%180-90,10,id)).join('');
  const selected=selectedSprinkle()?.id===k.id;
  return `<button type="button" class="choice ${selected?'selected':''}" data-choice-index="${k.id}" aria-pressed="${selected}"><svg viewBox="0 0 50 42" aria-hidden="true">${art}</svg><span>${k.name}</span></button>`;
  }).join('');
