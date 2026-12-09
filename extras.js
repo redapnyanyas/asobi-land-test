@@ -113,7 +113,7 @@ function bucket(x,y){
  }
  px.putImageData(source,0,0);paintRender();
 }
-paint.addEventListener('pointerdown',e=>{if(painting)return;e.preventDefault();paint.setPointerCapture(e.pointerId);painting=true;paintPointer=e.pointerId;const p=pointOnCanvas(e,paint);if(paintTool==='stamp'){if(stampMode==='custom'&&!stampImage(stampSelected)) {painting=false;paintPointer=null;return}snapshot();resetBucketRegions();drawStamp(px,p.x,p.y,stampMode==='custom'?({48:90,90:150,150:240}[stampSize]??150):stampSize);paintRender();painting=false;paintPointer=null;lastPaint=null;return}snapshot();if(paintTool==='pen'||paintTool==='eraser'){resetBucketRegions();drawPaintSegment(p,{x:p.x+.12,y:p.y+.12},e.pressure,e.pointerType==='pen');paintRender()}if(paintTool==='bucket'||paintTool==='bucketColor'){bucket(p.x,p.y);painting=false;paintPointer=null;return}lastPaint=p;drawPaintSegment(p,p,e.pressure,e.pointerType==='pen');paintRender()});
+paint.addEventListener('pointerdown',e=>{if(painting)return;e.preventDefault();paint.setPointerCapture(e.pointerId);painting=true;paintPointer=e.pointerId;const p=pointOnCanvas(e,paint);if(paintTool==='stamp'){if(stampMode==='custom'&&!stampImage(stampSelected)) {painting=false;paintPointer=null;return}snapshot();resetBucketRegions();drawStamp(px,p.x,p.y,stampSize);paintRender();painting=false;paintPointer=null;lastPaint=null;return}snapshot();if(paintTool==='pen'||paintTool==='eraser'){resetBucketRegions();drawPaintSegment(p,{x:p.x+.12,y:p.y+.12},e.pressure,e.pointerType==='pen');paintRender()}if(paintTool==='bucket'||paintTool==='bucketColor'){bucket(p.x,p.y);painting=false;paintPointer=null;return}lastPaint=p;drawPaintSegment(p,p,e.pressure,e.pointerType==='pen');paintRender()});
 paint.addEventListener('pointermove',e=>{if(!painting||e.pointerId!==paintPointer||!lastPaint)return;e.preventDefault();const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];for(const ev of events){const p=pointOnCanvas(ev,paint);if(Math.hypot(p.x-lastPaint.x,p.y-lastPaint.y)<.2)continue;drawPaintSegment(lastPaint,p,ev.pressure,ev.pointerType==='pen');lastPaint=p}paintRender()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>paint.addEventListener(t,e=>{if(e.pointerId===paintPointer){painting=false;lastPaint=null;paintPointer=null;paintRender()}}));
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{paintTool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('chosen',x===b));updateStampUI()});
@@ -184,6 +184,15 @@ function shapeStamp(c,id){
 function drawStamp(c,x,y,size,id=stampSelected,mode=stampMode){
  c.save();c.translate(x,y);if(mode==='custom'){const im=stampImage(id);if(im){const k=size/Math.max(im.width,im.height);c.drawImage(im,-im.width*k/2,-im.height*k/2,im.width*k,im.height*k)}}else{c.scale(size/100,size/100);c.fillStyle=c.strokeStyle=paintColor;shapeStamp(c,id)}c.restore();
 }
+function renderStampSizes(){
+ const sizes=[8,15,24,36];
+ document.querySelectorAll('[data-stamp-size]').forEach((b,i)=>{
+  const cv=b.querySelector('canvas'),c=cv.getContext('2d');c.clearRect(0,0,44,44);
+  if(stampMode==='shape'&&stampSelected)drawStamp(c,22,22,sizes[i],stampSelected,'shape');
+  else{c.fillStyle='#43352b';c.beginPath();c.arc(22,22,sizes[i]/2,0,Math.PI*2);c.fill();}
+  const selected=Number(b.dataset.stampSize)===stampSize;b.classList.toggle('chosen',selected);b.setAttribute('aria-pressed',String(selected));
+ });
+}
 function renderStampChoices(){
  const root=$('stampChoices');root.replaceChildren();
  const allChoices=stampMode==='shape'?stampTypes:[...builtinStamps.filter(([id])=>builtinStampImages.has(id)).map(([id,name])=>[id,name]),...stampItems.filter(it=>stampImages.has(it.id)).map((it,i)=>[it.id,'スタンプ '+(i+1)])];
@@ -194,11 +203,12 @@ function renderStampChoices(){
  $('stampPager').hidden=pages<=1;$('stampPageLabel').textContent=(stampPage+1)+' / '+pages;$('stampPrev').disabled=stampPage===0;$('stampNext').disabled=stampPage===pages-1;
  if(!choices.some(t=>t[0]===stampSelected))stampSelected=choices[0]?.[0]||'';
  for(const [id,name] of choices){const b=document.createElement('button');b.type='button';b.classList.toggle('chosen',id===stampSelected);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(id===stampSelected));const cv=document.createElement('canvas');cv.width=cv.height=64;drawStamp(cv.getContext('2d'),32,32,53,id);b.append(cv);b.onclick=()=>{stampSelected=id;renderStampChoices()};root.append(b)}
+ renderStampSizes();
  if(!choices.length){const msg=document.createElement('small');msg.textContent='🔒 おうちのひとに とうろくしてもらってね';root.append(msg)}
 }
 function updateStampUI(){const active=paintTool==='stamp';$('stampPanel').hidden=!active;$('coloring').classList.toggle('stamp-active',active);$('palette').hidden=active&&stampMode==='custom';$('paintNameSwitch').hidden=active&&stampMode==='custom';$('stampShapes').classList.toggle('chosen',stampMode==='shape');$('stampCustom').classList.toggle('chosen',stampMode==='custom');if(active)renderStampChoices()}
 $('stampShapes').onclick=()=>{stampMode='shape';stampPage=0;updateStampUI()};$('stampCustom').onclick=()=>{stampMode='custom';stampPage=0;updateStampUI()};
-document.querySelectorAll('[data-stamp-size]').forEach(b=>b.onclick=()=>{stampSize=Number(b.dataset.stampSize);document.querySelectorAll('[data-stamp-size]').forEach(x=>x.classList.toggle('chosen',x===b))});
+document.querySelectorAll('[data-stamp-size]').forEach(b=>b.onclick=()=>{stampSize=Number(b.dataset.stampSize);renderStampSizes()});
 async function refreshStamps(){
  stampItems=(await exOp('stamp','readonly',s=>s.getAll())).filter(it=>it&&typeof it.id==='string'&&AsobiSecurity.storedImage(it.data)).slice(0,100);
  stampImages=new Map();await Promise.all(stampItems.map(it=>new Promise(resolve=>{const im=new Image();im.onload=()=>{if(im.naturalWidth<=512&&im.naturalHeight<=512)stampImages.set(it.id,im);resolve()};im.onerror=resolve;im.src=it.data})));

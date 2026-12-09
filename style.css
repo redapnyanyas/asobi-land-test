@@ -623,3 +623,8 @@ main>#game:not(.hidden){
 #coloring:has(#stampCustom.chosen) .stamp-choices{grid-template-rows:none;grid-auto-rows:auto;align-content:start;align-items:start}
 #coloring:has(#stampCustom.chosen) .stamp-choices button{aspect-ratio:1/1;width:100%;height:auto;align-self:start}
 #coloring:has(#stampCustom.chosen) .stamp-choices canvas{width:100%;height:auto;max-height:none}
+
+/* Stamp size icons use the same square controls as pen width. */
+#coloring .stamp-sizes{justify-content:center;gap:4px;flex-wrap:nowrap}
+#coloring .stamp-sizes .brush-choice{flex:1 1 0;min-width:0;width:auto;max-width:52px;aspect-ratio:1/1;height:auto;min-height:36px;padding:2px!important;display:grid;place-items:center}
+#coloring .stamp-sizes canvas{display:block;width:100%;max-width:44px;height:auto;pointer-events:none}
