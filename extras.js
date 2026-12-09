@@ -1,7 +1,7 @@
 'use strict';
 /* Extra games use their own object stores so existing puzzle images are untouched. */
 const EXDB='asobi-land-extra-v1';let exdb=null, colorItems=[],traceItems=[];
-function exOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(EXDB,1);r.onupgradeneeded=()=>{r.result.createObjectStore('color',{keyPath:'id'});r.result.createObjectStore('trace',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function exOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(EXDB,2);r.onupgradeneeded=()=>{for(const name of ['color','trace','stamp'])if(!r.result.objectStoreNames.contains(name))r.result.createObjectStore(name,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function exOp(store,mode,fn){return new Promise((res,rej)=>{const req=fn(exdb.transaction(store,mode).objectStore(store));req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)})}
 const exId=()=>String(Date.now())+'-'+Math.random();
 const loadPicture=AsobiSecurity.load;
@@ -16,7 +16,7 @@ function simpleArt(type){const c=document.createElement('canvas');c.width=c.heig
 }else if(type==='sun'){x.arc(300,300,115,0,7);for(let i=0;i<12;i++){const a=i*Math.PI/6;x.moveTo(300+155*Math.cos(a),300+155*Math.sin(a));x.lineTo(300+205*Math.cos(a),300+205*Math.sin(a))}}else if(type==='house'){x.moveTo(130,275);x.lineTo(300,110);x.lineTo(470,275);x.moveTo(165,275);x.lineTo(165,480);x.lineTo(435,480);x.lineTo(435,275);x.moveTo(255,480);x.lineTo(255,350);x.lineTo(345,350);x.lineTo(345,480)}else if(type==='car'){x.rect(115,280,370,140);x.moveTo(190,280);x.lineTo(245,205);x.lineTo(380,205);x.lineTo(435,280);x.moveTo(215,420);x.arc(215,420,40,0,7);x.moveTo(420,420);x.arc(420,420,40,0,7)}else{x.arc(300,300,175,0,7)}x.stroke();return c.toDataURL('image/png')}
 function kanaArt(ch){const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,600,600);x.font='440px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#111';x.fillText(ch,300,310);return c.toDataURL('image/png')}
 const colorPreset=[['はくし',()=>{const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);return c.toDataURL('image/png')}],['くるま',()=>simpleArt('car')],['あ',()=>kanaArt('あ')]];
-async function refreshExtra(){if(!exdb){renderColors();return;}colorItems=(await exOp('color','readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));traceItems=(await exOp('trace','readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));renderColors();renderTraceManage()}
+async function refreshExtra(){if(!exdb){renderColors();return;}colorItems=(await exOp('color','readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));traceItems=(await exOp('trace','readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));renderColors();renderTraceManage();await refreshStamps()}
 function renderColors(){const root=$('colorTiles');root.replaceChildren();colorPreset.forEach(([label,get])=>makeTile(root,get(),()=>beginPaint(get())));colorItems.forEach(it=>makeTile(root,it.data,()=>beginPaint(it.data)));const manage=$('colorManage');manage.replaceChildren();colorItems.forEach(it=>makeTile(manage,it.data,()=>{},async()=>{await exOp('color','readwrite',s=>s.delete(it.id));await refreshExtra()}))}
 $('openColor').onclick=()=>{renderColors();show('colorGallery')};$('openKana').onclick=()=>{renderKana();show('kana')};$('openTrace').onclick=()=>show('traceMenu');
 $('colorFile').onchange=async e=>{const files=Array.from(e.target.files);e.target.value='';if(!files.length)return;try{for(const file of files){const data=normalizedImage(await loadPicture(file),false);await exOp('color','readwrite',s=>s.put({id:exId(),data}))}await refreshExtra()}catch(err){alert('画像を登録できませんでした')}};
@@ -35,7 +35,7 @@ let englishNameMode=false;
 function sayEnglish(t){if(!speakEnabled||!('speechSynthesis' in window))return;try{const token=++speechQueueToken;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;const voices=speechSynthesis.getVoices();const en=voices.find(v=>v.lang.startsWith('en')&&v.localService)||voices.find(v=>v.lang.startsWith('en'));if(en)u.voice=en;setTimeout(()=>{if(token===speechQueueToken&&speakEnabled)speechSynthesis.speak(u)},75)}catch(e){}}
 function paintNameRefresh(){const i=coupy.findIndex(c=>c[1]===paintColor);const ja=i<0?'いろを えらぼう':coupy[i][0],en=i<0?'Choose a color':coupyEnglish[i];$('paintColorName').textContent=englishNameMode?en:ja;$('paintColorEnglish').textContent=englishNameMode?ja:en;$('paintColorName').lang=englishNameMode?'en':'ja';$('paintColorEnglish').lang=englishNameMode?'ja':'en';$('paintLangJa').classList.toggle('selected',!englishNameMode);$('paintLangEn').classList.toggle('selected',englishNameMode);}
 $('paintNameSwitch').onclick=()=>{englishNameMode=!englishNameMode;paintNameRefresh();const i=coupy.findIndex(c=>c[1]===paintColor);if(i>=0){if(englishNameMode)sayEnglish(coupyEnglish[i]);else say(coupy[i][0]);}};
-function palette(){const root=$('palette');root.replaceChildren();coupy.forEach(([name,hex],i)=>{const b=document.createElement('button');b.className='swatch'+(hex===paintColor?' chosen':'');b.style.background=hex;b.title=name;b.setAttribute('aria-label',name);const select=()=>{paintColor=hex;palette();if(englishNameMode)sayEnglish(coupyEnglish[i]);else say(name)};b.onpointerdown=e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){e.preventDefault();select()}};b.onclick=e=>{if(e.detail!==0&&window.PointerEvent&&e.pointerType)return;select()};root.append(b)});const selected=coupy.findIndex(c=>c[1]===paintColor);paintNameRefresh()}palette();
+function palette(){const root=$('palette');root.replaceChildren();coupy.forEach(([name,hex],i)=>{const b=document.createElement('button');b.className='swatch'+(hex===paintColor?' chosen':'');b.style.background=hex;b.title=name;b.setAttribute('aria-label',name);const select=()=>{paintColor=hex;palette();if(englishNameMode)sayEnglish(coupyEnglish[i]);else say(name)};b.onpointerdown=e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){e.preventDefault();select()}};b.onclick=e=>{if(e.detail!==0&&window.PointerEvent&&e.pointerType)return;select()};root.append(b)});const selected=coupy.findIndex(c=>c[1]===paintColor);paintNameRefresh();if(paintTool==='stamp')renderStampChoices()}palette();
 function paintRender(){pctx.fillStyle='white';pctx.fillRect(0,0,600,600);pctx.drawImage(paintLayer,0,0);if(outlineLayer)pctx.drawImage(outlineLayer,0,0,600,600)}
 function snapshot(){paintHistory.push(px.getImageData(0,0,600,600));if(paintHistory.length>16)paintHistory.shift();paintFuture=[]}
 function beginPaint(src){outlineLayer=null;outline=new Image();outline.onload=()=>{const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.drawImage(outline,0,0,600,600);const mask=x.getImageData(0,0,600,600);outlineData=new Uint8ClampedArray(mask.data);for(let k=0;k<mask.data.length;k+=4){const v=(mask.data[k]+mask.data[k+1]+mask.data[k+2])/3;mask.data[k]=mask.data[k+1]=mask.data[k+2]=0;mask.data[k+3]=Math.max(0,Math.min(255,(245-v)*2.8))}x.putImageData(mask,0,0);outlineLayer=c;px.clearRect(0,0,600,600);paintHistory=[];paintFuture=[];resetBucketRegions();paintRender();show('coloring')};outline.src=src}
@@ -113,10 +113,10 @@ function bucket(x,y){
  }
  px.putImageData(source,0,0);paintRender();
 }
-paint.addEventListener('pointerdown',e=>{if(painting)return;e.preventDefault();paint.setPointerCapture(e.pointerId);painting=true;paintPointer=e.pointerId;const p=pointOnCanvas(e,paint);snapshot();if(paintTool==='pen'||paintTool==='eraser'){resetBucketRegions();drawPaintSegment(p,{x:p.x+.12,y:p.y+.12},e.pressure,e.pointerType==='pen');paintRender()}if(paintTool==='bucket'||paintTool==='bucketColor'){bucket(p.x,p.y);painting=false;paintPointer=null;return}lastPaint=p;drawPaintSegment(p,p,e.pressure,e.pointerType==='pen');paintRender()});
+paint.addEventListener('pointerdown',e=>{if(painting)return;e.preventDefault();paint.setPointerCapture(e.pointerId);painting=true;paintPointer=e.pointerId;const p=pointOnCanvas(e,paint);if(paintTool==='stamp'){if(stampMode==='custom'&&!stampImages.has(stampSelected)) {painting=false;paintPointer=null;return}snapshot();resetBucketRegions();drawStamp(px,p.x,p.y,stampSize);paintRender();painting=false;paintPointer=null;lastPaint=null;return}snapshot();if(paintTool==='pen'||paintTool==='eraser'){resetBucketRegions();drawPaintSegment(p,{x:p.x+.12,y:p.y+.12},e.pressure,e.pointerType==='pen');paintRender()}if(paintTool==='bucket'||paintTool==='bucketColor'){bucket(p.x,p.y);painting=false;paintPointer=null;return}lastPaint=p;drawPaintSegment(p,p,e.pressure,e.pointerType==='pen');paintRender()});
 paint.addEventListener('pointermove',e=>{if(!painting||e.pointerId!==paintPointer||!lastPaint)return;e.preventDefault();const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];for(const ev of events){const p=pointOnCanvas(ev,paint);if(Math.hypot(p.x-lastPaint.x,p.y-lastPaint.y)<.2)continue;drawPaintSegment(lastPaint,p,ev.pressure,ev.pointerType==='pen');lastPaint=p}paintRender()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>paint.addEventListener(t,e=>{if(e.pointerId===paintPointer){painting=false;lastPaint=null;paintPointer=null;paintRender()}}));
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{paintTool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('chosen',x===b))});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{paintTool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('chosen',x===b));updateStampUI()});
 document.querySelectorAll('[data-brush]').forEach(b=>b.onclick=()=>{brush=Number(b.dataset.brush);document.querySelectorAll('[data-brush]').forEach(x=>x.classList.toggle('chosen',x===b))});
 $('paintUndo').onclick=()=>{if(!paintHistory.length)return;paintFuture.push(px.getImageData(0,0,600,600));px.putImageData(paintHistory.pop(),0,0);resetBucketRegions();paintRender()};
 $('paintRedo').onclick=()=>{if(!paintFuture.length)return;paintHistory.push(px.getImageData(0,0,600,600));px.putImageData(paintFuture.pop(),0,0);resetBucketRegions();paintRender()};
@@ -138,6 +138,49 @@ $('paintSave').onclick=async()=>{
  alert('写真に保存するには、画像の共有メニューで「画像を保存」を選んでね。');
  setTimeout(()=>URL.revokeObjectURL(url),60000);
 };
+
+const stampTypes=[['heart','ハート'],['star','ほし'],['flower','はな'],['moon','みかづき'],['leaf','はっぱ'],['snow','ゆき'],['circle','まる'],['triangle','さんかく'],['square','しかく'],['cloud','くも'],['sun','たいよう'],['sparkle','キラキラ']];
+let stampMode='shape',stampSelected='heart',stampSize=90,stampItems=[],stampImages=new Map();
+function shapeStamp(c,id){
+ const disk=(x,y,r)=>{c.moveTo(x+r,y);c.arc(x,y,r,0,Math.PI*2)};
+ const polygon=(n,r,inner=r)=>{for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n,v=i%2?inner:r;const x=Math.cos(a)*v,y=Math.sin(a)*v;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()};
+ c.beginPath();
+ switch(id){
+ case 'heart':c.moveTo(0,42);c.bezierCurveTo(-75,-9,-43,-58,0,-24);c.bezierCurveTo(43,-58,75,-9,0,42);break;
+ case 'star':polygon(10,47,22);break;
+ case 'flower':for(let i=0;i<5;i++){const a=i*2*Math.PI/5;disk(25*Math.cos(a),25*Math.sin(a),21)}disk(0,0,24);break;
+ case 'moon':c.arc(0,0,44,-1.1,1.1,true);c.quadraticCurveTo(-25,0,20,-39);break;
+ case 'leaf':c.moveTo(-42,36);c.bezierCurveTo(-54,-23,5,-44,43,-43);c.bezierCurveTo(43,12,17,48,-42,36);break;
+ case 'snow':c.save();c.lineWidth=7;c.lineCap='round';for(let i=0;i<6;i++){c.save();c.rotate(i*Math.PI/3);c.beginPath();c.moveTo(0,0);c.lineTo(0,-44);c.moveTo(-12,-30);c.lineTo(0,-20);c.lineTo(12,-30);c.stroke();c.restore()}c.restore();return;
+ case 'circle':disk(0,0,43);break;
+ case 'triangle':polygon(3,48);break;
+ case 'square':c.rect(-40,-40,80,80);break;
+ case 'cloud':disk(-25,8,21);disk(0,-10,31);disk(27,8,20);c.rect(-25,8,52,21);break;
+ case 'sun':disk(0,0,26);for(let i=0;i<8;i++){const a=i*Math.PI/4;disk(Math.cos(a)*40,Math.sin(a)*40,6)}break;
+ case 'sparkle':polygon(8,48,13);break;
+ }
+ c.fill();
+}
+function drawStamp(c,x,y,size,id=stampSelected,mode=stampMode){
+ c.save();c.translate(x,y);if(mode==='custom'){const im=stampImages.get(id);if(im){const k=size/Math.max(im.width,im.height);c.drawImage(im,-im.width*k/2,-im.height*k/2,im.width*k,im.height*k)}}else{c.scale(size/100,size/100);c.fillStyle=c.strokeStyle=paintColor;shapeStamp(c,id)}c.restore();
+}
+function renderStampChoices(){
+ const root=$('stampChoices');root.replaceChildren();
+ const choices=stampMode==='shape'?stampTypes:stampItems.filter(it=>stampImages.has(it.id)).map((it,i)=>[it.id,'スタンプ '+(i+1)]);
+ if(!choices.some(t=>t[0]===stampSelected))stampSelected=choices[0]?.[0]||'';
+ for(const [id,name] of choices){const b=document.createElement('button');b.type='button';b.classList.toggle('chosen',id===stampSelected);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(id===stampSelected));const cv=document.createElement('canvas');cv.width=cv.height=64;drawStamp(cv.getContext('2d'),32,32,53,id);b.append(cv);b.onclick=()=>{stampSelected=id;renderStampChoices()};root.append(b)}
+ if(!choices.length){const msg=document.createElement('small');msg.textContent='🔒 おうちのひとに とうろくしてもらってね';root.append(msg)}
+}
+function updateStampUI(){const active=paintTool==='stamp';$('stampPanel').hidden=!active;$('coloring').classList.toggle('stamp-active',active);$('palette').hidden=active&&stampMode==='custom';$('paintNameSwitch').hidden=active&&stampMode==='custom';$('stampShapes').classList.toggle('chosen',stampMode==='shape');$('stampCustom').classList.toggle('chosen',stampMode==='custom');if(active)renderStampChoices()}
+$('stampShapes').onclick=()=>{stampMode='shape';updateStampUI()};$('stampCustom').onclick=()=>{stampMode='custom';updateStampUI()};
+document.querySelectorAll('[data-stamp-size]').forEach(b=>b.onclick=()=>{stampSize=Number(b.dataset.stampSize);document.querySelectorAll('[data-stamp-size]').forEach(x=>x.classList.toggle('chosen',x===b))});
+async function refreshStamps(){
+ stampItems=(await exOp('stamp','readonly',s=>s.getAll())).filter(it=>it&&typeof it.id==='string'&&AsobiSecurity.storedImage(it.data)).slice(0,100);
+ stampImages=new Map();await Promise.all(stampItems.map(it=>new Promise(resolve=>{const im=new Image();im.onload=()=>{if(im.naturalWidth<=512&&im.naturalHeight<=512)stampImages.set(it.id,im);resolve()};im.onerror=resolve;im.src=it.data})));
+ const root=$('stampManage');root.replaceChildren();for(const it of stampItems)if(stampImages.has(it.id))makeTile(root,it.data,()=>{},async()=>{await exOp('stamp','readwrite',s=>s.delete(it.id));await refreshStamps()});updateStampUI();
+}
+$('stampFile').onchange=async e=>{const files=Array.from(e.target.files);e.target.value='';try{if(!exdb||stampItems.length+files.length>100)throw Error('limit');for(const file of files){const data=await AsobiSecurity.resize(file,512);await exOp('stamp','readwrite',s=>s.put({id:exId(),data}))}await refreshStamps()}catch(e){await refreshStamps().catch(()=>{});alert('スタンプを登録できませんでした（最大100個）')}};
+
 /* Kana board: units preserve compound sounds as single deletable keys. */
 const basicRows=['あかさたなはまやらわ','いきしちにひみっりを','うくすつぬふむゆる゛','えけせてねへめーれ゜','おこそとのほもよろん'];
 const voicedRows=['がざだばぱ','ぎじぢびぴ','ぐずづぶぷ','げぜでべぺ','ごぞどぼぽ'];

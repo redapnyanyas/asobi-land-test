@@ -557,3 +557,25 @@ main>#game:not(.hidden){
 #coloring .paint-tools>.bucket-choice{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:4px 7px;white-space:nowrap;font-size:clamp(11px,1.5vw,15px)}
 #coloring .bucket-choice svg{flex:none;width:40px;height:33px}
 #coloring .bucket-choice.chosen{outline:3px solid #a53619;outline-offset:-3px}
+
+/* Stamp palette: retain the original layout unless stamp mode is selected. */
+#coloring [hidden]{display:none!important}
+#stampPanel{display:flex;flex-direction:column;gap:5px;min-height:0}
+.stamp-tabs,.stamp-sizes{display:flex;gap:4px}
+.stamp-tabs button,.stamp-sizes button{flex:1;padding:6px 2px;font-size:clamp(11px,1.5vw,15px);min-height:34px}
+.stamp-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-height:240px;overflow-y:auto;touch-action:pan-y}
+.stamp-choices button{padding:2px;aspect-ratio:1;min-width:0;border:2px solid white;border-radius:9px;background:#fff}
+.stamp-choices button.chosen{outline:3px solid #f44b36;outline-offset:-3px}
+.stamp-choices canvas{display:block;width:100%;height:auto;pointer-events:none}
+.stamp-choices small{grid-column:1/-1}
+#coloring.stamp-active .palette-side{justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
+#coloring.stamp-active .brush-buttons{display:none}
+@media(max-width:700px) and (orientation:portrait){
+ #coloring.stamp-active .color-layout{flex-direction:column;height:auto}
+ #coloring.stamp-active .palette-side{width:100%;overflow:visible}
+ #coloring.stamp-active .paint-stage canvas{width:min(100%,360px);height:auto}
+ #coloring.stamp-active .stamp-choices{grid-template-columns:repeat(6,minmax(0,1fr));max-height:126px}
+ #coloring.stamp-active .palette{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+#coloring.stamp-active{touch-action:pan-y}
+#coloring.stamp-active .stamp-choices{flex-shrink:0}
