@@ -113,7 +113,7 @@ function bucket(x,y){
  }
  px.putImageData(source,0,0);paintRender();
 }
-paint.addEventListener('pointerdown',e=>{if(painting)return;e.preventDefault();paint.setPointerCapture(e.pointerId);painting=true;paintPointer=e.pointerId;const p=pointOnCanvas(e,paint);if(paintTool==='stamp'){if(stampMode==='custom'&&!stampImages.has(stampSelected)) {painting=false;paintPointer=null;return}snapshot();resetBucketRegions();drawStamp(px,p.x,p.y,stampMode==='custom'?({48:90,90:150,150:240}[stampSize]??150):stampSize);paintRender();painting=false;paintPointer=null;lastPaint=null;return}snapshot();if(paintTool==='pen'||paintTool==='eraser'){resetBucketRegions();drawPaintSegment(p,{x:p.x+.12,y:p.y+.12},e.pressure,e.pointerType==='pen');paintRender()}if(paintTool==='bucket'||paintTool==='bucketColor'){bucket(p.x,p.y);painting=false;paintPointer=null;return}lastPaint=p;drawPaintSegment(p,p,e.pressure,e.pointerType==='pen');paintRender()});
+paint.addEventListener('pointerdown',e=>{if(painting)return;e.preventDefault();paint.setPointerCapture(e.pointerId);painting=true;paintPointer=e.pointerId;const p=pointOnCanvas(e,paint);if(paintTool==='stamp'){if(stampMode==='custom'&&!stampImage(stampSelected)) {painting=false;paintPointer=null;return}snapshot();resetBucketRegions();drawStamp(px,p.x,p.y,stampMode==='custom'?({48:90,90:150,150:240}[stampSize]??150):stampSize);paintRender();painting=false;paintPointer=null;lastPaint=null;return}snapshot();if(paintTool==='pen'||paintTool==='eraser'){resetBucketRegions();drawPaintSegment(p,{x:p.x+.12,y:p.y+.12},e.pressure,e.pointerType==='pen');paintRender()}if(paintTool==='bucket'||paintTool==='bucketColor'){bucket(p.x,p.y);painting=false;paintPointer=null;return}lastPaint=p;drawPaintSegment(p,p,e.pressure,e.pointerType==='pen');paintRender()});
 paint.addEventListener('pointermove',e=>{if(!painting||e.pointerId!==paintPointer||!lastPaint)return;e.preventDefault();const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];for(const ev of events){const p=pointOnCanvas(ev,paint);if(Math.hypot(p.x-lastPaint.x,p.y-lastPaint.y)<.2)continue;drawPaintSegment(lastPaint,p,ev.pressure,ev.pointerType==='pen');lastPaint=p}paintRender()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>paint.addEventListener(t,e=>{if(e.pointerId===paintPointer){painting=false;lastPaint=null;paintPointer=null;paintRender()}}));
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{paintTool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('chosen',x===b));updateStampUI()});
@@ -141,6 +141,10 @@ $('paintSave').onclick=async()=>{
 
 const stampTypes=[['heart','ハート'],['star','ほし'],['flower','はな'],['moon','みかづき'],['leaf','はっぱ'],['snow','ゆき'],['circle','まる'],['triangle','さんかく'],['square','しかく'],['cloud','くも'],['sun','たいよう'],['sparkle','キラキラ'],['fire','ほのお'],['house','おうち']];
 let stampMode='shape',stampSelected='heart',stampSize=90,stampItems=[],stampImages=new Map();
+const builtinStamps=[['builtin:police','パトカー','stamp-police.png'],['builtin:ambulance','きゅうきゅうしゃ','stamp-ambulance.png'],['builtin:firetruck','しょうぼうしゃ','stamp-firetruck.png']];
+const builtinStampImages=new Map();
+function stampImage(id){return builtinStampImages.get(id)||stampImages.get(id);}
+function loadBuiltinStamps(){for(const [id,name,src] of builtinStamps){const im=new Image();im.onload=()=>{builtinStampImages.set(id,im);if(paintTool==='stamp'&&stampMode==='custom')renderStampChoices();};im.src=src;}}
 function shapeStamp(c,id){
  const disk=(x,y,r)=>{c.moveTo(x+r,y);c.arc(x,y,r,0,Math.PI*2)};
  const polygon=(n,r,inner=r)=>{for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n,v=i%2?inner:r;const x=Math.cos(a)*v,y=Math.sin(a)*v;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()};
@@ -168,11 +172,11 @@ function shapeStamp(c,id){
  c.fill();
 }
 function drawStamp(c,x,y,size,id=stampSelected,mode=stampMode){
- c.save();c.translate(x,y);if(mode==='custom'){const im=stampImages.get(id);if(im){const k=size/Math.max(im.width,im.height);c.drawImage(im,-im.width*k/2,-im.height*k/2,im.width*k,im.height*k)}}else{c.scale(size/100,size/100);c.fillStyle=c.strokeStyle=paintColor;shapeStamp(c,id)}c.restore();
+ c.save();c.translate(x,y);if(mode==='custom'){const im=stampImage(id);if(im){const k=size/Math.max(im.width,im.height);c.drawImage(im,-im.width*k/2,-im.height*k/2,im.width*k,im.height*k)}}else{c.scale(size/100,size/100);c.fillStyle=c.strokeStyle=paintColor;shapeStamp(c,id)}c.restore();
 }
 function renderStampChoices(){
  const root=$('stampChoices');root.replaceChildren();
- const choices=stampMode==='shape'?stampTypes:stampItems.filter(it=>stampImages.has(it.id)).map((it,i)=>[it.id,'スタンプ '+(i+1)]);
+ const choices=stampMode==='shape'?stampTypes:[...builtinStamps.filter(([id])=>builtinStampImages.has(id)).map(([id,name])=>[id,name]),...stampItems.filter(it=>stampImages.has(it.id)).map((it,i)=>[it.id,'スタンプ '+(i+1)])];
  if(!choices.some(t=>t[0]===stampSelected))stampSelected=choices[0]?.[0]||'';
  for(const [id,name] of choices){const b=document.createElement('button');b.type='button';b.classList.toggle('chosen',id===stampSelected);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(id===stampSelected));const cv=document.createElement('canvas');cv.width=cv.height=64;drawStamp(cv.getContext('2d'),32,32,53,id);b.append(cv);b.onclick=()=>{stampSelected=id;renderStampChoices()};root.append(b)}
  if(!choices.length){const msg=document.createElement('small');msg.textContent='🔒 おうちのひとに とうろくしてもらってね';root.append(msg)}
@@ -186,6 +190,8 @@ async function refreshStamps(){
  const root=$('stampManage');root.replaceChildren();for(const it of stampItems)if(stampImages.has(it.id))makeTile(root,it.data,()=>{},async()=>{await exOp('stamp','readwrite',s=>s.delete(it.id));await refreshStamps()});updateStampUI();
 }
 $('stampFile').onchange=async e=>{const files=Array.from(e.target.files);e.target.value='';try{if(!exdb||stampItems.length+files.length>100)throw Error('limit');for(const file of files){const data=await AsobiSecurity.resize(file,512);await exOp('stamp','readwrite',s=>s.put({id:exId(),data}))}await refreshStamps()}catch(e){await refreshStamps().catch(()=>{});alert('スタンプを登録できませんでした（最大100個）')}};
+
+loadBuiltinStamps();
 
 /* Kana board: units preserve compound sounds as single deletable keys. */
 const basicRows=['あかさたなはまやらわ','いきしちにひみっりを','うくすつぬふむゆる゛','えけせてねへめーれ゜','おこそとのほもよろん'];
