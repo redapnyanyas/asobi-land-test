@@ -196,10 +196,23 @@ function renderStampSizes(){
 function renderStampChoices(){
  const root=$('stampChoices');root.replaceChildren();
  const allChoices=stampMode==='shape'?stampTypes:[...builtinStamps.filter(([id])=>builtinStampImages.has(id)).map(([id,name])=>[id,name]),...stampItems.filter(it=>stampImages.has(it.id)).map((it,i)=>[it.id,'スタンプ '+(i+1)])];
- const pageSize=stampMode==='shape'&&matchMedia('(min-width:701px) and (orientation:landscape)').matches?25:stampMode==='shape'?12:matchMedia('(min-width:701px) and (orientation:landscape)').matches?15:12;
+ const tablet=matchMedia('(min-width:701px) and (orientation:landscape)').matches;
+ const columns=stampMode==='custom'?6:tablet?5:6;
+ let pageSize=tablet?25:12;
+ if(stampMode==='custom'){
+  // Use all available space, reserving room for page navigation only if needed.
+  const css=getComputedStyle(root),gap=parseFloat(css.columnGap)||3,padX=(parseFloat(css.paddingLeft)||0)+(parseFloat(css.paddingRight)||0),padY=(parseFloat(css.paddingTop)||0)+(parseFloat(css.paddingBottom)||0);
+  const pager=$('stampPager'),extra=pager.hidden?0:pager.offsetHeight+5;
+  const cell=(root.clientWidth-padX-(columns-1)*gap)/columns;
+  const total=Math.max(0,root.clientHeight+extra-padY);
+  const maxRows=Math.floor((total+gap)/(cell+gap));
+  const needsPager=allChoices.length>Math.min(60,maxRows*columns);
+  const rows=Math.floor((total-(needsPager?35:0)+gap)/(cell+gap));
+  pageSize=cell>0&&total>0?Math.max(columns,Math.min(60,rows*columns)):12;
+ }
  const pages=Math.max(1,Math.ceil(allChoices.length/pageSize));stampPage=Math.min(stampPage,pages-1);
  const choices=allChoices.slice(stampPage*pageSize,(stampPage+1)*pageSize);
- root.style.setProperty('--stamp-rows',String(Math.max(1,Math.ceil(choices.length/(matchMedia('(min-width:701px) and (orientation:landscape)').matches?5:6)))));
+ root.style.setProperty('--stamp-rows',String(Math.max(1,Math.ceil(choices.length/columns))));
  $('stampPager').hidden=pages<=1;$('stampPageLabel').textContent=(stampPage+1)+' / '+pages;$('stampPrev').disabled=stampPage===0;$('stampNext').disabled=stampPage===pages-1;
  if(!choices.some(t=>t[0]===stampSelected))stampSelected=choices[0]?.[0]||'';
  for(const [id,name] of choices){const b=document.createElement('button');b.type='button';b.classList.toggle('chosen',id===stampSelected);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(id===stampSelected));const cv=document.createElement('canvas');cv.width=cv.height=64;drawStamp(cv.getContext('2d'),32,32,53,id);b.append(cv);b.onclick=()=>{stampSelected=id;renderStampChoices()};root.append(b)}

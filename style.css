@@ -628,3 +628,9 @@ main>#game:not(.hidden){
 #coloring .stamp-sizes{justify-content:center;gap:4px;flex-wrap:nowrap}
 #coloring .stamp-sizes .brush-choice{flex:1 1 0;min-width:0;width:auto;max-width:52px;aspect-ratio:1/1;height:auto;min-height:36px;padding:2px!important;display:grid;place-items:center}
 #coloring .stamp-sizes canvas{display:block;width:100%;max-width:44px;height:auto;pointer-events:none}
+
+/* Fixed top size selector; use all freed color-palette space for illustrations. */
+#coloring #stampPanel{padding:0}
+#coloring:has(#stampCustom.chosen) .stamp-choices{grid-template-columns:repeat(6,minmax(0,1fr))}
+#coloring.stamp-active:has(#stampCustom.chosen) .palette-side{grid-template-rows:minmax(0,1fr)}
+@media(max-width:700px) and (orientation:portrait){#coloring.stamp-active:has(#stampCustom.chosen) .palette-side{grid-template-rows:240px}}
