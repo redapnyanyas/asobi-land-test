@@ -139,7 +139,7 @@ $('paintSave').onclick=async()=>{
  setTimeout(()=>URL.revokeObjectURL(url),60000);
 };
 
-const stampTypes=[['heart','ハート'],['star','ほし'],['flower','はな'],['moon','みかづき'],['leaf','はっぱ'],['snow','ゆき'],['circle','まる'],['triangle','さんかく'],['square','しかく'],['cloud','くも'],['sun','たいよう'],['sparkle','キラキラ']];
+const stampTypes=[['heart','ハート'],['star','ほし'],['flower','はな'],['moon','みかづき'],['leaf','はっぱ'],['snow','ゆき'],['circle','まる'],['triangle','さんかく'],['square','しかく'],['cloud','くも'],['sun','たいよう'],['sparkle','キラキラ'],['fire','ほのお'],['house','おうち']];
 let stampMode='shape',stampSelected='heart',stampSize=90,stampItems=[],stampImages=new Map();
 function shapeStamp(c,id){
  const disk=(x,y,r)=>{c.moveTo(x+r,y);c.arc(x,y,r,0,Math.PI*2)};
@@ -158,6 +158,12 @@ function shapeStamp(c,id){
  case 'cloud':disk(-25,8,21);disk(0,-10,31);disk(27,8,20);c.rect(-25,8,52,21);break;
  case 'sun':disk(0,0,26);for(let i=0;i<8;i++){const a=i*Math.PI/4;disk(Math.cos(a)*40,Math.sin(a)*40,6)}break;
  case 'sparkle':polygon(8,48,13);break;
+ case 'house':
+  c.moveTo(-48,-7);c.lineTo(0,-46);c.lineTo(48,-7);c.lineTo(38,-7);c.lineTo(38,43);c.lineTo(-38,43);c.lineTo(-38,-7);c.closePath();
+  c.rect(-8,15,16,28);c.rect(-28,0,14,13);c.rect(14,0,14,13);c.fill('evenodd');return;
+ case 'fire':
+  c.moveTo(0,-48);c.bezierCurveTo(12,-29,8,-13,21,-9);c.bezierCurveTo(28,-19,27,-25,27,-27);c.bezierCurveTo(47,-6,48,18,33,34);c.bezierCurveTo(12,55,-35,48,-43,22);c.bezierCurveTo(-49,3,-36,-12,-24,-24);c.bezierCurveTo(-25,-8,-15,-4,-12,-10);c.bezierCurveTo(-4,-22,-7,-34,0,-48);c.closePath();
+  c.moveTo(0,7);c.bezierCurveTo(3,18,16,23,15,33);c.bezierCurveTo(15,41,-13,43,-14,32);c.bezierCurveTo(-15,22,-4,17,0,7);c.closePath();c.fill('evenodd');return;
  }
  c.fill();
 }
