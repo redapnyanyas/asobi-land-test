@@ -103,7 +103,9 @@ const sprinkleKinds=[
  {id:12,name:'ナッツ',kind:'nut',colors:['#bc8b4e','#e2bd86','#9d6b37','#f1d5aa']},
  {id:13,name:'アラザン',kind:'pearl',colors:['#bfc5d0','#dee2e9','#a1abba','#f4f5f9']},
  {id:14,name:'アラザン ピンク',kind:'pearl',colors:['#e8a2c4']},
- {id:15,name:'アラザン あお',kind:'pearl',colors:['#78b9e2']}
+ {id:15,name:'アラザン あお',kind:'pearl',colors:['#78b9e2']},
+ {id:16,name:'ほしシュガー',kind:'sugar',colors:['#f6da87','#f3b7d3','#a8dcc2','#ceb9e9']},
+ {id:17,name:'ハートシュガー',kind:'sugar',colors:['#f4bbd1','#ef94b5','#f7b6a6','#d4bde8']}
 ];
 function selectedSprinkle(){return sprinkleKinds.find(k=>k.id===(state.sprinkles===true?3:state.sprinkles));}
 const decorations=[['ビスケット','🍪'],['いちごの だんめん','🍓'],['いちご','🍓'],['ハートチョコ','💗'],['マカロン','🍬'],['ミント','🌿'],['しらかばチョコ','🍫'],['ブルーベリー','🫐'],['ラズベリー','🍇']];
@@ -450,24 +452,11 @@ const sauceLooks={
 const flowSaucePath='M0 0 H250 V60 Q235 55 225 74 L221 117 Q217 136 211 114 L206 77 Q185 65 174 80 L169 155 Q162 177 156 154 L151 82 Q133 76 123 85 L119 138 Q112 160 106 137 L101 80 Q83 72 71 79 L66 159 Q58 182 51 158 L47 78 Q30 67 17 80 L13 121 Q7 138 3 118 L0 102 Z';
 function sauceSvg(){
  const v=state.sauce;
- if(!v)return '';
- // Strawberry jam remains the existing PNG; the three chocolates share
- // one rectangular field whose lower edge has irregular drips.
- if(v===5)return toppingReady[5]?toppingImage(toppingAssetNames[5]):'<path d="M88 153Q125 131 166 158L155 190Q150 201 144 189L137 172Q126 183 118 171L107 202Q101 205 99 190Z" fill="#da4470"/>';
- const colors=sauceLooks[v];
- if(!colors)return '';
+ if(![1,2,4,5].includes(v))return '';
  const p=toppingBounds();
- const w=p.w*.98,h=p.h*.72,x=p.x+(p.w-w)/2,y=p.y+11;
- const neutral='<image href="sauce-shell-neutral.svg" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/>';
- const shellTint='<mask id="shellNeutralAlpha" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" style="mask-type:alpha">'+neutral+'</mask>';
- const art='<defs>'+shellTint+'</defs><g>'+neutral+'<g mask="url(#shellNeutralAlpha)" style="mix-blend-mode:multiply"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+colors.base+'" opacity=".97"/></g></g>';
- // Local silhouette and sauce masks, with a low-opacity soft-serve texture
- // laid on top to keep original folds visible without heavy Gaussian blur.
- const maskShape='<mask id="chocoShapeMask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+creamImageGeometry(p,state.shape).h+'" style="mask-type:alpha"><image href="'+creamSource(state.shape)+'" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+creamImageGeometry(p,state.shape).h+'" preserveAspectRatio="none"/></mask>';
- const shadeShape=neutral;
- const maskSauce='<mask id="chocoSauceOnly" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" style="mask-type:alpha">'+shadeShape+'</mask>';
- const shade='<g mask="url(#chocoSauceOnly)" opacity=".20" style="mix-blend-mode:soft-light"><image href="'+creamSource(state.shape)+'" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+creamImageGeometry(p,state.shape).h+'" preserveAspectRatio="none"/></g>';
- return '<defs>'+maskShape+maskSauce+'</defs><g mask="url(#chocoShapeMask)">'+art+shade+'</g>';
+ // Shape-specific sauce artwork extracted from generated references.
+ // The original scoop alpha and geometry remain unchanged.
+ return `<image href="sauce-flow-${state.shape}-${v}.webp" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`;
 }
 // Whole photographic grains: sample the cream silhouette before placement.
 const sprinkleAlpha={};
@@ -484,13 +473,13 @@ function prepareSprinkleEdges(files,onReady){
   };im.src=file;
  });
 }
-function sprinkleGrain(k,i,x,y,angle,width=8,length=1,burial=0,uid='preview'){
+function sprinkleGrain(k,i,x,y,angle,width=8,length=1,burial=0,uid='preview',tilt=1){
  const src=sprinkleImages[k.id][i%sprinkleImages[k.id].length],rod=k.kind==='rod'||k.kind==='rainbow',r=width/2;
  // Generated material textures rotate independently of stationary lighting.
  // Metallic pearls retain their original fixed reflection.
- const image=`<image href="${src}" x="${-r}" y="${-r}" width="${width}" height="${width}" transform="rotate(${angle}) scale(${length} ${rod?1.18:1})"/>`;
+ const image=`<image href="${src}" x="${-r}" y="${-r}" width="${width}" height="${width}" transform="rotate(${angle}) scale(${length} ${rod?1.18:tilt})"/>`;
  const clip=burial>0?`<defs><clipPath id="bury-${uid}"><path d="M ${-r*2} ${-r*2} H ${r*2} V ${r*(1-burial)} Q 0 ${r*(.68-burial)} ${-r*2} ${r*(1-burial)} Z"/></clipPath></defs>`:'';
- const lightMaterial=rod||k.kind==='nut'||k.kind==='berry';
+ const lightMaterial=rod||k.kind==='nut'||k.kind==='berry'||k.kind==='sugar';
  const glint=k.kind!=='pearl'?`<defs><mask id="shine-${uid}" maskUnits="userSpaceOnUse" x="${-r*2}" y="${-r*2}" width="${r*4}" height="${r*4}" style="mask-type:alpha">${image}</mask><linearGradient id="light-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${-r}" x2="0" y2="${r}"><stop stop-color="white" stop-opacity="${lightMaterial?.32:.22}"/><stop offset=".48" stop-color="white" stop-opacity="0"/><stop offset=".80" stop-color="${lightMaterial?'#fff6e1':'#402317'}" stop-opacity="${lightMaterial?.20:.20}"/><stop offset="1" stop-color="${lightMaterial?'#ffe9c8':'#402317'}" stop-opacity="${lightMaterial?.32:.28}"/></linearGradient></defs><rect x="${-r*2}" y="${-r*2}" width="${r*4}" height="${r*4}" fill="url(#light-${uid})" mask="url(#shine-${uid})"/>`:'';
  return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})">${clip}<g ${burial>0?'clip-path="url(#bury-'+uid+')"':''}>${image}${glint}</g></g>`;
 }
@@ -509,10 +498,10 @@ function sprinkleScatter(k,g,alpha,shape){
   if(l>=0&&r>l)rows.push({y:(iy+.5)/alpha.h,l:l/alpha.w,r:r/alpha.w});
  }
  if(!rows.length)return [];
- const rod=k.kind==='rod'||k.kind==='rainbow',pearl=k.kind==='pearl',chip=k.kind==='chip';
- const count=rod?100:pearl?52:38,points=[];
+ const rod=k.kind==='rod'||k.kind==='rainbow',pearl=k.kind==='pearl',chip=k.kind==='chip',sugar=k.kind==='sugar';
+ const count=rod?100:pearl?52:sugar?34:38,points=[];
  // Counts per height band, not merely probability: the bottom is genuinely sparse.
- const weights=rod?[.49,.31,.15,.05,0]:[.35,.35,.22,.08,0],size0=rod?8.4:pearl?4.5:chip?13.4:10.2;
+ const weights=rod?[.49,.31,.15,.05,0]:[.35,.35,.22,.08,0],size0=rod?8.4:pearl?4.5:chip?13.4:sugar?10.5:10.2;
  for(let band=0;band<weights.length;band++){
   const target=Math.round(count*weights[band]),start=points.length;
   const bandRows=rows.slice(Math.floor(rows.length*band/5),Math.floor(rows.length*(band+1)/5));
@@ -520,7 +509,7 @@ function sprinkleScatter(k,g,alpha,shape){
   for(let j=0;j<2500&&points.length-start<target;j++){
    const row=bandRows[Math.floor(rand()*bandRows.length)],y=row.y;
    const edge=rand()<.23,side=rand()<.5?-1:1;
-   const size=size0*(rod||pearl?1:chip?.55+rand()*.95:.75+rand()*.55);
+   const size=size0*(rod||pearl||sugar?1:chip?.55+rand()*.95:.75+rand()*.55);
    const inset=size*(.06+rand()*.16)/g.w;
    const x=edge?(side<0?row.l+inset:row.r-inset):row.l+rand()*(row.r-row.l);
    if(!opaque(x,y))continue;
@@ -530,8 +519,9 @@ function sprinkleScatter(k,g,alpha,shape){
    const px=g.x+x*g.w,py=g.y+y*g.h;
    if(points.some(q=>Math.hypot(q.x-px,q.y-py)<(rod?4.7:6.2)))continue;
    const angle=pearl?0:Math.round(rand()*(rod?180:360)),length=rod?.38+rand()*1.07:1;
-   const burial=!rod&&rand()<.48?.20+rand()*.42:0;
-   points.push({x:px,y:py,size,angle,length,burial,edge,variant:Math.floor(rand()*sprinkleImages[k.id].length)});
+   const burial=!rod&&!pearl&&!sugar&&rand()<.48?.20+rand()*.42:0;
+   const tilt=sugar?(rand()<.06?.24:.72+rand()*.28):1;
+   points.push({x:px,y:py,size,angle,length,burial,tilt,edge,variant:Math.floor(rand()*sprinkleImages[k.id].length)});
   }
  }
  return points;
@@ -541,7 +531,7 @@ function sprinklesSvg(){
  const k=selectedSprinkle();if(!k)return '';
  const g=creamImageGeometry(toppingBounds(),state.shape);
  const points=sprinkleScatter(k,g,sprinkleAlpha[state.shape],state.shape);
- return points.map((q,i)=>sprinkleGrain(k,q.variant,q.x,q.y,q.angle,q.size,q.length,q.burial,"grain-"+i)).join('');
+ return points.map((q,i)=>sprinkleGrain(k,q.variant,q.x,q.y,q.angle,q.size,q.length,q.burial,"grain-"+i,q.tilt)).join('');
 }
 // Optional side-view chrome stand, shown on top of the cone only after stand.png
 // is committed. The cup intentionally has no stand.
