@@ -67,6 +67,12 @@ img,svg{ -webkit-user-drag:none;user-drag:none; }
 #choices.sauce-groups{align-content:start;overflow-y:auto}
 .pour-title{grid-column:1/-1;font-size:16px;margin:8px 0 0;padding:4px 8px;background:#ffe4b4;border-radius:8px}
 @media(max-height:650px){.pour-title{font-size:13px;margin:3px 0 0;padding:3px 6px}}
+@media(min-width:850px) and (orientation:landscape){
+ #choices.decor-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-content:start}
+ #choices.decor-grid .choice{min-height:0;height:clamp(48px,8.1dvh,65px);padding:2px;gap:1px;border-width:2px;font-size:11px;line-height:1.1}
+ #choices.decor-grid .choice img{width:38px!important;height:36px!important}
+ #choices.decor-grid .choice .emoji{font-size:27px;min-height:0}
+}
 </style>
 <header><a href="./index.html" style="color:#633d2a;text-decoration:none;font-weight:bold">← あそびランド</a><h1>🍦 ちいさなソフトクリームやさん</h1><button class="secondary" onclick="reset()">はじめから</button></header>
 <main class="layout"><section class="preview" id="preview"><svg id="coneBaseSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-hidden="true"><g id="coneBack"></g></svg><svg id="mainIceSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-label="ソフトクリームのプレビュー">
@@ -74,7 +80,7 @@ img,svg{ -webkit-user-drag:none;user-drag:none; }
 <g id="ice"></g><g id="sauce"></g><g id="sprinkle"></g><g id="edgeSprinkles"></g></svg><svg id="coneLipSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-hidden="true"><g id="coneFront"></g><g id="standFront"></g></svg><div id="decorLayerBack" class="decors-layer"></div><div id="decorLayer" class="decors-layer"></div><button type="button" id="trashZone" class="trash-zone" aria-label="えらんだ かざりを すてる">🗑️ ここに すてる</button><div id="toppingPalette" aria-label="トッピングのいろ"></div><div id="toppingLayerControls" aria-label="かざりのまえうしろ"></div><div class="toast" id="toast">すきなものを えらんでね！</div></section>
 <section class="menu"><nav class="steps" id="steps"></nav><h2 class="heading" id="heading"></h2><div id="mixControls" style="display:none;justify-content:center;gap:10px;margin:5px"><button id="mixOne" onclick="state.mix=false;state.flavor2=null;render()">1しょく</button><button id="mixTwo" onclick="state.mix=true;state.flavor2=null;render()">ミックス（2しょく）</button></div><div class="choices" id="choices"></div><div class="page-nav" id="pageNav"><button onclick="pageChange(-1)">◀ まえ</button><b id="pageCount">1 / 1</b><button onclick="pageChange(1)">つぎ ▶</button></div><div class="actions"><button class="secondary" onclick="back()">◀ まえ</button><button class="primary" onclick="next()">つぎへ ▶</button><button class="secondary" onclick="save()">📷 ほぞん</button><button id="photoOpen" class="secondary" style="display:none">📸 いっしょに とる</button><button id="customToggle" class="secondary" style="display:none" onclick="toggleCustomPanel()" aria-expanded="false">＋ ついか</button></div><div id="customArea" style="display:none"><label>かざりの イラストを とうろく <input type="file" accept="image/*" id="upload" multiple></label><div id="customManage"></div><div class="tiny">とうろくした画像はこの端末のブラウザに保存します。</div></div><p class="tiny" id="note"></p></section></main>
 <dialog id="photoDialog" aria-label="アイスと記念写真"><p id="photoStatus" role="status"></p><div id="photoStage"><canvas id="photoCanvas" aria-label="アイスとカメラの映像"></canvas></div><div class="photoControls"><button id="photoClose">もどる</button><label>おおきさ <input id="photoScale" type="range" min="20" max="85" value="55"></label><button id="photoReset">いちを もどす</button><button id="photoSnap" disabled>📸 とる</button><button id="photoRetake" hidden>もういちど</button><button id="photoSave" hidden>ほぞん</button></div></dialog>
-<script src="security.js?v=1"></script><script>
+<script src="sprinkle-grains.js"></script><script src="security.js?v=1"></script><script>
 const steps=['コーン','まきかた','あじ','かける','かざる'];let step=0, page=0, savedSignature='',decors=[],serial=0;
 const cones=[['ワッフル','🧇','#d4a36d'],['チョコワッフル','🍫','#78432c'],['カラフル','🌈','#efaf67'],['フラワー','🌼','#e3b77c'],['ビッグ','🍦','#d5a067'],['ワッフルカップ','🧇','#d7a46b']];
 const shapes=[['まるまる','☁️'],['ぐるぐる','🍦'],['クレミアふう','🧵']];
@@ -187,7 +193,10 @@ let state={cone:0,shape:1,flavor:0,flavor2:null,mix:false,sauce:0,sprinkles:fals
 let customs=AsobiSecurity.records('soft_customs',c=>c&&typeof c.name==='string'&&AsobiSecurity.storedImage(c.data));
 function speak(t){try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.85;speechSynthesis.speak(u)}catch{}}
 function beep(freq=500){try{let a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=freq;g.gain.setValueAtTime(.045,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.13);o.start();o.stop(a.currentTime+.14)}catch{}}
-function pageChange(d){page=Math.max(0,Math.min(page+d,Math.ceil(currentOptions().length/(step===4?15:10))-1));render()}function toggleCustomPanel(){customPanelOpen=!customPanelOpen;render();}
+const wideDecorLayout=matchMedia("(min-width: 850px) and (orientation: landscape)");
+function choicePageSize(){return step===4?(wideDecorLayout.matches?30:15):10;}
+wideDecorLayout.addEventListener("change",()=>{if(step===4){page=0;render();}});
+function pageChange(d){page=Math.max(0,Math.min(page+d,Math.ceil(currentOptions().length/(choicePageSize()))-1));render()}function toggleCustomPanel(){customPanelOpen=!customPanelOpen;render();}
 function currentOptions(){return [cones,shapes,flavors,sauces,decorations.concat(customs.map(c=>[c.name,'🖼️',c.data]))][step]}// Touch selection must not depend on a synthetic click surviving a DOM rebuild.
 let lastChoiceTouch=null,choicePointer=null;
 const choiceArea=document.getElementById('choices');
@@ -462,13 +471,9 @@ function prepareSprinkleEdges(files,onReady){
   };im.src=file;
  });
 }
-const sprinkleRows={7:0,8:1,9:2,10:3,11:4,12:5,13:6};
-function sprinkleAtlasDefs(id){
- return `<defs><image id="${id}" href="sprinkle-atlas.png" width="256" height="448"/></defs>`;
-}
-function sprinkleGrain(k,i,x,y,angle,width=8,atlasId='sprinkleAtlas'){
- const row=k.id===3?Math.floor(i/4)%3:sprinkleRows[k.id],col=i%4;
- return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle})"><svg x="${-width/2}" y="${-width/2}" width="${width}" height="${width}" viewBox="${col*64} ${row*64} 64 64" overflow="hidden"><use href="#${atlasId}"/></svg></g>`;
+function sprinkleGrain(k,i,x,y,angle,width=8){
+ const variants=sprinkleImages[k.id],src=variants[i%variants.length];
+ return `<image href="${src}" x="${-width/2}" y="${-width/2}" width="${width}" height="${width}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle})"/>`;
 }
 function sprinkleScatter(k,g,alpha,shape){
  if(!alpha)return [];
@@ -483,7 +488,7 @@ function sprinkleScatter(k,g,alpha,shape){
  for(let j=0;j<12000&&points.length<count;j++){
   const x=rand(),y=rand();
   if(rand()>.075+.925*Math.pow(1-y,2.1)||!opaque(x,y))continue;
-  const size=(small?8.4:pearl?6.1:10.2)*(.78+rand()*.44);
+  const size=(small?8.4:pearl?6.1:10.2)*(small?1:(.72+rand()*.66));
   let inside=0;
   for(let n=0;n<8;n++){
    const angle=n*Math.PI/4,r=size*.42;
@@ -493,7 +498,7 @@ function sprinkleScatter(k,g,alpha,shape){
   if(inside<(small?5:8))continue;
   const px=g.x+x*g.w,py=g.y+y*g.h;
   if(points.some(q=>Math.hypot(q.x-px,q.y-py)<(small?4.3:6)))continue;
-  points.push({x:px,y:py,size,angle:Math.round(rand()*360),variant:Math.floor(rand()*(k.id===3?12:4))});
+  points.push({x:px,y:py,size,angle:Math.round(rand()*360),variant:Math.floor(rand()*sprinkleImages[k.id].length)});
  }
  return points;
 }
@@ -502,7 +507,7 @@ function sprinklesSvg(){
  const k=selectedSprinkle();if(!k)return '';
  const g=creamImageGeometry(toppingBounds(),state.shape);
  const points=sprinkleScatter(k,g,sprinkleAlpha[state.shape],state.shape);
- return sprinkleAtlasDefs('sprinkleAtlas')+points.map(q=>sprinkleGrain(k,q.variant,q.x,q.y,q.angle,q.size)).join('');
+ return points.map(q=>sprinkleGrain(k,q.variant,q.x,q.y,q.angle,q.size)).join('');
 }
 // Optional side-view chrome stand, shown on top of the cone only after stand.png
 // is committed. The cup intentionally has no stand.
@@ -591,13 +596,12 @@ function deleteTopping(id){
 function renderSauceGroups(){
  const card=(i,selected,label,emoji)=>`<button type="button" class="choice ${selected?'selected':''}" data-choice-index="${i}" aria-pressed="${selected}"><span class="emoji">${emoji}</span><span>${label}</span></button>`;
  return '<h3 class="pour-title">ソース</h3>'+[0,1,2,4,5].map(i=>card(i,state.sauce===i,sauces[i][0],sauces[i][1])).join('')+'<h3 class="pour-title">ふりかけ</h3>'+card(6,!state.sprinkles,'なし','🚫')+sprinkleKinds.map(k=>{
- const id='sprinklePreview'+k.id;
- const art=sprinkleAtlasDefs(id)+Array.from({length:7},(_,i)=>sprinkleGrain(k,k.id===3?i*2:i,9+(i*13)%31,9+(i*17)%25,(i*57)%180-90,10,id)).join('');
+ const art=Array.from({length:8},(_,i)=>sprinkleGrain(k,i,9+(i*13)%31,9+(i*17)%25,(i*57)%180-90,10)).join('');
  const selected=selectedSprinkle()?.id===k.id;
  return `<button type="button" class="choice ${selected?'selected':''}" data-choice-index="${k.id}" aria-pressed="${selected}"><svg viewBox="0 0 50 42" aria-hidden="true">${art}</svg><span>${k.name}</span></button>`;
  }).join('');
 }
-function render(){document.getElementById('photoOpen').style.display=step===4?'inline-flex':'none';fitPhonePreview();document.getElementById('coneBack').innerHTML=coneSvg(state.cone,false);document.getElementById('ice').innerHTML=iceSvg();document.getElementById('coneFront').innerHTML=coneSvg(state.cone,true);document.getElementById('standFront').innerHTML='';document.getElementById('legacyStand').style.display='none';document.getElementById('sauce').innerHTML=toppingMask()+sauceSvg();document.getElementById('sprinkle').innerHTML=sprinklesSvg();document.getElementById('edgeSprinkles').innerHTML=state.sprinkles?edgeSprinklesSvg(state.shape,toppingBounds()):'';document.getElementById('steps').innerHTML=steps.map((s,i)=>`<button class="${step===i?'active':''}" onclick="step=${i};page=0;render()">${i+1}. ${s}</button>`).join('');document.getElementById('heading').textContent=['コーンを えらぼう','まきかたを えらぼう','あじを えらぼう','すきなものを かけよう','すきな かざりを のせよう'][step];document.getElementById('mixControls').style.display=step===2?'flex':'none';document.getElementById('mixOne').classList.toggle('active',!state.mix);document.getElementById('mixTwo').classList.toggle('active',state.mix);let opts=currentOptions(),pages=Math.max(1,Math.ceil(opts.length/(step===4?15:10)));page=Math.min(page,pages-1);document.getElementById('pageNav').style.display=pages>1?'flex':'none';document.getElementById('pageCount').textContent=(page+1)+' / '+pages;document.getElementById('choices').classList.toggle('sauce-groups',step===3);document.getElementById('choices').innerHTML=step===3?renderSauceGroups():opts.slice(page*(step===4?15:10),(page+1)*(step===4?15:10)).map((o,j)=>{let i=j+page*(step===4?15:10);let sel=(step===0&&state.cone===i)||(step===1&&state.shape===i)||(step===2&&(state.flavor===i||state.mix&&state.flavor2===i))||(step===3&&(i===3?state.sprinkles:state.sauce===i));let bg=step===2?o[2]:'#fff0d6';let decorArt=step===4?(i<toppingArtKinds.length?toppingArt(toppingArtKinds[i],0):null):null;let previewArt=step===0?compressedAsset(coneAsset(i)):null;let previewSvg=step===1?'<svg class="scoop-thumb" xmlns="http://www.w3.org/2000/svg" viewBox="48 22 154 248">'+oneScoop(0,i,true)+'</svg>':step===0&&i===5?'<svg class="scoop-thumb" xmlns="http://www.w3.org/2000/svg" viewBox="58 202 134 130">'+coneSvg(5)+'</svg>':null;return `<button type="button" class="choice ${sel?'selected':''}" data-choice-index="${i}" style="background:${bg}">${o[2]&&step===4?`<img src="${o[2]}" style="width:52px;height:52px;object-fit:contain">`:(decorArt||previewArt)?`<img src="${decorArt||previewArt}" alt="" style="width:62px;height:62px;object-fit:contain">`:previewSvg?previewSvg:`<span class="emoji">${o[1]}</span>`}<span>${AsobiSecurity.escapeHTML(o[0])}</span></button>`}).join('');document.getElementById('customArea').style.display=step===4&&customPanelOpen?'block':'none';document.getElementById('customToggle').style.display=step===4?'inline-flex':'none';document.getElementById('customToggle').setAttribute('aria-expanded',String(step===4&&customPanelOpen));if(step===4&&customPanelOpen)manageCustom();document.getElementById('trashZone').style.display=decors.length?'block':'none';document.getElementById('note').textContent=step===4?'かざりは20こまで。ゴミばこに うごかすと けせるよ。':step===2&&state.mix?'① ひだり、② みぎ のじゅんに あじを えらんでね':'えらぶと ひだりの アイスが かわるよ。';let layer=document.getElementById('decorLayer'),backLayer=document.getElementById('decorLayerBack');layer.innerHTML='';backLayer.innerHTML='';decors.forEach(d=>{let el=document.createElement('div');el.className='decor'+(activeToppingId===d.id?' active':'');el.dataset.decorId=d.id;const pos=decorStagePoint(d);el.style.cssText=`left:${pos.x}px;top:${pos.y}px;pointer-events:auto;transform:${decorTransform(d)}`;el.innerHTML=d.src?`<img draggable="false" src="${d.src}">`:d.emoji;el.title=d.label+'（タップでいろをかえる・ゴミ箱にドラッグでけす）';el.ondragstart=e=>e.preventDefault();el.onpointerdown=e=>{
+function render(){document.getElementById('photoOpen').style.display=step===4?'inline-flex':'none';fitPhonePreview();document.getElementById('coneBack').innerHTML=coneSvg(state.cone,false);document.getElementById('ice').innerHTML=iceSvg();document.getElementById('coneFront').innerHTML=coneSvg(state.cone,true);document.getElementById('standFront').innerHTML='';document.getElementById('legacyStand').style.display='none';document.getElementById('sauce').innerHTML=toppingMask()+sauceSvg();document.getElementById('sprinkle').innerHTML=sprinklesSvg();document.getElementById('edgeSprinkles').innerHTML=state.sprinkles?edgeSprinklesSvg(state.shape,toppingBounds()):'';document.getElementById('steps').innerHTML=steps.map((s,i)=>`<button class="${step===i?'active':''}" onclick="step=${i};page=0;render()">${i+1}. ${s}</button>`).join('');document.getElementById('heading').textContent=['コーンを えらぼう','まきかたを えらぼう','あじを えらぼう','すきなものを かけよう','すきな かざりを のせよう'][step];document.getElementById('mixControls').style.display=step===2?'flex':'none';document.getElementById('mixOne').classList.toggle('active',!state.mix);document.getElementById('mixTwo').classList.toggle('active',state.mix);let opts=currentOptions(),pages=Math.max(1,Math.ceil(opts.length/(choicePageSize())));page=Math.min(page,pages-1);document.getElementById('pageNav').style.display=pages>1?'flex':'none';document.getElementById('pageCount').textContent=(page+1)+' / '+pages;document.getElementById('choices').classList.toggle('sauce-groups',step===3);document.getElementById('choices').classList.toggle('decor-grid',step===4);document.getElementById('choices').innerHTML=step===3?renderSauceGroups():opts.slice(page*(choicePageSize()),(page+1)*(choicePageSize())).map((o,j)=>{let i=j+page*(choicePageSize());let sel=(step===0&&state.cone===i)||(step===1&&state.shape===i)||(step===2&&(state.flavor===i||state.mix&&state.flavor2===i))||(step===3&&(i===3?state.sprinkles:state.sauce===i));let bg=step===2?o[2]:'#fff0d6';let decorArt=step===4?(i<toppingArtKinds.length?toppingArt(toppingArtKinds[i],0):null):null;let previewArt=step===0?compressedAsset(coneAsset(i)):null;let previewSvg=step===1?'<svg class="scoop-thumb" xmlns="http://www.w3.org/2000/svg" viewBox="48 22 154 248">'+oneScoop(0,i,true)+'</svg>':step===0&&i===5?'<svg class="scoop-thumb" xmlns="http://www.w3.org/2000/svg" viewBox="58 202 134 130">'+coneSvg(5)+'</svg>':null;return `<button type="button" class="choice ${sel?'selected':''}" data-choice-index="${i}" style="background:${bg}">${o[2]&&step===4?`<img src="${o[2]}" style="width:52px;height:52px;object-fit:contain">`:(decorArt||previewArt)?`<img src="${decorArt||previewArt}" alt="" style="width:62px;height:62px;object-fit:contain">`:previewSvg?previewSvg:`<span class="emoji">${o[1]}</span>`}<span>${AsobiSecurity.escapeHTML(o[0])}</span></button>`}).join('');document.getElementById('customArea').style.display=step===4&&customPanelOpen?'block':'none';document.getElementById('customToggle').style.display=step===4?'inline-flex':'none';document.getElementById('customToggle').setAttribute('aria-expanded',String(step===4&&customPanelOpen));if(step===4&&customPanelOpen)manageCustom();document.getElementById('trashZone').style.display=decors.length?'block':'none';document.getElementById('note').textContent=step===4?'かざりは20こまで。ゴミばこに うごかすと けせるよ。':step===2&&state.mix?'① ひだり、② みぎ のじゅんに あじを えらんでね':'えらぶと ひだりの アイスが かわるよ。';let layer=document.getElementById('decorLayer'),backLayer=document.getElementById('decorLayerBack');layer.innerHTML='';backLayer.innerHTML='';decors.forEach(d=>{let el=document.createElement('div');el.className='decor'+(activeToppingId===d.id?' active':'');el.dataset.decorId=d.id;const pos=decorStagePoint(d);el.style.cssText=`left:${pos.x}px;top:${pos.y}px;pointer-events:auto;transform:${decorTransform(d)}`;el.innerHTML=d.src?`<img draggable="false" src="${d.src}">`:d.emoji;el.title=d.label+'（タップでいろをかえる・ゴミ箱にドラッグでけす）';el.ondragstart=e=>e.preventDefault();el.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0||toppingTwoFingerActive)return;
  activeToppingId=d.id;toppingPalette();toppingLayerControls(d);
  document.querySelectorAll('.decors-layer .decor.active').forEach(node=>node.classList.remove('active'));
