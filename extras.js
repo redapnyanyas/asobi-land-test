@@ -187,7 +187,7 @@ function drawStamp(c,x,y,size,id=stampSelected,mode=stampMode){
 function renderStampChoices(){
  const root=$('stampChoices');root.replaceChildren();
  const allChoices=stampMode==='shape'?stampTypes:[...builtinStamps.filter(([id])=>builtinStampImages.has(id)).map(([id,name])=>[id,name]),...stampItems.filter(it=>stampImages.has(it.id)).map((it,i)=>[it.id,'スタンプ '+(i+1)])];
- const pageSize=stampMode==='shape'&&matchMedia('(min-width:701px) and (orientation:landscape)').matches?25:stampMode==='shape'?12:15;
+ const pageSize=stampMode==='shape'&&matchMedia('(min-width:701px) and (orientation:landscape)').matches?25:stampMode==='shape'?12:matchMedia('(min-width:701px) and (orientation:landscape)').matches?15:12;
  const pages=Math.max(1,Math.ceil(allChoices.length/pageSize));stampPage=Math.min(stampPage,pages-1);
  const choices=allChoices.slice(stampPage*pageSize,(stampPage+1)*pageSize);
  root.style.setProperty('--stamp-rows',String(Math.max(1,Math.ceil(choices.length/(matchMedia('(min-width:701px) and (orientation:landscape)').matches?5:6)))));

@@ -618,3 +618,8 @@ main>#game:not(.hidden){
 @media(min-width:701px) and (orientation:landscape){#coloring.stamp-active .stamp-choices{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .stamp-pager{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-shrink:0;font-size:12px}.stamp-pager button{padding:4px 7px;min-height:30px}
 @media(max-width:700px) and (orientation:portrait){#coloring .palette-side,#coloring.stamp-active .palette-side{grid-template-rows:200px auto auto}}
+
+/* Illustration tiles stay square instead of stretching into unused rows. */
+#coloring:has(#stampCustom.chosen) .stamp-choices{grid-template-rows:none;grid-auto-rows:auto;align-content:start;align-items:start}
+#coloring:has(#stampCustom.chosen) .stamp-choices button{aspect-ratio:1/1;width:100%;height:auto;align-self:start}
+#coloring:has(#stampCustom.chosen) .stamp-choices canvas{width:100%;height:auto;max-height:none}
