@@ -60,12 +60,16 @@ img,svg{ -webkit-user-drag:none;user-drag:none; }
 #customArea input[type=file]{max-width:100%}
 
 .trash-zone{pointer-events:auto;touch-action:manipulation}.trash-zone.hot{transform:none}
+#photoDialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border:0;background:#222;color:white;z-index:100;box-sizing:border-box}
+#photoDialog[open]{display:flex;flex-direction:column}#photoStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}#photoCanvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}
+.photoControls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px;background:#333}.photoControls button{padding:10px 14px;border-radius:20px;color:#633d2a;background:#ffe0a8}.photoControls button:disabled{opacity:.5}.photoControls label{display:flex;align-items:center;gap:5px}#photoStatus{text-align:center;min-height:1.4em;margin:4px;font-size:14px}
 </style>
 <header><a href="./index.html" style="color:#633d2a;text-decoration:none;font-weight:bold">← あそびランド</a><h1>🍦 ちいさなソフトクリームやさん</h1><button class="secondary" onclick="reset()">はじめから</button></header>
 <main class="layout"><section class="preview" id="preview"><svg id="coneBaseSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-hidden="true"><g id="coneBack"></g></svg><svg id="mainIceSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-label="ソフトクリームのプレビュー">
 <g id="legacyStand" style="display:none"></g>
 <g id="ice"></g><g id="sauce"></g><g id="sprinkle"></g><g id="edgeSprinkles"></g></svg><svg id="coneLipSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-hidden="true"><g id="coneFront"></g><g id="standFront"></g></svg><div id="decorLayerBack" class="decors-layer"></div><div id="decorLayer" class="decors-layer"></div><button type="button" id="trashZone" class="trash-zone" aria-label="えらんだ かざりを すてる">🗑️ ここに すてる</button><div id="toppingPalette" aria-label="トッピングのいろ"></div><div id="toppingLayerControls" aria-label="かざりのまえうしろ"></div><div class="toast" id="toast">すきなものを えらんでね！</div></section>
-<section class="menu"><nav class="steps" id="steps"></nav><h2 class="heading" id="heading"></h2><div id="mixControls" style="display:none;justify-content:center;gap:10px;margin:5px"><button id="mixOne" onclick="state.mix=false;state.flavor2=null;render()">1しょく</button><button id="mixTwo" onclick="state.mix=true;state.flavor2=null;render()">ミックス（2しょく）</button></div><div class="choices" id="choices"></div><div class="page-nav" id="pageNav"><button onclick="pageChange(-1)">◀ まえ</button><b id="pageCount">1 / 1</b><button onclick="pageChange(1)">つぎ ▶</button></div><div class="actions"><button class="secondary" onclick="back()">◀ まえ</button><button class="primary" onclick="next()">つぎへ ▶</button><button class="secondary" onclick="save()">📷 ほぞん</button><button id="customToggle" class="secondary" style="display:none" onclick="toggleCustomPanel()" aria-expanded="false">＋ ついか</button></div><div id="customArea" style="display:none"><label>かざりの イラストを とうろく <input type="file" accept="image/*" id="upload" multiple></label><div id="customManage"></div><div class="tiny">とうろくした画像はこの端末のブラウザに保存します。</div></div><p class="tiny" id="note"></p></section></main>
+<section class="menu"><nav class="steps" id="steps"></nav><h2 class="heading" id="heading"></h2><div id="mixControls" style="display:none;justify-content:center;gap:10px;margin:5px"><button id="mixOne" onclick="state.mix=false;state.flavor2=null;render()">1しょく</button><button id="mixTwo" onclick="state.mix=true;state.flavor2=null;render()">ミックス（2しょく）</button></div><div class="choices" id="choices"></div><div class="page-nav" id="pageNav"><button onclick="pageChange(-1)">◀ まえ</button><b id="pageCount">1 / 1</b><button onclick="pageChange(1)">つぎ ▶</button></div><div class="actions"><button class="secondary" onclick="back()">◀ まえ</button><button class="primary" onclick="next()">つぎへ ▶</button><button class="secondary" onclick="save()">📷 ほぞん</button><button id="photoOpen" class="secondary" style="display:none">📸 いっしょに とる</button><button id="customToggle" class="secondary" style="display:none" onclick="toggleCustomPanel()" aria-expanded="false">＋ ついか</button></div><div id="customArea" style="display:none"><label>かざりの イラストを とうろく <input type="file" accept="image/*" id="upload" multiple></label><div id="customManage"></div><div class="tiny">とうろくした画像はこの端末のブラウザに保存します。</div></div><p class="tiny" id="note"></p></section></main>
+<dialog id="photoDialog" aria-label="アイスと記念写真"><p id="photoStatus" role="status"></p><div id="photoStage"><canvas id="photoCanvas" aria-label="アイスとカメラの映像"></canvas></div><div class="photoControls"><button id="photoClose">もどる</button><label>おおきさ <input id="photoScale" type="range" min="20" max="85" value="55"></label><button id="photoReset">いちを もどす</button><button id="photoSnap" disabled>📸 とる</button><button id="photoRetake" hidden>もういちど</button><button id="photoSave" hidden>ほぞん</button></div></dialog>
 <script src="security.js?v=1"></script><script>
 const steps=['コーン','まきかた','あじ','かける','かざる'];let step=0, page=0, savedSignature='',decors=[],serial=0;
 const cones=[['ワッフル','🧇','#d4a36d'],['チョコワッフル','🍫','#78432c'],['カラフル','🌈','#efaf67'],['フラワー','🌼','#e3b77c'],['ビッグ','🍦','#d5a067'],['ワッフルカップ','🧇','#d7a46b']];
@@ -587,7 +591,7 @@ function deleteTopping(id){
  document.getElementById('trashZone').classList.remove('hot');
  beep(240);render();
 }
-function render(){fitPhonePreview();document.getElementById('coneBack').innerHTML=coneSvg(state.cone,false);document.getElementById('ice').innerHTML=iceSvg();document.getElementById('coneFront').innerHTML=coneSvg(state.cone,true);document.getElementById('standFront').innerHTML='';document.getElementById('legacyStand').style.display='none';document.getElementById('sauce').innerHTML=toppingMask()+sauceSvg();document.getElementById('sprinkle').innerHTML=sprinklesSvg();document.getElementById('edgeSprinkles').innerHTML=state.sprinkles?edgeSprinklesSvg(state.shape,toppingBounds()):'';document.getElementById('steps').innerHTML=steps.map((s,i)=>`<button class="${step===i?'active':''}" onclick="step=${i};page=0;render()">${i+1}. ${s}</button>`).join('');document.getElementById('heading').textContent=['コーンを えらぼう','まきかたを えらぼう','あじを えらぼう','すきなものを かけよう','すきな かざりを のせよう'][step];document.getElementById('mixControls').style.display=step===2?'flex':'none';document.getElementById('mixOne').classList.toggle('active',!state.mix);document.getElementById('mixTwo').classList.toggle('active',state.mix);let opts=currentOptions(),pages=Math.max(1,Math.ceil(opts.length/(step===4?15:10)));page=Math.min(page,pages-1);document.getElementById('pageNav').style.display=pages>1?'flex':'none';document.getElementById('pageCount').textContent=(page+1)+' / '+pages;document.getElementById('choices').innerHTML=opts.slice(page*(step===4?15:10),(page+1)*(step===4?15:10)).map((o,j)=>{let i=j+page*(step===4?15:10);let sel=(step===0&&state.cone===i)||(step===1&&state.shape===i)||(step===2&&(state.flavor===i||state.mix&&state.flavor2===i))||(step===3&&(i===3?state.sprinkles:state.sauce===i));let bg=step===2?o[2]:'#fff0d6';let decorArt=step===4?(i<toppingArtKinds.length?toppingArt(toppingArtKinds[i],0):null):null;let previewArt=step===0?compressedAsset(coneAsset(i)):null;let previewSvg=step===1?'<svg class="scoop-thumb" xmlns="http://www.w3.org/2000/svg" viewBox="48 22 154 248">'+oneScoop(0,i,true)+'</svg>':step===0&&i===5?'<svg class="scoop-thumb" xmlns="http://www.w3.org/2000/svg" viewBox="58 202 134 130">'+coneSvg(5)+'</svg>':null;return `<button type="button" class="choice ${sel?'selected':''}" data-choice-index="${i}" style="background:${bg}">${o[2]&&step===4?`<img src="${o[2]}" style="width:52px;height:52px;object-fit:contain">`:(decorArt||previewArt)?`<img src="${decorArt||previewArt}" alt="" style="width:62px;height:62px;object-fit:contain">`:previewSvg?previewSvg:`<span class="emoji">${o[1]}</span>`}<span>${AsobiSecurity.escapeHTML(o[0])}</span></button>`}).join('');document.getElementById('customArea').style.display=step===4&&customPanelOpen?'block':'none';document.getElementById('customToggle').style.display=step===4?'inline-flex':'none';document.getElementById('customToggle').setAttribute('aria-expanded',String(step===4&&customPanelOpen));if(step===4&&customPanelOpen)manageCustom();document.getElementById('trashZone').style.display=decors.length?'block':'none';document.getElementById('note').textContent=step===4?'かざりは20こまで。ゴミばこに うごかすと けせるよ。':step===2&&state.mix?'① ひだり、② みぎ のじゅんに あじを えらんでね':'えらぶと ひだりの アイスが かわるよ。';let layer=document.getElementById('decorLayer'),backLayer=document.getElementById('decorLayerBack');layer.innerHTML='';backLayer.innerHTML='';decors.forEach(d=>{let el=document.createElement('div');el.className='decor'+(activeToppingId===d.id?' active':'');el.dataset.decorId=d.id;const pos=decorStagePoint(d);el.style.cssText=`left:${pos.x}px;top:${pos.y}px;pointer-events:auto;transform:${decorTransform(d)}`;el.innerHTML=d.src?`<img draggable="false" src="${d.src}">`:d.emoji;el.title=d.label+'（タップでいろをかえる・ゴミ箱にドラッグでけす）';el.ondragstart=e=>e.preventDefault();el.onpointerdown=e=>{
+function render(){document.getElementById('photoOpen').style.display=step===4?'inline-flex':'none';fitPhonePreview();document.getElementById('coneBack').innerHTML=coneSvg(state.cone,false);document.getElementById('ice').innerHTML=iceSvg();document.getElementById('coneFront').innerHTML=coneSvg(state.cone,true);document.getElementById('standFront').innerHTML='';document.getElementById('legacyStand').style.display='none';document.getElementById('sauce').innerHTML=toppingMask()+sauceSvg();document.getElementById('sprinkle').innerHTML=sprinklesSvg();document.getElementById('edgeSprinkles').innerHTML=state.sprinkles?edgeSprinklesSvg(state.shape,toppingBounds()):'';document.getElementById('steps').innerHTML=steps.map((s,i)=>`<button class="${step===i?'active':''}" onclick="step=${i};page=0;render()">${i+1}. ${s}</button>`).join('');document.getElementById('heading').textContent=['コーンを えらぼう','まきかたを えらぼう','あじを えらぼう','すきなものを かけよう','すきな かざりを のせよう'][step];document.getElementById('mixControls').style.display=step===2?'flex':'none';document.getElementById('mixOne').classList.toggle('active',!state.mix);document.getElementById('mixTwo').classList.toggle('active',state.mix);let opts=currentOptions(),pages=Math.max(1,Math.ceil(opts.length/(step===4?15:10)));page=Math.min(page,pages-1);document.getElementById('pageNav').style.display=pages>1?'flex':'none';document.getElementById('pageCount').textContent=(page+1)+' / '+pages;document.getElementById('choices').innerHTML=opts.slice(page*(step===4?15:10),(page+1)*(step===4?15:10)).map((o,j)=>{let i=j+page*(step===4?15:10);let sel=(step===0&&state.cone===i)||(step===1&&state.shape===i)||(step===2&&(state.flavor===i||state.mix&&state.flavor2===i))||(step===3&&(i===3?state.sprinkles:state.sauce===i));let bg=step===2?o[2]:'#fff0d6';let decorArt=step===4?(i<toppingArtKinds.length?toppingArt(toppingArtKinds[i],0):null):null;let previewArt=step===0?compressedAsset(coneAsset(i)):null;let previewSvg=step===1?'<svg class="scoop-thumb" xmlns="http://www.w3.org/2000/svg" viewBox="48 22 154 248">'+oneScoop(0,i,true)+'</svg>':step===0&&i===5?'<svg class="scoop-thumb" xmlns="http://www.w3.org/2000/svg" viewBox="58 202 134 130">'+coneSvg(5)+'</svg>':null;return `<button type="button" class="choice ${sel?'selected':''}" data-choice-index="${i}" style="background:${bg}">${o[2]&&step===4?`<img src="${o[2]}" style="width:52px;height:52px;object-fit:contain">`:(decorArt||previewArt)?`<img src="${decorArt||previewArt}" alt="" style="width:62px;height:62px;object-fit:contain">`:previewSvg?previewSvg:`<span class="emoji">${o[1]}</span>`}<span>${AsobiSecurity.escapeHTML(o[0])}</span></button>`}).join('');document.getElementById('customArea').style.display=step===4&&customPanelOpen?'block':'none';document.getElementById('customToggle').style.display=step===4?'inline-flex':'none';document.getElementById('customToggle').setAttribute('aria-expanded',String(step===4&&customPanelOpen));if(step===4&&customPanelOpen)manageCustom();document.getElementById('trashZone').style.display=decors.length?'block':'none';document.getElementById('note').textContent=step===4?'かざりは20こまで。ゴミばこに うごかすと けせるよ。':step===2&&state.mix?'① ひだり、② みぎ のじゅんに あじを えらんでね':'えらぶと ひだりの アイスが かわるよ。';let layer=document.getElementById('decorLayer'),backLayer=document.getElementById('decorLayerBack');layer.innerHTML='';backLayer.innerHTML='';decors.forEach(d=>{let el=document.createElement('div');el.className='decor'+(activeToppingId===d.id?' active':'');el.dataset.decorId=d.id;const pos=decorStagePoint(d);el.style.cssText=`left:${pos.x}px;top:${pos.y}px;pointer-events:auto;transform:${decorTransform(d)}`;el.innerHTML=d.src?`<img draggable="false" src="${d.src}">`:d.emoji;el.title=d.label+'（タップでいろをかえる・ゴミ箱にドラッグでけす）';el.ondragstart=e=>e.preventDefault();el.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0||toppingTwoFingerActive)return;
  activeToppingId=d.id;toppingPalette();toppingLayerControls(d);
  document.querySelectorAll('.decors-layer .decor.active').forEach(node=>node.classList.remove('active'));
@@ -650,9 +654,19 @@ document.getElementById('upload').onchange=async e=>{let fs=[...e.target.files];
 async function save(){
  const signature=JSON.stringify({state,decors});
  if(signature===savedSignature){document.getElementById('toast').textContent='おなじ しゃしんは ほぞんずみ！';return;}
- // Save exactly the same sandwiching order as the visible game.
+ try{
+ const canvas=await renderIcePhoto(false);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.87));
+ if(!blob)throw Error('Could not produce image');
+ await shareIcePhoto(blob,'softcream.jpg');savedSignature=signature;beep(900);
+ }catch(e){document.getElementById('toast').textContent='ほぞんできなかったよ';console.error(e);}
+}
+async function renderIcePhoto(transparent){
+ const rect=document.getElementById('preview').getBoundingClientRect();
+ const ratio=rect.width/rect.height;
  async function svgImage(element){
   const svg=element.cloneNode(true);
+  if(transparent){svg.setAttribute('width',canvas.width);svg.setAttribute('height',canvas.height);}
   for(const node of svg.querySelectorAll('image')){
    const href=node.getAttribute('href');
    if(!href||href.startsWith('data:'))continue;
@@ -673,9 +687,9 @@ async function save(){
   finally{URL.revokeObjectURL(url);}
  }
  const canvas=document.createElement('canvas');
- canvas.width=700;canvas.height=1200;
+ canvas.width=transparent?Math.max(1,Math.round(1200*ratio)):700;canvas.height=1200;
  const ctx=canvas.getContext('2d');
- ctx.fillStyle='#fff7e7';ctx.fillRect(0,0,canvas.width,canvas.height);
+ if(!transparent){ctx.fillStyle='#fff7e7';ctx.fillRect(0,0,canvas.width,canvas.height);}
  async function paintDecors(side){
   for(const d of decors){
    if((d.layer||initialToppingLayer(d.kind,d.label))!==side)continue;
@@ -688,6 +702,7 @@ async function save(){
    ctx.translate(x,y);
    ctx.rotate((d.rotation||0)*Math.PI/180);
    ctx.scale(d.scale||1,d.scale||1);
+   if(transparent)ctx.scale(52*canvas.height/rect.height/100,52*canvas.height/rect.height/100);
    if(d.src){
     const im=new Image();im.src=d.src;
     try{await im.decode();ctx.drawImage(im,-50,-50,100,100)}catch(e){}
@@ -695,28 +710,73 @@ async function save(){
    ctx.restore();
   }
  }
- try{
-  ctx.drawImage(await svgImage(document.getElementById('coneBaseSvg')),0,0,700,1200);
-  await paintDecors('back');
-  ctx.drawImage(await svgImage(document.getElementById('mainIceSvg')),0,0,700,1200);
-  await paintDecors('front');
-  // The physical front lip of every cone must occlude even front decorations.
-  ctx.drawImage(await svgImage(document.getElementById('coneLipSvg')),0,0,700,1200);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.87));
-  if(!blob)throw Error('Could not produce image');
-  const file=new File([blob],'softcream.jpg',{type:'image/jpeg'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file]});
-   document.getElementById('toast').textContent='しゃしんを ほぞんしてね';
-  }else{
-   const url=URL.createObjectURL(blob),anchor=document.createElement('a');
-   anchor.href=url;anchor.download='softcream.jpg';anchor.click();
-   setTimeout(()=>URL.revokeObjectURL(url),3000);
-   document.getElementById('toast').textContent='しゃしんを ダウンロードしたよ';
-  }
-  savedSignature=signature;beep(900);
- }catch(e){document.getElementById('toast').textContent='ほぞんできなかったよ';console.error(e);}
+ ctx.drawImage(await svgImage(document.getElementById('coneBaseSvg')),0,0,canvas.width,canvas.height);
+ await paintDecors('back');
+ ctx.drawImage(await svgImage(document.getElementById('mainIceSvg')),0,0,canvas.width,canvas.height);
+ await paintDecors('front');
+ ctx.drawImage(await svgImage(document.getElementById('coneLipSvg')),0,0,canvas.width,canvas.height);
+ if(!transparent)return canvas;
+ const a=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+ let l=canvas.width,t=canvas.height,r=0,b=0;
+ for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++)if(a[(y*canvas.width+x)*4+3]>8){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
+ if(r<l||b<t)throw Error('empty ice');
+ const crop=document.createElement('canvas');crop.width=r-l+1;crop.height=b-t+1;crop.getContext('2d').drawImage(canvas,l,t,crop.width,crop.height,0,0,crop.width,crop.height);return crop;
 }
+async function shareIcePhoto(blob,name){
+ const file=new File([blob],name,{type:blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});document.getElementById('toast').textContent='しゃしんを ほぞんしてね';}
+ else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);document.getElementById('toast').textContent='しゃしんを ダウンロードしたよ';}
+}
+const photoDialog=document.getElementById('photoDialog'),photoCanvas=document.getElementById('photoCanvas'),photoCtx=photoCanvas.getContext('2d');
+const photoVideo=document.createElement('video');photoVideo.playsInline=true;photoVideo.muted=true;photoVideo.setAttribute('aria-hidden','true');photoVideo.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';photoDialog.append(photoVideo);
+const photoStatus=document.getElementById('photoStatus'),photoSnap=document.getElementById('photoSnap'),photoSave=document.getElementById('photoSave'),photoRetake=document.getElementById('photoRetake'),photoScale=document.getElementById('photoScale');
+let photoStream=null,photoIce=null,photoFrame=0,photoToken=0,photoFrozen=false,photoBlob=null,photoX=.32,photoY=.59,photoDrag=null;
+function resetPhotoPosition(){photoX=.32;photoY=.59;photoScale.value='55';}
+function releasePhotoCamera(){cancelAnimationFrame(photoFrame);photoFrame=0;photoStream?.getTracks().forEach(t=>t.stop());photoStream=null;photoVideo.srcObject=null;}
+function closePhoto(){++photoToken;releasePhotoCamera();photoIce=null;photoBlob=null;photoDrag=null;photoDialog.close();document.getElementById('photoOpen').focus();}
+function drawPhoto(){
+ if(!photoDialog.open||photoFrozen||!photoStream)return;
+ const vw=photoVideo.videoWidth,vh=photoVideo.videoHeight;
+ if(vw&&vh&&photoIce&&photoVideo.readyState>=2){
+ const stage=document.getElementById('photoStage'),ratio=stage.clientWidth/Math.max(1,stage.clientHeight);
+ const w=ratio>=1?1280:Math.round(1280*ratio),h=ratio>=1?Math.round(1280/ratio):1280;
+ if(photoCanvas.width!==w||photoCanvas.height!==h){photoCanvas.width=w;photoCanvas.height=h;}
+ const k=Math.max(w/vw,h/vh);
+ photoCtx.save();photoCtx.translate(w,0);photoCtx.scale(-1,1);photoCtx.drawImage(photoVideo,(w-vw*k)/2,(h-vh*k)/2,vw*k,vh*k);photoCtx.restore();
+ const ih=h*Number(photoScale.value)/100,iw=ih*photoIce.width/photoIce.height;
+ photoCtx.drawImage(photoIce,w*photoX-iw/2,h*photoY-ih/2,iw,ih);
+ photoSnap.disabled=false;
+ }
+ photoFrame=requestAnimationFrame(drawPhoto);
+}
+async function openPhoto(){
+ if(photoDialog.open)return;
+ resetPhotoPosition();photoFrozen=false;photoBlob=null;photoSnap.disabled=true;photoSnap.hidden=false;photoSave.hidden=photoRetake.hidden=true;photoScale.disabled=false;document.getElementById('photoReset').disabled=false;
+ photoDialog.showModal();photoStatus.textContent='カメラを じゅんびしているよ…';const token=++photoToken;
+ try{
+ if(!navigator.mediaDevices?.getUserMedia)throw Error('camera unavailable');
+ const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+ if(token!==photoToken){stream.getTracks().forEach(t=>t.stop());return;}
+ photoStream=stream;photoVideo.srcObject=stream;await photoVideo.play();
+ if(token!==photoToken)return;
+ photoIce=await renderIcePhoto(true);
+ if(token!==photoToken)return;
+ photoStatus.textContent='アイスを うごかして いっしょに とろう！';drawPhoto();
+ }catch(e){if(token===photoToken){releasePhotoCamera();photoStatus.textContent='カメラを つかえないよ。カメラの きょかを かくにんしてね。';}}
+}
+document.getElementById('photoOpen').onclick=openPhoto;
+document.getElementById('photoClose').onclick=closePhoto;
+document.getElementById('photoReset').onclick=resetPhotoPosition;
+photoDialog.addEventListener('cancel',e=>{e.preventDefault();closePhoto();});
+window.addEventListener('pagehide',()=>{if(photoDialog.open)closePhoto();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&photoDialog.open&&!photoFrozen)closePhoto();});
+photoCanvas.addEventListener('pointerdown',e=>{if(photoFrozen||!photoIce||!e.isPrimary)return;photoCanvas.setPointerCapture(e.pointerId);photoDrag={id:e.pointerId,x:e.clientX,y:e.clientY,px:photoX,py:photoY};});
+photoCanvas.addEventListener('pointermove',e=>{if(!photoDrag||photoDrag.id!==e.pointerId)return;const r=photoCanvas.getBoundingClientRect();photoX=Math.max(.05,Math.min(.95,photoDrag.px+(e.clientX-photoDrag.x)/r.width));photoY=Math.max(.05,Math.min(.95,photoDrag.py+(e.clientY-photoDrag.y)/r.height));});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])photoCanvas.addEventListener(event,()=>photoDrag=null);
+photoSnap.onclick=()=>{if(photoSnap.disabled||photoFrozen)return;photoFrozen=true;cancelAnimationFrame(photoFrame);photoSnap.hidden=true;photoScale.disabled=true;document.getElementById('photoReset').disabled=true;photoRetake.hidden=false;photoStatus.textContent='とれたよ！';const token=photoToken;photoCanvas.toBlob(blob=>{if(token===photoToken&&photoFrozen&&blob){photoBlob=blob;photoSave.hidden=false;}},'image/jpeg',.92);};
+photoRetake.onclick=()=>{photoFrozen=false;photoBlob=null;photoSave.hidden=photoRetake.hidden=true;photoSnap.hidden=false;photoScale.disabled=false;document.getElementById('photoReset').disabled=false;photoStatus.textContent='アイスを うごかして いっしょに とろう！';drawPhoto();};
+photoSave.onclick=async()=>{if(!photoBlob)return;try{await shareIcePhoto(photoBlob,'ice-portrait.jpg');photoStatus.textContent='しゃしんを ほぞんしてね';}catch(e){if(e.name!=='AbortError')photoStatus.textContent='ほぞんできなかったよ';}};
+
 render();
 probeToppings();
 // Fixed topping and cone assets are bundled; no existence probes.
