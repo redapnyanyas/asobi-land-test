@@ -579,3 +579,13 @@ main>#game:not(.hidden){
 }
 #coloring.stamp-active{touch-action:pan-y}
 #coloring.stamp-active .stamp-choices{flex-shrink:0}
+
+/* Keep the original canvas toolbar on one row on tablet landscape. */
+#coloring .palette-side .brush-buttons{justify-content:center;gap:4px;flex-wrap:nowrap}
+#coloring .palette-side .brush-choice{flex:1 1 0;min-width:0;width:auto;max-width:52px;aspect-ratio:1;height:auto;min-height:36px;padding:4px}
+#coloring [data-tool="stamp"]{display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+#coloring [data-tool="stamp"] svg{flex:none}
+@media(min-width:701px) and (orientation:landscape){
+ #coloring .paint-tools{flex-wrap:nowrap;gap:5px}
+ #coloring .paint-tools>button{min-width:0;padding:5px 7px;white-space:nowrap;font-size:clamp(11px,1.3vw,16px)}
+}
