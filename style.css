@@ -610,3 +610,11 @@ main>#game:not(.hidden){
  #coloring .palette-side .palette,#coloring.stamp-active .palette{grid-template-columns:repeat(8,minmax(0,1fr))}
  #coloring .paint-stage canvas,#coloring.stamp-active .paint-stage canvas{width:min(100%,360px);height:auto}
 }
+
+/* Fit shape stamps into the tablet palette without hidden scrolling. */
+#coloring.stamp-active .stamp-choices{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(var(--stamp-rows,2),minmax(0,1fr));align-content:stretch;overflow:hidden;gap:3px;padding:3px}
+#coloring .stamp-choices button{aspect-ratio:auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px}
+#coloring .stamp-choices canvas{width:100%;height:100%;object-fit:contain;max-height:64px}
+@media(min-width:701px) and (orientation:landscape){#coloring.stamp-active .stamp-choices{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.stamp-pager{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-shrink:0;font-size:12px}.stamp-pager button{padding:4px 7px;min-height:30px}
+@media(max-width:700px) and (orientation:portrait){#coloring .palette-side,#coloring.stamp-active .palette-side{grid-template-rows:200px auto auto}}

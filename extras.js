@@ -139,13 +139,23 @@ $('paintSave').onclick=async()=>{
  setTimeout(()=>URL.revokeObjectURL(url),60000);
 };
 
-const stampTypes=[['heart','ハート'],['star','ほし'],['flower','はな'],['moon','みかづき'],['leaf','はっぱ'],['snow','ゆき'],['circle','まる'],['triangle','さんかく'],['square','しかく'],['cloud','くも'],['sun','たいよう'],['sparkle','キラキラ'],['fire','ほのお'],['house','おうち']];
+const stampTypes=[['heart','ハート'],['star','ほし'],['flower','はな'],['moon','みかづき'],['leaf','はっぱ'],['snow','ゆき'],['circle','まる'],['triangle','さんかく'],['square','しかく'],['cloud','くも'],['sun','たいよう'],['sparkle','キラキラ'],['fire','ほのお'],['house','おうち'],['cat','ねこ'],['rabbit','うさぎ'],['bow','りぼん'],['plane','ひこうき'],['triceratops','トリケラトプス'],['longneck','ブラキオサウルス'],['trex','ティラノサウルス']];
 let stampMode='shape',stampSelected='heart',stampSize=90,stampItems=[],stampImages=new Map();
-const builtinStamps=[['builtin:police','パトカー','stamp-police.png'],['builtin:ambulance','きゅうきゅうしゃ','stamp-ambulance.png'],['builtin:firetruck','しょうぼうしゃ','stamp-firetruck.png']];
+const builtinStamps=[['builtin:police','パトカー','stamp-police.png'],['builtin:ambulance','きゅうきゅうしゃ','stamp-ambulance.png'],['builtin:firetruck','しょうぼうしゃ','stamp-firetruck.png'],['builtin:rainbow','にじ','stamp-rainbow.png'],['builtin:rocket','ロケット','stamp-rocket.png'],['builtin:cake','ケーキ','stamp-cake.png'],['builtin:penguin','ペンギン','stamp-penguin.png'],['builtin:cherry','さくらんぼ','stamp-cherry.png'],['builtin:strawberry','いちご','stamp-strawberry.png']];
 const builtinStampImages=new Map();
+const dinosaurMasks=new Map(),dinosaurIds=['triceratops','longneck','trex'];
+const stampStencilPaths={
+ cat:'M-38 -3 L-37 -40 Q-21 -39 -9 -22 Q0 -25 10 -22 Q25 -40 37 -40 L38 -3 Q48 35 0 38 Q-48 35 -38 -3 Z M-29 -29 L-27 -13 -17 -20 Z M29 -29 L27 -13 17 -20 Z M-21 0 a5 7 0 1 0 10 0 a5 7 0 1 0 -10 0 Z M11 0 a5 7 0 1 0 10 0 a5 7 0 1 0 -10 0 Z M-6 13 Q0 8 6 13 L0 20 Z M-30 12 L-18 15 -18 18 -30 15 Z M18 15 L30 12 30 15 18 18 Z',
+ rabbit:'M-22 -7 C-45 -52 -10 -58 -7 -12 Q0 -15 7 -12 C10 -58 45 -52 22 -7 C60 43 -60 43 -22 -7 Z M-21 -37 Q-30 -40 -17 -15 L-13 -16 Q-15 -37 -21 -37 Z M21 -37 Q30 -40 17 -15 L13 -16 Q15 -37 21 -37 Z M-21 10 a5 7 0 1 0 10 0 a5 7 0 1 0 -10 0 Z M11 10 a5 7 0 1 0 10 0 a5 7 0 1 0 -10 0 Z M-5 23 L5 23 0 29 Z',
+ bow:'M-11 -5 L-35 38 -18 32 -7 44 0 12 7 44 18 32 35 38 11 -5 Z M-12 -16 C-55 -45 -54 17 -12 4 Z M12 -16 C55 -45 54 17 12 4 Z M-8 -17 H8 V6 H-8 Z M-36 -16 L-18 -7 -20 -3 -36 -12 Z M36 -16 L18 -7 20 -3 36 -12 Z',
+ plane:'M-42 -5 L-20 -4 -33 -30 -22 -30 2 -6 28 -8 Q48 -7 48 1 Q48 9 28 10 L2 8 -22 34 -33 34 -20 8 -42 5 -48 -12 -40 -12 Z M26 -3 H35 Q41 -3 41 1 H26 Z M13 -3 H20 V4 H13 Z M2 -3 H8 V4 H2 Z'
+};
+let stampPage=0;
 function stampImage(id){return builtinStampImages.get(id)||stampImages.get(id);}
 function loadBuiltinStamps(){for(const [id,name,src] of builtinStamps){const im=new Image();im.onload=()=>{builtinStampImages.set(id,im);if(paintTool==='stamp'&&stampMode==='custom')renderStampChoices();};im.src=src;}}
 function shapeStamp(c,id){
+ if(stampStencilPaths[id]){c.fill(new Path2D(stampStencilPaths[id]),'evenodd');return;}
+ if(dinosaurIds.includes(id)){const im=dinosaurMasks.get(id);if(im){const mask=document.createElement('canvas');mask.width=mask.height=128;const mc=mask.getContext('2d');mc.drawImage(im,0,0,128,128);mc.globalCompositeOperation='source-in';mc.fillStyle=c.fillStyle;mc.fillRect(0,0,128,128);c.drawImage(mask,-50,-50,100,100);}return;}
  const disk=(x,y,r)=>{c.moveTo(x+r,y);c.arc(x,y,r,0,Math.PI*2)};
  const polygon=(n,r,inner=r)=>{for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n,v=i%2?inner:r;const x=Math.cos(a)*v,y=Math.sin(a)*v;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()};
  c.beginPath();
@@ -176,13 +186,18 @@ function drawStamp(c,x,y,size,id=stampSelected,mode=stampMode){
 }
 function renderStampChoices(){
  const root=$('stampChoices');root.replaceChildren();
- const choices=stampMode==='shape'?stampTypes:[...builtinStamps.filter(([id])=>builtinStampImages.has(id)).map(([id,name])=>[id,name]),...stampItems.filter(it=>stampImages.has(it.id)).map((it,i)=>[it.id,'スタンプ '+(i+1)])];
+ const allChoices=stampMode==='shape'?stampTypes:[...builtinStamps.filter(([id])=>builtinStampImages.has(id)).map(([id,name])=>[id,name]),...stampItems.filter(it=>stampImages.has(it.id)).map((it,i)=>[it.id,'スタンプ '+(i+1)])];
+ const pageSize=stampMode==='shape'&&matchMedia('(min-width:701px) and (orientation:landscape)').matches?25:stampMode==='shape'?12:15;
+ const pages=Math.max(1,Math.ceil(allChoices.length/pageSize));stampPage=Math.min(stampPage,pages-1);
+ const choices=allChoices.slice(stampPage*pageSize,(stampPage+1)*pageSize);
+ root.style.setProperty('--stamp-rows',String(Math.max(1,Math.ceil(choices.length/(matchMedia('(min-width:701px) and (orientation:landscape)').matches?5:6)))));
+ $('stampPager').hidden=pages<=1;$('stampPageLabel').textContent=(stampPage+1)+' / '+pages;$('stampPrev').disabled=stampPage===0;$('stampNext').disabled=stampPage===pages-1;
  if(!choices.some(t=>t[0]===stampSelected))stampSelected=choices[0]?.[0]||'';
  for(const [id,name] of choices){const b=document.createElement('button');b.type='button';b.classList.toggle('chosen',id===stampSelected);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(id===stampSelected));const cv=document.createElement('canvas');cv.width=cv.height=64;drawStamp(cv.getContext('2d'),32,32,53,id);b.append(cv);b.onclick=()=>{stampSelected=id;renderStampChoices()};root.append(b)}
  if(!choices.length){const msg=document.createElement('small');msg.textContent='🔒 おうちのひとに とうろくしてもらってね';root.append(msg)}
 }
 function updateStampUI(){const active=paintTool==='stamp';$('stampPanel').hidden=!active;$('coloring').classList.toggle('stamp-active',active);$('palette').hidden=active&&stampMode==='custom';$('paintNameSwitch').hidden=active&&stampMode==='custom';$('stampShapes').classList.toggle('chosen',stampMode==='shape');$('stampCustom').classList.toggle('chosen',stampMode==='custom');if(active)renderStampChoices()}
-$('stampShapes').onclick=()=>{stampMode='shape';updateStampUI()};$('stampCustom').onclick=()=>{stampMode='custom';updateStampUI()};
+$('stampShapes').onclick=()=>{stampMode='shape';stampPage=0;updateStampUI()};$('stampCustom').onclick=()=>{stampMode='custom';stampPage=0;updateStampUI()};
 document.querySelectorAll('[data-stamp-size]').forEach(b=>b.onclick=()=>{stampSize=Number(b.dataset.stampSize);document.querySelectorAll('[data-stamp-size]').forEach(x=>x.classList.toggle('chosen',x===b))});
 async function refreshStamps(){
  stampItems=(await exOp('stamp','readonly',s=>s.getAll())).filter(it=>it&&typeof it.id==='string'&&AsobiSecurity.storedImage(it.data)).slice(0,100);
@@ -192,6 +207,10 @@ async function refreshStamps(){
 $('stampFile').onchange=async e=>{const files=Array.from(e.target.files);e.target.value='';try{if(!exdb||stampItems.length+files.length>100)throw Error('limit');for(const file of files){const data=await AsobiSecurity.resize(file,512);await exOp('stamp','readwrite',s=>s.put({id:exId(),data}))}await refreshStamps()}catch(e){await refreshStamps().catch(()=>{});alert('スタンプを登録できませんでした（最大100個）')}};
 
 loadBuiltinStamps();
+for(const id of dinosaurIds){const im=new Image();im.onload=()=>{dinosaurMasks.set(id,im);if(paintTool==='stamp'&&stampMode==='shape')renderStampChoices();};im.src='stamp-'+id+'.png';}
+$('stampPrev').onclick=()=>{stampPage=Math.max(0,stampPage-1);renderStampChoices();};
+$('stampNext').onclick=()=>{stampPage++;renderStampChoices();};
+window.addEventListener('resize',()=>{if(paintTool==='stamp')renderStampChoices();});
 
 /* Kana board: units preserve compound sounds as single deletable keys. */
 const basicRows=['あかさたなはまやらわ','いきしちにひみっりを','うくすつぬふむゆる゛','えけせてねへめーれ゜','おこそとのほもよろん'];
