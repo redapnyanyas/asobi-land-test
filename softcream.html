@@ -488,9 +488,9 @@ function sprinkleGrain(k,i,x,y,angle,width=8,length=1,burial=0,uid='preview'){
  const src=sprinkleImages[k.id][i%sprinkleImages[k.id].length],rod=k.kind==='rod'||k.kind==='rainbow',r=width/2;
  // Generated material textures rotate independently of stationary lighting.
  // Metallic pearls retain their original fixed reflection.
- const image=`<image href="${src}" x="${-r}" y="${-r}" width="${width}" height="${width}" transform="rotate(${angle}) scale(${length} 1)"/>`;
+ const image=`<image href="${src}" x="${-r}" y="${-r}" width="${width}" height="${width}" transform="rotate(${angle}) scale(${length} ${rod?1.18:1})"/>`;
  const clip=burial>0?`<defs><clipPath id="bury-${uid}"><path d="M ${-r*2} ${-r*2} H ${r*2} V ${r*(1-burial)} Q 0 ${r*(.68-burial)} ${-r*2} ${r*(1-burial)} Z"/></clipPath></defs>`:'';
- const glint=k.kind!=='pearl'?`<defs><mask id="shine-${uid}" style="mask-type:alpha">${image}</mask><linearGradient id="light-${uid}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="white" stop-opacity="${rod?.25:.22}"/><stop offset=".48" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#402317" stop-opacity="${rod?.08:.28}"/></linearGradient></defs><rect x="${-r*2}" y="${-r*2}" width="${r*4}" height="${r*4}" fill="url(#light-${uid})" mask="url(#shine-${uid})"/>`:'';
+ const glint=k.kind!=='pearl'?`<defs><mask id="shine-${uid}" maskUnits="userSpaceOnUse" x="${-r*2}" y="${-r*2}" width="${r*4}" height="${r*4}" style="mask-type:alpha">${image}</mask><linearGradient id="light-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${-r}" x2="0" y2="${r}"><stop stop-color="white" stop-opacity="${rod?.25:.22}"/><stop offset=".48" stop-color="white" stop-opacity="0"/><stop offset=".80" stop-color="${rod?'#fff6e1':'#402317'}" stop-opacity="${rod?.14:.20}"/><stop offset="1" stop-color="${rod?'#ffdfba':'#402317'}" stop-opacity="${rod?.26:.28}"/></linearGradient></defs><rect x="${-r*2}" y="${-r*2}" width="${r*4}" height="${r*4}" fill="url(#light-${uid})" mask="url(#shine-${uid})"/>`:'';
  return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})">${clip}<g ${burial>0?'clip-path="url(#bury-'+uid+')"':''}>${image}${glint}</g></g>`;
 }
 function sprinkleScatter(k,g,alpha,shape){
