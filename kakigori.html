@@ -40,7 +40,7 @@ canvas.addEventListener('pointerdown',e=>{const p=point(e);if(!within(p.x,p.y))r
 canvas.addEventListener('pointermove',e=>{if(!down||e.pointerId!==pointer)return;e.preventDefault();const p=point(e);stroke(p.x,p.y)});
 function stop(){down=false;pointer=null;last=null;updateMessage();}canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
 // A small palette of child-friendly paint mixtures, with continuous ratios.
-const pigmentRGB=[[232,65,75],[49,123,215],[249,209,48],[255,249,239],[53,51,60],[151,75,187],[53,155,96]];
+const pigmentRGB=[[232,65,75],[49,123,215],[249,209,48],[255,255,255],[53,53,53],[151,75,187],[53,155,96]];
 // Ordered by pigment channel: red, blue, yellow, white, black, purple, green.
 const paintPairs={
  '0,1':[147,96,171], '0,2':[245,151,50], '0,3':[245,160,184],
@@ -75,12 +75,11 @@ function mixRYB(a,b,c,w,k,p,g){
     rgb=rgb.map((v,i)=>v*(1-muddy)+[116,91,77][i]*muddy);
    }
   }
-  const intensity=Math.min(1,Math.pow(sum,.72));
-  rgb=rgb.map((v,i)=>[247,251,255][i]*(1-intensity)+v*intensity);
  }else rgb=[247,251,255];
- // White lightens any mixture, black darkens it. Both remain cumulative and reversible.
- const whitening=w>0?Math.min(.92,w/(w+sum+k+.001)):0,darkening=Math.min(.87,k*.95);
- return rgb.map((v,i)=>Math.round((v*(1-whitening)+pigmentRGB[3][i]*whitening)*(1-darkening)+pigmentRGB[4][i]*darkening));
+ // Mix by relative paint quantities, then apply the amount of syrup deposited.
+ // White and black are neutral pigments, so equal quantities produce grey.
+ const total=sum+w+k, intensity=Math.min(1,Math.pow(total,.72));
+ return rgb.map((v,i)=>Math.round([247,251,255][i]*(1-intensity)+intensity*(v*sum+255*w+53*k)/Math.max(.001,total)));
 }
 function drawPaint(){const img=pctx.createImageData(IW,IH),d=img.data;for(let y=0;y<IH;y++)for(let x=0;x<IW;x++){const i=(y*IW+x),p=i*7,o=i*4;const val=mode==='paint'?mixRYB(channels[p],channels[p+1],channels[p+2],channels[p+3],channels[p+4],channels[p+5],channels[p+6]):[Math.round(18+237*channels[p]),Math.round(24+231*channels[p+1]),Math.round(48+207*channels[p+2])];d[o]=val[0];d[o+1]=val[1];d[o+2]=val[2];d[o+3]=255;}pctx.putImageData(img,0,0);}
 function render(){if(!dirty)return;dirty=false;ctx.clearRect(0,0,W,H);
