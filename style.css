@@ -654,3 +654,8 @@ main>#game:not(.hidden){
 #home .home-letter-icon span{font-size:inherit;color:#e36b45;display:inline}
 .home-letter-icon.abc-icon{color:#3684b4;letter-spacing:-2px}
 @media(max-width:600px){#kana .kana-switch{gap:8px}#kana .kana-tabs{gap:3px}#kana .kana-tabs button{padding:6px 7px}#kana .kana-tabs [data-kana-tab="small"]{min-width:30px}#kana .kana-tabs [data-kana-tab="voiced"]{margin-left:5px}}
+
+#abcScript{background:#f8a6d1;color:#742956;border:2px solid #fff}
+#abcScript:active{background:#e67bb6}
+#hintHelp{position:absolute;right:12px;top:58px;z-index:50;max-width:240px;padding:6px 9px;background:#fff9e9;color:#714b2a;border:1px solid #d7b27e;border-radius:9px;font-size:12px;font-weight:700;box-shadow:0 2px 6px #0002;pointer-events:none}
+#hintHelp:before{content:'';position:absolute;right:34px;top:-6px;width:10px;height:10px;transform:rotate(45deg);background:#fff9e9;border-left:1px solid #d7b27e;border-top:1px solid #d7b27e}
