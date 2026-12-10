@@ -690,3 +690,6 @@ main>#game:not(.hidden){
 #home .abc-icon span:nth-child(3){color:#398bd6;transform:translateY(.06em) rotate(18deg)}
 #abc .kana-compose{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #abc .kana-compose::-webkit-scrollbar{display:none}
+
+/* Fixed-width Latin letters on the ABC learning board. */
+#abcGrid button,#abcText,#abcDictation{font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace}
