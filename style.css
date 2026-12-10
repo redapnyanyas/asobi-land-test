@@ -702,3 +702,13 @@ main>#game:not(.hidden){
 #kanaHiraToggle[hidden]{display:none!important}
 #kana .kana-bottom-actions:has(#kanaHiraToggle:not([hidden])){justify-content:space-between}
 #kanaHiraToggle[aria-pressed="true"]{background:#e6d4fa;color:#54386e}
+
+/* Portrait: full-width text entry above a single row of controls. */
+@media (orientation:portrait){
+ #kana .kana-top,#abc .kana-top{display:flex;flex-wrap:wrap;gap:5px;min-height:0;flex:0 0 auto}
+ #kana .kana-top .kana-compose,#abc .kana-top .kana-compose{flex:0 0 100%;width:100%;min-width:0;min-height:44px;max-height:44px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #kana .kana-top .kana-compose::-webkit-scrollbar,#abc .kana-top .kana-compose::-webkit-scrollbar{display:none}
+ #kana .kana-top>button,#abc .kana-top>button{flex:1 1 auto;min-width:0;white-space:nowrap;font-size:clamp(12px,3.4vw,16px);padding:7px 4px;min-height:34px}
+ #kana .kana-grid,#abc .kana-grid{flex:1 1 0;min-height:0;height:auto!important}
+ #kana .kana-grid button,#abc .kana-grid button{min-height:0}
+}
