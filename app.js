@@ -42,7 +42,7 @@ function fitPuzzleLayout(){
   const rightReserve=Math.max(140,Math.min(210,width*.22));
   boardPx=Math.floor(Math.min(height-38,width-rightReserve-8,760));
   const sideWidth=width-boardPx-8;
-  waitingPx=Math.floor(Math.min((boardPx-8)/gridSize,Math.max(22,(sideWidth-4)/cols),Math.max(22,(height-44)/rows),106));
+  waitingPx=Math.floor(Math.min((boardPx-8)/gridSize,(sideWidth-4)/cols,(height-44)/rows,106));
  }else{
   rows=count<=16?2:3;
   cols=Math.ceil(count/rows);
@@ -54,7 +54,7 @@ function fitPuzzleLayout(){
   waitingPx=Math.floor(Math.min((boardPx-8)/gridSize,(width-4)/cols,(height-boardPx-28)/rows,76));
  }
  boardPx=Math.max(90,boardPx);
- waitingPx=Math.max(11,waitingPx);
+ waitingPx=Math.max(1,waitingPx);
  area.style.setProperty('--puzzle-piece-size',waitingPx+'px');
  area.style.setProperty('--puzzle-board-size',boardPx+'px');
  area.style.setProperty('--puzzle-layout-mode',sideBySide?'side':'bottom');
@@ -252,9 +252,9 @@ function renderSlideBoard(){
  });
  // Unused cells in the extra column are NOT part of the sliding board.
 }
-function renderTray(){const root=$('tray');if(puzzleMode==='slide'){root.replaceChildren();return;}root.replaceChildren();root.style.setProperty('--grid-size',gridSize);const layout=puzzleTrayShape();root.style.setProperty('--tray-cols',layout.cols);root.style.setProperty('--tray-rows',layout.rows);order.forEach(i=>{const slot=document.createElement('div');slot.className='slot';if(!placed.has(i)){const piece=document.createElement('div');piece.className='piece';piece.dataset.index=i;piece.style.backgroundImage=`url(${current.data})`;piece.style.backgroundPosition=position(i);piece.addEventListener('pointerdown',startDrag);slot.append(piece)}root.append(slot)})}
+function renderTray(){const root=$('tray');if(puzzleMode==='slide'){root.replaceChildren();return;}root.replaceChildren();root.style.setProperty('--grid-size',gridSize);order.forEach(i=>{const slot=document.createElement('div');slot.className='slot';if(!placed.has(i)){const piece=document.createElement('div');piece.className='piece';piece.dataset.index=i;piece.style.backgroundImage=`url(${current.data})`;piece.style.backgroundPosition=position(i);piece.addEventListener('pointerdown',startDrag);slot.append(piece)}root.append(slot)});fitPuzzleLayout()}
 function startDrag(e){if(e.button!==0||drag)return;e.preventDefault();const piece=e.currentTarget;const rect=piece.getBoundingClientRect();const clone=$('dragPiece');const cell=$('cells').querySelector('.cell');const size=cell?cell.getBoundingClientRect().width:Math.max(rect.width,rect.height);clone.classList.remove('hidden');clone.style.width=size+'px';clone.style.height=size+'px';clone.style.backgroundImage=piece.style.backgroundImage;clone.style.backgroundPosition=piece.style.backgroundPosition;clone.style.backgroundSize=`${gridSize*100}% ${gridSize*100}%`;drag={id:Number(piece.dataset.index),pointer:e.pointerId,source:piece,size,dx:size/2,dy:size/2};piece.style.opacity='.2';puzzleClick('grab');moveDrag(e);piece.setPointerCapture(e.pointerId)}
-function moveDrag(e){if(!drag||drag.pointer!==e.pointerId)return;const clone=$('dragPiece');clone.style.left=(e.clientX-drag.dx)+'px';clone.style.top=(e.clientY-drag.dy)+'px'}
+function moveDrag(e){if(!drag||drag.pointer!==e.pointerId)return;const clone=$('dragPiece');clone.style.left=Math.max(0,Math.min(window.innerWidth-drag.size,e.clientX-drag.dx))+'px';clone.style.top=Math.max(0,Math.min(window.innerHeight-drag.size,e.clientY-drag.dy))+'px'}
 function endDrag(e){if(!drag||drag.pointer!==e.pointerId)return;moveDrag(e);const d=drag;drag=null;const a=$('dragPiece').getBoundingClientRect();$('dragPiece').classList.add('hidden');d.source.style.opacity='1';puzzleClick('release');const target=$('cells').querySelector(`[data-index="${d.id}"]`);const b=target.getBoundingClientRect();const x=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left));const y=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));const overlap=x*y/(b.width*b.height);if(overlap>=.5){placed.add(d.id);tone(true);renderBoard();renderTray();if(placed.size===gridSize*gridSize)setTimeout(complete,550)}else tone(false)}
 window.addEventListener('pointermove',moveDrag);window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',e=>{if(drag&&drag.pointer===e.pointerId){drag.source.style.opacity='1';puzzleClick('release');drag=null;$('dragPiece').classList.add('hidden')}});
 function clearHint(){hint=false;$('board').classList.remove('hinted','slide-hint')}
