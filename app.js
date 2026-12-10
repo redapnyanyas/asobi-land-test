@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);const screens=['home','gallery','difficulty','game','parent','colorGallery','coloring','colorParent','kana','traceMenu','traceGallery','tracing','traceParent'];let screen='home',images=[],current=null,placed=new Set(),order=[],hint=false,db=null,audio=null,drag=null,lockTimer=null,gridSize=3,selectedImage=null,puzzleMode='normal',slideTiles=[],slideEmpty=-1,slideMoves=0,slideTrail=[];
 const DB='asobi-land-v1';
-const builtinPuzzles=[{id:'builtin-police',data:'puzzle-police.webp',name:'パトカー'},{id:'builtin-fire',data:'puzzle-fire.webp',name:'しょうぼうしゃ'},{id:'builtin-ambulance',data:'puzzle-ambulance.webp',name:'きゅうきゅうしゃ'}];
+const builtinPuzzles=[{id:'builtin-emergency-cars',data:'puzzle-emergency-cars.webp',name:'はたらくくるま'}];
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('pictures',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 function transact(mode,callback){return new Promise((resolve,reject)=>{const t=db.transaction('pictures',mode);const store=t.objectStore('pictures');let req=callback(store);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function refresh(){images=(await transact('readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));images.sort((a,b)=>a.created-b.created);renderGallery();renderManage()}
