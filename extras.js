@@ -231,7 +231,7 @@ $('stampNext').onclick=()=>{stampPage++;renderStampChoices();};
 window.addEventListener('resize',()=>{if(paintTool==='stamp')renderStampChoices();});
 
 /* Kana board: units preserve compound sounds as single deletable keys. */
-const basicRows=['あかさたなはまやらわ','いきしちにひみっりを','うくすつぬふむゆる゛','えけせてねへめーれ゜','おこそとのほもよろん'];
+const basicRows=['あかさたなはまやらわ','いきしちにひみーりを','うくすつぬふむゆる゛','えけせてねへめ　れ゜','おこそとのほもよろん'];
 const voicedRows=['がざだばぱ','ぎじぢびぴ','ぐずづぶぷ','げぜでべぺ','ごぞどぼぽ'];
 const combos=['きゃ','きゅ','きょ','しゃ','しゅ','しょ','ちゃ','ちゅ','ちょ','にゃ','にゅ','にょ','ひゃ','ひゅ','ひょ','みゃ','みゅ','みょ','りゃ','りゅ','りょ','ぎゃ','ぎゅ','ぎょ','じゃ','じゅ','じょ','びゃ','びゅ','びょ','ぴゃ','ぴゅ','ぴょ','ぢゃ','ぢゅ','ぢょ'];
 let kanaTab='basic',katakana=false,kanaUnits=[],kanaRecording=false,recognition=null;
@@ -268,7 +268,7 @@ function kanaRefresh(){
 // For a compound-kana key, speak precisely the characters on its button.
 function kanaSayUnit(s){say(kanaValue(s));}
 function kanaAdd(s){if(kanaRecording)return;const remaining=20-Array.from(kanaString()).length;if(remaining<=0)return;const part=Array.from(s).slice(0,remaining).join('');if(!part)return;kanaUnits.push(toHira(part));kanaRefresh();kanaSayUnit(part)}
-function renderKana(){const root=$('kanaGrid');root.replaceChildren();const values=kanaTab==='basic'?basicRows.join('').split(''):kanaTab==='voiced'?voicedRows.map(r=>r.padEnd(10,'　')).join('').split(''):combos;values.forEach(ch=>{const b=document.createElement('button');if(ch==='　'){b.disabled=true;b.dataset.empty='true';b.textContent='';}else{b.textContent=kanaValue(ch);if(ch==='っ'||ch==='ー'||ch==='゛'||ch==='゜')b.classList.add('kana-special');if(ch==='゛'||ch==='゜'){b.classList.add('kana-mark');b.onclick=()=>kanaMark(ch)}else b.onclick=()=>kanaAdd(ch)}root.append(b)});document.querySelectorAll('[data-kana-tab]').forEach(b=>b.classList.toggle('chosen',b.dataset.kanaTab===kanaTab));kanaRefresh()}
+function renderKana(){const root=$('kanaGrid');root.replaceChildren();root.classList.toggle('small-mode',kanaTab==='small');const values=(kanaTab==='basic'||kanaTab==='small')?basicRows.join('').split(''):kanaTab==='voiced'?voicedRows.map(r=>r.padEnd(10,'　')).join('').split(''):combos;values.forEach(ch=>{const b=document.createElement('button');if(kanaTab==='small'){const smallMap={つ:'っ',や:'ゃ',ゆ:'ゅ',よ:'ょ',...(katakana?{あ:'ぁ',い:'ぃ',う:'ぅ',え:'ぇ',お:'ぉ'}:{})};ch=smallMap[ch]||'　'}if(ch==='　'){b.disabled=true;b.dataset.empty='true';b.textContent='';}else{b.textContent=kanaValue(ch);if(ch==='っ'||ch==='ー'||ch==='゛'||ch==='゜')b.classList.add('kana-special');if(ch==='゛'||ch==='゜'){b.classList.add('kana-mark');b.onclick=()=>kanaMark(ch)}else b.onclick=()=>kanaAdd(ch)}root.append(b)});document.querySelectorAll('[data-kana-tab]').forEach(b=>b.classList.toggle('chosen',b.dataset.kanaTab===kanaTab));kanaRefresh()}
 document.querySelectorAll('[data-kana-tab]').forEach(b=>b.onclick=()=>{kanaTab=b.dataset.kanaTab;renderKana()});
 
 $('kanaScript').onclick=()=>{katakana=!katakana;renderKana()};
@@ -498,3 +498,10 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.ad
 
 // v13: save requires a deliberate 1-second hold, preventing accidental share dialogs.
 (()=>{const b=$('paintSave'),perform=b.onclick;let timer=null,armed=false; b.onclick=null; b.textContent='📷 1びょう おして ほぞん';b.addEventListener('pointerdown',e=>{e.preventDefault();armed=true;b.style.filter='brightness(.8)';timer=setTimeout(()=>{if(armed){armed=false;b.style.filter='';perform()}},1000)});const cancel=()=>{armed=false;clearTimeout(timer);b.style.filter=''};['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,cancel));})();
+
+/* English alphabet board with the same compose-and-read interaction. */
+let abcLower=false,abcUnits=[];
+function abcSpeak(s){if(!speakEnabled||!('speechSynthesis'in window)||!s)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='en-US';u.rate=.86;const vs=speechSynthesis.getVoices();const voice=vs.find(v=>v.lang==='en-US'&&v.localService)||vs.find(v=>v.lang.startsWith('en'));if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+function abcRefresh(){ $('abcText').textContent=abcUnits.join('');$('abcSound').textContent=speakEnabled?'🔊':'🔇';$('abcStatus').textContent=abcUnits.length>=20?'20もじまでだよ':'';for(const b of $('abcGrid').querySelectorAll('button'))b.disabled=abcUnits.length>=20||b.dataset.empty==='true';}
+function renderABC(){const root=$('abcGrid');root.replaceChildren();for(let n=0;n<30;n++){const b=document.createElement('button');if(n<26){const letter=String.fromCharCode((abcLower?97:65)+n);b.textContent=letter;b.onclick=()=>{if(abcUnits.length<20){abcUnits.push(letter);abcRefresh();abcSpeak(letter.toUpperCase())}}}else{b.dataset.empty='true';b.disabled=true;}root.append(b)}$('abcUpper').classList.toggle('chosen',!abcLower);$('abcLower').classList.toggle('chosen',abcLower);abcRefresh()}
+$('openABC').onclick=()=>{renderABC();show('abc')};$('abcUpper').onclick=()=>{abcLower=false;renderABC()};$('abcLower').onclick=()=>{abcLower=true;renderABC()};$('abcDelete').onclick=()=>{abcUnits.pop();abcRefresh()};$('abcClear').onclick=()=>{abcUnits=[];abcRefresh()};$('abcPlay').onclick=()=>abcSpeak(abcUnits.join(' ').toUpperCase());$('abcSound').onclick=()=>{speakEnabled=!speakEnabled;if(!speakEnabled&&'speechSynthesis'in window)speechSynthesis.cancel();abcRefresh()};

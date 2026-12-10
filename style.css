@@ -637,3 +637,20 @@ main>#game:not(.hidden){
 
 /* White shape stamps need the same contrast as the pen-width buttons. */
 #coloring .stamp-choices.white-shape-stamps button{background:#ffe4a0}
+
+/* ABC board shares the kana board layout and touch sizing. */
+#abc{display:flex;flex-direction:column;min-height:0;overflow:hidden!important;overscroll-behavior:none}
+#abc.hidden{display:none!important}
+#abc .kana-top,#abc .kana-switch,#abcStatus{flex-shrink:0}
+#abc .kana-compose{min-width:0;flex:1}
+#abc .kana-grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));flex:1 1 0;height:auto!important;min-height:0;overflow:hidden}
+#abc .kana-grid button{font-size:clamp(22px,4.5vw,54px);touch-action:manipulation}
+#abcGrid button:nth-child(6n+1){background:#ffb7b7}#abcGrid button:nth-child(6n+2){background:#ffdb9e}#abcGrid button:nth-child(6n+3){background:#fff0a5}#abcGrid button:nth-child(6n+4){background:#c9e8ad}#abcGrid button:nth-child(6n+5){background:#a9e5db}#abcGrid button:nth-child(6n){background:#b4dbff}
+#abcGrid button:disabled,#kana #kanaGrid.small-mode button:disabled{background:#dedede!important;border-color:#f2f2f2!important;color:#999!important;opacity:1!important;filter:none!important}
+#abcStatus{min-height:18px;margin:3px}
+#kana .kana-tabs [data-kana-tab="voiced"]{margin-left:clamp(8px,2vw,26px)}
+#kana .kana-tabs [data-kana-tab="small"]{min-width:42px}
+.home-letter-icon{display:inline-flex;align-items:center;justify-content:center;gap:2px;font-size:clamp(25px,4vw,44px);line-height:1;color:#8242ba;font-weight:900}
+#home .home-letter-icon span{font-size:inherit;color:#e36b45;display:inline}
+.home-letter-icon.abc-icon{color:#3684b4;letter-spacing:-2px}
+@media(max-width:600px){#kana .kana-switch{gap:8px}#kana .kana-tabs{gap:3px}#kana .kana-tabs button{padding:6px 7px}#kana .kana-tabs [data-kana-tab="small"]{min-width:30px}#kana .kana-tabs [data-kana-tab="voiced"]{margin-left:5px}}
