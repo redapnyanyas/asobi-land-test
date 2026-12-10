@@ -234,7 +234,7 @@ window.addEventListener('resize',()=>{if(paintTool==='stamp')renderStampChoices(
 const basicRows=['あかさたなはまやらわ','いきしちにひみーりを','うくすつぬふむゆる゛','えけせてねへめ　れ゜','おこそとのほもよろん'];
 const voicedRows=['がざだばぱ','ぎじぢびぴ','ぐずづぶぷ','げぜでべぺ','ごぞどぼぽ'];
 const combos=['きゃ','きゅ','きょ','しゃ','しゅ','しょ','ちゃ','ちゅ','ちょ','にゃ','にゅ','にょ','ひゃ','ひゅ','ひょ','みゃ','みゅ','みょ','りゃ','りゅ','りょ','ぎゃ','ぎゅ','ぎょ','じゃ','じゅ','じょ','びゃ','びゅ','びょ','ぴゃ','ぴゅ','ぴょ','ぢゃ','ぢゅ','ぢょ'];
-let kanaTab='basic',katakana=false,kanaUnits=[],kanaRecording=false,recognition=null;
+let kanaTab='basic',katakana=false,kanaHiraHint=false,kanaUnits=[],kanaRecording=false,recognition=null;
 const toKata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));const toHira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 function kanaValue(s){return katakana?toKata(s):toHira(s)}
 function kanaString(){return kanaUnits.map(kanaValue).join('')}
@@ -250,6 +250,7 @@ function kanaRefresh(){
  $('kanaText').textContent=str;
  $('kanaSmall').textContent=kanaValue('っ');
  $('kanaScript').textContent=katakana?'カタカナ':'ひらがな';
+ const hintToggle=$('kanaHiraToggle');hintToggle.hidden=!katakana;hintToggle.textContent=kanaHiraHint?'ひらがなをかくす':'ひらがなをだす';hintToggle.setAttribute('aria-pressed',String(kanaHiraHint));
  $('kanaSound').textContent=speakEnabled?'🔊':'🔇';
  $('kanaMic').textContent=kanaRecording?'⏹ とめる':'🎤';
  $('kanaMic').classList.toggle('listening',kanaRecording);
@@ -268,10 +269,11 @@ function kanaRefresh(){
 // For a compound-kana key, speak precisely the characters on its button.
 function kanaSayUnit(s){say(kanaValue(s));}
 function kanaAdd(s){if(kanaRecording)return;const remaining=20-Array.from(kanaString()).length;if(remaining<=0)return;const part=Array.from(s).slice(0,remaining).join('');if(!part)return;kanaUnits.push(toHira(part));kanaRefresh();kanaSayUnit(part)}
-function renderKana(){const root=$('kanaGrid');root.replaceChildren();root.classList.toggle('small-mode',kanaTab==='small');const values=(kanaTab==='basic'||kanaTab==='small')?basicRows.join('').split(''):kanaTab==='voiced'?voicedRows.map(r=>r.padEnd(10,'　')).join('').split(''):combos;values.forEach(ch=>{const b=document.createElement('button');if(kanaTab==='small'){const smallMap={つ:'っ',や:'ゃ',ゆ:'ゅ',よ:'ょ',あ:'ぁ',い:'ぃ',う:'ぅ',え:'ぇ',お:'ぉ'};ch=smallMap[ch]||'　'}if(ch==='　'){b.disabled=true;b.dataset.empty='true';b.textContent='';}else{b.textContent=kanaValue(ch);if(ch==='っ'||ch==='ー'||ch==='゛'||ch==='゜')b.classList.add('kana-special');if(ch==='゛'||ch==='゜'){b.classList.add('kana-mark');b.onclick=()=>kanaMark(ch)}else b.onclick=()=>kanaAdd(ch)}root.append(b)});document.querySelectorAll('[data-kana-tab]').forEach(b=>b.classList.toggle('chosen',b.dataset.kanaTab===kanaTab));kanaRefresh()}
+function renderKana(){const root=$('kanaGrid');root.replaceChildren();root.classList.toggle('small-mode',kanaTab==='small');const values=(kanaTab==='basic'||kanaTab==='small')?basicRows.join('').split(''):kanaTab==='voiced'?voicedRows.map(r=>r.padEnd(10,'　')).join('').split(''):combos;values.forEach(ch=>{const b=document.createElement('button');if(kanaTab==='small'){const smallMap={つ:'っ',や:'ゃ',ゆ:'ゅ',よ:'ょ',あ:'ぁ',い:'ぃ',う:'ぅ',え:'ぇ',お:'ぉ'};ch=smallMap[ch]||'　'}if(ch==='　'){b.disabled=true;b.dataset.empty='true';b.textContent='';}else{b.textContent=kanaValue(ch);if(katakana&&kanaHiraHint&&toKata(ch)!==ch){const hint=document.createElement('span');hint.className='kana-hira-hint';hint.textContent=toHira(ch);hint.setAttribute('aria-hidden','true');b.append(hint)}if(ch==='っ'||ch==='ー'||ch==='゛'||ch==='゜')b.classList.add('kana-special');if(ch==='゛'||ch==='゜'){b.classList.add('kana-mark');b.onclick=()=>kanaMark(ch)}else b.onclick=()=>kanaAdd(ch)}root.append(b)});document.querySelectorAll('[data-kana-tab]').forEach(b=>b.classList.toggle('chosen',b.dataset.kanaTab===kanaTab));kanaRefresh()}
 document.querySelectorAll('[data-kana-tab]').forEach(b=>b.onclick=()=>{kanaTab=b.dataset.kanaTab;renderKana()});
 
 $('kanaScript').onclick=()=>{katakana=!katakana;renderKana()};
+$('kanaHiraToggle').onclick=()=>{kanaHiraHint=!kanaHiraHint;renderKana()};
 $('kanaSmall').onclick=()=>kanaAdd('っ');
 $('kanaLong').onclick=()=>kanaAdd('ー');
 $('kanaDelete').onclick=()=>{if(kanaRecording)return;kanaUnits.pop();kanaRefresh()};
