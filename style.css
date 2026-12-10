@@ -668,3 +668,17 @@ main>#game:not(.hidden){
 
 #abcGrid button{font-size:clamp(17px,3.7vw,46px)}
 @media(max-width:480px){#abcGrid button{font-size:clamp(16px,4.5vw,30px)}}
+
+
+#abcDictationOpen{font-size:12px;padding:5px 11px;border-radius:14px;background:#f8e0b5}
+
+#abcDictationWrap{background:#fff7df;border-radius:12px;padding:7px;position:relative;z-index:10}
+
+#abcDictationWrap[hidden]{display:none!important}
+
+#abcDictationWrap label{font-size:13px;font-weight:700}
+
+#abcDictation{min-width:0;flex:1;border:2px solid #e8ad79;border-radius:8px;font-size:16px;padding:7px;-webkit-user-select:text;user-select:text}
+
+#abcDictationAdd{background:#ffcf6c;padding:7px 12px}
+#abc .kana-dictation-link,#abcDictationWrap{flex-shrink:0}
