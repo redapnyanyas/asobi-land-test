@@ -682,3 +682,11 @@ main>#game:not(.hidden){
 
 #abcDictationAdd{background:#ffcf6c;padding:7px 12px}
 #abc .kana-dictation-link,#abcDictationWrap{flex-shrink:0}
+
+#home .home-letter-icon.abc-icon{gap:.05em;letter-spacing:0;overflow:visible;padding-inline:.14em;align-items:center}
+#home .abc-icon span{display:inline-block;font-weight:900;text-shadow:0 1px 0 #fff,0 2px 1px #0002}
+#home .abc-icon span:nth-child(1){color:#e95262;transform:translateY(.12em) rotate(-17deg)}
+#home .abc-icon span:nth-child(2){color:#36a168;transform:translateY(-.15em) rotate(10deg)}
+#home .abc-icon span:nth-child(3){color:#398bd6;transform:translateY(.06em) rotate(18deg)}
+#abc .kana-compose{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#abc .kana-compose::-webkit-scrollbar{display:none}
