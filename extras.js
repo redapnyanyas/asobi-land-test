@@ -189,6 +189,7 @@ function renderStampSizes(){
 }
 function renderStampChoices(){
  const root=$('stampChoices');root.replaceChildren();
+ root.classList.toggle('white-shape-stamps',stampMode==='shape'&&paintColor.toLowerCase()==='#ffffff');
  const allChoices=stampMode==='shape'?stampTypes:[...builtinStamps.filter(([id])=>builtinStampImages.has(id)).map(([id,name])=>[id,name]),...stampItems.filter(it=>stampImages.has(it.id)).map((it,i)=>[it.id,'スタンプ '+(i+1)])];
  const tablet=matchMedia('(min-width:701px) and (orientation:landscape)').matches;
  const columns=stampMode==='custom'?6:tablet?5:6;

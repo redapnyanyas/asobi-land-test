@@ -634,3 +634,6 @@ main>#game:not(.hidden){
 #coloring:has(#stampCustom.chosen) .stamp-choices{grid-template-columns:repeat(6,minmax(0,1fr))}
 #coloring.stamp-active:has(#stampCustom.chosen) .palette-side{grid-template-rows:minmax(0,1fr)}
 @media(max-width:700px) and (orientation:portrait){#coloring.stamp-active:has(#stampCustom.chosen) .palette-side{grid-template-rows:240px}}
+
+/* White shape stamps need the same contrast as the pen-width buttons. */
+#coloring .stamp-choices.white-shape-stamps button{background:#ffe4a0}
