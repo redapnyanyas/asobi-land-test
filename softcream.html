@@ -392,8 +392,8 @@ function icePicture(n,shape=state.shape,thumbnail=false){
  '<feColorMatrix type="saturate" values="'+(fl.saturation/100)+'"/>'+
  '<feComponentTransfer><feFuncR type="linear" slope="'+slope+'" intercept="'+intercept+'"/><feFuncG type="linear" slope="'+slope+'" intercept="'+intercept+'"/><feFuncB type="linear" slope="'+slope+'" intercept="'+intercept+'"/></feComponentTransfer></filter>';
  const tint=n===0?'':('<g mask="url(#'+maskId+')" style="mix-blend-mode:'+mode+'"><rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+ext.h+'" fill="'+tintColor+'" opacity="'+(fl.opacity/100)+'"/></g>');
- return '<defs>'+filter+'<mask id="'+maskId+'" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+ext.h+'" style="mask-type:alpha">'+art+'</mask></defs>'+
- '<g filter="url(#'+id+')" style="isolation:isolate">'+art+tint+'</g>';
+ return '<defs>'+filter+'<filter id="scoopShade_'+n+'_'+shape+'" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 .085 .17 .255 .34 .425 .52 .63 .75 .88 1"/><feFuncG type="table" tableValues="0 .085 .17 .255 .34 .425 .52 .63 .75 .88 1"/><feFuncB type="table" tableValues="0 .085 .17 .255 .34 .425 .52 .63 .75 .88 1"/></feComponentTransfer></filter><mask id="'+maskId+'" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+ext.h+'" style="mask-type:alpha">'+art+'</mask></defs>'+
+ '<g filter="url(#'+id+')" style="isolation:isolate"><g filter="url(#scoopShade_'+n+'_'+shape+')">'+art+'</g>'+tint+'</g>';
 }
 function oneScoop(n,shape=state.shape,thumbnail=false){
  return '<defs>'+flavorFilter(n)+'</defs>'+icePicture(n,shape,thumbnail);
