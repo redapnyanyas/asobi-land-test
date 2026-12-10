@@ -13,7 +13,7 @@
 <div class="shimmer" id="shine"></div><div class="demo">あたらしい色あそび・テスト版</div></section></main>
 <script>
 'use strict';
-const W=420,H=400,IW=210,IH=260,OX=105,OY=67,STEP=1;
+const W=420,H=400,IW=260,IH=260,OX=80,OY=67,STEP=1;
 const canvas=document.getElementById('art'),ctx=canvas.getContext('2d'),paintCanvas=document.createElement('canvas'),pctx=paintCanvas.getContext('2d',{willReadFrequently:true});paintCanvas.width=IW;paintCanvas.height=IH;
 const channels=new Float32Array(IW*IH*7);let mode='paint',chosen='red',down=false,last=null,history=[],pointer=null,dirty=true;
 const colors={
@@ -79,7 +79,7 @@ function mixRYB(a,b,c,w,k,p,g){
   rgb=rgb.map((v,i)=>[247,251,255][i]*(1-intensity)+v*intensity);
  }else rgb=[247,251,255];
  // White lightens any mixture, black darkens it. Both remain cumulative and reversible.
- const whitening=Math.min(.94,w*1.12),darkening=Math.min(.87,k*.95);
+ const whitening=w>0?Math.min(.92,w/(w+sum+k+.001)):0,darkening=Math.min(.87,k*.95);
  return rgb.map((v,i)=>Math.round((v*(1-whitening)+pigmentRGB[3][i]*whitening)*(1-darkening)+pigmentRGB[4][i]*darkening));
 }
 function drawPaint(){const img=pctx.createImageData(IW,IH),d=img.data;for(let y=0;y<IH;y++)for(let x=0;x<IW;x++){const i=(y*IW+x),p=i*7,o=i*4;const val=mode==='paint'?mixRYB(channels[p],channels[p+1],channels[p+2],channels[p+3],channels[p+4],channels[p+5],channels[p+6]):[Math.round(18+237*channels[p]),Math.round(24+231*channels[p+1]),Math.round(48+207*channels[p+2])];d[o]=val[0];d[o+1]=val[1];d[o+2]=val[2];d[o+3]=255;}pctx.putImageData(img,0,0);}
