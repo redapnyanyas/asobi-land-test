@@ -55,7 +55,7 @@ input,textarea,select{ -webkit-user-select:text;user-select:text; }
 const coneNames=['ワッフル','チョコワッフル','カラフル','フラワー','ビッグ','ワッフルカップ'];
 const shapes=['まるまる','ぐるぐる','クレミアふう'];
 const flavors=['バニラ','いちご','ラズベリー','抹茶','チョコ','ラムネ','みかん','ラベンダー','レモン','キャラメル'];
-const flavorColor=['#fff0d2','#f5a0bc','#d92748','#77a057','#865237','#85d8f2','#f7a13d','#bba3dd','#f4e34f','#d4a36b'];
+const flavorColor=['#fff0d2','#f5a0bc','#d92748','#77a057','#865237','#85d8f2','#f7a13d','#bba3dd','#f4e34f','#f4c545'];
 const coneBase=[{x:43,y:196,w:164,h:193},{x:43,y:196,w:164,h:193},{x:43,y:196,w:164,h:193},{x:43,y:196,w:164,h:193},{x:37,y:191,w:176,h:200},{x:34,y:174,w:182,h:171}];
 const iceBase=[{x:41,y:44,w:168,h:224},{x:41,y:39,w:168,h:224},{x:41,y:30,w:168,h:224}];
 const files=['soft-round.png','soft-classic.png','soft-fine.png'];
@@ -130,7 +130,7 @@ function creamImageGeometry(p,shape){
 }
 
 const storeKey='asobiland-softcream-adjust-v9';
-const approvedPresets={"commonCone":{"cw":120,"ch":120,"cx":0,"cy":0,"iw":80,"ih":80,"ix":0,"iy":21},"commonColor":{"blend":"auto","tint":null,"opacity":100,"saturation":100,"contrast":100,"brightness":100},"coneOverrides":{"ビッグ":{"cw":126,"ch":133,"cx":0,"cy":-15,"iw":80,"ih":80,"ix":0,"iy":0},"ワッフルカップ":{"cw":88,"ch":112,"cx":0,"cy":0,"iw":80,"ih":80,"ix":0,"iy":31}},"flavorOverrides":{"いちご":{"blend":"auto","tint":"#ffb7b8","opacity":100,"saturation":100,"contrast":95,"brightness":100},"ラズベリー":{"blend":"auto","tint":"#f98db5","opacity":80,"saturation":90,"contrast":200,"brightness":80},"抹茶":{"blend":"auto","tint":"#8f9e61","opacity":90,"saturation":90,"contrast":200,"brightness":100},"チョコ":{"blend":"auto","tint":"#7f592d","opacity":80,"saturation":90,"contrast":200,"brightness":100},"ラムネ":{"blend":"auto","tint":"#85d8e5","opacity":100,"saturation":70,"contrast":95,"brightness":100},"みかん":{"blend":"auto","tint":"#ffc83f","opacity":100,"saturation":100,"contrast":100,"brightness":100},"ラベンダー":{"blend":"auto","tint":"#cbb0f0","opacity":100,"saturation":79,"contrast":100,"brightness":95},"レモン":{"blend":"auto","tint":"#f4e34f","opacity":100,"saturation":65,"contrast":80,"brightness":116}}};
+const approvedPresets={"commonCone":{"cw":120,"ch":120,"cx":0,"cy":0,"iw":80,"ih":80,"ix":0,"iy":21},"commonColor":{"blend":"auto","tint":null,"opacity":100,"saturation":100,"contrast":100,"brightness":100},"coneOverrides":{"ビッグ":{"cw":126,"ch":133,"cx":0,"cy":-15,"iw":80,"ih":80,"ix":0,"iy":0},"ワッフルカップ":{"cw":88,"ch":112,"cx":0,"cy":0,"iw":80,"ih":80,"ix":0,"iy":31}},"flavorOverrides":{"いちご":{"blend":"auto","tint":"#ffb7b8","opacity":100,"saturation":100,"contrast":95,"brightness":100},"ラズベリー":{"blend":"auto","tint":"#f98db5","opacity":80,"saturation":90,"contrast":200,"brightness":80},"抹茶":{"blend":"auto","tint":"#8f9e61","opacity":90,"saturation":90,"contrast":200,"brightness":100},"チョコ":{"blend":"auto","tint":"#7f592d","opacity":80,"saturation":90,"contrast":200,"brightness":100},"ラムネ":{"blend":"auto","tint":"#85d8e5","opacity":100,"saturation":70,"contrast":95,"brightness":100},"みかん":{"blend":"auto","tint":"#ffc83f","opacity":100,"saturation":100,"contrast":100,"brightness":100},"ラベンダー":{"blend":"auto","tint":"#cbb0f0","opacity":100,"saturation":79,"contrast":100,"brightness":95},"レモン":{"blend":"auto","tint":"#f4e34f","opacity":100,"saturation":65,"contrast":80,"brightness":116},"キャラメル":{"blend":"multiply","tint":"#f4c545","opacity":80,"saturation":96,"contrast":100,"brightness":100}}};
 const defaults=()=>({
  commonCone:{...approvedPresets.commonCone},
  commonColor:{...approvedPresets.commonColor},

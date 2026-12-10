@@ -93,7 +93,7 @@ img,svg{ -webkit-user-drag:none;user-drag:none; }
 const steps=['コーン','まきかた','あじ','かける','かざる'];let step=0, page=0, savedSignature='',decors=[],serial=0;
 const cones=[['ワッフル','🧇','#d4a36d'],['チョコワッフル','🍫','#78432c'],['カラフル','🌈','#efaf67'],['フラワー','🌼','#e3b77c'],['ビッグ','🍦','#d5a067'],['ワッフルカップ','🧇','#d7a46b']];
 const shapes=[['まるまる','☁️'],['ぐるぐる','🍦'],['クレミアふう','🧵']];
-const flavors=[['バニラ','🥛','#fff0d2'],['いちご','🍓','#f5a0bc'],['ラズベリー','🍓','#e93649'],['まっちゃ','🍃','#91ba72'],['チョコ','🍫','#8d5c40'],['ラムネ','🫧','#85d8f2'],['みかん','🍊','#f7a13d'],['ラベンダー','🪻','#bba3dd'],['レモン','🍋','#f4e34f'],['キャラメル','🍮','#d4a36b']];
+const flavors=[['バニラ','🥛','#fff0d2'],['いちご','🍓','#f5a0bc'],['ラズベリー','🍓','#e93649'],['まっちゃ','🍃','#91ba72'],['チョコ','🍫','#8d5c40'],['ラムネ','🫧','#85d8f2'],['みかん','🍊','#f7a13d'],['ラベンダー','🪻','#bba3dd'],['レモン','🍋','#f4e34f'],['キャラメル','🍮','#f4c545']];
 const sauces=[['なし','🚫'],['パリパリチョコ','🍫'],['パリパリホワイトチョコ','🥛'],['カラースプレー','🌈'],['パリパリいちごチョコ','🩷'],['いちごソース','🍓']];
 sauces[18]=['とろとろチョコソース','🍫'];sauces[19]=['キャラメルソース','🍮'];
 const sprinkleKinds=[
@@ -240,7 +240,7 @@ function choose(i){beep();if(step===0){state.cone=i;speak(cones[i][0]+'コーン
 
 // Back layer provides the cone body; the forward lip is re-drawn after the ice.
 // Keeping both layers sourced from the same image avoids mismatched textures.
-const softcreamApprovedSettings={"commonCone":{"cw":120,"ch":120,"cx":0,"cy":0,"iw":80,"ih":80,"ix":0,"iy":21},"commonColor":{"blend":"auto","tint":null,"opacity":100,"saturation":100,"contrast":100,"brightness":100},"coneOverrides":{"ビッグ":{"cw":126,"ch":133,"cx":0,"cy":-15,"iw":80,"ih":80,"ix":0,"iy":0},"ワッフルカップ":{"cw":88,"ch":112,"cx":0,"cy":0,"iw":80,"ih":80,"ix":0,"iy":31}},"flavorOverrides":{"いちご":{"blend":"auto","tint":"#ffb7b8","opacity":100,"saturation":100,"contrast":95,"brightness":100},"ラズベリー":{"blend":"auto","tint":"#f98db5","opacity":80,"saturation":90,"contrast":200,"brightness":80},"抹茶":{"blend":"auto","tint":"#8f9e61","opacity":90,"saturation":90,"contrast":200,"brightness":100},"チョコ":{"blend":"auto","tint":"#7f592d","opacity":80,"saturation":90,"contrast":200,"brightness":100},"ラムネ":{"blend":"auto","tint":"#85d8e5","opacity":100,"saturation":70,"contrast":95,"brightness":100},"みかん":{"blend":"auto","tint":"#ffc83f","opacity":100,"saturation":100,"contrast":100,"brightness":100},"ラベンダー":{"blend":"auto","tint":"#cbb0f0","opacity":100,"saturation":79,"contrast":100,"brightness":95},"レモン":{"blend":"auto","tint":"#f4e34f","opacity":100,"saturation":65,"contrast":80,"brightness":116}}};
+const softcreamApprovedSettings={"commonCone":{"cw":120,"ch":120,"cx":0,"cy":0,"iw":80,"ih":80,"ix":0,"iy":21},"commonColor":{"blend":"auto","tint":null,"opacity":100,"saturation":100,"contrast":100,"brightness":100},"coneOverrides":{"ビッグ":{"cw":126,"ch":133,"cx":0,"cy":-15,"iw":80,"ih":80,"ix":0,"iy":0},"ワッフルカップ":{"cw":88,"ch":112,"cx":0,"cy":0,"iw":80,"ih":80,"ix":0,"iy":31}},"flavorOverrides":{"いちご":{"blend":"auto","tint":"#ffb7b8","opacity":100,"saturation":100,"contrast":95,"brightness":100},"ラズベリー":{"blend":"auto","tint":"#f98db5","opacity":80,"saturation":90,"contrast":200,"brightness":80},"抹茶":{"blend":"auto","tint":"#8f9e61","opacity":90,"saturation":90,"contrast":200,"brightness":100},"チョコ":{"blend":"auto","tint":"#7f592d","opacity":80,"saturation":90,"contrast":200,"brightness":100},"ラムネ":{"blend":"auto","tint":"#85d8e5","opacity":100,"saturation":70,"contrast":95,"brightness":100},"みかん":{"blend":"auto","tint":"#ffc83f","opacity":100,"saturation":100,"contrast":100,"brightness":100},"ラベンダー":{"blend":"auto","tint":"#cbb0f0","opacity":100,"saturation":79,"contrast":100,"brightness":95},"レモン":{"blend":"auto","tint":"#f4e34f","opacity":100,"saturation":65,"contrast":80,"brightness":116},"キャラメル":{"blend":"multiply","tint":"#f4c545","opacity":80,"saturation":96,"contrast":100,"brightness":100}}};
 const softcreamConeNames=['ワッフル','チョコワッフル','カラフル','フラワー','ビッグ','ワッフルカップ'];
 const softcreamFlavorNames=['バニラ','いちご','ラズベリー','抹茶','チョコ','ラムネ','みかん','ラベンダー','レモン','キャラメル'];
 function approvedConeSettings(i=state.cone){
@@ -465,7 +465,7 @@ function sauceSvg(){
  const sauceFilter=v===2?"hue-rotate(5deg) saturate(80%) brightness(110%) contrast(95%)":v===4?"hue-rotate(10deg) saturate(95%) brightness(120%) contrast(90%)":"";
  // Shape-specific sauce artwork extracted from generated references.
  // The original scoop alpha and geometry remain unchanged.
- return `<image style="${sauceFilter?`filter:${sauceFilter}`:""}" href="sauce-flow-${state.shape}-${v===2?"2-clean":v}.webp?v=${v===5?"jam6":v===2?"edge8":v>=18?"flow8":"shell5"}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`;
+ return `<image style="${sauceFilter?`filter:${sauceFilter}`:""}" href="sauce-flow-${state.shape}-${v===2?"2-clean":v}.webp?v=${v===5?"jam6":v===2?"edge8":v>=18?"flow9":"shell5"}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`;
 }
 // Whole photographic grains: sample the cream silhouette before placement.
 const sprinkleAlpha={};
