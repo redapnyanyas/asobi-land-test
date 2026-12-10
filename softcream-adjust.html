@@ -134,7 +134,7 @@ const approvedPresets={"commonCone":{"cw":120,"ch":120,"cx":0,"cy":0,"iw":80,"ih
 const defaults=()=>({
  commonCone:{...approvedPresets.commonCone},
  commonColor:{...approvedPresets.commonColor},
- backCropPercent:{0:40},
+ backCropPercent:{0:100},
  coneOverrides:Object.fromEntries(Object.entries(approvedPresets.coneOverrides).map(([name,v])=>[coneNames.indexOf(name),{...v}])),
  colorOverrides:Object.fromEntries(Object.entries(approvedPresets.flavorOverrides).map(([name,v])=>[flavors.indexOf(name),{...v}])),
  toppings:{
@@ -145,7 +145,7 @@ const defaults=()=>({
 let data=defaults();
 try{
  const saved=JSON.parse(localStorage.getItem(storeKey));
- if(saved&&saved.commonCone&&saved.commonColor&&saved.coneOverrides&&saved.colorOverrides&&saved.toppings){data=saved;data.backCropPercent={0:40,...(saved.backCropPercent||{})};data.toppings.sauce={...defaults().toppings.sauce,...saved.toppings.sauce};}
+ if(saved&&saved.commonCone&&saved.commonColor&&saved.coneOverrides&&saved.colorOverrides&&saved.toppings){data=saved;data.backCropPercent={0:100,...(saved.backCropPercent||{})};data.toppings.sauce={...defaults().toppings.sauce,...saved.toppings.sauce};}
 }catch(e){}
 function coneSettings(){return data.coneOverrides[chosen.cone]||data.commonCone;}
 function cropPercent(){return Math.max(20,Math.min(100,Number(data.backCropPercent[chosen.cone]??100)));}
