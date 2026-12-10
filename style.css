@@ -737,3 +737,8 @@ main>#game:not(.hidden){
 #home .kana-icon span:nth-child(1){color:#e879a5;transform:translateY(.12em) rotate(-16deg)}
 #home .kana-icon span:nth-child(2){color:#60b8d9;transform:translateY(-.15em) rotate(9deg)}
 #home .kana-icon span:nth-child(3){color:#ac87dc;transform:translateY(.06em) rotate(17deg)}
+
+/* Square sprite viewport; both axes use the same scale. */
+.word-card .word-art{display:block;position:relative;width:min(100%,clamp(40px,12dvh,100px));aspect-ratio:1;overflow:hidden;flex:none}
+.word-card .word-art img{position:absolute;width:400%;height:400%;max-width:none;max-height:none;object-fit:fill;display:block}
+@media(orientation:landscape) and (max-height:520px){.word-card .word-art{width:min(100%,clamp(25px,9dvh,54px))}}
