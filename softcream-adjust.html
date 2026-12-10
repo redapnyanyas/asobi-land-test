@@ -55,7 +55,7 @@ input,textarea,select{ -webkit-user-select:text;user-select:text; }
 const coneNames=['ワッフル','チョコワッフル','カラフル','フラワー','ビッグ','ワッフルカップ'];
 const shapes=['まるまる','ぐるぐる','クレミアふう'];
 const flavors=['バニラ','いちご','ラズベリー','抹茶','チョコ','ラムネ','みかん','ラベンダー','レモン','キャラメル'];
-const flavorColor=['#fff0d2','#f5a0bc','#d92748','#77a057','#865237','#85d8f2','#f7a13d','#bba3dd','#f4e34f','#bd8046'];
+const flavorColor=['#fff0d2','#f5a0bc','#d92748','#77a057','#865237','#85d8f2','#f7a13d','#bba3dd','#f4e34f','#d4a36b'];
 const coneBase=[{x:43,y:196,w:164,h:193},{x:43,y:196,w:164,h:193},{x:43,y:196,w:164,h:193},{x:43,y:196,w:164,h:193},{x:37,y:191,w:176,h:200},{x:34,y:174,w:182,h:171}];
 const iceBase=[{x:41,y:44,w:168,h:224},{x:41,y:39,w:168,h:224},{x:41,y:30,w:168,h:224}];
 const files=['soft-round.png','soft-classic.png','soft-fine.png'];
@@ -155,9 +155,10 @@ function selectedTint(){return colorSettings().tint||flavorColor[chosen.flavor];
 const $=id=>document.getElementById(id);
 $('backCrop').addEventListener('input',()=>{data.backCropPercent[chosen.cone]=Number($('backCrop').value);syncCrop();render();});
 $('downloadCroppedBack').addEventListener('click',async()=>{const index=chosen.cone,percent=cropPercent();const name=(index===5?'cone-waffle-cup-raster':'cone-raster-'+index)+'-back.png';const im=new Image();im.onload=()=>{const height=Math.max(1,Math.round(im.naturalHeight*percent/100));const canvas=document.createElement('canvas');canvas.width=im.naturalWidth;canvas.height=height;canvas.getContext('2d').drawImage(im,0,0,im.naturalWidth,height,0,0,im.naturalWidth,height);canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name.replace('.png','-cropped.png');a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);$('cropStatus').textContent='切り抜き済みPNGを書き出しました。画面表示用の高さ補正は設定データに含まれます。';},'image/png');};im.onerror=()=>{$('cropStatus').textContent='元の背面画像を読み込めませんでした。';};im.src=name;});
-let chosen={cone:0,shape:1,flavor:0};
+let chosen={cone:0,shape:1,flavor:new URLSearchParams(location.search).get('flavor')==='caramel'?9:0};
+if(chosen.flavor===9&&!data.colorOverrides[9])data.colorOverrides[9]={...data.commonColor,tint:flavorColor[9],blend:'multiply'};
 for(const [id,items] of [['cone',coneNames],['shape',shapes],['flavor',flavors]]){$(id).innerHTML=items.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');}
-$('shape').value='1';
+$('shape').value='1';$('flavor').value=String(chosen.flavor);
 const coneDefs=[
  ['cw','コーン横幅',65,190,1,'%'],['ch','コーン高さ',70,160,1,'%'],
  ['cx','コーン左右位置',-65,65,1,''],['cy','コーン上下位置',-90,90,1,'']
@@ -483,7 +484,7 @@ function render(){
   const maskId='iceTintMask';
   const contrast=fl.contrast/100, brightness=fl.brightness/100, slope=contrast*brightness, intercept=.5*(1-contrast)*brightness;
   const filter='<filter id="iceColorCorrection" filterUnits="userSpaceOnUse" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+ext.h+'" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="'+(fl.saturation/100)+'"/><feComponentTransfer><feFuncR type="linear" slope="'+slope+'" intercept="'+intercept+'"/><feFuncG type="linear" slope="'+slope+'" intercept="'+intercept+'"/><feFuncB type="linear" slope="'+slope+'" intercept="'+intercept+'"/></feComponentTransfer></filter>';
-  const mode=fl.blend==='auto'?[2,3,4].includes(chosen.flavor)?'multiply':'color':fl.blend;
+  const mode=fl.blend==='auto'?[2,3,4,9].includes(chosen.flavor)?'multiply':'color':fl.blend;
   $('ice').innerHTML='<defs>'+filter+'<mask id="'+maskId+'" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+ext.h+'" style="mask-type:alpha">'+art+'</mask></defs>'+
   '<g filter="url(#iceColorCorrection)" style="isolation:isolate">'+art+(chosen.flavor===0?'':'<g mask="url(#'+maskId+')" style="mix-blend-mode:'+esc(mode)+'"><rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+ext.h+'" fill="'+selectedTint()+'" opacity="'+(fl.opacity/100)+'"/></g>')+'</g>';
  }
