@@ -659,3 +659,9 @@ main>#game:not(.hidden){
 #abcScript:active{background:#e67bb6}
 #hintHelp{position:absolute;right:12px;top:58px;z-index:50;max-width:240px;padding:6px 9px;background:#fff9e9;color:#714b2a;border:1px solid #d7b27e;border-radius:9px;font-size:12px;font-weight:700;box-shadow:0 2px 6px #0002;pointer-events:none}
 #hintHelp:before{content:'';position:absolute;right:34px;top:-6px;width:10px;height:10px;transform:rotate(45deg);background:#fff9e9;border-left:1px solid #d7b27e;border-top:1px solid #d7b27e}
+
+/* Keep uppercase on the left and lowercase on the right. */
+#abcGrid button{display:flex;align-items:baseline;justify-content:center;align-items:center;gap:.12em;padding-inline:2px;white-space:nowrap}
+#abcGrid .abc-primary{font-size:1em;font-weight:800;line-height:1.1}
+#abcGrid .abc-secondary{font-size:.55em;font-weight:600;opacity:.55;line-height:1.1}
+@media(max-width:480px){#abcGrid button{font-size:clamp(20px,5.5vw,33px);gap:.08em}}
