@@ -465,7 +465,7 @@ function sauceSvg(){
  const sauceFilter=v===2?"hue-rotate(5deg) saturate(80%) brightness(110%) contrast(95%)":v===4?"hue-rotate(10deg) saturate(95%) brightness(120%) contrast(90%)":"";
  // Shape-specific sauce artwork extracted from generated references.
  // The original scoop alpha and geometry remain unchanged.
- return `<image style="${sauceFilter?`filter:${sauceFilter}`:""}" href="sauce-flow-${state.shape}-${v===2?"2-clean":v}.webp?v=${v===5?"jam6":v===2?"edge8":v>=18?"flow10":"shell6"}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`;
+ return `<image style="${sauceFilter?`filter:${sauceFilter}`:""}" href="sauce-flow-${state.shape}-${v===2?"2-clean":v}.webp?v=${v===5?"jam6":v===2?"edge9":v>=18?"flow10":"shell7"}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`;
 }
 // Whole photographic grains: sample the cream silhouette before placement.
 const sprinkleAlpha={};
