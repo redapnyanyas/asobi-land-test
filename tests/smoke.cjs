@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
   let label=await page.locator('#parent .add-btn').boundingBox();
   if(!label||label.height>90)throw Error('Oversized parent button '+JSON.stringify({viewport,label}));
   await page.evaluate(()=>{document.querySelector('#parent').classList.add('hidden');document.querySelector('#colorParent').classList.remove('hidden')});
-  label=await page.locator('#colorParent .add-btn').boundingBox();
+  label=await page.locator('#colorParent label[for="colorFile"]').boundingBox();
   if(!label||label.height>90)throw Error('Oversized coloring button '+JSON.stringify({viewport,label}));
   // Main picture puzzle: all pieces must be visible and exactly match cell dimensions.
   await page.evaluate(()=>startGame({data:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500"><rect width="500" height="500" fill="#e9b44a"/></svg>')}));
