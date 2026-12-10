@@ -20,9 +20,9 @@ const colors={
  paint:[['あか','red','#e8444c'],['あお','blue','#317bd7'],['きいろ','yellow','#f9d735'],['しろ','white','#fff9ef'],['くろ','black','#35333c'],['むらさき','purple','#974bbb'],['みどり','green','#359b60']],
  light:[['あか','red','#ff3447'],['みどり','green','#42f36b'],['あお','blue','#4a8fff']]
 };
-const iceShape=new Path2D('M92 226 C87 210 92 191 104 179 C105 162 119 146 137 134 C146 116 165 112 182 102 C192 86 211 81 222 93 C246 94 252 115 271 129 C289 141 305 157 314 181 C327 198 323 220 309 231 C264 248 141 248 92 226Z');
+const iceShape=new Path2D('M92 226 C87 210 92 191 104 179 C105 162 119 146 137 134 C146 116 165 112 182 102 C192 86 211 81 222 93 C246 94 252 115 271 129 C289 141 305 157 314 181 C327 198 323 220 309 231 C300 258 263 270 210 270 C150 270 102 255 92 226Z');
 const gemShape=new Path2D('M208 82 L267 105 L312 165 L286 260 L208 319 L128 259 L106 164 L151 106Z');
-const bowl=new Image();bowl.onload=()=>{dirty=true;render()};bowl.src='ice-bowl-raster.png';
+const bowl=new Image();bowl.onload=()=>{dirty=true;render()};bowl.src='ice-bowl-glass.webp';
 function say(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='ja-JP';u.rate=.87;speechSynthesis.speak(u)}catch(e){}}
 function channelFor(name){return mode==='light'?{red:0,green:1,blue:2}[name]:{red:0,blue:1,yellow:2,white:3,black:4,purple:5,green:6}[name]}
 function palette(){const root=document.getElementById('palette');root.innerHTML='';for(const [label,key,color] of colors[mode]){const b=document.createElement('button');b.className='ink'+(key===chosen?' selected':'');b.type='button';b.style.background=mode==='light'?'#d7dafa':'#fff9ee';b.innerHTML='<span class="swatch" style="background:'+color+'"></span>'+label;b.onclick=()=>{chosen=key;palette();document.getElementById('feedback').textContent=label+'を えらんだよ';say(label)};root.append(b)}}
@@ -87,8 +87,10 @@ function render(){if(!dirty)return;dirty=false;ctx.clearRect(0,0,W,H);
  if(mode==='paint'){
  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#e9f9ff');bg.addColorStop(1,'#fff7db');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  ctx.fillStyle='#ffffffa8';ctx.beginPath();ctx.roundRect(18,16,384,365,29);ctx.fill();
- if(bowl.complete&&bowl.naturalWidth)ctx.drawImage(bowl,80,222,260,145);
- ctx.save();ctx.clip(iceShape);ctx.fillStyle='#f8fdff';ctx.fillRect(80,80,260,177);drawPaint();ctx.globalAlpha=.98;ctx.imageSmoothingEnabled=true;ctx.drawImage(paintCanvas,OX,OY,IW,IH);ctx.globalAlpha=.21;ctx.strokeStyle='#ffffff';ctx.lineWidth=5;for(let i=0;i<10;i++){ctx.beginPath();ctx.moveTo(90+i*22,174+(i%3)*14);ctx.lineTo(101+i*22,165+(i%3)*11);ctx.stroke();}ctx.restore();ctx.strokeStyle='#c5e9f8';ctx.lineWidth=2;ctx.stroke(iceShape);
+ if(bowl.complete&&bowl.naturalWidth)ctx.drawImage(bowl,76,190,268,164);
+ ctx.save();ctx.clip(iceShape);ctx.fillStyle='#f8fdff';ctx.fillRect(80,80,260,200);drawPaint();ctx.globalAlpha=.98;ctx.imageSmoothingEnabled=true;ctx.drawImage(paintCanvas,OX,OY,IW,IH);ctx.globalAlpha=.21;ctx.strokeStyle='#ffffff';ctx.lineWidth=5;for(let i=0;i<10;i++){ctx.beginPath();ctx.moveTo(90+i*22,174+(i%3)*14);ctx.lineTo(101+i*22,165+(i%3)*11);ctx.stroke();}ctx.restore();ctx.strokeStyle='#c5e9f8';ctx.lineWidth=2;ctx.stroke(iceShape);
+ // Front glass rim occludes the ice naturally, while the full rear bowl remains visible.
+ if(bowl.complete&&bowl.naturalWidth){ctx.save();ctx.clip(new Path2D('M76 221 C89 243 143 254 210 256 C277 254 331 243 344 221 L344 354 L76 354 Z'));ctx.drawImage(bowl,76,190,268,164);ctx.restore();}
  ctx.fillStyle='#8c5878';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText('シロップを かけてね！',210,366);
  }else{
  ctx.fillStyle='#111832';ctx.fillRect(0,0,W,H);const stars=54;for(let i=0;i<stars;i++){const x=(i*97+27)%420,y=(i*137+13)%370;ctx.fillStyle='rgba(222,232,255,'+(.15+(i%5)*.12)+')';ctx.beginPath();ctx.arc(x,y,.7+(i%3)*.35,0,Math.PI*2);ctx.fill();}
