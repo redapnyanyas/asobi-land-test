@@ -663,5 +663,8 @@ main>#game:not(.hidden){
 /* Keep uppercase on the left and lowercase on the right. */
 #abcGrid button{display:flex;align-items:baseline;justify-content:center;align-items:center;gap:.12em;padding-inline:2px;white-space:nowrap}
 #abcGrid .abc-primary{font-size:1em;font-weight:800;line-height:1.1}
-#abcGrid .abc-secondary{font-size:.55em;font-weight:600;opacity:.55;line-height:1.1}
-@media(max-width:480px){#abcGrid button{font-size:clamp(20px,5.5vw,33px);gap:.08em}}
+#abcGrid .abc-secondary{font-size:1em;font-weight:800;opacity:.275;line-height:1.1}
+@media(max-width:480px){#abcGrid button{font-size:clamp(17px,4.5vw,30px);gap:.08em}}
+
+#abcGrid button{font-size:clamp(17px,3.7vw,46px)}
+@media(max-width:480px){#abcGrid button{font-size:clamp(16px,4.5vw,30px)}}
