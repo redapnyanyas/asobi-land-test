@@ -397,7 +397,7 @@ function setWordMode(id,on){if(id==='kana'&&kanaRecording)return;wordMode[id]=on
 const basicRows=['あかさたなはまやらわ','いきしちにひみーりを','うくすつぬふむゆる゛','えけせてねへめ　れ゜','おこそとのほもよろん'];
 const voicedRows=['がざだばぱ','ぎじぢびぴ','ぐずづぶぷ','げぜでべぺ','ごぞどぼぽ'];
 const combos=['きゃ','きゅ','きょ','しゃ','しゅ','しょ','ちゃ','ちゅ','ちょ','にゃ','にゅ','にょ','ひゃ','ひゅ','ひょ','みゃ','みゅ','みょ','りゃ','りゅ','りょ','ぎゃ','ぎゅ','ぎょ','じゃ','じゅ','じょ','びゃ','びゅ','びょ','ぴゃ','ぴゅ','ぴょ','ぢゃ','ぢゅ','ぢょ'];
-let kanaTab='basic',katakana=false,kanaHiraHint=false,kanaUnits=[],kanaRecording=false,recognition=null;
+let kanaTab='basic',katakana=false,kanaHiraHint=true,kanaUnits=[],kanaRecording=false,recognition=null;
 const toKata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));const toHira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 function kanaValue(s){return katakana?toKata(s):toHira(s)}
 function kanaString(){return kanaUnits.map(kanaValue).join('')}
