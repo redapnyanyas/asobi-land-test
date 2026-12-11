@@ -736,11 +736,24 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.ad
 /* English alphabet board with the same compose-and-read interaction. */
 let abcLower=false,abcUnits=[];
 let abcInputMessage='';
-function abcSpeakLetters(s){const names={a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'gee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'ell',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'are',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zee'};abcSpeak(Array.from(s.toLowerCase()).map(c=>names[c]).filter(Boolean).join(', '));}
-function abcSpeak(s){if(!speakEnabled||!('speechSynthesis'in window)||!s)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='en-US';u.rate=.86;const vs=speechSynthesis.getVoices();const voice=vs.find(v=>v.lang==='en-US'&&v.localService)||vs.find(v=>v.lang.startsWith('en'));if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+function abcSpeakLetters(s){
+ const letters=Array.from(s.toLowerCase()).filter(c=>/[a-z]/.test(c));
+ if(letters.length===1&&letters[0]==='a'){say('エイ');return;}
+ const names={a:'A',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'gee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'ell',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'are',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zee'};
+ abcSpeak(letters.map(c=>names[c]).join(', '));
+}
+function abcSpeak(s){if(!speakEnabled||!('speechSynthesis'in window)||!s)return;try{++speechQueueToken;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);const vs=speechSynthesis.getVoices();const voice=vs.find(v=>v.lang.toLowerCase()==='en-us'&&v.localService)||vs.find(v=>v.lang.toLowerCase()==='en-us')||vs.find(v=>v.lang.toLowerCase().startsWith('en'));if(voice)u.voice=voice;u.lang=voice?.lang||'en-US';u.rate=.86;speechSynthesis.speak(u)}catch(e){}}
+function abcReadInput(s){
+ const word=s.trim().toLowerCase();if(!word)return;
+ if(word.length===1||!/[aeiouy]/.test(word)||/^(abc|tv|dvd|usb|nhk|sns|ok)$/.test(word)){abcSpeakLetters(word);return;}
+ if(word==='anpanman'){say('アンパンマン');return;}
+ const known=Object.values(wordTables.abc).flat().map(item=>item[0]).find(name=>name.replace(/[^a-z]/gi,'').toLowerCase()===word);
+ const custom=customWords.find(item=>item.name.replace(/[^a-z]/gi,'').toLowerCase()===word);
+ abcSpeak(custom?.name||known||word);
+}
 function abcRefresh(){ $('abcText').textContent=abcLower?abcUnits.join('').toLowerCase():abcUnits.join('').toUpperCase();$('abcText').scrollLeft=$('abcText').scrollWidth;$('abcSound').textContent=speakEnabled?'🔊':'🔇';$('abcStatus').textContent=abcUnits.length>=40?'40もじまでだよ':abcInputMessage;for(const b of $('abcGrid').querySelectorAll('button'))b.disabled=(!wordMode.abc&&abcUnits.length>=40)||b.dataset.empty==='true';}
 function renderABC(){const root=$('abcGrid');root.replaceChildren();for(let n=0;n<30;n++){const b=document.createElement('button');if(n<26){const letter=String.fromCharCode((abcLower?97:65)+n);b.setAttribute('aria-label',letter);for(const lower of [false,true]){const span=document.createElement('span');span.textContent=String.fromCharCode((lower?97:65)+n);span.className=lower===abcLower?'abc-primary':'abc-secondary';span.setAttribute('aria-hidden','true');b.append(span)}b.dataset.wordKey=letter.toUpperCase();b.classList.toggle('word-selected',wordMode.abc&&wordChoice.abc===b.dataset.wordKey);b.onclick=()=>{if(wordMode.abc){chooseWord('abc',letter.toUpperCase());return}if(abcUnits.length<40){abcUnits.push(letter);abcRefresh();abcSpeakLetters(letter)}}}else{b.dataset.empty='true';b.disabled=true;}root.append(b)}$('abcScript').textContent=abcLower?'小 こもじ abc':'大 おおもじ ABC';abcRefresh();renderWordCards('abc')}
-$('openABC').onclick=()=>{setWordMode('abc',false);show('abc')};$('abcScript').onclick=()=>{abcLower=!abcLower;renderABC()};$('abcDelete').onclick=()=>{abcUnits.pop();abcRefresh()};$('abcClear').onclick=()=>{abcUnits=[];abcRefresh()};$('abcPlay').onclick=()=>abcSpeakLetters(abcUnits.join(''));$('abcSound').onclick=()=>{speakEnabled=!speakEnabled;if(!speakEnabled&&'speechSynthesis'in window)speechSynthesis.cancel();abcRefresh()};
+$('openABC').onclick=()=>{setWordMode('abc',false);show('abc')};$('abcScript').onclick=()=>{abcLower=!abcLower;renderABC()};$('abcDelete').onclick=()=>{abcUnits.pop();abcRefresh()};$('abcClear').onclick=()=>{abcUnits=[];abcRefresh()};$('abcPlay').onclick=()=>abcReadInput(abcUnits.join(''));$('abcSound').onclick=()=>{speakEnabled=!speakEnabled;if(!speakEnabled&&'speechSynthesis'in window)speechSynthesis.cancel();abcRefresh()};
 
 $('abcDictationOpen').onclick=()=>{const field=$('abcDictation');$('abcDictationWrap').hidden=false;field.focus()};
 $('abcDictationAdd').onclick=()=>{const field=$('abcDictation');const letters=field.value.normalize('NFKC').replace(/[^a-zA-Z]/g,'');if(!letters){abcInputMessage='ABCの もじを いれてね';abcRefresh();return}abcUnits.push(...Array.from(letters).slice(0,40-abcUnits.length));abcInputMessage='';field.value='';$('abcDictationWrap').hidden=true;abcRefresh()};
