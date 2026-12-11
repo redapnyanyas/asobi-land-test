@@ -710,7 +710,7 @@ initWordManager();
  }
  function pool(id){
   const seen=new Set(),result=[];
-  for(const item of [...Object.values(wordTables[id]).flat(),...customWords.map(r=>[r.name,'',r.value])]){
+  for(const item of customWords.map(r=>[r.name,'',r.value])){
    const token=item[0]+(item[2]?'|custom':'|preset'),units=unitsFor(id,item[0]);
    if(!seen.has(token)&&units.length&&units.join('').length<=(id==='kana'?20:40)){seen.add(token);result.push({item,units})}
   }
@@ -754,7 +754,7 @@ initWordManager();
   state.id=id;state.items=pool(id);state.index=-1;state.hint=true;state.done=false;
   const u=ui[id];u.select.replaceChildren();
   state.items.forEach((e,i)=>{const o=make('option','',wordDisplay(id,e.item[0])+(e.item[2]?' ★':''));o.value=String(i);u.select.append(o)});
-  $(id+'DictationWrap').hidden=true;$(id).classList.add('practice-mode');u.panel.hidden=false;u.entry.textContent='れんしゅうを おわる';u.hint.textContent='ヒント ON';u.hint.setAttribute('aria-pressed','true');random();
+  $(id+'DictationWrap').hidden=true;$(id).classList.add('practice-mode');u.panel.hidden=false;u.entry.textContent='れんしゅうを おわる';u.hint.textContent='ヒント ON';u.hint.setAttribute('aria-pressed','true');if(state.items.length){random()}else{state.units=[];state.pos=0;state.done=true;u.picture.replaceChildren();u.model.textContent='';u.progress.replaceChildren();u.status.textContent='れんしゅうできる カスタムえカードを とうろくしてね';mark()}
  }
  for(const id of ['kana','abc']){
   const root=$(id),panel=make('div','practice-panel');panel.hidden=true;
