@@ -803,3 +803,8 @@ main>#game:not(.hidden){
 .practice-mode .kana-bottom-actions>button:not(.practice-entry){display:none!important}
 #kanaGrid button.practice-key,#abcGrid button.practice-key{outline:4px solid #ed7b13!important;outline-offset:-4px;box-shadow:inset 0 0 0 7px #fff2a5!important}
 @media(max-height:470px){.practice-art{width:48px}.practice-panel{padding:3px}.practice-status{font-size:10px}.practice-tools button,.practice-tools select{font-size:10px;padding:2px 4px;min-height:20px}}
+
+/* Direct practice action on custom picture cards. */
+.word-practice{display:block;width:100%;height:100%;min-height:0;padding:0 2px;font-size:clamp(10px,1.65vw,14px);line-height:1.2;white-space:nowrap;background:#dceec4;color:#405c28;border-radius:5px}
+#abc .word-cards:has(.word-practice){--card-detail-lines:1}
+#abc .word-cards:has(.word-practice) .word-card-group{grid-template-rows:calc(var(--card-art-size) + var(--card-label-size)*1.2*var(--card-label-lines) + 2px) calc(var(--card-detail-size)*1.25 + 5px);gap:2px}
