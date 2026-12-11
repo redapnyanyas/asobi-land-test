@@ -328,7 +328,23 @@ async function wordManagerRun(fn){
 }
 function openWordManager(){resetWordForm();wordManagerStatus('');$('wordManager').showModal();wordManagerRun(refreshCustomWords)}
 function initWordManager(){
- $('kanaWordManage').onclick=openWordManager;$('abcWordManage').onclick=openWordManager;
+ for(const id of ['kanaWordManage','abcWordManage']){
+  const b=$(id);let timer=null,pointer=null,startX=0,startY=0;
+  b.textContent='⚙ えカード登録（長押し）';
+  b.setAttribute('aria-label','絵カード登録（1秒長押し）');
+  b.style.touchAction='none';b.style.userSelect='none';b.style.webkitTouchCallout='none';
+  const cancel=()=>{clearTimeout(timer);timer=null;pointer=null;b.style.filter=''};
+  b.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0||pointer!==null)return;
+   e.preventDefault();pointer=e.pointerId;startX=e.clientX;startY=e.clientY;b.style.filter='brightness(.8)';
+   timer=setTimeout(()=>{cancel();openWordManager()},1000);
+  });
+  b.addEventListener('pointermove',e=>{if(e.pointerId===pointer&&Math.hypot(e.clientX-startX,e.clientY-startY)>12)cancel()});
+  for(const type of ['pointerup','pointercancel','pointerleave','lostpointercapture'])b.addEventListener(type,e=>{if(e.pointerId===pointer)cancel()});
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('click',e=>e.preventDefault());
+  window.addEventListener('blur',cancel);
+ }
  $('wordManagerClose').onclick=()=>$('wordManager').close();
  $('wordCustomCancel').onclick=resetWordForm;
  $('wordCustomSave').onclick=()=>wordManagerRun(async()=>{
