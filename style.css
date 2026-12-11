@@ -844,9 +844,21 @@ main>#game:not(.hidden){
 #kana .kana-tabs [data-kana-tab="combo"]{margin-left:clamp(6px,2vw,22px)}
 #kana .kana-tabs button{white-space:nowrap}
 #kana .kana-grid.combo-mode{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:4px}
-#kana .kana-grid.combo-mode button{font-size:clamp(14px,3vw,32px);--kana-color:#ffdb9e}
-#kana .kana-grid.combo-mode button:nth-child(6n+4),#kana .kana-grid.combo-mode button:nth-child(6n+5),#kana .kana-grid.combo-mode button:nth-child(6n+6){--kana-color:#c9e8ad}
+#kana .kana-grid.combo-mode button{font-size:clamp(14px,3vw,32px)}
 #kana .kana-grid.combo-mode button:nth-child(3n){margin-right:7px}
 @media(orientation:landscape){#kana .kana-grid.combo-mode{grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}}
 @media(orientation:landscape) and (min-width:1000px){#kana .kana-grid.combo-mode{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){#kana .kana-switch{gap:4px}#kana .kana-tabs{gap:2px}#kana .kana-tabs button{padding:5px 4px;min-width:25px}#kanaScript{min-width:0;font-size:12px}#kana .kana-tabs [data-kana-tab="small"]{min-width:25px}#kana .kana-tabs [data-kana-tab="combo"]{margin-left:5px;font-size:12px}}
+
+#kana .kana-grid.combo-mode button:nth-child(1),#kana .kana-grid.combo-mode button:nth-child(2),#kana .kana-grid.combo-mode button:nth-child(3){--kana-color:#ffdb9e}
+#kana .kana-grid.combo-mode button:nth-child(4),#kana .kana-grid.combo-mode button:nth-child(5),#kana .kana-grid.combo-mode button:nth-child(6){--kana-color:#fff0a5}
+#kana .kana-grid.combo-mode button:nth-child(7),#kana .kana-grid.combo-mode button:nth-child(8),#kana .kana-grid.combo-mode button:nth-child(9){--kana-color:#c9e8ad}
+#kana .kana-grid.combo-mode button:nth-child(10),#kana .kana-grid.combo-mode button:nth-child(11),#kana .kana-grid.combo-mode button:nth-child(12){--kana-color:#a9e5db}
+#kana .kana-grid.combo-mode button:nth-child(13),#kana .kana-grid.combo-mode button:nth-child(14),#kana .kana-grid.combo-mode button:nth-child(15){--kana-color:#b4dbff}
+#kana .kana-grid.combo-mode button:nth-child(16),#kana .kana-grid.combo-mode button:nth-child(17),#kana .kana-grid.combo-mode button:nth-child(18){--kana-color:#c7c8ff}
+#kana .kana-grid.combo-mode button:nth-child(19),#kana .kana-grid.combo-mode button:nth-child(20),#kana .kana-grid.combo-mode button:nth-child(21){--kana-color:#ffc6df}
+#kana .kana-grid.combo-mode button:nth-child(22),#kana .kana-grid.combo-mode button:nth-child(23),#kana .kana-grid.combo-mode button:nth-child(24){--kana-color:#ffdb9e}
+#kana .kana-grid.combo-mode button:nth-child(25),#kana .kana-grid.combo-mode button:nth-child(26),#kana .kana-grid.combo-mode button:nth-child(27){--kana-color:#fff0a5}
+#kana .kana-grid.combo-mode button:nth-child(28),#kana .kana-grid.combo-mode button:nth-child(29),#kana .kana-grid.combo-mode button:nth-child(30){--kana-color:#b4dbff}
+#kana .kana-grid.combo-mode button:nth-child(31),#kana .kana-grid.combo-mode button:nth-child(32),#kana .kana-grid.combo-mode button:nth-child(33){--kana-color:#b4dbff}
+#kana .kana-grid.combo-mode button:nth-child(34),#kana .kana-grid.combo-mode button:nth-child(35),#kana .kana-grid.combo-mode button:nth-child(36){--kana-color:#c9e8ad}
