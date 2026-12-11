@@ -742,3 +742,21 @@ main>#game:not(.hidden){
 .word-card .word-art{display:block;position:relative;width:min(100%,clamp(40px,12dvh,100px));aspect-ratio:1;overflow:hidden;flex:none}
 .word-card .word-art img{position:absolute;width:400%;height:400%;max-width:none;max-height:none;object-fit:fill;display:block}
 @media(orientation:landscape) and (max-height:520px){.word-card .word-art{width:min(100%,clamp(25px,9dvh,54px))}}
+
+/* Shared custom picture card manager. */
+.word-manage{display:none!important;font-size:12px;padding:5px 8px;border-radius:10px;background:#f5ead6;color:#795d49;white-space:nowrap}
+.word-mode .word-manage{display:inline-block!important;margin-right:auto}
+.word-card-group{flex:0 1 30%;min-width:0;display:flex;flex-direction:column;gap:2px}
+.word-card-group .word-card{width:100%;flex:1 1 auto;min-height:0}
+.word-explain{background:#fff4d8;border:0;border-radius:8px;padding:3px 4px;font-size:clamp(10px,1.65vw,15px);font-weight:650;line-height:1.2;color:#674735;overflow-wrap:anywhere;width:100%;text-align:center}
+#wordManager{max-width:min(90vw,680px);width:100%;max-height:88dvh;overflow-y:auto;border:3px solid #f6d18a;border-radius:16px;padding:14px;background:#fff9e9;color:#674735;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box}
+#wordManager::backdrop{background:#0005}
+.word-manager-head,.word-manager-actions,.word-custom-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.word-manager-head{justify-content:space-between}.word-manager-head h2{font-size:20px;margin:0}
+#wordManager button,.word-import-label{font-size:14px;padding:8px 12px;border-radius:10px;background:#ffe2a0;cursor:pointer}
+.word-manager-help{font-size:13px;margin:7px 0}.word-manager-form{display:grid;gap:6px;margin:8px 0;padding:8px;background:white;border-radius:10px}
+#wordCustomName,#wordCustomImage{font-size:16px;max-width:100%;width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+.word-import-label{position:relative;overflow:hidden;font-weight:800;color:#7b3425}.word-import-label input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.word-custom-row{border-bottom:1px solid #e6d4b9;padding:5px 0}.word-custom-row img{width:44px;height:44px;object-fit:contain}.word-custom-row span{flex:1;min-width:0;overflow-wrap:anywhere}.word-custom-row button{padding:5px 8px!important}
+#wordManagerStatus{font-size:13px;min-height:1.4em;color:#8d422f}
+@media(orientation:landscape) and (max-height:520px){.word-explain{font-size:10px;padding:1px 3px}}
