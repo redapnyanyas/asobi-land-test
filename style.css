@@ -771,3 +771,7 @@ main>#game:not(.hidden){
 @media(max-width:600px) and (orientation:portrait){.word-cards{--card-detail-lines:3;--card-detail-size:11px}}
 @media(max-width:360px) and (orientation:portrait){.word-cards{--card-detail-lines:4;--card-detail-size:10px}}
 @media(orientation:landscape) and (max-height:520px){.word-cards{--card-art-size:clamp(25px,9dvh,54px);--card-label-size:13px;--card-detail-size:10px;--card-detail-lines:2;--card-label-lines:1}.word-card-group{padding:2px}.word-card-group .word-label{overflow:auto}}
+
+/* English cards deliberately have no translation or definition area. */
+#abc .word-cards{--card-detail-lines:0}
+#abc .word-card-group{grid-template-rows:calc(var(--card-art-size) + var(--card-label-size)*1.2*var(--card-label-lines) + 2px);gap:0}
