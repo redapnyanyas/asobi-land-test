@@ -386,10 +386,32 @@ function approvedIceBounds(shape=state.shape){
  return {x:(cup?p.x+4:p.x)+(iw-w)/2+v.ix,
          y:p.y+(p.h-ih)/2+v.iy+(cup?45:0),w,h};
 }
+// Map neutral luminance to colored shadows, creamy midtones and bright highlights.
+const scoopTonePalettes={
+ 1:['#a82d58','#dc608c','#f5a6c4','#fff2f6'],
+ 2:['#8b194a','#c02c68','#e96c9d','#ffb9d3'],
+ 3:['#456126','#759b40','#b5ce77','#edf4d5'],
+ 4:['#382016','#67412d','#a8795d','#e7c5a9'],
+ 5:['#287f91','#6fc3cd','#b4e9e9','#f3ffff'],
+ 6:['#b34d12','#e98a2d','#ffc069','#fff2c6'],
+ 7:['#7652ab','#a37bd5','#d0b7f2','#f8f0ff'],
+ 8:['#a68a19','#d6bc3e','#f6e47a','#fffde2'],
+ 9:['#965015','#c8862d','#f0c36e','#fff1c1']
+};
+function scoopColorTransfer(n){
+ const palette=scoopTonePalettes[n].map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
+ const stops=[0,.58,.83,1];
+ const values=Array.from({length:33},(_,i)=>{const x=i/32;let j=0;while(j<2&&x>stops[j+1])j++;const t=(x-stops[j])/(stops[j+1]-stops[j]);return palette[j].map((v,k)=>v+(palette[j+1][k]-v)*t)});
+ return '<feColorMatrix type="saturate" values="0"/><feComponentTransfer>'+['R','G','B'].map((ch,k)=>'<feFunc'+ch+' type="table" tableValues="'+values.map(v=>v[k].toFixed(4)).join(' ')+'"/>').join('')+'</feComponentTransfer>';
+}
 function icePicture(n,shape=state.shape,thumbnail=false){
  const p=approvedIceBounds(shape), ext=thumbnail?{...creamImageGeometry(p,shape),h:p.h}:creamImageGeometry(p,shape);
  const src=thumbnail?compressedAsset(iceFiles[shape]):creamSource(shape);
  const art='<image href="'+src+'" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+ext.h+'" preserveAspectRatio="none"/>';
+ if(n!==0&&scoopTonePalettes[n]){
+  const toneId='scoopTone_'+n+'_'+shape;
+  return '<defs><filter id="'+toneId+'" filterUnits="userSpaceOnUse" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+ext.h+'" color-interpolation-filters="sRGB">'+scoopColorTransfer(n)+'</filter></defs><g filter="url(#'+toneId+')">'+art+'</g>';
+ }
  const fl=approvedFlavorSettings(n);
  const contrast=fl.contrast/100,brightness=fl.brightness/100;
  const slope=contrast*brightness,intercept=.5*(1-contrast)*brightness;
