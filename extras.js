@@ -612,7 +612,7 @@ function traceChime(good){try{const A=window.AudioContext||window.webkitAudioCon
 $('traceDone').onclick=traceJudge;
 $('traceReset').onclick=()=>{ix.clearRect(0,0,600,600);traceProgress=0;traceDrawBase()};$('traceNext').onclick=()=>{traceIndex=(traceIndex+1)%traceOptions.length;traceStart()};
 /* Navigation safety: unsaved paint is discarded only after confirmation. */
-const oldBack=goBack;goBack=function(){if(screen==='coloring'&&!confirm('ぬりえを おわる？ ぬったいろは きえるよ'))return;if(screen==='kana'){kanaUnits=[];recognition?.stop();kanaRecording=false;try{speechSynthesis.cancel()}catch(e){}}if(screen==='tracing'&&traceLevel<=3){show('traceMenu');return}oldBack()};
+const oldBack=goBack;goBack=function(){if(screen==='coloring'&&!confirm('ぬりえを おわる？ ぬったいろは きえるよ'))return;if(screen==='kana'){kanaUnits=[];recognition?.stop();kanaRecording=false;try{speechSynthesis.cancel()}catch(e){}}if(screen==='abc'){abcUnits=[];abcInputMessage='';$('abcDictation').value='';$('abcDictationWrap').hidden=true;try{speechSynthesis.cancel()}catch(e){}abcRefresh()}if(screen==='tracing'&&traceLevel<=3){show('traceMenu');return}oldBack()};
 $('back').onclick=()=>goBack();
 window.addEventListener('pagehide',()=>{kanaUnits=[];recognition?.stop()});
 renderColors();exOpen().then(d=>{exdb=d;refreshExtra()}).catch(()=>{renderColors();console.warn('画像登録は利用できませんが、ぬりえは遊べます')});
