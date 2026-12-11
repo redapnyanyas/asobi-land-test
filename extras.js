@@ -694,3 +694,90 @@ $('kanaWordToggle').onclick=()=>setWordMode('kana',!wordMode.kana);
 $('abcWordToggle').onclick=()=>setWordMode('abc',!wordMode.abc);
 
 initWordManager();
+
+
+/* Guided typing practice: reuse the same keyboard and card artwork. */
+(()=>{
+ const state={id:null,items:[],index:-1,units:[],pos:0,hint:true,done:false};
+ const ui={};
+ const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
+ const button=(txt,fn)=>{const b=make('button','',txt);b.type='button';b.onclick=fn;return b};
+ function unitsFor(id,name){
+  if(id==='abc'){const w=wordLabel(name);return /^[A-Za-z][A-Za-z '\u2019-]*$/.test(w)?Array.from(w.toUpperCase().replace(/[^A-Z]/g,'')):[]}
+  let w=toHira(wordLabel(name)),out=[];
+  while(w){const pair=w.slice(0,2);const ch=combos.includes(pair)?pair:w[0];if(!combos.includes(ch)&&!basicRows.join('').includes(ch)&&!voicedRows.join('').includes(ch)&&!'ぁぃぅぇぉゃゅょっ'.includes(ch))return [];if('　゛゜'.includes(ch))return [];out.push(ch);w=w.slice(ch.length)}
+  return out;
+ }
+ function pool(id){
+  const seen=new Set(),result=[];
+  for(const item of [...Object.values(wordTables[id]).flat(),...customWords.map(r=>[r.name,'',r.value])]){
+   const token=item[0]+(item[2]?'|custom':'|preset'),units=unitsFor(id,item[0]);
+   if(!seen.has(token)&&units.length&&units.join('').length<=(id==='kana'?20:40)){seen.add(token);result.push({item,units})}
+  }
+  return result;
+ }
+ function art(item){
+  const [word,emoji,custom]=item,frame=make('span','practice-art');
+  if(!custom&&wordColorSwatches[word]){const sw=make('span','practice-swatch');sw.style.background=wordColorSwatches[word];frame.append(sw);return frame}
+  const src=custom||revisedPresetImages[word],tile=wordAtlas[word];
+  if(src||tile||wordImages[word]){const img=make('img');img.alt='';if(src)img.src=src;else if(tile){frame.classList.add('practice-atlas');img.src='./word-art/words-'+String(tile[0]).padStart(2,'0')+'.webp?v=2';img.style.left=-(tile[1]%4)*100+'%';img.style.top=-Math.floor(tile[1]/4)*100+'%'}else img.src='./'+wordImages[word];frame.append(img)}else frame.textContent=emoji||'📖';
+  return frame;
+ }
+ function mark(){
+  if(!state.id)return;
+  const expected=state.units[state.pos];
+  for(const b of $(state.id+'Grid').querySelectorAll('button'))b.classList.toggle('practice-key',state.hint&&!state.done&&b.dataset.wordKey===expected);
+ }
+ function render(){
+  if(!state.id)return;const id=state.id,u=ui[id],entry=state.items[state.index];
+  if(!entry)return;
+  u.model.textContent=wordDisplay(id,entry.item[0]);
+  u.progress.replaceChildren();
+  state.units.forEach((ch,i)=>{const span=make('span',i<state.pos?'practice-complete':i===state.pos&&state.hint?'practice-current':'',id==='kana'?kanaValue(ch):abcLower?ch.toLowerCase():ch);u.progress.append(span)});
+  u.status.textContent=state.done?'🌟 できた！':'おてほんと おなじ もじを おしてね';
+  if(id==='kana'&&state.hint&&!state.done){const ch=state.units[state.pos],tab=combos.includes(ch)?'combo':'ぁぃぅぇぉゃゅょっ'.includes(ch)?'small':voicedRows.join('').includes(ch)?'voiced':'basic';if(kanaTab!==tab){kanaTab=tab;renderKana()}}
+  mark();
+ }
+ function pick(i){
+  if(i<0||i>=state.items.length)return;state.index=i;state.units=state.items[i].units;state.pos=0;state.done=false;
+  const u=ui[state.id];u.select.value=String(i);u.picture.replaceChildren(art(state.items[i].item));render();
+ }
+ function random(){const n=state.items.length;if(!n)return;let i=Math.floor(Math.random()*n);if(n>1&&i===state.index)i=(i+1)%n;pick(i)}
+ function stop(){
+  if(!state.id)return;const id=state.id;$(id).classList.remove('practice-mode');ui[id].panel.hidden=true;ui[id].entry.textContent='✏️ ことばれんしゅう';state.id=null;
+  for(const b of $(id+'Grid').querySelectorAll('button'))b.classList.remove('practice-key');
+  id==='kana'?renderKana():renderABC();
+ }
+ function start(id){
+  if(state.id===id){stop();return}if(id==='kana'&&kanaRecording)return;
+  stop();setWordMode(id,false);if(id==='kana'){kanaUnits=[];kanaRefresh()}else{abcUnits=[];abcRefresh()}
+  state.id=id;state.items=pool(id);state.index=-1;state.hint=true;state.done=false;
+  const u=ui[id];u.select.replaceChildren();
+  state.items.forEach((e,i)=>{const o=make('option','',wordDisplay(id,e.item[0])+(e.item[2]?' ★':''));o.value=String(i);u.select.append(o)});
+  $(id+'DictationWrap').hidden=true;$(id).classList.add('practice-mode');u.panel.hidden=false;u.entry.textContent='れんしゅうを おわる';u.hint.textContent='ヒント ON';u.hint.setAttribute('aria-pressed','true');random();
+ }
+ for(const id of ['kana','abc']){
+  const root=$(id),panel=make('div','practice-panel');panel.hidden=true;
+  const picture=make('div','practice-picture'),body=make('div','practice-body'),model=make('div','practice-model'),progress=make('div','practice-progress'),status=make('div','practice-status');status.setAttribute('aria-live','polite');
+  const tools=make('div','practice-tools'),select=make('select');select.setAttribute('aria-label','れんしゅうする ことば');select.onchange=()=>pick(Number(select.value));
+  const hint=button('ヒント ON',()=>{state.hint=!state.hint;hint.textContent=state.hint?'ヒント ON':'ヒント OFF';hint.setAttribute('aria-pressed',String(state.hint));render()});
+  tools.append(select,button('🎲 ランダム',random),hint,button('↻ もういちど',()=>pick(state.index)));
+  body.append(model,progress,status,tools);panel.append(picture,body);root.insertBefore(panel,$(id+'Words'));
+  const entry=button('✏️ ことばれんしゅう',()=>start(id));entry.className='practice-entry';root.querySelector('.kana-bottom-actions').append(entry);
+  ui[id]={panel,picture,model,progress,status,select,hint,entry};
+  $(id+'Grid').addEventListener('click',e=>{
+   if(state.id!==id)return;const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+   if(state.done||!b.dataset.wordKey)return;
+   if(b.dataset.wordKey!==state.units[state.pos]){status.textContent='もういちど やってみよう';return}
+   const ch=state.units[state.pos++];state.done=state.pos===state.units.length;
+   if(state.done){const w=state.items[state.index].item[0];id==='kana'?say(kanaValue(wordLabel(w))):abcSpeak(wordLabel(w))}
+   else id==='kana'?kanaSayUnit(ch):abcSpeakLetters(ch);
+   render();
+  },true);
+ }
+ const oldKana=renderKana,oldABC=renderABC;
+ renderKana=function(){oldKana();if(state.id==='kana'){const u=ui.kana;u.model.textContent=wordDisplay('kana',state.items[state.index]?.item[0]||'');mark()}};
+ renderABC=function(){oldABC();if(state.id==='abc'){const u=ui.abc;u.model.textContent=wordDisplay('abc',state.items[state.index]?.item[0]||'');mark()}};
+ for(const id of ['kana','abc'])$(id+'Script').addEventListener('click',()=>{if(state.id===id)render()});
+ const back=goBack;goBack=function(){if(state.id){stop();return}back()};
+})();
