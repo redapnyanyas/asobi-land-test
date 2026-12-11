@@ -779,3 +779,27 @@ main>#game:not(.hidden){
 /* Preserve the same control geometry in hiragana and katakana modes. */
 #kanaHiraToggle{box-sizing:border-box;flex:0 0 10em;width:10em}
 #kanaScript{box-sizing:border-box;min-width:6em}
+
+/* Guided word practice (prototype). */
+.practice-entry{background:#d8ebbd;color:#405c28;font-weight:700;white-space:nowrap;font-size:12px;padding:5px 8px}
+.practice-panel[hidden]{display:none!important}
+.practice-panel{display:flex;align-items:center;gap:8px;flex:0 0 auto;background:#fff9e9;border:2px solid #efdab9;border-radius:12px;padding:6px}
+.practice-picture{flex:0 0 auto}
+.practice-art{display:flex;align-items:center;justify-content:center;width:clamp(50px,11dvh,100px);aspect-ratio:1;position:relative;overflow:hidden;font-size:clamp(35px,8dvh,75px)}
+.practice-art img{width:100%;height:100%;object-fit:contain}
+.practice-art.practice-atlas img{position:absolute;width:400%;height:400%;max-width:none;max-height:none;object-fit:fill}
+.practice-swatch{width:78%;aspect-ratio:1;border:2px solid #54382d;border-radius:18%;box-sizing:border-box}
+.practice-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.practice-model{font-size:clamp(18px,3vw,32px);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.practice-progress{display:flex;flex-wrap:wrap;gap:2px;font-size:clamp(15px,2.4vw,24px);line-height:1.2}
+.practice-progress span{min-width:1.25em;text-align:center;color:#a9a49c;background:#fff;border:1px solid #e4ddd1;border-radius:4px;padding:1px}
+.practice-progress span.practice-complete{color:#38752e;background:#e5f3d7}
+.practice-progress span.practice-current{color:#5e431a;background:#ffe37c;border-color:#d99a20}
+.practice-status{font-size:12px;color:#795d49}
+.practice-tools{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.practice-tools button,.practice-tools select{font-size:12px;padding:4px 6px;min-height:24px}
+.practice-tools select{max-width:100%;min-width:0;width:clamp(90px,25vw,220px)}
+#kana.practice-mode .kana-top,#abc.practice-mode .kana-top,#kana.practice-mode #kanaStatus,#abc.practice-mode #abcStatus{display:none!important}
+.practice-mode .kana-bottom-actions>button:not(.practice-entry){display:none!important}
+#kanaGrid button.practice-key,#abcGrid button.practice-key{outline:4px solid #ed7b13!important;outline-offset:-4px;box-shadow:inset 0 0 0 7px #fff2a5!important}
+@media(max-height:470px){.practice-art{width:48px}.practice-panel{padding:3px}.practice-status{font-size:10px}.practice-tools button,.practice-tools select{font-size:10px;padding:2px 4px;min-height:20px}}
