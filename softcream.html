@@ -391,7 +391,7 @@ const scoopTonePalettes={
  1:['#a82d58','#dc608c','#f5a6c4','#fff2f6'],
  2:['#65152f','#9e3056','#c85d80','#e9a1b5'],
  3:['#465019','#81852c','#b8bb57','#e9e9a2'],
- 4:['#382016','#67412d','#a8795d','#e7c5a9'],
+ 4:['#29160f','#69402a','#a9775a','#eed6c2'],
  5:['#287f91','#6fc3cd','#b4e9e9','#f3ffff'],
  6:['#b34d12','#e98a2d','#ffc069','#fff2c6'],
  7:['#514866','#85779f','#b9accb','#eee7f5'],
@@ -496,10 +496,10 @@ function sauceSvg(){
  const shell=[1,2,4].includes(v);
  const src=shell?`sauce-flow-${state.shape}-1.webp?v=shell8`:`${v===19?'sauce-approved':'sauce-flow'}-${state.shape}-${v}.webp?v=${v===19?'baked4':v===5?'jam6':'flow14'}`;
  const image=`<image href="${src}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`;
- if(v!==2&&v!==4)return image;
+ if(!shell)return image;
  // All three hard-shell flavors use the identical chocolate silhouette and highlights.
  // Map its luminance to white chocolate or strawberry chocolate, retaining alpha.
- const palette=(v===2?['#bba68b','#e4d5bf','#fff3dc','#fffdf6']:['#a64c66','#d87c94','#f8b0bf','#fff0f2']).map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
+ const palette=(v===2?['#a7a6a0','#e3e4dc','#fafbf4','#ffffff']:v===4?['#a57b90','#d6aec0','#f2d8e4','#fff6fa']:['#392016','#75452f','#ad795c','#f5dbc9']).map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
  const stops=[0,.22,.48,1];
  const values=Array.from({length:33},(_,i)=>{const x=i/32;let j=0;while(j<2&&x>stops[j+1])j++;const t=(x-stops[j])/(stops[j+1]-stops[j]);return palette[j].map((n,k)=>n+(palette[j+1][k]-n)*t)});
  const transfer=['R','G','B'].map((ch,k)=>'<feFunc'+ch+' type="table" tableValues="'+values.map(q=>q[k].toFixed(4)).join(' ')+'"/>').join('');
