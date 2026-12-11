@@ -309,15 +309,11 @@ function wordItems(id,key,draw=true){
  const custom=customWords.filter(r=>customWordMatch(r,id,key)).map(r=>[r.name,'',r.value]);
  // Preset and custom cards remain separate.
  const all=[...pool,...custom];
- if(!draw||all.length<=3)return all;
- const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
- let pick=shuffle(all).slice(0,3);
- if(custom.length&&!pick.some(r=>r[2]))pick[2]=shuffle(custom)[0];
- const token=id+':'+key,signature=a=>a.map(r=>r[0]).sort().join('|');
- if(signature(pick)===wordDrawHistory.get(token)){
-  const other=shuffle(all.filter(r=>!pick.includes(r)))[0];
-  if(other){let index=pick.findIndex(r=>!r[2]||pick.filter(x=>x[2]).length>1||other[2]);if(index<0)index=0;pick[index]=other}
- }
+ if(!draw||all.length<2)return all;
+ const pick=all.slice();
+ for(let i=pick.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pick[i],pick[j]]=[pick[j],pick[i]]}
+ const token=id+':'+key,signature=a=>JSON.stringify(a.map(r=>[r[0],!!r[2]]));
+ if(signature(pick)===wordDrawHistory.get(token))pick.push(pick.shift());
  wordDrawHistory.set(token,signature(pick));return pick;
 }
 function openWordDb(){
@@ -455,6 +451,7 @@ function renderWordCards(id){
  panel.replaceChildren();const key=wordChoice[id];const heading=document.createElement('div');heading.className='word-heading';heading.textContent=wordDisplay(id,key)+' の ことば';panel.append(heading);const sound=document.createElement('button');sound.type='button';sound.className='word-sound';sound.textContent=speakEnabled?'🔊':'🔇';sound.setAttribute('aria-label','おと');sound.onclick=()=>{speakEnabled=!speakEnabled;if(!speakEnabled&&'speechSynthesis'in window){speechQueueToken++;speechSynthesis.cancel()}sound.textContent=speakEnabled?'🔊':'🔇'};heading.append(sound);
  const cards=document.createElement('div');cards.className='word-cards';panel.append(cards);
  const items=wordItems(id,key);
+ cards.classList.toggle('word-cards-scroll',items.length>3);if(items.length>3){cards.setAttribute('aria-label','よこに スクロールして すべての えカードを みる');const count=document.createElement('span');count.className='word-card-count';count.textContent=items.length+'まい ↔';heading.insertBefore(count,sound);}
  if(!items.length){const note=document.createElement('p');note.textContent='このもじの えカードは まだないよ';cards.append(note);return;}
  for(const [word,emoji,custom] of items){const group=document.createElement('div');group.className='word-card-group';const card=document.createElement('button');card.type='button';card.className='word-card';const img=wordImages[word],tile=wordAtlas[word],color=wordColorSwatches[word];if(!custom&&color){const frame=document.createElement('span');frame.className='word-picture';frame.setAttribute('aria-hidden','true');const swatch=document.createElement('span');swatch.style.cssText='display:block;width:78%;aspect-ratio:1;border-radius:18%;box-sizing:border-box;border:2px solid #54382d;background:'+color;frame.append(swatch);card.append(frame)}else if(custom||revisedPresetImages[word]){const picture=document.createElement('img');if(custom)setCustomCardImage(picture,custom);else picture.src=revisedPresetImages[word];picture.alt='';picture.onerror=()=>{picture.remove()};card.append(picture)}else if(tile){const frame=document.createElement('span');frame.className='word-art';frame.setAttribute('aria-hidden','true');const picture=document.createElement('img');picture.src='./word-art/words-'+String(tile[0]).padStart(2,'0')+'.webp?v=2';picture.alt='';picture.style.left=-(tile[1]%4)*100+'%';picture.style.top=-Math.floor(tile[1]/4)*100+'%';picture.onerror=()=>{frame.replaceChildren();frame.className='word-picture';frame.textContent=emoji||'📖'};frame.append(picture);card.append(frame)}else if(img){const picture=document.createElement('img');picture.src='./'+img;picture.alt='';card.append(picture)}else{const picture=document.createElement('span');picture.className='word-picture';picture.textContent=emoji||'📖';picture.setAttribute('aria-hidden','true');card.append(picture)}
  const label=document.createElement('span');label.className='word-label';const shown=wordDisplay(id,word),needle=wordDisplay(id,key);const at=shown.toLowerCase().indexOf(needle.toLowerCase());if(at>=0){label.append(document.createTextNode(shown.slice(0,at)));const mark=document.createElement('strong');mark.textContent=shown.slice(at,at+needle.length);label.append(mark,document.createTextNode(shown.slice(at+needle.length)))}else label.textContent=shown;card.append(label);card.onclick=()=>id==='kana'?say(kanaValue(wordLabel(word))):abcSpeak(word);group.append(card);const detail=id==='kana'&&!custom&&wordDescriptions[word];if(detail){const explain=document.createElement('button');explain.type='button';explain.className='word-explain';explain.textContent=detail;explain.onclick=()=>say(detail);group.append(explain)}{const practice=document.createElement('button');practice.type='button';practice.className='word-practice';practice.textContent='✏️';practice.title='れんしゅう';practice.setAttribute('aria-label',wordDisplay(id,word)+' を れんしゅう');practice.onclick=()=>openCardPractice?.(id,word,custom??null);group.append(practice)}cards.append(group)}
@@ -807,13 +804,23 @@ initWordManager();
   if(id==='kana'&&state.hint&&!state.done){const ch=state.units[state.pos],tab=combos.includes(ch)?'combo':'ぁぃぅぇぉゃゅょっ'.includes(ch)?'small':voicedRows.join('').includes(ch)?'voiced':'basic';if(kanaTab!==tab){kanaTab=tab;renderKana()}}
   mark();
  }
+ let celebrationTimer=null;
+ function clearCelebration(){clearTimeout(celebrationTimer);document.querySelectorAll('.practice-celebration').forEach(el=>el.remove());}
+ function celebrate(id){
+  clearCelebration();const layer=make('div','practice-celebration');layer.setAttribute('aria-hidden','true');
+  const banner=make('div','practice-celebration-banner','🎉 すごい！ できたね！ 🎉');layer.append(banner);
+  for(let i=0;i<55;i++){const bit=make('span','confetti',['⭐','✨','🎉','💛','❤️'][i%5]);bit.style.left=Math.random()*100+'%';bit.style.animationDelay=Math.random()*.7+'s';layer.append(bit)}
+  $(id).append(layer);if(speakEnabled){tone(true);setTimeout(()=>{if(layer.isConnected)tone(true)},180);}
+  celebrationTimer=setTimeout(()=>layer.remove(),3200);
+ }
  function pick(i){
+  clearCelebration();
   if(i<0||i>=state.items.length)return;state.index=i;state.units=state.items[i].units;state.pos=0;state.done=false;
   const u=ui[state.id];u.select.value=String(i);u.picture.replaceChildren(art(state.items[i].item));render();
  }
  function random(){const n=state.items.length;if(!n)return;let i=Math.floor(Math.random()*n);if(n>1&&i===state.index)i=(i+1)%n;pick(i)}
  function stop(){
-  if(!state.id)return;const id=state.id;$(id).classList.remove('practice-mode');ui[id].panel.hidden=true;ui[id].entry.textContent='✏️ ことばれんしゅう';state.id=null;
+  clearCelebration();if(!state.id)return;const id=state.id;$(id).classList.remove('practice-mode');ui[id].panel.hidden=true;ui[id].entry.textContent='✏️ ことばれんしゅう';state.id=null;
   for(const b of $(id+'Grid').querySelectorAll('button'))b.classList.remove('practice-key');
   if(state.returnToWord){if(id==='kana')kanaTab=state.previousTab;setWordMode(id,true)}else id==='kana'?renderKana():renderABC();
  }
@@ -839,7 +846,7 @@ initWordManager();
    if(state.done||!b.dataset.wordKey)return;
    if(b.dataset.wordKey!==state.units[state.pos]){status.textContent='もういちど やってみよう';return}
    const ch=state.units[state.pos++];state.done=state.pos===state.units.length;
-   if(state.done){const w=state.items[state.index].item[0];id==='kana'?say(kanaValue(wordLabel(w))):abcSpeak(wordLabel(w))}
+   if(state.done){const w=state.items[state.index].item[0];id==='kana'?say(kanaValue(wordLabel(w))):abcSpeak(wordLabel(w));celebrate(id)}
    else id==='kana'?kanaSayUnit(ch):abcSpeakLetters(ch);
    render();
   },true);
