@@ -26,27 +26,24 @@
 (function(){
  const git=document.getElementById('siteUpdated'),pages=document.getElementById('pagesUpdated');
  const api='https://api.github.com/repos/redapnyanyas/asobi-land-test';
- const build='2026-12-10T18:05:03.513Z';
  const fmt=iso=>new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(iso));
+ const version=s=>s.match(/const CACHE\s*=\s*['"]([^'"]+)['"]/)?.[1];
+ async function fresh(url){const ac=new AbortController();const timer=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(url,{cache:'no-store',signal:ac.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.text();}finally{clearTimeout(timer);}}
  let busy=false,lastCheck=0;
  async function check(){
-  if(busy||Date.now()-lastCheck<60000)return;busy=true;lastCheck=Date.now();
-  git.textContent='Git更新：'+fmt(build)+'（収録版）';
-  pages.textContent='ページ反映：表示中 '+fmt(build);
-  let published=null;
+  if(busy||Date.now()-lastCheck<55000)return;busy=true;lastCheck=Date.now();
+  const gitCheck=(async()=>{try{const d=JSON.parse(await fresh(api+'/commits/main'));const iso=d.commit?.committer?.date||d.commit?.author?.date;if(!Number.isFinite(Date.parse(iso)))throw Error('date');git.textContent='Git更新：'+fmt(iso);}catch{git.textContent='Git更新：確認できず';}})();
   try{
-   const u=new URL('index.html',location.href);u.searchParams.set('status-check',Date.now());
-   const r=await fetch(u,{cache:'no-store'});if(r.ok){const html=await r.text();const match=html.match(/const build='([^']+)'/);if(match&&Number.isFinite(Date.parse(match[1]))){published=match[1];pages.textContent=published===build?'ページ反映：完了 ✓ '+fmt(published):'ページ反映：新版あり '+fmt(published);}}
-  }catch{}
-  try{
-   const r=await fetch(api+'/commits/main',{cache:'no-store'});if(!r.ok)throw Error('github');
-   const d=await r.json();const iso=d.commit?.committer?.date||d.commit?.author?.date;if(!Number.isFinite(Date.parse(iso)))throw Error('date');
-   git.textContent='Git更新：'+fmt(iso);
-   if(published&&Date.parse(iso)>Date.parse(published)+120000)pages.textContent='ページ反映：更新待ち／確認中';
-  }catch{git.textContent='Git更新：'+fmt(build)+'（収録版）';}
-  finally{busy=false;}
+   const u=new URL('sw.js',location.href);u.searchParams.set('status-check',Date.now());
+   const [live,remote]=await Promise.all([fresh(u),fresh(api+'/contents/sw.js?ref=main')]);
+   const a=version(live),b=version(atob(JSON.parse(remote).content.replace(/\s/g,'')));
+   if(!a||!b)throw Error('version');
+   pages.textContent='ページ反映：'+(a===b?'完了 ✓':'更新待ち')+'（確認 '+fmt(Date.now())+'）';
+  }catch{pages.textContent='ページ反映：確認できず（確認 '+fmt(Date.now())+'）';}
+  finally{await gitCheck;busy=false;}
  }
  check();
+ setInterval(()=>{if(!document.hidden)check();},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
 })();
 </script><dialog id="wordManager" aria-labelledby="wordManagerHeading"><div class="word-manager-head"><h2 id="wordManagerHeading">カスタム絵カード</h2><button id="wordManagerClose" type="button">閉じる</button></div><p class="word-manager-help">日本語（ひらがな・カタカナ）と英語をまとめて登録できます。</p><div class="word-manager-form"><label for="wordCustomName">単語名</label><input id="wordCustomName" type="text" maxlength="60" placeholder="みゃくみゃく / Apple"><label for="wordCustomImage">画像</label><input type="file" id="wordCustomImage" accept="image/*"><div class="word-manager-actions"><button id="wordCustomSave" type="button">登録</button><button id="wordCustomCancel" type="button" hidden>編集を中止</button></div></div><div class="word-manager-actions"><label class="word-import-label">JSON一括登録<input id="wordImport" type="file" accept=".json,application/json"></label><button id="wordExport" type="button">JSON書き出し</button></div><p class="word-manager-help">形式：name（単語名）、value（画像データURL）の配列</p><p id="wordManagerStatus" role="status" aria-live="polite"></p><h3>登録済み <span id="wordCustomCount">0 枚</span></h3><div id="wordCustomList"></div></dialog><script src="security.js?v=1"></script><script src="app.js?test=abc-case-hint-hold-20261211"></script><script src="extras.js?test=word-presets-20261211"></script></body></html>
