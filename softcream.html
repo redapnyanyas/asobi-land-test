@@ -124,6 +124,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #087d93;outline-offset:1p
 button:disabled{opacity:.6}button:active:not(:disabled){filter:brightness(.94)}
 #choices.flavor-grid .choice{height:auto;min-height:62px!important}
 #choices.flavor-grid .choice span:last-child{color:#442619;text-shadow:0 0 2px white,0 0 4px white}
+#choices.flavor-grid .choice:is([data-choice-index="4"],[data-choice-index="104"]) span:last-child{color:white;text-shadow:0 1px 2px #492015}
 #choices.sauce-groups .choice{height:auto;min-height:82px;gap:2px}
 #choices.decor-grid .choice{height:auto;min-height:58px}
 .menu .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
@@ -161,7 +162,7 @@ const steps=['コーン','まき','あじ','かける','かざる'];let step=0, 
 const cones=[['ワッフル','🧇','#d4a36d'],['チョコワッフル','🍫','#78432c'],['カラフル','🌈','#efaf67'],['フラワー','🌼','#e3b77c'],['ビッグ','🍦','#d5a067'],['ワッフルカップ','🧇','#d7a46b']];
 const shapes=[['まるまる','☁️'],['ぐるぐる','🍦'],['クレミアふう','🧵']];
 if(new URLSearchParams(location.search).get("photo")!== "on")document.getElementById("preview").classList.add("photo-tone-off");
-const flavors=[['バニラ','🥛','#fff0d2'],['いちご','🍓','#f5a0bc'],['ラズベリー','🍓','#e93649'],['まっちゃ','🍃','#91ba72'],['チョコ','🍫','#8d5c40'],['ラムネ','🫧','#85d8f2'],['みかん','🍊','#f7a13d'],['ラベンダー','🪻','#bba3dd'],['レモン','🍋','#f4e34f'],['キャラメル','🍮','#f4c545']];
+const flavors=[['バニラ','🥛','#fff0d2'],['いちご','🍓','#f5a0bc'],['ラズベリー','🍓','#e93649'],['まっちゃ','🍃','#91ba72'],['チョコ','🍫','#794534'],['ラムネ','🫧','#85d8f2'],['みかん','🍊','#ff9934'],['ラベンダー','🪻','#bba3dd'],['レモン','🍋','#f4e34f'],['キャラメル','🍮','#dfb383']];
 const sauces=[['ソースなし','🚫'],['パリパリチョコ','🍫'],['パリパリホワイトチョコ','🥛'],['カラースプレー','🌈'],['パリパリいちごチョコ','🩷'],['いちごソース','🍓']];
 sauces[18]=['とろとろチョコソース','🍫'];sauces[19]=['キャラメルソース','🍮'];
 const sprinkleKinds=[
@@ -466,12 +467,9 @@ const scoopTonePalettes={
  1:['#a82d58','#dc608c','#f5a6c4','#fff2f6'],
  2:['#65152f','#9e3056','#c85d80','#e9a1b5'],
  3:['#465019','#81852c','#b8bb57','#e9e9a2'],
- 4:['#29160f','#69402a','#a9775a','#eed6c2'],
  5:['#287f91','#6fc3cd','#b4e9e9','#f3ffff'],
- 6:['#b34d12','#e98a2d','#ffc069','#fff2c6'],
  7:['#514866','#85779f','#b9accb','#eee7f5'],
- 8:['#a68a19','#d6bc3e','#f6e47a','#fffde2'],
- 9:['#965015','#c8862d','#f0c36e','#fff1c1']
+ 8:['#a68a19','#d6bc3e','#f6e47a','#fffde2']
 };
 function scoopColorTransfer(n){
  const palette=scoopTonePalettes[n].map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
@@ -479,10 +477,20 @@ function scoopColorTransfer(n){
  const values=Array.from({length:33},(_,i)=>{const x=i/32;let j=0;while(j<2&&x>stops[j+1])j++;const t=(x-stops[j])/(stops[j+1]-stops[j]);return palette[j].map((v,k)=>v+(palette[j+1][k]-v)*t)});
  return '<feColorMatrix type="saturate" values="0"/><feComponentTransfer>'+['R','G','B'].map((ch,k)=>'<feFunc'+ch+' type="table" tableValues="'+values.map(v=>v[k].toFixed(4)).join(' ')+'"/>').join('')+'</feComponentTransfer>';
 }
+// Same photographed folds and tucked-in base as creamSource, with the
+// fine texture already in the image. 908 of the 1108 rows are the scoop.
+const texturedScoops={
+ 4:['soft-cocoa-0.webp','soft-cocoa-1.webp','soft-cocoa-2.webp'],
+ 6:['soft-mikan-0.webp','soft-mikan-1.webp','soft-mikan-2.webp'],
+ 9:['soft-caramel-0.webp','soft-caramel-1.webp','soft-caramel-2.webp']
+};
 function icePicture(n,shape=state.shape,thumbnail=false){
  const p=approvedIceBounds(shape), ext=thumbnail?{...creamImageGeometry(p,shape),h:p.h}:creamImageGeometry(p,shape);
- const src=thumbnail?compressedAsset(iceFiles[shape]):creamSource(shape);
+ const photo=texturedScoops[n]?.[shape];
+ const src=photo||(thumbnail?compressedAsset(iceFiles[shape]):creamSource(shape));
+ if(photo)ext.h=p.h*1108/908;
  const art='<image href="'+src+'" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+ext.h+'" preserveAspectRatio="none"/>';
+ if(photo)return art;
  if(n!==0&&scoopTonePalettes[n]){
   const toneId='scoopTone_'+n+'_'+shape;
   return '<defs><filter id="'+toneId+'" filterUnits="userSpaceOnUse" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+ext.h+'" color-interpolation-filters="sRGB">'+scoopColorTransfer(n)+'</filter></defs><g filter="url(#'+toneId+')">'+art+'</g>';
@@ -520,95 +528,15 @@ function iceSvg(){
  return oneScoop(state.flavor);
 }
 function toppingBounds(){return approvedIceBounds(state.shape);}
-// The slope of a softened shell mask models the rounded lip of each drip.
-// Use running sums so the cost is independent of the radius, including on Safari.
-function shellBlur(src,w,r){
- const tmp=new Float32Array(src.length),out=new Float32Array(src.length);
- function pass(a,b,stride,lines,length){
-  for(let j=0;j<lines;j++){
-   const start=stride===1?j*w:j;
-   let sum=0;
-   for(let i=-r;i<length;i++){
-    if(i+r<length)sum+=a[start+(i+r)*stride];
-    if(i>r)sum-=a[start+(i-r-1)*stride];
-    if(i>=0)b[start+i*stride]=sum/(2*r+1);
-   }
-  }
- }
- pass(src,tmp,1,src.length/w,w);
- pass(tmp,out,w,w,src.length/w);
- return out;
-}
-function shadeShell(im,cream,factor,v,colors){
- const w=im.naturalWidth,h=im.naturalHeight;
- const cv=document.createElement('canvas');cv.width=w;cv.height=h;
- const ctx=cv.getContext('2d');ctx.drawImage(im,0,0);
- const frame=ctx.getImageData(0,0,w,h),d=frame.data;
- const mask=new Float32Array(w*h);
- for(let i=0;i<mask.length;i++)mask[i]=d[i*4+3]/255;
- const lip=shellBlur(shellBlur(mask,w,3),w,3),body=shellBlur(shellBlur(mask,w,9),w,8);
- const sat=x=>Math.max(0,Math.min(1,x));
- const shadowColor=[84,41,24];
- const opacity=v===2?.96:v===4?.93:1;
- for(let y=5;y<h;y++)for(let x=2;x<w-2;x++){
-  const i=y*w+x,j=i*4,a=mask[i];
-  if(!a&&!lip[i-4*w-1]&&!body[i-5*w-2])continue;
-  // Sample the original scoop, excluding the extension hidden inside the cone.
-  const k=4*(Math.floor(y*cream.h/(h*factor))*cream.w+Math.floor(x*cream.w/w));
-  const under=cream.rgba[k+3]/255;
-  const shadow=under*(.30*lip[i-4*w-1]+.15*body[i-5*w-2])*(1-a);
-  const alpha=a*opacity+shadow;
-  if(!alpha)continue;
-  const light=under?sat((cream.rgba[k+1]-190)/64):.55;
-  const slope=lip[i+1]-lip[i-1]+lip[i+w]-lip[i-w];
-  const roll=body[i+1]-body[i-1]+body[i+w]-body[i-w];
-  const luma=.21*d[j]+.72*d[j+1]+.07*d[j+2];
-  const tone=sat(.44+(luma-46)*.014+(light-.65)*.34+roll*1.5+slope*.38);
-  const gloss=.52*sat(slope*4)*Math.exp(-130*(lip[i]-.83)**2)
-             +.31*sat(roll*8)*Math.exp(-90*(body[i]-.85)**2)*light;
-  const t=tone*(colors.length-1),n=Math.min(colors.length-2,Math.floor(t));
-  for(let c=0;c<3;c++){
-   const base=255*(colors[n][c]+(colors[n+1][c]-colors[n][c])*(t-n));
-   d[j+c]=((base+(255-base)*gloss)*a*opacity+shadowColor[c]*shadow)/alpha;
-  }
-  d[j+3]=255*alpha;
- }
- ctx.putImageData(frame,0,0);
- return cv.toDataURL('image/png');
-}
-// Only bake requested combinations. The existing SVG remains the loading/error fallback.
-const shellCache=new Map();
-function shellTexture(shape,v,src,palette){
- const key=shape+'/'+v,cream=sprinkleAlpha[shape];
- if(!cream||shellCache.has(key))return shellCache.get(key);
- shellCache.set(key,null);
- const im=new Image();
- im.onerror=()=>shellCache.delete(key);
- im.onload=()=>{
-  try{
-   shellCache.set(key,shadeShell(im,cream,extendedCreamFactor[shape]||1,v,palette));
-  }catch(e){return}
-  if(state.shape===shape&&state.sauce===v){layerKeys.delete('sauce');updatePreview()}
- };
- im.src=src;
-}
+// Shell reflections and contact shading are part of each transparent
+// photograph. Keep its coordinates identical to the unextended swirl.
 function sauceSvg(){
  const v=state.sauce;
  if(![1,2,4,5,18,19].includes(v))return '';
  const p=toppingBounds();
- const shell=[1,2,4].includes(v);
- const src=shell?`sauce-flow-${state.shape}-1.webp?v=shell8`:`${v===19?'sauce-approved':'sauce-flow'}-${state.shape}-${v}.webp?v=${v===19?'baked4':v===5?'jam6':'flow14'}`;
- const image=`<image href="${src}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`;
- if(!shell)return image;
- // All three hard-shell flavors use the identical chocolate silhouette and highlights.
- // Map its luminance to white chocolate or strawberry chocolate, retaining alpha.
- const palette=(v===2?['#bfa687','#e2d1b4','#f7efdf','#fffaf3','#ffffff']:v===4?['#c96c64','#ee9a90','#f9bcb2','#ffe3db','#fffdf9']:['#392016','#75452f','#ad795c','#f5dbc9']).map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
- const texture=shellTexture(state.shape,v,src,palette);
- if(texture)return image.replace(src,texture);
- const stops=v===1?[0,.22,.48,1]:[0,.12,.28,.52,1];
- const values=Array.from({length:33},(_,i)=>{const x=i/32;let j=0;while(j<stops.length-2&&x>stops[j+1])j++;const t=(x-stops[j])/(stops[j+1]-stops[j]);return palette[j].map((n,k)=>n+(palette[j+1][k]-n)*t)});
- const transfer=['R','G','B'].map((ch,k)=>'<feFunc'+ch+' type="table" tableValues="'+values.map(q=>q[k].toFixed(4)).join(' ')+'"/>').join('');
- return '<defs><filter id="hardShellTint" filterUnits="userSpaceOnUse" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>'+transfer+'</feComponentTransfer></filter></defs><g filter="url(#hardShellTint)" opacity="'+(v===2?.96:v===4?.93:1)+'">'+image+'</g>';
+ const src=[1,2,4].includes(v)?`shell-photo-${state.shape}-${v}.webp`:
+  `${v===19?'sauce-approved':'sauce-flow'}-${state.shape}-${v}.webp?v=${v===19?'baked4':v===5?'jam6':'flow14'}`;
+ return `<image href="${src}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`;
 }
 // Whole photographic grains: sample the cream silhouette before placement.
 const sprinkleAlpha={};
