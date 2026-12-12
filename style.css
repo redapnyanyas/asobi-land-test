@@ -893,3 +893,7 @@ main>#game:not(.hidden){
 #kana .kana-grid.combo-mode button:nth-child(28),#kana .kana-grid.combo-mode button:nth-child(29),#kana .kana-grid.combo-mode button:nth-child(30){--kana-color:#b4dbff}
 #kana .kana-grid.combo-mode button:nth-child(31),#kana .kana-grid.combo-mode button:nth-child(32),#kana .kana-grid.combo-mode button:nth-child(33){--kana-color:#b4dbff}
 #kana .kana-grid.combo-mode button:nth-child(34),#kana .kana-grid.combo-mode button:nth-child(35),#kana .kana-grid.combo-mode button:nth-child(36){--kana-color:#c9e8ad}
+
+/* The Japanese syllabary starts at the right; retain per-key colors and text direction. */
+#kana #kanaGrid{direction:rtl}
+#kana #kanaGrid button{direction:ltr}
