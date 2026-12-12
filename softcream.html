@@ -520,6 +520,78 @@ function iceSvg(){
  return oneScoop(state.flavor);
 }
 function toppingBounds(){return approvedIceBounds(state.shape);}
+// The slope of a softened shell mask models the rounded lip of each drip.
+// Use running sums so the cost is independent of the radius, including on Safari.
+function shellBlur(src,w,r){
+ const tmp=new Float32Array(src.length),out=new Float32Array(src.length);
+ function pass(a,b,stride,lines,length){
+  for(let j=0;j<lines;j++){
+   const start=stride===1?j*w:j;
+   let sum=0;
+   for(let i=-r;i<length;i++){
+    if(i+r<length)sum+=a[start+(i+r)*stride];
+    if(i>r)sum-=a[start+(i-r-1)*stride];
+    if(i>=0)b[start+i*stride]=sum/(2*r+1);
+   }
+  }
+ }
+ pass(src,tmp,1,src.length/w,w);
+ pass(tmp,out,w,w,src.length/w);
+ return out;
+}
+function shadeShell(im,cream,factor,v,colors){
+ const w=im.naturalWidth,h=im.naturalHeight;
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+ const ctx=cv.getContext('2d');ctx.drawImage(im,0,0);
+ const frame=ctx.getImageData(0,0,w,h),d=frame.data;
+ const mask=new Float32Array(w*h);
+ for(let i=0;i<mask.length;i++)mask[i]=d[i*4+3]/255;
+ const lip=shellBlur(shellBlur(mask,w,3),w,3),body=shellBlur(shellBlur(mask,w,9),w,8);
+ const sat=x=>Math.max(0,Math.min(1,x));
+ const shadowColor=[84,41,24];
+ const opacity=v===2?.96:v===4?.93:1;
+ for(let y=5;y<h;y++)for(let x=2;x<w-2;x++){
+  const i=y*w+x,j=i*4,a=mask[i];
+  if(!a&&!lip[i-4*w-1]&&!body[i-5*w-2])continue;
+  // Sample the original scoop, excluding the extension hidden inside the cone.
+  const k=4*(Math.floor(y*cream.h/(h*factor))*cream.w+Math.floor(x*cream.w/w));
+  const under=cream.rgba[k+3]/255;
+  const shadow=under*(.30*lip[i-4*w-1]+.15*body[i-5*w-2])*(1-a);
+  const alpha=a*opacity+shadow;
+  if(!alpha)continue;
+  const light=under?sat((cream.rgba[k+1]-190)/64):.55;
+  const slope=lip[i+1]-lip[i-1]+lip[i+w]-lip[i-w];
+  const roll=body[i+1]-body[i-1]+body[i+w]-body[i-w];
+  const luma=.21*d[j]+.72*d[j+1]+.07*d[j+2];
+  const tone=sat(.44+(luma-46)*.014+(light-.65)*.34+roll*1.5+slope*.38);
+  const gloss=.52*sat(slope*4)*Math.exp(-130*(lip[i]-.83)**2)
+             +.31*sat(roll*8)*Math.exp(-90*(body[i]-.85)**2)*light;
+  const t=tone*(colors.length-1),n=Math.min(colors.length-2,Math.floor(t));
+  for(let c=0;c<3;c++){
+   const base=255*(colors[n][c]+(colors[n+1][c]-colors[n][c])*(t-n));
+   d[j+c]=((base+(255-base)*gloss)*a*opacity+shadowColor[c]*shadow)/alpha;
+  }
+  d[j+3]=255*alpha;
+ }
+ ctx.putImageData(frame,0,0);
+ return cv.toDataURL('image/png');
+}
+// Only bake requested combinations. The existing SVG remains the loading/error fallback.
+const shellCache=new Map();
+function shellTexture(shape,v,src,palette){
+ const key=shape+'/'+v,cream=sprinkleAlpha[shape];
+ if(!cream||shellCache.has(key))return shellCache.get(key);
+ shellCache.set(key,null);
+ const im=new Image();
+ im.onerror=()=>shellCache.delete(key);
+ im.onload=()=>{
+  try{
+   shellCache.set(key,shadeShell(im,cream,extendedCreamFactor[shape]||1,v,palette));
+  }catch(e){return}
+  if(state.shape===shape&&state.sauce===v){layerKeys.delete('sauce');updatePreview()}
+ };
+ im.src=src;
+}
 function sauceSvg(){
  const v=state.sauce;
  if(![1,2,4,5,18,19].includes(v))return '';
@@ -531,6 +603,8 @@ function sauceSvg(){
  // All three hard-shell flavors use the identical chocolate silhouette and highlights.
  // Map its luminance to white chocolate or strawberry chocolate, retaining alpha.
  const palette=(v===2?['#bfa687','#e2d1b4','#f7efdf','#fffaf3','#ffffff']:v===4?['#c96c64','#ee9a90','#f9bcb2','#ffe3db','#fffdf9']:['#392016','#75452f','#ad795c','#f5dbc9']).map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
+ const texture=shellTexture(state.shape,v,src,palette);
+ if(texture)return image.replace(src,texture);
  const stops=v===1?[0,.22,.48,1]:[0,.12,.28,.52,1];
  const values=Array.from({length:33},(_,i)=>{const x=i/32;let j=0;while(j<stops.length-2&&x>stops[j+1])j++;const t=(x-stops[j])/(stops[j+1]-stops[j]);return palette[j].map((n,k)=>n+(palette[j+1][k]-n)*t)});
  const transfer=['R','G','B'].map((ch,k)=>'<feFunc'+ch+' type="table" tableValues="'+values.map(q=>q[k].toFixed(4)).join(' ')+'"/>').join('');

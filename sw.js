@@ -1,4 +1,4 @@
-const CACHE='asobi-v202-test-play-20261212';
+const CACHE='asobi-v203-test-shell-20261212';
 const ASSETS=[
  './word-art/anpan.webp',
  './word-art/curry-bread.webp',
@@ -132,7 +132,7 @@ const ASSETS=[
  './icon-512.png',
  './home-park.webp',
  './home-park-header.webp',
- './softcream.html?test=play-v202-20261212',
+ './softcream.html?test=shell-v203-20261212',
  './kakigori.html?test=play-v202-20261212',
  './katahame.html',
  './soft-vector-0-0.svg',
