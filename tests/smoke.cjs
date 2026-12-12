@@ -6,7 +6,41 @@ const { chromium } = require('playwright');
   page.on('pageerror',err=>{throw Error('JavaScript error: '+err.message)});
   const origin='http://localhost:8000/';
   await page.goto(origin+'index.html',{waitUntil:'load'});
-  await page.waitForTimeout(500);
+  await page.waitForFunction(()=>typeof renderABC==='function'&&document.getElementById('palette').childElementCount===24);
+  await page.evaluate(()=>{
+   const controls=[...document.querySelectorAll('#home .game-tile,#home .new-game-button')];
+   if(controls.length!==7)throw Error('Missing home choices');
+   for(const button of controls){
+    const r=button.getBoundingClientRect();
+    if(r.top<0||r.left<0||r.bottom>innerHeight||r.right>innerWidth||
+     !button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))throw Error('Home control blocked '+button.textContent);
+   }
+  });
+  await page.click('#openKana');
+  await page.evaluate(()=>{
+   const keys=$('kanaGrid').children;
+   if(keys.length!==50||keys[0].getBoundingClientRect().left<=keys[9].getBoundingClientRect().left)throw Error('Kana chart direction');
+   kanaUnits=[];kanaApplyRecognized('しゃしん');
+   if(kanaUnits.join('/')!=='しゃ/し/ん')throw Error('Compound syllable split');
+   kanaUnits=Array(19).fill('あ');kanaAdd('きゃ');if(kanaString().length!==19)throw Error('Truncated compound key');
+   kanaUnits=[];kanaRefresh();setWordMode('kana',true);chooseWord('kana','あ');
+   if(!$('kanaWords').querySelector('.word-card'))throw Error('Kana cards missing');
+   setWordExpanded('kana',true);setWordExpanded('kana',false);setWordMode('kana',false);
+   goBack();
+  });
+  await page.click('#openABC');
+  await page.evaluate(()=>{
+   if($('abcGrid').querySelectorAll('.abc-primary').length!==26||$('abcGrid').querySelectorAll('.abc-secondary').length!==26)throw Error('ABC pair missing');
+   goBack();
+  });
+  await page.click('#openTrace');await page.click('[data-trace-level="1"]');
+  await page.evaluate(()=>{
+   const r=traceCanvas.getBoundingClientRect();
+   if(!traceReference||Math.abs(r.width-r.height)>1||r.height<100)throw Error('Trace stage sizing');
+   traceCanvas.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',pointerId:5,isPrimary:true}));
+   if(traceActive)throw Error('Finger started Pencil tracing');
+   goBack();goBack();
+  });
   await page.evaluate(()=>{document.querySelectorAll('main > .screen').forEach(e=>e.classList.add('hidden'));document.querySelector('#difficulty').classList.remove('hidden')});
   let d=await page.locator('#difficulty .difficulty-wrap').boundingBox();
   if(!d||Math.abs(d.x+d.width/2-viewport.width/2)>12)throw Error('Difficulty not centered '+JSON.stringify({viewport,d,debug:await page.locator('#difficulty').evaluate(e=>({class:e.className,style:getComputedStyle(e).display,wrap:getComputedStyle(e.querySelector('.difficulty-options')).display}))}));
@@ -64,7 +98,7 @@ const { chromium } = require('playwright');
         infoVisible:getComputedStyle(document.getElementById('slideInfo')).display!=='none',
         tiles:slideTiles.slice(),empty:slideEmpty};
     });
-    if(sliding.mode!=='slide'||sliding.count!==(n===2?5:n*n)||sliding.blank!==1||!sliding.trayHidden||!sliding.infoVisible)throw Error('Slide board missing '+JSON.stringify({viewport,n,sliding}));
+    if(sliding.mode!=='slide'||sliding.count!==n*n+1||sliding.blank!==1||!sliding.trayHidden||!sliding.infoVisible)throw Error('Slide board missing '+JSON.stringify({viewport,n,sliding}));
     if(sliding.movable<1||sliding.movable>4)throw Error('Invalid slide neighbors '+JSON.stringify({viewport,n,sliding}));
     if(sliding.board.w<Math.min(viewport.width*.8,viewport.height*.55))throw Error('Slide board too small '+JSON.stringify({viewport,n,sliding}));
     if(n===2){
@@ -119,6 +153,13 @@ const { chromium } = require('playwright');
       }
     }
   }
+  await page.evaluate(()=>{
+   gridSize=4;startGame(current);
+   if(!slideHintStep())throw Error('Hint not started');
+   startGame(current);
+  });
+  await page.waitForTimeout(245);
+  if(await page.evaluate(()=>slideMoves!==0||slideAnimating))throw Error('Previous hint leaked into a reset board');
   await page.goto(origin+'index.html',{waitUntil:'load'});
   await page.evaluate(()=>{
     if(typeof kanaSayUnit!=='function')throw Error('Missing kana voice handler');
@@ -149,7 +190,7 @@ const { chromium } = require('playwright');
   });
   await page.goto(origin+'softcream.html',{waitUntil:'load'});
   await page.evaluate(async()=>{
-   const files=['soft-round.png','soft-classic.png','soft-fine.png','cone-waffle-cup-raster.png'];
+   const files=[...iceFiles,coneAsset(5)].map(compressedAsset);
    await Promise.all(files.map(src=>new Promise((resolve,reject)=>{
     const im=new Image();
     im.onload=()=>im.naturalWidth>0?resolve():reject(Error('Zero-size artwork: '+src));
@@ -175,6 +216,16 @@ const { chromium } = require('playwright');
   await page.evaluate(async()=>{
     const img=new Image();img.src=toppingArt('birch');await img.decode();
     if(!img.naturalWidth||!img.naturalHeight)throw Error('Birch PNG cannot render');
+  });
+  await page.evaluate(()=>{
+    step=3;render();
+    const area=document.getElementById('choices'),item=area.querySelector('[data-choice-index="19"]');
+    area.scrollTop=100;
+    const before=area.scrollTop;
+    choose(19);
+    if(!item.isConnected||item.getAttribute('aria-pressed')!=='true'||area.scrollTop!==before)throw Error('Sauce choice lost position');
+    if(getComputedStyle(document.getElementById('pageNav')).display!=='none')throw Error('Redundant sauce pages');
+    choose(0);
   });
   // Touch one choice while another topping is selected; only one tap may be required.
   await page.evaluate(()=>{step=4;decors=[];activeToppingId=null;render();});
@@ -242,13 +293,19 @@ const { chromium } = require('playwright');
   if(!await page.locator('#cropGuide path').count())throw Error('Crop guide not visible');
   await page.goto(origin+'kakigori.html',{waitUntil:'load'});
   await page.locator('#light').click();
-  await page.evaluate(()=>{chosen='blue';daub(210,190);if(!channels.some((v,i)=>i%6===2&&v>0))throw Error('RGB blue channel not painted');});
+  await page.evaluate(()=>{chosen='blue';daub(210,190);if(!channels.some((v,i)=>i%7===2&&v>0))throw Error('RGB blue channel not painted');});
   if(!await page.locator('body.magic').count())throw Error('Magic gem mode unavailable');
   await page.locator('#paint').click();
   if(await page.locator('body.magic').count())throw Error('Shaved ice mode unavailable');
   const art=page.locator('#art'),artRect=await art.boundingBox();
   if(!artRect)throw Error('Color play canvas missing');
   await page.evaluate(()=>{daub(210,150);render();if(!channels.some(v=>v>0))throw Error('Syrup brush did not paint')});
+  await page.evaluate(()=>{
+    if(canvas.width!==840||canvas.height!==800)throw Error('Incorrect drawing resolution');
+    const before=pixels.data.slice();invalidate();render();
+    if(!before.every((v,i)=>pixels.data[i]===v))throw Error('Incremental render differs from full render');
+    switchMode('paint');if(!channels.some(v=>v>0))throw Error('Mode reselect erased drawing');
+  });
   await page.goto(origin+'katahame.html',{waitUntil:'load'});
   await page.locator('[data-lv="4"]').click();
   await page.locator('.setup .go').click();

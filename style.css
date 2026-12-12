@@ -897,3 +897,238 @@ main>#game:not(.hidden){
 /* The Japanese syllabary starts at the right; retain per-key colors and text direction. */
 #kana #kanaGrid{direction:rtl}
 #kana #kanaGrid button{direction:ltr}
+
+/* Size each play area from the remaining space inside the screen insets. */
+#app{
+ height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#app>main{height:auto;min-width:0;min-height:0}
+#app>header{min-width:0;position:relative;background:linear-gradient(#fa6547,#ee503c);box-shadow:inset 0 -3px #bb3a291f}
+#app>header .small{min-height:40px;flex-shrink:0;white-space:nowrap}
+#title{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:center}
+#hintHelp{top:calc(100% + 4px)}
+#app .overlay .dialog{max-height:100%;overflow:auto}
+#app .overlay .actions{flex-wrap:wrap}
+#app :is(button,a,input,select):focus-visible{outline:3px solid #186d9f;outline-offset:2px}
+#app button.holding{position:relative;overflow:hidden}
+#app button.holding:after{
+ content:"";position:absolute;inset:auto 0 0;height:5px;border-radius:3px;
+ background:#146a8a;transform-origin:left;animation:hold-fill var(--hold-time) linear both;
+}
+@keyframes hold-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:600px),(max-height:510px){
+ #app>header{height:46px;gap:5px;padding:3px 6px}
+ #app>header .head-right{gap:4px}
+ #app>header .small{padding:5px 8px;font-size:13px;min-height:37px}
+ #title{font-size:clamp(13px,3.8vw,18px)}
+}
+/* Keep all seven choices together, before the status and update controls. */
+#app #home:not(.hidden){
+ --banner:min(25.6vw,29dvh,268px);--space:clamp(9px,1.8dvh,17px);
+ background:linear-gradient(#91d9fb 0%,#e2f7ff 36%,#fff5d6 72%,#ffe5b5 100%)!important;
+ overflow-y:auto!important;touch-action:pan-y!important;justify-content:flex-start!important;
+ padding:0 clamp(7px,2vw,22px) 8px!important;gap:var(--space)!important;
+}
+#app #home .hero{
+ width:min(100%,1060px)!important;max-height:none!important;height:auto!important;flex:0 0 auto!important;
+ padding:calc(var(--banner) + var(--space)) 3px 6px!important;margin:0 auto!important;
+ gap:var(--space);border:0!important;box-shadow:none!important;background:none!important;overflow:visible!important;
+}
+#app #home .hero::before{
+ width:100%;height:var(--banner);aspect-ratio:auto;background-position:center center;background-size:contain;
+ border-radius:0 0 26px 26px;mask-image:linear-gradient(#000 89%,transparent);
+}
+#app #home .hero .game-menu,#app #home .new-game-strip{
+ width:100%!important;margin:0!important;gap:var(--space)!important;max-width:none!important;
+}
+#app #home .hero .game-tile,#app #home .new-game-button{
+ border:3px solid white!important;border-radius:clamp(16px,2.6vw,28px)!important;
+ box-shadow:0 4px 0 #a87549,0 8px 12px #9456281c,inset 0 -5px 0 #5b2d1210!important;
+ padding:8px 3px!important;color:#563721!important;text-shadow:0 1px #ffffff80;
+ line-height:1.12!important;gap:6px!important;font-weight:900;transition:transform .12s;
+}
+#app #home .hero .game-tile{min-height:clamp(86px,20dvh,185px)!important;font-size:clamp(34px,6.8vw,62px)!important}
+#app #home .hero .game-tile>span,#app #home .new-game-button span{font-size:clamp(14px,2.1vw,22px)!important}
+#app #home .hero .home-letter-icon{font-size:clamp(24px,4vw,49px);min-height:1.35em}
+#app #home .hero .home-letter-icon span{font-size:inherit!important}
+#app #home .new-game-button{min-height:clamp(72px,16dvh,149px)!important;font-size:clamp(36px,5.3vw,56px)!important}
+#app #home .new-game-button.soft{background:linear-gradient(#ffe1ec,#ff9eb9)}
+#app #home .new-game-button.shaved{background:linear-gradient(#ccf3ff,#80cee9)}
+#app #home .new-game-button.shape{background:linear-gradient(#eae4ff,#c6b3ff)}
+#app #home .menu-raster{width:clamp(44px,8vw,92px);height:clamp(44px,8vw,92px);object-fit:contain}
+#app #home :is(.new-game-button,.game-tile):active{transform:translateY(3px)}
+#app #home .home-version{margin:auto auto 0!important;width:min(100%,1060px)!important;white-space:normal;text-align:center}
+#app #home .home-version small:empty{display:none}
+@media(orientation:portrait){
+ #app #home .hero .game-menu{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app #home .hero .game-tile{min-height:clamp(80px,18dvh,198px)!important;font-size:clamp(36px,12vw,72px)!important}
+ #app #home .hero .home-letter-icon{font-size:clamp(27px,8vw,50px)}
+ #app #home .new-game-button{flex-direction:column;min-height:clamp(82px,16dvh,164px)!important}
+ #app #home .new-game-button span{font-size:clamp(11px,3.5vw,21px)!important}
+ #app #home .menu-raster{width:clamp(40px,7.3dvh,82px);height:clamp(40px,7.3dvh,82px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #app #home:not(.hidden){--banner:23dvh;--space:8px}
+ #app #home .hero .game-tile,#app #home .new-game-button{
+  min-height:clamp(54px,18dvh,84px)!important;font-size:clamp(23px,7.4dvh,36px)!important;
+  padding:4px 2px!important;gap:3px!important;border-width:2px!important;
+ }
+ #app #home .new-game-button{flex-direction:row;min-height:clamp(48px,15dvh,78px)!important}
+ #app #home .hero .game-tile>span,#app #home .new-game-button span{font-size:clamp(11px,1.8vw,15px)!important}
+ #app #home .hero .home-letter-icon{font-size:clamp(18px,5.6dvh,27px)}
+ #app #home .menu-raster{width:11dvh;height:11dvh}
+}
+#app #difficulty .difficulty-wrap{height:auto!important;min-height:100%;justify-content:center!important}
+#app :is(#difficulty,#gallery,#colorGallery,#traceGallery,#parent,#colorParent,#traceParent,#traceMenu){touch-action:pan-y!important}
+#app :is(.tile,.difficulty-btn,.trace-levels button){transition:transform .12s ease}
+#app :is(.tile,.difficulty-btn,.trace-levels button):active{transform:scale(.97)}
+#app .tile img{image-rendering:auto}
+#app #game .cell.just-placed{animation:placed .28s ease-out}
+@keyframes placed{from{box-shadow:inset 0 0 0 5px #fff6b6}to{box-shadow:inset 0 0 0 0 transparent}}
+#app main>#traceMenu:not(.hidden){display:block!important;overflow:auto!important;text-align:center}
+#app #traceMenu .trace-levels{gap:clamp(7px,1.8vw,18px);grid-template-columns:repeat(3,minmax(0,1fr))}
+#traceMenu .trace-levels button{min-height:clamp(72px,17dvh,142px);border-radius:20px;box-shadow:0 4px #c28d43;line-height:1.35}
+#traceMenu .trace-levels button:nth-child(2){background:#bce7ff}
+#traceMenu .trace-levels button:nth-child(3){background:#ffcbe2}
+#traceMenu .trace-levels button:nth-child(4){background:#c4efb1}
+#traceMenu .trace-levels button:nth-child(5){background:#e0d5ff}
+#app main>#tracing:not(.hidden){display:flex;flex-direction:column;min-height:0;gap:5px;overflow:hidden!important}
+#tracing .trace-toolbar{flex:none;gap:clamp(4px,1vw,12px);flex-wrap:wrap}
+#tracing .trace-toolbar button{padding:8px 10px;min-height:39px;font-size:clamp(13px,1.8vw,19px)}
+#tracing #traceStatus{margin:2px auto;flex:none;font-size:clamp(12px,1.75vw,17px)}
+#traceCar{font-size:clamp(23px,5.2vmin,39px)!important}
+@media(max-width:580px){
+ #app #traceMenu .trace-levels{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #traceMenu .trace-levels button{font-size:16px;padding:8px}
+ #traceMenu .trace-levels button:last-child{grid-column:1/-1}
+ #traceLabel{flex-basis:100%;text-align:center;font-size:14px}
+ #tracing .trace-toolbar button{font-size:12px;padding:5px}
+}
+
+
+/* Drawing surfaces are square and use the shorter dimension of the space left by controls. */
+#app :is(.paint-stage,.trace-stage){min-height:0;min-width:0;flex:1 1 0;container-type:size;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#app #paintCanvas,#app #traceCanvas{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;touch-action:none}
+@supports (width:1cqw){
+ #app #paintCanvas,#app #traceCanvas{width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
+}
+#app #coloring:not(.hidden){padding:6px 9px;overflow-y:auto!important;touch-action:pan-y!important}
+#app #coloring .color-layout{
+ display:grid;grid-template-columns:minmax(0,1fr) clamp(204px,28vw,338px);
+ grid-template-rows:minmax(0,1fr);gap:clamp(6px,1vw,12px);height:100%;min-height:0;
+}
+#coloring .paint-side{min-height:0;gap:4px}
+#app #coloring .paint-tools{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(3px,.6vw,8px);
+ flex:none;padding:0 0 3px;align-items:stretch;
+}
+#app #coloring .paint-tools>button{
+ min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;
+ min-height:47px;padding:4px 1px;font-size:clamp(11px,1.35vw,17px);line-height:1.2;
+}
+#app #coloring .paint-tools>button svg{width:clamp(23px,2.8vw,32px);height:27px;flex-shrink:0;overflow:visible}
+#app #coloring .paint-tools>button [aria-hidden=true]:not(svg){font-size:1.5em;line-height:1}
+#app #coloring .paint-tools .chosen{outline:3px solid #a53619;outline-offset:-3px}
+#app #coloring .paint-bottom-actions{padding:2px 0 3px;gap:6px}
+#app #coloring .paint-bottom-actions button{min-width:0;min-height:40px;padding:6px clamp(5px,1.6vw,19px);white-space:nowrap}
+#app #coloring .palette-side{
+ width:100%;min-height:0;min-width:0;border-radius:19px;background:#fffdf0c9;
+ grid-template-columns:minmax(0,1fr);overflow:auto;align-content:stretch;gap:5px;padding:4px;
+}
+#app #coloring .palette-side .brush-buttons{align-self:center}
+#app #coloring #palette{gap:clamp(4px,.8dvh,8px);padding:5px}
+#app #coloring #palette .swatch{max-width:clamp(25px,5.65dvh,55px);min-width:0;min-height:0;padding:0}
+#app #coloring .stamp-choices{overflow-y:auto;overscroll-behavior:contain}
+#app #coloring .stamp-sizes .brush-choice{min-height:0;max-width:clamp(35px,5.7dvh,52px)}
+#app #coloring .stamp-tabs button{min-height:32px;padding:4px 2px}
+#app #coloring .stamp-choices button{min-height:27px}
+#app #coloring #stampPanel{min-height:170px;gap:4px}
+#app #coloring #stampPanel:has(#stampCustom.chosen){min-height:160px}
+#app #coloring .palette-side:has(#stampPanel:not([hidden]) #stampCustom.chosen){grid-template-rows:minmax(0,1fr)}
+@media(max-width:1150px){
+ #app #coloring .paint-tools>button{flex-direction:column;font-size:clamp(10px,1.6vw,14px);min-height:50px;gap:2px}
+ #app #coloring .paint-tools>button svg{width:27px;height:22px}
+}
+@media(orientation:portrait) and (max-width:900px){
+ #app #coloring .color-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(255px,1fr) auto;height:100%}
+ #app #coloring .palette-side{grid-template-rows:clamp(178px,22dvh,264px) auto auto;gap:3px;padding:3px}
+ #app #coloring .palette-side:has(#stampPanel:not([hidden]) #stampCustom.chosen){grid-template-rows:clamp(265px,39dvh,465px)}
+ #app #coloring #palette{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:5px}
+ #app #coloring #palette .swatch{max-width:clamp(28px,4.5dvh,52px)}
+ #app #coloring .color-name-display{min-height:35px;padding:2px;flex-direction:row;align-items:center;gap:9px}
+ #app #coloring .stamp-choices{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #app #coloring .paint-tools>button{font-size:clamp(10px,2.7vw,15px)}
+}
+@media(max-width:420px){
+ #app #coloring:not(.hidden){padding:4px}
+ #app #coloring .paint-tools>button{font-size:min(2.7vw,11px);letter-spacing:-.04em;border-radius:11px}
+ #app #coloring .paint-bottom-actions button{font-size:12px}
+ #app #coloring .color-name-display{padding-left:32px}
+}
+@media(orientation:landscape) and (max-height:599px){
+ #app #coloring:not(.hidden){padding:3px 5px}
+ #app #coloring .color-layout{grid-template-columns:minmax(0,1fr) clamp(208px,36vw,360px);gap:5px}
+ #app #coloring .palette-side{grid-template-rows:minmax(141px,1fr) auto auto;gap:2px;padding:2px}
+ #app #coloring #stampPanel{min-height:139px;gap:2px}
+ #app #coloring .stamp-choices{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #app #coloring .stamp-sizes .brush-choice{max-width:34px}
+ #app #coloring .stamp-tabs button,#app #coloring .stamp-pager button{min-height:25px;padding:2px;font-size:11px}
+ #app #coloring .color-name-display{min-height:29px;flex-direction:row;align-items:center;gap:5px;padding-left:28px}
+ #app #coloring #paintColorName{font-size:13px}
+ #app #coloring #palette{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+ #app #coloring #palette .swatch{max-width:clamp(22px,8dvh,41px);border-width:2px}
+ #app #coloring .paint-tools>button{flex-direction:column;min-height:40px;font-size:clamp(9px,1.55vw,13px);gap:1px}
+ #app #coloring .paint-tools>button svg{width:25px;height:20px}
+ #app #coloring .paint-bottom-actions button{min-height:33px;font-size:12px;padding:4px 8px}
+}
+@media(orientation:landscape) and (min-height:600px) and (max-height:760px){
+ #app #coloring #palette{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+/* Keep the keyboard usable when a card list or practice prompt is visible. */
+#app :is(#kana,#abc) .kana-switch{min-width:0;flex-shrink:0}
+#app :is(#kana,#abc) .kana-compose{touch-action:pan-x}
+#app :is(#kana,#abc) .kana-bottom-actions{row-gap:4px}
+#app .word-expand{min-width:34px;min-height:30px;padding:2px 6px}
+#app .word-panel{background:#fffdf1;box-shadow:0 2px 0 #d9ac633d}
+#app .word-card-group{border-radius:12px;background:#fff}
+#app .word-card-group .word-detail{color:#6d452e}
+#app :is(#kana,#abc) .kana-grid button{min-width:0;min-height:0}
+@media(orientation:landscape) and (max-height:530px){
+ #app main>:is(#kana,#abc):not(.hidden){padding:4px 7px;gap:3px;overflow-y:auto!important;touch-action:pan-y}
+ #app :is(#kana,#abc) .kana-switch{margin:0;gap:5px}
+ #app :is(#kana,#abc) .kana-switch button{font-size:12px;min-height:29px;padding:3px 6px}
+ #app :is(#kana,#abc) .kana-top button{min-height:31px;font-size:13px;padding:4px 7px}
+ #app :is(#kana,#abc) .kana-compose{min-height:34px;max-height:36px;line-height:1.2;font-size:20px}
+ #app :is(#kana,#abc) .kana-grid{gap:3px;min-height:125px}
+ #app :is(#kana,#abc) .kana-grid button{border-width:2px;font-size:clamp(14px,4.8dvh,22px)}
+ #app #kana .kana-grid.combo-mode button{font-size:clamp(11px,1.8vw,16px)}
+ #app :is(#kana,#abc) .kana-bottom-actions{gap:4px;padding:0;margin:0}
+ #app :is(#kana,#abc) .kana-bottom-actions button{font-size:11px;min-height:30px;padding:4px 5px}
+ #app :is(#kanaStatus,#abcStatus){margin:0;min-height:14px;font-size:11px}
+ #app main>:is(#kana,#abc).word-mode:not(.hidden,.word-expanded){
+  display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+  column-gap:7px;
+ }
+ #app :is(#kana,#abc).word-mode:not(.word-expanded) .word-panel{
+  grid-area:1/1/-1/2;justify-content:center;min-height:0;min-width:0;padding:5px 5px 29px;
+ }
+ #app :is(#kana,#abc).word-mode:not(.word-expanded) .word-heading{font-size:14px;padding:0 18px}
+ #app :is(#kana,#abc).word-mode:not(.word-expanded) .word-cards{
+  --card-art-size:min(10vw,18dvh);--card-label-size:12px;--card-detail-size:11px;
+ }
+ #app #kana.word-mode:not(.word-expanded) .word-cards{--card-detail-lines:4}
+ #app :is(#kana,#abc).word-mode:not(.word-expanded) .word-card .word-art{width:min(100%,var(--card-art-size))}
+ #app :is(#kana,#abc).word-mode:not(.word-expanded) .kana-switch{grid-area:1/2/2/3}
+ #app :is(#kana,#abc).word-mode:not(.word-expanded) .kana-grid{grid-area:2/2/3/3}
+ #app :is(#kana,#abc).word-mode:not(.word-expanded) .kana-bottom-actions{grid-area:3/2/4/3}
+}
+@media(max-width:580px){
+ #app :is(#kana,#abc) .kana-bottom-actions button{font-size:clamp(10px,2.85vw,13px);padding:6px 5px;min-height:37px}
+ #app :is(#kana,#abc) .kana-switch{margin:5px auto}
+ #app :is(#kana,#abc) .word-card-group{border-radius:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ #app *,#app *::before,#app *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ #app .holding{outline:3px solid #146a8a;outline-offset:-3px}
+}

@@ -4,17 +4,40 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#edfbff,#fff1d8);color:#573d43;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.magic{background:radial-gradient(circle at 42% 30%,#233264,#0c1029 75%);color:#fff}header{min-height:53px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:#ffcfdf}body.magic header{background:#26335b}a{color:inherit;font-weight:800;text-decoration:none}h1{font-size:clamp(15px,3vw,21px);margin:0}.small{font-size:12px;white-space:nowrap}button{font:inherit;border:0;border-radius:13px;cursor:pointer;font-weight:800;touch-action:manipulation}.layout{height:calc(100dvh - 53px);display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,39%)}.stage{min-height:0;display:grid;place-items:center;position:relative;padding:4px}#art{width:min(100%,500px);height:100%;max-height:600px;object-fit:contain;touch-action:none;display:block}.controls{background:#ffffffd9;padding:12px;overflow-y:auto;min-width:0}body.magic .controls{background:#141d42e8}.modes{display:flex;gap:7px;margin-bottom:12px}.modes button{padding:10px 7px;flex:1;background:#e6d4fa;color:#4a3862}.modes button.selected{background:#a65ac9;color:white}.palette{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:500px;margin:auto}.ink{height:65px;display:flex;align-items:center;justify-content:center;gap:7px;border:3px solid #fff;box-shadow:0 2px 7px #0002;font-size:16px;color:#25212a}.ink.selected{outline:4px solid #ef8f53;outline-offset:1px}.swatch{width:24px;height:24px;border-radius:50%;border:2px solid #fffc;box-shadow:inset 0 -2px 3px #0004}#feedback{text-align:center;font-size:clamp(16px,2.2vw,22px);font-weight:900;min-height:42px;margin:12px 0 5px}.tip{font-size:13px;text-align:center;opacity:.85}.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.actions button{white-space:nowrap;padding:10px 18px;background:#ffe3ad;color:#533c35}body.magic .actions button{background:#44588f;color:white}.demo{font-size:12px;opacity:.65;text-align:right;margin:9px 0}.shimmer{font-size:14px;text-align:center;font-weight:700;opacity:.8}
 @media(max-width:700px){header{padding:8px 9px}.layout{grid-template-columns:1fr;grid-template-rows:52% 48%}.controls{padding:8px 9px}.modes{margin-bottom:7px}.modes button{font-size:13px;padding:8px 5px}.palette{grid-template-columns:repeat(3,1fr);gap:5px}.ink{height:45px;font-size:13px;border-width:2px}.swatch{width:19px;height:19px}#feedback{margin:5px 0;font-size:15px;min-height:23px}.tip{font-size:11px}.actions{margin-top:5px}.actions button{padding:7px 12px;font-size:13px}.demo{margin:4px 0}}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{flex:none}.layout{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+.stage{min-width:0;grid-template:minmax(0,1fr)/minmax(0,1fr)}#art{max-width:100%;max-height:100%}
+.controls{min-height:0;overscroll-behavior:contain}.ink{position:relative}.ink.selected:after{content:'✓';font-size:14px;color:#733784;position:absolute;right:3px;top:0}
+button:focus-visible,a:focus-visible{outline:3px solid #1786bc;outline-offset:3px}
+button:active:not(:disabled){transform:translateY(2px)}button:disabled{opacity:.54}.actions{flex-wrap:nowrap}.actions button{flex:1;padding:10px 3px;font-size:clamp(12px,1.7vw,16px)}
+@media (orientation:portrait) and (max-width:900px){.layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(300px,48%)}.palette{grid-template-columns:repeat(4,1fr);gap:9px}.ink{height:clamp(42px,7dvh,62px);gap:3px}.modes button{min-height:42px}}
+@media (orientation:landscape) and (max-height:560px){
+ header{min-height:40px;padding:5px 10px;font-size:14px}h1{font-size:16px}.layout{grid-template-columns:minmax(0,1fr) minmax(270px,44%);grid-template-rows:minmax(0,1fr)}
+ .controls{padding:6px 10px}.modes{margin-bottom:8px}.modes button{font-size:14px;padding:8px 3px}.palette{grid-template-columns:repeat(4,1fr);gap:8px}
+ .ink{height:clamp(39px,12dvh,56px);font-size:13px;gap:3px;border-width:2px}.swatch{width:15px;height:15px}#feedback{margin:6px 0 2px;min-height:20px;font-size:15px}
+ .tip{font-size:11px}.actions{margin-top:6px;gap:4px}.demo{margin:3px 0}
+}
+@media (max-width:640px){.ink{flex-direction:column;font-size:12px;gap:1px}.swatch{width:17px;height:17px}header{font-size:13px}}
 </style></head>
 <body><header><a href="./index.html">← あそびランド</a><h1 id="heading">🍧 いろまぜ あそび</h1></header>
-<main class="layout"><div class="stage"><canvas id="art" width="420" height="400" aria-label="指で色を塗ってあそぶ"></canvas></div><section class="controls">
+<main class="layout"><div class="stage"><canvas id="art" width="840" height="800" aria-label="指で色を塗ってあそぶ"></canvas></div><section class="controls">
 <div class="modes"><button id="paint" class="selected">🍧 かきごおり</button><button id="light">💎 まほうの いし</button></div>
 <div class="palette" id="palette"></div><div id="feedback" aria-live="polite">すきな いろを えらんでね！</div>
 <div class="tip" id="tip">こおりを なぞると シロップが じわ〜っと しみこむよ</div><div class="actions"><button id="undo">↶ ひとつ もどす</button><button id="clear">↻ はじめから</button><button id="save">📷 ほぞん</button></div>
-<div class="shimmer" id="shine"></div><div class="demo">あたらしい色あそび・テスト版</div></section></main>
+<div class="shimmer" id="shine"></div><div class="demo">おためし</div></section></main>
 <script>
 'use strict';
 const W=420,H=400,IW=260,IH=260,OX=80,OY=67,STEP=1;
 const canvas=document.getElementById('art'),ctx=canvas.getContext('2d'),paintCanvas=document.createElement('canvas'),pctx=paintCanvas.getContext('2d',{willReadFrequently:true});paintCanvas.width=IW;paintCanvas.height=IH;
+ctx.scale(canvas.width/W,canvas.height/H);
+const pixels=pctx.createImageData(IW,IH),masks=new Map();
+let left=0,topEdge=0,right=IW,bottom=IH,frame=0;
+function invalidate(){left=topEdge=0;right=IW;bottom=IH;dirty=true}
+function scheduleRender(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()})}
+function syncControls(){
+ document.getElementById('undo').disabled=!history.length;
+ for(const key of ['paint','light'])document.getElementById(key).setAttribute('aria-pressed',key===mode);
+}
 const channels=new Float32Array(IW*IH*7);let mode='paint',chosen='red',down=false,last=null,history=[],pointer=null,dirty=true;
 const colors={
  paint:[['あか','red','#e8444c'],['あお','blue','#317bd7'],['きいろ','yellow','#f9d735'],['しろ','white','#fff9ef'],['くろ','black','#35333c'],['むらさき','purple','#974bbb'],['みどり','green','#359b60']],
@@ -25,20 +48,37 @@ const gemShape=new Path2D('M208 82 L267 105 L312 165 L286 260 L208 319 L128 259 
 const bowl=new Image();bowl.onload=()=>{dirty=true;render()};bowl.src='ice-bowl-glass.webp';
 function say(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='ja-JP';u.rate=.87;speechSynthesis.speak(u)}catch(e){}}
 function channelFor(name){return mode==='light'?{red:0,green:1,blue:2}[name]:{red:0,blue:1,yellow:2,white:3,black:4,purple:5,green:6}[name]}
-function palette(){const root=document.getElementById('palette');root.innerHTML='';for(const [label,key,color] of colors[mode]){const b=document.createElement('button');b.className='ink'+(key===chosen?' selected':'');b.type='button';b.style.background=mode==='light'?'#d7dafa':'#fff9ee';b.innerHTML='<span class="swatch" style="background:'+color+'"></span>'+label;b.onclick=()=>{chosen=key;palette();document.getElementById('feedback').textContent=label+'を えらんだよ';say(label)};root.append(b)}}
-function reset(announce=false){channels.fill(0);history=[];last=null;dirty=true;render();if(announce)document.getElementById('feedback').textContent='まっしろに なったよ'}
-function switchMode(next){mode=next;chosen='red';document.body.classList.toggle('magic',mode==='light');document.getElementById('paint').classList.toggle('selected',mode==='paint');document.getElementById('light').classList.toggle('selected',mode==='light');document.getElementById('tip').textContent=mode==='paint'?'こおりを なぞると シロップが じわ〜っと しみこむよ':'ひかりを かさねて しろい ダイヤモンドに しよう！';document.getElementById('heading').textContent=mode==='paint'?'🍧 いろまぜ かきごおり':'💎 まほうの ひかる いし';document.getElementById('shine').textContent='';reset();palette();}
-function within(x,y){return ctx.isPointInPath(mode==='paint'?iceShape:gemShape,x,y)}
-function daub(x,y,power=1){const gx=(x-OX)/IW,gy=(y-OY)/IH;const radius=mode==='paint'?17:26;const r2=radius*radius;
+function palette(){const root=document.getElementById('palette');root.innerHTML='';for(const [label,key,color] of colors[mode]){const b=document.createElement('button');b.className='ink'+(key===chosen?' selected':'');b.type='button';b.setAttribute('aria-pressed',key===chosen);b.style.background=mode==='light'?'#d7dafa':'#fff9ee';b.innerHTML='<span class="swatch" style="background:'+color+'"></span>'+label;b.onclick=()=>{chosen=key;for(const item of root.children){item.classList.toggle('selected',item===b);item.setAttribute('aria-pressed',item===b)}document.getElementById('feedback').textContent=label+'を えらんだよ';say(label)};root.append(b)}}
+function reset(announce=false){down=false;pointer=null;channels.fill(0);history=[];last=null;invalidate();render();syncControls();
+document.getElementById('shine').textContent='';
+document.getElementById('feedback').textContent='すきな いろを えらんでね！';if(announce)document.getElementById('feedback').textContent=mode==='paint'?'まっしろに なったよ':'はじめから あそぼう！'}
+function switchMode(next){if(next===mode)return;mode=next;chosen='red';document.body.classList.toggle('magic',mode==='light');document.getElementById('paint').classList.toggle('selected',mode==='paint');document.getElementById('light').classList.toggle('selected',mode==='light');document.getElementById('tip').textContent=mode==='paint'?'こおりを なぞると シロップが じわ〜っと しみこむよ':'ひかりを かさねて しろい ダイヤモンドに しよう！';document.getElementById('heading').textContent=mode==='paint'?'🍧 いろまぜ かきごおり':'💎 まほうの ひかる いし';document.getElementById('shine').textContent='';reset();palette();}
+// Rasterize the boundary once per shape in logical coordinates.
+function shapeMask(){
+ if(!masks.has(mode)){
+  const c=document.createElement('canvas');c.width=IW;c.height=IH;
+  const m=c.getContext('2d');m.translate(-OX,-OY);m.fill(mode==='paint'?iceShape:gemShape);
+  const data=m.getImageData(0,0,IW,IH).data;
+  masks.set(mode,Uint8Array.from({length:IW*IH},(_,i)=>data[4*i+3]>=128));
+ }
+ return masks.get(mode);
+}
+function within(x,y){
+ const i=Math.floor(x-OX),j=Math.floor(y-OY);
+ return i>=0&&j>=0&&i<IW&&j<IH&&!!shapeMask()[j*IW+i];
+}
+function daub(x,y,power=1){const mask=shapeMask();const radius=mode==='paint'?17:26;const r2=radius*radius;
  const minx=Math.max(0,Math.floor((x-radius-OX))),maxx=Math.min(IW-1,Math.ceil(x+radius-OX)),miny=Math.max(0,Math.floor(y-radius-OY)),maxy=Math.min(IH-1,Math.ceil(y+radius-OY));
- const ch=channelFor(chosen);for(let yy=miny;yy<=maxy;yy++){for(let xx=minx;xx<=maxx;xx++){const cx=OX+xx+.5,cy=OY+yy+.5,dx=cx-x,dy=cy-y,d2=dx*dx+dy*dy;if(d2>r2||!within(cx,cy))continue;
+ if(maxx<minx||maxy<miny)return;
+ left=Math.min(left,minx);topEdge=Math.min(topEdge,miny);right=Math.max(right,maxx+1);bottom=Math.max(bottom,maxy+1);
+ const ch=channelFor(chosen);for(let yy=miny;yy<=maxy;yy++){for(let xx=minx;xx<=maxx;xx++){const cx=OX+xx+.5,cy=OY+yy+.5,dx=cx-x,dy=cy-y,d2=dx*dx+dy*dy;if(d2>r2||!mask[yy*IW+xx])continue;
  const fall=Math.pow(1-Math.sqrt(d2)/radius,1.45);const off=(yy*IW+xx)*7+ch;channels[off]=Math.min(1,channels[off]+fall*.22*power);
  }}dirty=true;}
-function stroke(x,y){if(last){const dx=x-last.x,dy=y-last.y,dist=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(dist/4));for(let i=1;i<=n;i++)daub(last.x+dx*i/n,last.y+dy*i/n)}else daub(x,y);last={x,y};render();}
+function stroke(x,y){if(last){const dx=x-last.x,dy=y-last.y,dist=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(dist/4));for(let i=1;i<=n;i++)daub(last.x+dx*i/n,last.y+dy*i/n)}else daub(x,y);last={x,y};scheduleRender();}
 function point(e){const r=canvas.getBoundingClientRect();const scale=Math.min(r.width/W,r.height/H),left=r.left+(r.width-W*scale)/2,top=r.top+(r.height-H*scale)/2;return {x:(e.clientX-left)/scale,y:(e.clientY-top)/scale};}
-canvas.addEventListener('pointerdown',e=>{const p=point(e);if(!within(p.x,p.y))return;e.preventDefault();pointer=e.pointerId;down=true;history.push(channels.slice());if(history.length>12)history.shift();canvas.setPointerCapture(e.pointerId);stroke(p.x,p.y)});
+canvas.addEventListener('pointerdown',e=>{if(down||e.button!==0)return;const p=point(e);if(!within(p.x,p.y))return;e.preventDefault();pointer=e.pointerId;down=true;history.push(channels.slice());if(history.length>12)history.shift();syncControls();canvas.setPointerCapture(e.pointerId);stroke(p.x,p.y)});
 canvas.addEventListener('pointermove',e=>{if(!down||e.pointerId!==pointer)return;e.preventDefault();const p=point(e);stroke(p.x,p.y)});
-function stop(){down=false;pointer=null;last=null;updateMessage();}canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+function stop(e){if(!down||(e?.pointerId!=null&&e.pointerId!==pointer))return;down=false;pointer=null;last=null;render();updateMessage();}canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);window.addEventListener('blur',stop);window.addEventListener('resize',stop);
 // A small palette of child-friendly paint mixtures, with continuous ratios.
 const pigmentRGB=[[232,65,75],[49,123,215],[249,209,48],[255,255,255],[53,53,53],[151,75,187],[53,155,96]];
 // Ordered by pigment channel: red, blue, yellow, white, black, purple, green.
@@ -81,13 +121,29 @@ function mixRYB(a,b,c,w,k,p,g){
  const total=sum+w+k, intensity=Math.min(1,Math.pow(total,.72));
  return rgb.map((v,i)=>Math.round([247,251,255][i]*(1-intensity)+intensity*(v*sum+255*w+53*k)/Math.max(.001,total)));
 }
-function drawPaint(){const img=pctx.createImageData(IW,IH),d=img.data;for(let y=0;y<IH;y++)for(let x=0;x<IW;x++){const i=(y*IW+x),p=i*7,o=i*4;const val=mode==='paint'?mixRYB(channels[p],channels[p+1],channels[p+2],channels[p+3],channels[p+4],channels[p+5],channels[p+6]):[Math.round(18+237*channels[p]),Math.round(24+231*channels[p+1]),Math.round(48+207*channels[p+2])];d[o]=val[0];d[o+1]=val[1];d[o+2]=val[2];d[o+3]=255;}pctx.putImageData(img,0,0);}
+function drawPaint(){if(right<=left||bottom<=topEdge)return;
+ const d=pixels.data;
+ for(let y=topEdge;y<bottom;y++)for(let x=left;x<right;x++){const i=(y*IW+x),p=i*7,o=i*4;const val=mode==='paint'?mixRYB(channels[p],channels[p+1],channels[p+2],channels[p+3],channels[p+4],channels[p+5],channels[p+6]):[Math.round(18+237*channels[p]),Math.round(24+231*channels[p+1]),Math.round(48+207*channels[p+2])];d[o]=val[0];d[o+1]=val[1];d[o+2]=val[2];d[o+3]=255;}pctx.putImageData(pixels,0,0,left,topEdge,right-left,bottom-topEdge);
+ left=IW;topEdge=IH;right=bottom=0;}
 function render(){if(!dirty)return;dirty=false;ctx.clearRect(0,0,W,H);
  if(mode==='paint'){
  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#e9f9ff');bg.addColorStop(1,'#fff7db');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  ctx.fillStyle='#ffffffa8';ctx.beginPath();ctx.roundRect(18,16,384,365,29);ctx.fill();
  if(bowl.complete&&bowl.naturalWidth)ctx.drawImage(bowl,76,190,268,164);
- ctx.save();ctx.clip(iceShape);ctx.fillStyle='#f8fdff';ctx.fillRect(80,80,260,200);drawPaint();ctx.globalAlpha=.98;ctx.imageSmoothingEnabled=true;ctx.drawImage(paintCanvas,OX,OY,IW,IH);ctx.globalAlpha=.21;ctx.strokeStyle='#ffffff';ctx.lineWidth=5;for(let i=0;i<10;i++){ctx.beginPath();ctx.moveTo(90+i*22,174+(i%3)*14);ctx.lineTo(101+i*22,165+(i%3)*11);ctx.stroke();}ctx.restore();ctx.strokeStyle='#c5e9f8';ctx.lineWidth=2;ctx.stroke(iceShape);
+ ctx.save();ctx.clip(iceShape);ctx.fillStyle='#f8fdff';ctx.fillRect(80,80,260,200);drawPaint();ctx.globalAlpha=.98;ctx.imageSmoothingEnabled=true;ctx.drawImage(paintCanvas,OX,OY,IW,IH);ctx.globalAlpha=1;
+ const frost=ctx.createLinearGradient(138,105,245,257);
+ frost.addColorStop(0,'#ffffff40');frost.addColorStop(.5,'#ffffff00');frost.addColorStop(1,'#4279ba20');
+ ctx.fillStyle=frost;ctx.fillRect(OX,OY,IW,IH);
+ ctx.fillStyle='#ffffff70';
+ for(let i=0;i<430;i++){
+  const x=90+(i*47+i*i*3)%241,y=86+(i*73+i*i*2)%173,r=1+(i%4)*.6;
+  ctx.fillRect(x,y,r,r*.75);
+ }
+ ctx.lineCap='round';ctx.strokeStyle='#ffffffb0';ctx.lineWidth=2;
+ for(const [x,y,r] of [[148,152,4],[216,119,5],[270,180,4],[186,216,3],[111,195,3]]){
+  ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke();
+ }
+ ctx.restore();ctx.strokeStyle='#c5e9f8';ctx.lineWidth=2;ctx.stroke(iceShape);
  // Front glass rim occludes the ice naturally, while the full rear bowl remains visible.
  if(bowl.complete&&bowl.naturalWidth){ctx.save();ctx.clip(new Path2D('M76 221 C89 243 143 254 210 256 C277 254 331 243 344 221 L344 354 L76 354 Z'));ctx.drawImage(bowl,76,190,268,164);ctx.restore();}
  ctx.fillStyle='#8c5878';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText('シロップを かけてね！',210,366);
@@ -101,7 +157,7 @@ function render(){if(!dirty)return;dirty=false;ctx.clearRect(0,0,W,H);
  ctx.font='bold 21px system-ui';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText('ひかりを かさねよう！',210,372);
  }}
 function updateMessage(){let strengths=Array(7).fill(0),count=0;for(let y=30;y<IH-20;y+=7)for(let x=35;x<IW-35;x+=7){if(!within(x+OX,y+OY))continue;count++;for(let k=0;k<7;k++)strengths[k]+=channels[(y*IW+x)*7+k]};if(mode==='light'){const all=[strengths[0],strengths[1],strengths[2]];const enough=all.every(x=>x>6);document.getElementById('feedback').textContent=enough?'✨ しろく かがやいた！':'ひかりが ひろがったよ！';document.getElementById('shine').textContent=enough?'💎 まほうの ダイヤモンド！':'';if(enough)say('ダイヤモンド！');}else{document.getElementById('feedback').textContent='いろが じわ〜っと しみこんだよ！';}}
-document.getElementById('paint').onclick=()=>switchMode('paint');document.getElementById('light').onclick=()=>switchMode('light');document.getElementById('clear').onclick=()=>reset(true);document.getElementById('undo').onclick=()=>{if(history.length){channels.set(history.pop());dirty=true;render();document.getElementById('feedback').textContent='ひとつ もどしたよ'}};
-document.getElementById('save').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download=mode==='paint'?'kakigori.png':'magic-gem.png';a.click();};
-palette();render();
+document.getElementById('paint').onclick=()=>switchMode('paint');document.getElementById('light').onclick=()=>switchMode('light');document.getElementById('clear').onclick=()=>reset(true);document.getElementById('undo').onclick=()=>{if(history.length){down=false;pointer=null;last=null;channels.set(history.pop());invalidate();render();syncControls();document.getElementById('shine').textContent='';document.getElementById('feedback').textContent='ひとつ もどしたよ'}};
+document.getElementById('save').onclick=()=>{render();const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download=mode==='paint'?'kakigori.png':'magic-gem.png';a.click();};
+palette();syncControls();render();
 </script></body></html>
