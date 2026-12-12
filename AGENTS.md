@@ -5,3 +5,7 @@
 - Do not add external scripts, secrets, tracking or unnecessary outbound requests. Keep CSP restrictive; remove inline scripts/handlers in a separately tested migration.
 - Scope service worker requests and cache cleanup to this app. Change cache versions when shipping security fixes.
 - Review changes for XSS, injection, unsafe URLs, data leakage and denial of service; run browser smoke tests and malformed input tests. Never publish test changes to production without explicit approval.
+
+## Soft-serve artwork
+
+Before changing the soft-serve renderer or its ingredients, read [SOFTCREAM_ART.md](SOFTCREAM_ART.md) for visual references, previous trials and comparison cases.
