@@ -157,7 +157,7 @@ button:disabled{opacity:.6}button:active:not(:disabled){filter:brightness(.94)}
 <g id="ice"></g><g id="sauce"></g><g id="sprinkle"></g><g id="edgeSprinkles"></g></svg><svg id="coneLipSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-hidden="true"><g id="coneFront"></g><g id="standFront"></g></svg><div id="decorLayerBack" class="decors-layer"></div><div id="decorLayer" class="decors-layer"></div><button type="button" id="trashZone" class="trash-zone" aria-label="えらんだ かざりを すてる">🗑️ ここに すてる</button><div id="toppingPalette" aria-label="トッピングのいろ"></div><div id="toppingLayerControls" aria-label="かざりのまえうしろ"></div><div class="toast" id="toast" role="status">すきなものを えらんでね！</div></section>
 <section class="menu"><div class="step-row"><nav class="steps" id="steps"></nav><div class="step-tools"><button type="button" class="step-random" onclick="randomize()">🎲 ランダム</button><button type="button" class="step-reset" onclick="reset()">はじめから</button></div></div><h2 class="heading" id="heading"></h2><div id="mixControls" style="display:none;justify-content:center;gap:10px;margin:5px"><button id="mixOne" onclick="setMix(false)"><svg class="mix-illustration" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 3 Q29 8 26 14 Q36 17 31 24 Q39 29 34 35 Q32 42 20 42 Q8 42 6 35 Q1 29 9 24 Q4 17 14 14 Q11 8 20 3Z" fill="#fff9e9" stroke="#98683f" stroke-width="2.2" stroke-linejoin="round"/></svg>1しょく</button><button id="mixTwo" onclick="setMix(true)"><svg class="mix-illustration" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 3 Q29 8 26 14 Q36 17 31 24 Q39 29 34 35 Q32 42 20 42 Q8 42 6 35 Q1 29 9 24 Q4 17 14 14 Q11 8 20 3Z" fill="#fff9e9" stroke="#98683f" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 3 Q29 8 26 14 Q36 17 31 24 Q39 29 34 35 Q32 42 20 42 L20 3Z" fill="#8d5c40" stroke="#98683f" stroke-width="1.4"/></svg>ミックス（2しょく）</button></div><div id="decorPresets" class="decor-presets" style="display:none"><span>おまかせ</span><div id="decorPresetButtons"></div></div><div class="choices" id="choices"></div><div class="page-nav" id="pageNav"><button onclick="pageChange(-1)">◀ まえ</button><b id="pageCount">1 / 1</b><button onclick="pageChange(1)">つぎ ▶</button></div><div class="actions"><button class="secondary" onclick="back()">◀ まえ</button><button class="primary" onclick="next()">つぎへ ▶</button><button class="secondary" onclick="save()">📷 ほぞん</button><button id="photoOpen" class="secondary">📸 いっしょに とる</button><button id="clearDecor" class="secondary" style="display:none" onclick="clearDecorations()">🗑️ かざりを けす</button><button id="customToggle" class="secondary" style="display:none" aria-expanded="false" aria-controls="customArea" aria-label="かざり ついか（1びょう ながおし）">＋ ついか（ながおし）</button></div><div id="customArea" style="display:none"><label>かざりの イラストを とうろく <input type="file" accept="image/*" id="upload" multiple></label><div id="customManage"></div><div class="tiny">とうろくした えは この ブラウザに ほぞんするよ。</div></div><p class="tiny" id="note"></p></section></main>
 <dialog id="photoDialog" aria-label="アイスと記念写真"><p id="photoStatus" role="status"></p><div id="photoStage"><canvas id="photoCanvas" aria-label="アイスとカメラの映像"></canvas></div><div class="photoControls"><button id="photoClose">もどる</button><label>おおきさ <input id="photoScale" type="range" min="20" max="85" value="55"></label><button id="photoReset">いちを もどす</button><button id="photoSnap" disabled>📸 とる</button><button id="photoRetake" hidden>もういちど</button><button id="photoSave" hidden>ほぞん</button></div></dialog>
-<script src="sprinkle-grains.js?v=light3"></script><script src="security.js?v=1"></script><script>
+<script src="sprinkle-grains.js?v=food4"></script><script src="security.js?v=1"></script><script>
 const steps=['コーン','まき','あじ','かける','かざる'];let step=0, page=0, savedSignature='',decors=[],serial=0;
 const cones=[['ワッフル','🧇','#d4a36d'],['チョコワッフル','🍫','#78432c'],['カラフル','🌈','#efaf67'],['フラワー','🌼','#e3b77c'],['ビッグ','🍦','#d5a067'],['ワッフルカップ','🧇','#d7a46b']];
 const shapes=[['まるまる','☁️'],['ぐるぐる','🍦'],['クレミアふう','🧵']];
@@ -376,74 +376,30 @@ function tint(hex,factor){
 function flavorFilter(n){return '';}
 const iceFiles=['soft-round.png','soft-classic.png','soft-fine.png'];
 
-/* Create a real textured continuation from the lower opaque pixels of each
-   original swirl. Generated once per shape; never changes PNG files. */
-const extendedCreamSources={};
-const extendedCreamFactor={};
-function prepareCreamExtensionOne(file,shape,onReady){
+// The three neutral swirls include the same fine grain and lower extension
+// as the cocoa, mandarin and caramel layers. Only the visible 908 rows
+// are used for positioning sauce and mix seams.
+const creamFiles=['soft-cream-0.webp','soft-cream-1.webp','soft-cream-2.webp'];
+function creamImageGeometry(p){
+ return {...p,h:p.h*1108/908};
+}
+function prepareSprinkleMasks(){
+ creamFiles.forEach((file,shape)=>{
   const im=new Image();
   im.onload=()=>{
    try{
     const w=im.naturalWidth,h=im.naturalHeight;
-    const src=document.createElement('canvas');src.width=w;src.height=h;
-    const sc=src.getContext('2d',{willReadFrequently:true});sc.drawImage(im,0,0);
-    const pixels=sc.getImageData(0,0,w,h).data;
-    sprinkleAlpha[shape]={w,h,rgba:pixels};
-    let minX=w,maxX=0,maxY=0;
-    for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
-      if(pixels[(y*w+x)*4+3]>180){minX=Math.min(minX,x);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
-    }
-    if(maxX<=minX){onReady(shape);return;}
-    const extra=Math.round(h*.22);
-    const out=document.createElement('canvas');out.width=w;out.height=h+extra;
-    const ctx=out.getContext('2d',{willReadFrequently:true});
-    const width=maxX-minX,center=(minX+maxX)/2;
-    // Follow the actual visible bottom of the photographed swirl.
-    const edgeXs=[];
-    for(let x=minX;x<=maxX;x++){
-      let last=-1;
-      for(let y=maxY;y>=Math.max(0,maxY-Math.round(h*.23));y--){
-       if(pixels[(y*w+x)*4+3]>140){last=y;break;}
-      }
-      edgeXs[x]=last;
-    }
-    const img=ctx.createImageData(w,h+extra),dst=img.data;
-    const depth=Math.round(h*.14);
-    for(let x=minX;x<=maxX;x++){
-      let bottom=edgeXs[x];if(bottom<maxY-depth)continue;
-      const distance=Math.abs(x-center)/(width/2);
-      if(distance>.75)continue;
-      const fullDepth=Math.round(extra*(.98-.55*Math.pow(distance/.75,2)));
-      for(let t=-Math.round(h*.012);t<fullDepth;t++){
-       const y=bottom+t;if(y<0||y>=h+extra)continue;
-       // Maintain original photographic folds by carrying neighboring
-       // lower rows down, with gently varying source sampling.
-       const sampleY=Math.max(0,Math.min(h-1,bottom-Math.round(h*(.016+.012*Math.sin(t/Math.max(1,h)*34+x/Math.max(1,w)*10)))));
-       let sampleX=x+Math.round(Math.sin(t*.045+x*.017)*w*.003);
-       sampleX=Math.max(0,Math.min(w-1,sampleX));
-       let index=(sampleY*w+sampleX)*4;
-       if(pixels[index+3]<50){
-        index=(Math.max(0,bottom-Math.round(h*.03))*w+x)*4;
-       }
-       if(pixels[index+3]<20)continue;
-       const z=(y*w+x)*4;dst[z]=pixels[index];dst[z+1]=pixels[index+1];dst[z+2]=pixels[index+2];
-       const edgeFade=Math.min(1,(.75-distance)*18);
-       dst[z+3]=Math.round(255*Math.min(1,Math.max(0,edgeFade)));
-      }
-    }
-    ctx.putImageData(img,0,0);ctx.drawImage(im,0,0);
-    extendedCreamSources[shape]=out.toDataURL('image/png');
-    extendedCreamFactor[shape]=(h+extra)/h;
-    sprinkleAlpha[shape]={w,h:h+extra,rgba:ctx.getImageData(0,0,w,h+extra).data};
-    onReady(shape);
-   }catch(error){console.warn('cream texture continuation unavailable',error);onReady(shape);}
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const ctx=cv.getContext('2d');ctx.drawImage(im,0,0);
+    const rgba=ctx.getImageData(0,0,w,h).data;
+    const mask=new Uint8Array(w*h);
+    for(let i=0;i<mask.length;i++)mask[i]=rgba[i*4+3];
+    sprinkleAlpha[shape]={w,h,mask};
+   }catch(error){console.warn('sprinkle mask unavailable',error);return}
+   if(shape===state.shape&&state.sprinkles)updatePreview();
   };
-  im.src=compressedAsset(file);
-}
-function prepareCreamExtensions(onReady){iceFiles.forEach((file,shape)=>prepareCreamExtensionOne(file,shape,onReady));}
-function creamSource(shape){return extendedCreamSources[shape]||compressedAsset(iceFiles[shape]);}
-function creamImageGeometry(p,shape){
- return {x:p.x,y:p.y,w:p.w,h:p.h*(extendedCreamFactor[shape]||1)};
+  im.src=file;
+ });
 }
 
 // High-resolution artwork contains transparent padding. Align the visible
@@ -477,18 +433,16 @@ function scoopColorTransfer(n){
  const values=Array.from({length:33},(_,i)=>{const x=i/32;let j=0;while(j<2&&x>stops[j+1])j++;const t=(x-stops[j])/(stops[j+1]-stops[j]);return palette[j].map((v,k)=>v+(palette[j+1][k]-v)*t)});
  return '<feColorMatrix type="saturate" values="0"/><feComponentTransfer>'+['R','G','B'].map((ch,k)=>'<feFunc'+ch+' type="table" tableValues="'+values.map(v=>v[k].toFixed(4)).join(' ')+'"/>').join('')+'</feComponentTransfer>';
 }
-// Same photographed folds and tucked-in base as creamSource, with the
-// fine texture already in the image. 908 of the 1108 rows are the scoop.
+// Pre-tinted versions keep their own flavor-specific texture strength.
 const texturedScoops={
  4:['soft-cocoa-0.webp','soft-cocoa-1.webp','soft-cocoa-2.webp'],
- 6:['soft-mikan-0.webp','soft-mikan-1.webp','soft-mikan-2.webp'],
- 9:['soft-caramel-0.webp','soft-caramel-1.webp','soft-caramel-2.webp']
+ 6:['soft-mikan-0.webp?v=grain1','soft-mikan-1.webp?v=grain1','soft-mikan-2.webp?v=grain1'],
+ 9:['soft-caramel-0.webp?v=grain1','soft-caramel-1.webp?v=grain1','soft-caramel-2.webp?v=grain1']
 };
 function icePicture(n,shape=state.shape,thumbnail=false){
- const p=approvedIceBounds(shape), ext=thumbnail?{...creamImageGeometry(p,shape),h:p.h}:creamImageGeometry(p,shape);
- const photo=texturedScoops[n]?.[shape];
- const src=photo||(thumbnail?compressedAsset(iceFiles[shape]):creamSource(shape));
- if(photo)ext.h=p.h*1108/908;
+ const p=approvedIceBounds(shape), ext=thumbnail?p:creamImageGeometry(p);
+ const photo=thumbnail?null:texturedScoops[n]?.[shape];
+ const src=photo||(thumbnail?compressedAsset(iceFiles[shape]):creamFiles[shape]);
  const art='<image href="'+src+'" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+ext.h+'" preserveAspectRatio="none"/>';
  if(photo)return art;
  if(n!==0&&scoopTonePalettes[n]){
@@ -519,7 +473,7 @@ const mixSeams=["M 207 35 L 156.5 49 C 129.5 64.5 147.5 67.5 131 88.5 C 109.1484
 const mixBlur=[0.2,0.2,0.4];
 function iceSvg(){
  if(state.mix&&state.flavor2!==null&&state.flavor2>=0){
-  const p=approvedIceBounds(),g=creamImageGeometry(p,state.shape),seam=mixSeams[state.shape];
+  const p=approvedIceBounds(),g=creamImageGeometry(p),seam=mixSeams[state.shape];
   const transform=`translate(${p.x} ${p.y}) scale(${p.w/250} ${p.h/333})`;
   const sigma=mixBlur[state.shape]*p.w/250;
   return '<defs><filter id="mixSeamBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="'+sigma+'"/></filter><mask id="scoopLeft" maskUnits="userSpaceOnUse" x="0" y="0" width="250" height="430" style="mask-type:alpha"><g filter="url(#mixSeamBlur)"><path fill="white" transform="'+transform+'" d="'+seam+' L -20 400 L -20 0 Z"/></g></mask></defs>'+
@@ -534,7 +488,7 @@ function sauceSvg(){
  const v=state.sauce;
  if(![1,2,4,5,18,19].includes(v))return '';
  const p=toppingBounds();
- const src=[1,2,4].includes(v)?`shell-photo-${state.shape}-${v}.webp`:
+ const src=[1,2,4].includes(v)?`shell-photo-${state.shape}-${v}.webp?v=cold1`:
   `${v===19?'sauce-approved':'sauce-flow'}-${state.shape}-${v}.webp?v=${v===19?'baked4':v===5?'jam6':'flow14'}`;
  return `<image href="${src}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`;
 }
@@ -542,12 +496,10 @@ function sauceSvg(){
 const sprinkleAlpha={};
 function sprinkleGrain(k,i,x,y,angle,width=8,length=1,burial=0,uid='preview',tilt=1){
  const src=sprinkleImages[k.id][i%sprinkleImages[k.id].length],rod=k.kind==='rod'||k.kind==='rainbow',r=width/2;
- // Generated material textures rotate independently of stationary lighting.
- // Metallic pearls retain their original fixed reflection.
+ // The photographic pieces include their own reflections and contact shade.
  const image=`<image href="${src}" x="${-r}" y="${-r}" width="${width}" height="${width}" transform="rotate(${angle}) scale(${length} ${rod?1.18:tilt})"/>`;
  const clip=burial>0?`<defs><clipPath id="bury-${uid}"><path d="M ${-r*2} ${-r*2} H ${r*2} V ${r*(1-burial)} Q 0 ${r*(.68-burial)} ${-r*2} ${r*(1-burial)} Z"/></clipPath></defs>`:'';
- const lightMaterial=rod||k.kind==='nut'||k.kind==='berry'||k.kind==='sugar';
- const glint=k.kind!=='pearl'?`<defs><mask id="shine-${uid}" maskUnits="userSpaceOnUse" x="${-r*2}" y="${-r*2}" width="${r*4}" height="${r*4}" style="mask-type:alpha">${image}</mask><linearGradient id="light-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${-r}" x2="0" y2="${r}"><stop stop-color="white" stop-opacity="${lightMaterial?.32:.22}"/><stop offset=".48" stop-color="white" stop-opacity="0"/><stop offset=".80" stop-color="${lightMaterial?'#fff6e1':'#402317'}" stop-opacity="${lightMaterial?.20:.20}"/><stop offset="1" stop-color="${lightMaterial?'#ffe9c8':'#402317'}" stop-opacity="${lightMaterial?.32:.28}"/></linearGradient></defs><rect x="${-r*2}" y="${-r*2}" width="${r*4}" height="${r*4}" fill="url(#light-${uid})" mask="url(#shine-${uid})"/>`:'';
+ const glint=(k.kind==='nut'||k.kind==='sugar')?`<defs><mask id="shine-${uid}" maskUnits="userSpaceOnUse" x="${-r*2}" y="${-r*2}" width="${r*4}" height="${r*4}" style="mask-type:alpha">${image}</mask><linearGradient id="light-${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="${-r}" x2="0" y2="${r}"><stop stop-color="white" stop-opacity=".32"/><stop offset=".48" stop-color="white" stop-opacity="0"/><stop offset=".80" stop-color="#fff6e1" stop-opacity=".20"/><stop offset="1" stop-color="#ffe9c8" stop-opacity=".32"/></linearGradient></defs><rect x="${-r*2}" y="${-r*2}" width="${r*4}" height="${r*4}" fill="url(#light-${uid})" mask="url(#shine-${uid})"/>`:'';
  return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})">${clip}<g ${burial>0?'clip-path="url(#bury-'+uid+')"':''}>${image}${glint}</g></g>`;
 }
 function sprinkleScatter(k,g,alpha,shape){
@@ -556,7 +508,7 @@ function sprinkleScatter(k,g,alpha,shape){
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const opaque=(x,y)=>{
   const ix=Math.floor(x*alpha.w),iy=Math.floor(y*alpha.h);
-  return ix>=0&&iy>=0&&ix<alpha.w&&iy<alpha.h&&alpha.rgba[(iy*alpha.w+ix)*4+3]>180;
+  return ix>=0&&iy>=0&&ix<alpha.w&&iy<alpha.h&&alpha.mask[iy*alpha.w+ix]>180;
  };
  const rows=[];
  for(let iy=0;iy<alpha.h;iy+=Math.max(1,Math.floor(alpha.h/180))){
@@ -596,7 +548,7 @@ function sprinkleScatter(k,g,alpha,shape){
 function edgeSprinklesSvg(){return '';}
 function sprinklesSvg(){
  const k=selectedSprinkle();if(!k)return '';
- const g=creamImageGeometry(toppingBounds(),state.shape);
+ const g=creamImageGeometry(toppingBounds());
  const points=sprinkleScatter(k,g,sprinkleAlpha[state.shape],state.shape);
  return points.map((q,i)=>sprinkleGrain(k,q.variant,q.x,q.y,q.angle,q.size,q.length,q.burial,"grain-"+i,q.tilt)).join('');
 }
@@ -639,7 +591,7 @@ window.addEventListener('resize',()=>{
    to the screen or cone. This keeps toppings attached when BIG/cup/shape moves. */
 function scoopAssetBounds(){
  const p=approvedIceBounds(state.shape);
- return {x:p.x,y:p.y,w:p.w,h:creamImageGeometry(p,state.shape).h};
+ return {x:p.x,y:p.y,w:p.w,h:creamImageGeometry(p).h};
 }
 function svgToStage(x,y){
  const svg=document.getElementById('mainIceSvg'),rect=document.getElementById('preview').getBoundingClientRect();
@@ -708,7 +660,7 @@ function updateLayer(id,key,markup){
 }
 function updatePreview(){
  const {cone,shape,flavor,flavor2,mix,sprinkles,sauce}=state;
- const scoop=[cone,shape,!!extendedCreamSources[shape]].join('/');
+ const scoop=cone+'/'+shape;
  updateLayer('coneBack',cone,()=>coneSvg(cone,false));
  updateLayer('coneFront',cone,()=>coneSvg(cone,true));
  updateLayer('ice',[scoop,flavor,flavor2,mix].join('/'),iceSvg);
@@ -1016,8 +968,5 @@ photoRetake.onclick=()=>openPhoto(true);
 photoSave.onclick=async()=>{if(!photoBlob)return;try{await shareIcePhoto(photoBlob,'ice-portrait.jpg');photoStatus.textContent='しゃしんを ほぞんしてね';}catch(e){if(e.name!=='AbortError')photoStatus.textContent='ほぞんできなかったよ';}};
 
 render();
-prepareCreamExtensions(shape=>{
- if(step===1)menuKey='';
- if(shape===state.shape||step===1)render();
-});
+prepareSprinkleMasks();
 </script></html>
