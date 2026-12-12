@@ -1,4 +1,4 @@
-const CACHE='asobi-v205-test-texture-20261213';
+const CACHE='asobi-v206-test-sugar-20261213';
 const ASSETS=[
  './word-art/anpan.webp',
  './word-art/curry-bread.webp',
@@ -105,7 +105,7 @@ const ASSETS=[
  './sauce-flow-2-2.webp?v=shell8',
  './sauce-flow-2-4.webp?v=shell8',
  './sauce-flow-2-5.webp?v=jam6',
- './sprinkle-grains.js?v=food4',
+ './sprinkle-grains.js?v=sugar5',
  './stamp-cat.png',
  './stamp-rabbit.png',
  './stamp-bow.png',
@@ -132,7 +132,7 @@ const ASSETS=[
  './icon-512.png',
  './home-park.webp',
  './home-park-header.webp',
- './softcream.html?test=texture-v205-20261213',
+ './softcream.html?test=sugar-v206-20261213',
  './kakigori.html?test=play-v202-20261212',
  './katahame.html',
  './soft-vector-0-0.svg',
