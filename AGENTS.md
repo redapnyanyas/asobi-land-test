@@ -9,3 +9,7 @@
 ## Soft-serve artwork
 
 Before changing the soft-serve renderer or its ingredients, read [SOFTCREAM_ART.md](SOFTCREAM_ART.md) for visual references, previous trials and comparison cases.
+
+## Planned changes
+
+Check [TODO.md](TODO.md) for items relevant to the requested changes. Mark an item complete after implementing and verifying it.
