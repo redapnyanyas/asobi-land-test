@@ -47,13 +47,14 @@ function palette(){
  if(!root.childElementCount)coupy.forEach(([name,hex],i)=>{
   const b=document.createElement('button');b.className='swatch';b.style.background=hex;
   b.title=name;b.setAttribute('aria-label',name);
-  b.onclick=()=>{if(painting)return;paintColor=hex;palette();if(englishNameMode)sayEnglish(coupyEnglish[i]);else say(name)};
+  b.onclick=()=>{if(painting)return;paintColor=hex;palette();closePaintPicker();if(englishNameMode)sayEnglish(coupyEnglish[i]);else say(name)};
   root.append(b);
  });
  Array.from(root.children).forEach((b,i)=>{
   const active=coupy[i][1]===paintColor;
   b.classList.toggle('chosen',active);b.setAttribute('aria-pressed',String(active));
  });
+ $('paintColors').querySelector('i').style.backgroundColor=paintColor;
  paintNameRefresh();if(paintTool==='stamp')renderStampChoices();
 }
 palette();
@@ -135,7 +136,7 @@ function beginPaint(src){
    mask.data[k+3]=Math.max(0,Math.min(255,(245-v)*2.8));
   }
   x.putImageData(mask,0,0);outlineLayer=c;px.clearRect(0,0,600,600);
-  paintHistory=[];paintFuture=[];resetBucketRegions();syncHistory();paintRender();show('coloring');
+  paintHistory=[];paintFuture=[];resetBucketRegions();syncHistory();paintRender();show('coloring');updateStampUI();
   updateStampUI();
  };
  im.onerror=()=>{if(token===paintLoad&&screen==='colorGallery')alert('この えを ひらけなかったよ')};
@@ -264,7 +265,41 @@ function chooseControl(selector,b){
   el.classList.toggle('chosen',el===b);el.setAttribute('aria-pressed',String(el===b));
  }
 }
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{if(painting)return;paintTool=b.dataset.tool;chooseControl('[data-tool]',b);updateStampUI()});
+// Portrait phone pickers share the stage with the canvas. No layout change on open.
+const paintPhone=matchMedia('(orientation:portrait) and (max-width:600px)');
+function setPaintPicker(id){
+ const panel=$('coloring');
+ if(!paintPhone.matches||painting||!id||$(id).hidden)id='';
+ panel.dataset.picker=id;
+ $('paintDismiss').hidden=!id;
+ for(const name of ['paintColors','paintStamps'])$(name).setAttribute('aria-expanded',String(name===id));
+}
+function closePaintPicker(restoreFocus=true){
+ const id=$('coloring').dataset.picker;
+ if(!id)return;
+ setPaintPicker('');
+ if(restoreFocus)$(id).focus({preventScroll:true});
+}
+function togglePaintPicker(id){
+ if($('coloring').dataset.picker===id){closePaintPicker();return}
+ setPaintPicker(id);
+ if($('coloring').dataset.picker){
+  const root=id==='paintColors'?$('palette'):$('stampChoices');
+  root.querySelector('button.chosen')?.focus({preventScroll:true});
+ }
+}
+for(const id of ['paintColors','paintStamps'])$(id).onclick=()=>togglePaintPicker(id);
+for(const b of document.querySelectorAll('.paint-close,#paintDismiss'))b.onclick=()=>closePaintPicker();
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('coloring').dataset.picker){e.preventDefault();closePaintPicker()}
+});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
+ if(painting)return;
+ paintTool=b.dataset.tool;
+ chooseControl('[data-tool]',b);updateStampUI();
+ if(paintPhone.matches&&paintTool==='stamp')togglePaintPicker('paintStamps');
+ else closePaintPicker(false);
+});
 document.querySelectorAll('[data-brush]').forEach(b=>b.onclick=()=>{if(painting)return;brush=Number(b.dataset.brush);chooseControl('[data-brush]',b)});
 $('paintUndo').onclick=()=>swapPaint(paintHistory,paintFuture);
 $('paintRedo').onclick=()=>swapPaint(paintFuture,paintHistory);
@@ -326,6 +361,11 @@ function drawStamp(c,x,y,size,id=stampSelected,mode=stampMode){
  c.save();c.translate(x,y);if(mode==='custom'){const im=stampImage(id);if(im){const k=size/Math.max(im.width,im.height);c.drawImage(im,-im.width*k/2,-im.height*k/2,im.width*k,im.height*k)}}else{c.scale(size/100,size/100);c.fillStyle=c.strokeStyle=paintColor;shapeStamp(c,id)}c.restore();
 }
 function renderStampSizes(){
+ if(paintPhone.matches){
+  const preview=$('paintStamps').querySelector('canvas').getContext('2d');
+  preview.clearRect(0,0,64,64);
+  if(stampSelected)drawStamp(preview,32,32,56);
+ }
  const sizes=[8,15,24,36];
  document.querySelectorAll('[data-stamp-size]').forEach((b,i)=>{
   const cv=b.querySelector('canvas'),c=cv.getContext('2d');c.clearRect(0,0,44,44);
@@ -334,14 +374,15 @@ function renderStampSizes(){
   const selected=Number(b.dataset.stampSize)===stampSize;b.classList.toggle('chosen',selected);b.setAttribute('aria-pressed',String(selected));
  });
 }
-function renderStampChoices(){
+function renderStampChoices(keepSelection=true){
  const root=$('stampChoices');root.replaceChildren();
  root.classList.toggle('white-shape-stamps',stampMode==='shape'&&paintColor.toLowerCase()==='#ffffff');
  const allChoices=stampMode==='shape'?stampTypes:[...builtinStamps.filter(([id])=>builtinStampImages.has(id)).map(([id,name])=>[id,name]),...stampItems.filter(it=>stampImages.has(it.id)).map((it,i)=>[it.id,'スタンプ '+(i+1)])];
  const tablet=matchMedia('(min-width:701px) and (orientation:landscape) and (min-height:600px)').matches;
  const columns=stampMode==='custom'?6:tablet?5:6;
  let pageSize=tablet?25:12;
- if(stampMode==='custom'){
+ // A collapsed phone picker cannot be measured. Give it two rows on every page.
+ if(stampMode==='custom'&&!paintPhone.matches){
   // Use all available space, reserving room for page navigation only if needed.
   const css=getComputedStyle(root),gap=parseFloat(css.columnGap)||3,padX=(parseFloat(css.paddingLeft)||0)+(parseFloat(css.paddingRight)||0),padY=(parseFloat(css.paddingTop)||0)+(parseFloat(css.paddingBottom)||0);
   const pager=$('stampPager'),extra=pager.hidden?0:pager.offsetHeight+5;
@@ -352,16 +393,27 @@ function renderStampChoices(){
   const rows=Math.floor((total-(needsPager?35:0)+gap)/(cell+gap));
   pageSize=cell>0&&total>0?Math.max(columns,Math.min(60,rows*columns)):12;
  }
+ const selectedIndex=allChoices.findIndex(([id])=>id===stampSelected);
+ if(keepSelection&&selectedIndex>=0)stampPage=Math.floor(selectedIndex/pageSize);
  const pages=Math.max(1,Math.ceil(allChoices.length/pageSize));stampPage=Math.min(stampPage,pages-1);
  const choices=allChoices.slice(stampPage*pageSize,(stampPage+1)*pageSize);
  root.style.setProperty('--stamp-rows',String(Math.max(1,Math.ceil(choices.length/columns))));
  $('stampPager').hidden=pages<=1;$('stampPageLabel').textContent=(stampPage+1)+' / '+pages;$('stampPrev').disabled=stampPage===0;$('stampNext').disabled=stampPage===pages-1;
  if(!choices.some(t=>t[0]===stampSelected))stampSelected=choices[0]?.[0]||'';
- for(const [id,name] of choices){const b=document.createElement('button');b.type='button';b.classList.toggle('chosen',id===stampSelected);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(id===stampSelected));const cv=document.createElement('canvas');cv.width=cv.height=64;drawStamp(cv.getContext('2d'),32,32,53,id);b.append(cv);b.onclick=()=>{stampSelected=id;chooseControl('#stampChoices button',b);renderStampSizes()};root.append(b)}
+ for(const [id,name] of choices){const b=document.createElement('button');b.type='button';b.classList.toggle('chosen',id===stampSelected);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(id===stampSelected));const cv=document.createElement('canvas');cv.width=cv.height=64;drawStamp(cv.getContext('2d'),32,32,53,id);b.append(cv);b.onclick=()=>{stampSelected=id;chooseControl('#stampChoices button',b);renderStampSizes();closePaintPicker()};root.append(b)}
  renderStampSizes();
  if(!choices.length){const msg=document.createElement('small');msg.textContent='🔒 おうちのひとに とうろくしてもらってね';root.append(msg)}
 }
-function updateStampUI(){const active=paintTool==='stamp';$('stampPanel').hidden=!active;$('coloring').classList.toggle('stamp-active',active);$('palette').hidden=active&&stampMode==='custom';$('paintNameSwitch').hidden=active&&stampMode==='custom';$('stampShapes').classList.toggle('chosen',stampMode==='shape');$('stampCustom').classList.toggle('chosen',stampMode==='custom');if(active)renderStampChoices()}
+function updateStampUI(){
+ const active=paintTool==='stamp',custom=active&&stampMode==='custom';
+ $('coloring').classList.toggle('stamp-active',active);
+ $('coloring').classList.toggle('brush-active',paintTool==='pen'||paintTool==='eraser');
+ $('stampPanel').hidden=$('paintStamps').hidden=!active;
+ $('palette').hidden=$('paintNameSwitch').hidden=$('paintColors').hidden=custom;
+ $('stampShapes').classList.toggle('chosen',stampMode==='shape');
+ $('stampCustom').classList.toggle('chosen',stampMode==='custom');
+ if(active)renderStampChoices();
+}
 $('stampShapes').onclick=()=>{stampMode='shape';stampPage=0;updateStampUI()};$('stampCustom').onclick=()=>{stampMode='custom';stampPage=0;updateStampUI()};
 document.querySelectorAll('[data-stamp-size]').forEach(b=>b.onclick=()=>{stampSize=Number(b.dataset.stampSize);renderStampSizes()});
 async function refreshStamps(){
@@ -373,8 +425,8 @@ $('stampFile').onchange=async e=>{const files=Array.from(e.target.files);e.targe
 
 loadBuiltinStamps();
 for(const id of dinosaurIds){const im=new Image();im.onload=()=>{dinosaurMasks.set(id,im);if(paintTool==='stamp'&&stampMode==='shape')renderStampChoices();};im.src='stamp-'+id+'.png';}
-$('stampPrev').onclick=()=>{stampPage=Math.max(0,stampPage-1);renderStampChoices();};
-$('stampNext').onclick=()=>{stampPage++;renderStampChoices();};
+$('stampPrev').onclick=()=>{stampPage=Math.max(0,stampPage-1);renderStampChoices(false);};
+$('stampNext').onclick=()=>{stampPage++;renderStampChoices(false);};
 let stampFrame=0;
 window.addEventListener('resize',()=>{
  stopPainting();
@@ -1011,6 +1063,7 @@ function quietBoard(){
 document.addEventListener('asobi-leave',({detail:id})=>{
  if(id==='colorGallery')paintLoad++;
  if(id==='coloring'){
+  closePaintPicker(false);
   stopPainting();cancelAnimationFrame(paintFrame);paintFrame=0;paintBounds=null;
   paintHistory=[];paintFuture=[];resetBucketRegions();outlineLayer=outlineData=null;
   bucketOwner=bucketBase=bucketSeen=bucketQueue=null;tintedStampMasks.clear();
@@ -1023,6 +1076,7 @@ document.addEventListener('asobi-leave',({detail:id})=>{
 });
 const oldBack=goBack;
 goBack=function(){
+ if(screen==='coloring'&&$('coloring').dataset.picker){closePaintPicker();return}
  if(screen==='coloring'&&!confirm('ぬりえを おわる？ ぬったいろは きえるよ'))return;
  if(screen==='kana'){
   kanaUnits=[];kanaMicMessage='';$('kanaDictation').value='';$('kanaDictationWrap').hidden=true;
@@ -1084,7 +1138,16 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.ad
 })();
 
 const savePaint=$('paintSave').onclick;
-$('paintSave').onclick=null;$('paintSave').textContent='📷 1びょう おして ほぞん';
+$('paintSave').onclick=null;
+function positionPaintSave(){
+ closePaintPicker(false);
+ const save=$('paintSave'),phone=paintPhone.matches;
+ const parent=document.querySelector(phone?'header .head-right':'.paint-bottom-actions');
+ if(save.parentNode!==parent){cancelHolds();parent.append(save)}
+ save.textContent=phone?'📷 ほぞん\n1びょう おす':'📷 1びょう おして ほぞん';
+}
+positionPaintSave();
+paintPhone.addEventListener('change',positionPaintSave);
 bindHold($('paintSave'),1000,async()=>{
  if(screen!=='coloring'||painting)return;
  $('paintSave').disabled=true;

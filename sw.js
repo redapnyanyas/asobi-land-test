@@ -1,4 +1,4 @@
-const CACHE='asobi-v207-test-light-20261213';
+const CACHE='asobi-v208-test-paint-20261213';
 const ASSETS=[
  './word-art/anpan.webp',
  './word-art/curry-bread.webp',
@@ -123,10 +123,10 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?test=play-v202-20261212',
+ './style.css?test=paint-v208-20261213',
  './security.js?v=1',
  './app.js?test=play-v202-20261212',
- './extras.js?test=play-v202-20261212',
+ './extras.js?test=paint-v208-20261213',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
