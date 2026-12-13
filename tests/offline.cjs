@@ -58,13 +58,19 @@ function request(name,mode='navigate',method='GET'){
  for(const name of ['softcream-adjust.html','softcream-adjust.html?flavor=caramel']){
   assert.equal((await request(name)).url,abs(name));
  }
- for(const name of ['soft-classic.webp','topping-birch-high.PNG','word-art/train.webp','puzzle-construction-cars.webp','stamp-rocket.png']){
+ for(const name of ['soft-classic.webp','topping-birch-high.PNG','word-art/train.webp','puzzle-construction-cars.webp','stamp-rocket.png','soft-bg-bench.webp','soft-bg-pasture.webp','soft-bg-cafe.webp']){
   assert.equal((await request(name+'?test=2','cors')).url.split('?')[0],abs(name));
  }
  for(const name of ['../asobi-land/index.html','https://other.invalid/img.png','sw.js?status-check=12']){
   assert.equal(request(name),undefined);
  }
  assert.equal(request('index.html','navigate','POST'),undefined);
+ for(const file of ['index.html','softcream.html']){
+  const html=fs.readFileSync(path.join(root,file),'utf8');
+  for(const [,src] of html.matchAll(/(?:href|src)="([\w.-]+\.(?:css|js)\?[^"]+)"/g)){
+   assert.equal((await request(src,'cors'))?.url,abs(src),'version mismatch '+src);
+  }
+ }
  assert.equal(request('app.js?test=previous','cors'),undefined);
  online=true;assert.ok((await request('index.html')).live);
  console.log('PASS',entries.size,'files, install failure, scoped cleanup, versioned offline navigation and fresh online HTML');

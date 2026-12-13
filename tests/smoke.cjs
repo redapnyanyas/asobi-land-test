@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async () => {
- const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
  for(const viewport of [{width:390,height:844},{width:820,height:1180},{width:1024,height:768},{width:1180,height:820},{width:1366,height:1024}]){
   const page=await browser.newPage({viewport,deviceScaleFactor:1});
   page.on('pageerror',err=>{throw Error('JavaScript error: '+err.message)});
@@ -65,12 +65,16 @@ const { chromium } = require('playwright');
    if(layout.pieces.length!==n*n)throw Error('Missing picture tiles '+JSON.stringify({viewport,n,layout}));
    const rows=await page.locator('#game .tray').evaluate(el=>getComputedStyle(el).gridTemplateRows.split(' ').length);
    const side=await page.locator('#game .game-area').evaluate(el=>el.classList.contains('puzzle-side'));
-   const wantedRows=side?n:(n===5?3:2);
+   const tablet=viewport.width>=700&&viewport.height>=600;
+   const tall=viewport.width<viewport.height;
+   const wantedRows=tablet?Math.ceil(n*n/(tall?Math.min(4,n):n)):side?n:(n===5?3:2);
+   const reference=await page.locator('#referenceImg').boundingBox();
+   if(tablet&&(reference.x<layout.board.x+layout.board.w||reference.y+reference.height>layout.tray.y||reference.width<180||layout.pieces.some(p=>p.w<44)))throw Error('Tablet example or tray misplaced '+JSON.stringify({viewport,n,reference,layout}));
    if(rows!==wantedRows)throw Error('Incorrect side/bottom piece layout '+JSON.stringify({viewport,n,side,rows,wantedRows,layout}));
    if(side&&layout.board.w<Math.min(viewport.height*.50,430))throw Error('Tablet puzzle board still too small '+JSON.stringify({viewport,n,layout}));
    if(n===2&&layout.pieces.some(p=>p.w>114))throw Error('Four-piece tray occupies excessive board space '+JSON.stringify({viewport,layout}));
    if(layout.pieces.some((p,i)=>Math.abs(p.w-p.h)>1||p.w>layout.cells[i].w+1||p.w<10))throw Error('Waiting tiles have incorrect aspect ratio or size '+JSON.stringify({viewport,n,layout}));
-   const targetBoardMin=viewport.width<=430?viewport.width*.90:(viewport.width>=1000?Math.min(viewport.height*.70,560):viewport.width*.83);
+   const targetBoardMin=tablet&&tall?viewport.width*.71:viewport.width<=430?viewport.width*.90:(viewport.width>=1000?Math.min(viewport.height*.70,560):viewport.width*.83);
    if(layout.board.w<targetBoardMin)throw Error('Picture board does not use available display space '+JSON.stringify({viewport,n,targetBoardMin,layout}));
    const tileRect=await page.locator('#game .tray .piece').first().boundingBox();
    if(!tileRect)throw Error('No puzzle piece to drag');
@@ -100,7 +104,7 @@ const { chromium } = require('playwright');
     });
     if(sliding.mode!=='slide'||sliding.count!==n*n+1||sliding.blank!==1||!sliding.trayHidden||!sliding.infoVisible)throw Error('Slide board missing '+JSON.stringify({viewport,n,sliding}));
     if(sliding.movable<1||sliding.movable>4)throw Error('Invalid slide neighbors '+JSON.stringify({viewport,n,sliding}));
-    if(sliding.board.w<Math.min(viewport.width*.8,viewport.height*.55))throw Error('Slide board too small '+JSON.stringify({viewport,n,sliding}));
+    if(sliding.board.w<Math.min(viewport.width*(viewport.width>=700&&viewport.width<viewport.height ? .71 : .8),viewport.height*.55))throw Error('Slide board too small '+JSON.stringify({viewport,n,sliding}));
     if(n===2){
       const geo=await page.evaluate(()=>({goal:slideGoal(),cells:[...document.querySelectorAll('#cells .slide-cell')].map(e=>({index:Number(e.dataset.index),x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y}))}));
       if(JSON.stringify(geo.goal)!==JSON.stringify([0,1,-1,2,3]))throw Error('Five-cell goal must complete all four pieces '+JSON.stringify(geo));

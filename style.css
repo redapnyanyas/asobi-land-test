@@ -1213,3 +1213,100 @@ main>#game:not(.hidden){
  #app #coloring #stampChoices canvas{width:100%;height:auto}
 }
 
+/* The pen and both stamp tabs share a size rail. Leave the phone drawers alone. */
+@media(min-width:700px) and (min-height:600px){
+ #app #coloring .palette-side .brush-buttons{align-self:start}
+ #app #coloring .palette-side :is(.brush-buttons,.stamp-sizes) .brush-choice{
+  max-width:clamp(44px,5.7dvh,52px);min-height:0;padding:2px!important;
+ }
+}
+
+/* Changing the example must not move any phone puzzle controls. */
+#game #referenceImg{cursor:zoom-in;touch-action:manipulation;object-fit:contain!important}
+@media(orientation:portrait){
+ #game .play-layout:not(.tablet-puzzle) .reference{overflow:visible!important;align-items:flex-start!important;gap:4px!important}
+ #game .play-layout:not(.tablet-puzzle) .reference .tag{line-height:42px;order:1}
+ #game .play-layout:not(.tablet-puzzle) #referenceImg{
+  width:68px!important;height:68px!important;max-width:68px!important;max-height:68px!important;z-index:1;
+ }
+}
+@media(orientation:landscape){
+ #game .play-layout:not(.tablet-puzzle) #referenceImg{width:100%!important;height:auto!important;max-width:none!important}
+}
+#game .play-layout.tablet-puzzle{
+ grid-template-columns:var(--left-board) minmax(0,1fr)!important;
+ grid-template-rows:28px var(--reference-size) minmax(0,1fr)!important;
+ column-gap:10px!important;row-gap:0!important;
+}
+#game .tablet-puzzle .game-area{display:contents!important}
+#game .tablet-puzzle .game-area>.tag{grid-area:1/1;align-self:center}
+#game .tablet-puzzle .game-area>.board{grid-area:2/1/4/2;justify-self:center;align-self:start}
+#game .tablet-puzzle .reference{
+ grid-area:1/2/3/3!important;flex-direction:column!important;height:auto!important;
+ align-items:center!important;gap:0!important;padding:0!important;overflow:visible!important;
+}
+#game .tablet-puzzle .reference .tag{line-height:28px;margin:0!important;font-size:clamp(14px,1.8vw,18px)!important}
+#game .tablet-puzzle #referenceImg{
+ width:var(--reference-size)!important;height:var(--reference-size)!important;
+ max-width:none!important;max-height:none!important;
+}
+#game .tablet-puzzle .game-area>.tray{grid-area:3/2;align-self:start;justify-self:center;margin:12px 0 0!important}
+#game .tablet-puzzle .slide-info{grid-area:2/1/4/2;align-self:start;margin:calc(var(--puzzle-board-size) * var(--slide-fraction) + 12px) 0 0!important}
+#bigReference{padding:0;border:0;border-radius:20px}
+#bigReference button{display:grid;justify-items:center;gap:6px;padding:7px 7px 12px}
+#bigReference img{width:min(84vw,78dvh);height:min(84vw,78dvh);object-fit:contain;border-radius:14px}
+#bigReference::backdrop,#playGuide::backdrop{background:#39261ebe}
+
+#playHelp{display:none;min-width:44px}
+#app:is([data-screen="kana"],[data-screen="coloring"],[data-screen="colorGallery"]) #playHelp{display:block}
+#openColor>span{font-size:clamp(12px,2vw,22px);white-space:nowrap}
+@media(max-width:600px){
+ #app>header #playHelp{font-size:16px;line-height:1;padding:2px 4px;min-height:40px}
+ #playHelp span{display:block;font-size:10px;line-height:1.25}
+ #app[data-screen="colorGallery"] #title{font-size:clamp(13px,3.55vw,16px)}
+ #app[data-screen="coloring"] #title{font-size:clamp(11px,3.5vw,16px);white-space:normal;line-height:1.05}
+ #app[data-screen="coloring"]>header .head-right{align-items:center}
+}
+#playGuide{width:min(550px,94vw);max-height:94dvh;padding:14px;border:0;border-radius:24px;color:#583629;background:#fff9e8}
+#playGuide [hidden]{display:none!important}
+#playGuide button{min-height:44px;font-size:clamp(14px,2vw,19px);padding:7px 12px}
+#playGuide p{line-height:1.65;margin:.8em 0}
+#playGuide b{color:#a33d26}
+.guide-head{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:20px}
+#guideClose{background:#ed5436;color:white}
+#guideMenu{display:grid;gap:12px;margin:15px auto 6px}
+#guideTry,#guideFromRead,#practiceAgain{background:#278064;color:white}
+#paintPractice{text-align:center}
+#practiceTip{font-size:clamp(16px,4vw,23px);font-weight:900;margin:10px auto 14px}
+.practice-tools,#practiceColors{display:flex;align-items:center;justify-content:center;gap:8px}
+#practiceColors button{width:45px;height:45px;border-radius:50%;border:3px solid white;background:#ed4031}
+#practiceColors button:nth-child(2){background:#5ca6ff}
+#practiceColors button:nth-child(3){background:#ffda31}
+#playGuide .practice-active{box-shadow:0 0 0 3px #fff,0 0 0 6px #138363}
+#playGuide #practiceCar{background:#fff;display:block;margin:20px auto 8px;padding:5px;width:min(92%,58dvh);line-height:0}
+#practiceCar svg{width:100%}
+#playGuide .guide-target{outline:4px solid #e2600d;outline-offset:2px;position:relative;z-index:1}
+#playGuide .guide-target::after{content:"👆";position:absolute;left:50%;top:85%;font-size:31px;line-height:1;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 1px 1px #855a33)}
+#playGuide #practiceCar.guide-target::after{top:54%}
+@media(max-height:480px){
+ #playGuide{width:min(94vw,740px);padding:8px 14px}
+ #paintPractice{display:grid;grid-template-columns:minmax(250px,1fr) 50%;align-items:center}
+ #paintPractice #practiceTip{grid-area:1/1;margin:4px}
+ #paintPractice .practice-tools{grid-area:2/1;align-self:start}
+ #playGuide #practiceCar{grid-area:1/2/3/3;width:min(88%,82dvh);margin:12px auto}
+}
+@media(orientation:portrait) and (min-width:700px) and (max-width:900px){
+ /* Reserve the swatches' normal height under the larger illustration picker. */
+ #app #coloring .palette-side:has(#stampPanel:not([hidden]) #stampCustom.chosen){
+  grid-template-rows:clamp(178px,22dvh,264px) auto auto;
+ }
+ #app #coloring #stampPanel:not([hidden]):has(#stampCustom.chosen){grid-area:1/1/4/2}
+ #app #coloring #paintNameSwitch[hidden]{display:flex!important;visibility:hidden;grid-column:1}
+ #app #coloring #palette[hidden]{display:grid!important;visibility:hidden;grid-column:1}
+}
+
+#colorTiles [aria-label="はくし"]{position:relative}
+#colorTiles [aria-label="はくし"]::after{
+ content:"🖍️ はくし";position:absolute;inset:0;display:grid;place-items:center;
+ color:#864723;font-size:clamp(13px,2vw,22px);pointer-events:none;
+}

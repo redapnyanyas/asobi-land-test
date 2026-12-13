@@ -1,0 +1,176 @@
+/* Studio additions keep food and interactive decorations in separate layers. */
+#preview{background-size:cover;background-position:center}
+#preview .decors-layer .decor:has(img){width:156px;height:156px;line-height:0}
+#preview .decors-layer .decor img{width:156px;height:156px;display:block;object-fit:contain}
+#sceneOpen,.studio button,.studio a,.photoControls a,#presetOpen{
+ display:inline-flex;justify-content:center;align-items:center;min-height:44px;
+ padding:6px 12px;background:#ffe2aa;color:#633d2a;border-radius:16px;
+ font:700 15px/1.2 system-ui,sans-serif;text-decoration:none;touch-action:manipulation;
+}
+#sceneOpen{white-space:nowrap;font-size:14px;background:#fff9e7}
+.studio [hidden],.photoControls [hidden],#sleeveRail[hidden]{display:none!important}
+.studio{border:0;border-radius:22px;padding:14px;width:min(94vw,530px);max-height:94dvh;color:#633d2a;background:#fffaf0}
+.studio::backdrop{background:#321d1699}
+.studio>div:first-child,#saveOptions>div,#wallColors,#wallPattern,#sleeveRail,#presetList>div{
+ display:flex;align-items:center;gap:7px;justify-content:center;flex-wrap:wrap;
+}
+.studio>div:first-child{justify-content:space-between;font-size:20px;margin-bottom:10px}
+.studio button[data-close]{background:#bb5038;color:white}
+#sceneGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#sceneGrid button{display:flex;flex-direction:column;gap:5px;padding:5px 5px 8px}
+#sceneGrid img{width:100%;height:min(18dvh,130px);object-fit:cover;border-radius:12px}
+#sceneGrid button:first-child{background:linear-gradient(#fffcf6,#ede5d7);border:2px solid #efd6b0}
+#sleeveRail{margin:8px 0 12px;gap:6px}
+#sleeveRail strong{line-height:1.12;text-align:center}
+@media(max-width:365px){#sleeveRail strong span{display:none}}
+#sleeveRail button,#wallColors button{
+ background:var(--paper,#ffedc9);border:2px solid #fff;border-radius:50%;padding:0;
+ min-width:44px;min-height:44px;box-shadow:0 0 0 1px #ccac78;
+}
+#sleeveRail [aria-pressed=true],.studio [aria-pressed=true]{outline:3px solid #973e29;outline-offset:-3px}
+#sleeveRail [aria-pressed=true]:not(:first-of-type)::after,#wallColors [aria-pressed=true]::after{content:'✓';font-size:20px;color:#452718}
+#presetManage{width:100%;min-height:44px;margin-bottom:6px}
+#presetOpen{display:none}
+#decorPresetButtons{max-height:125px;overflow-y:auto;padding:3px}
+#decorPresetButtons button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+#presetPicker #decorPresetButtons{max-height:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+#presetName{max-width:95%;border:1px solid #c3a07e;border-radius:10px;font-size:16px;padding:9px;margin-bottom:6px}
+#presetList>div{margin-top:10px;justify-content:flex-end;border-top:1px solid #dfbf9a;padding-top:8px}
+#presetList strong{flex:1;overflow-wrap:anywhere}
+#presetList button{font-size:14px;padding:5px 8px}
+#saveDialog[open]{display:grid;width:min(96vw,780px);grid-template-columns:minmax(0,1fr) minmax(290px,1fr);align-items:center;gap:10px}
+#saveDialog>div:first-child{grid-column:1/-1;margin:0}
+#saveOptions{grid-column:2;grid-row:2;text-align:center}
+#savePreview{grid-area:2/1;max-width:100%;max-height:65dvh;justify-self:center;object-fit:contain;border-radius:14px}
+#wallControls{margin-top:9px}
+#wallColors{padding:3px 0}
+#saveDirect,.photoControls a{background:#197767;color:white}
+#saveShare{background:#dc6c4e;color:#fff}
+@media(orientation:portrait){
+ #saveDialog[open]{grid-template-columns:1fr;max-width:500px}
+ #savePreview{grid-area:2/1;max-height:42dvh}
+ #saveOptions{grid-area:3/1}
+}
+.menu .actions :is(#photoOpen,#clearDecor,#customToggle){align-items:center;justify-content:center;text-align:center}
+.menu .actions #photoOpen{grid-column:1;height:52px;flex-direction:column}
+.menu .actions #photoOpen small{display:block;font-size:11px;line-height:1.2}
+body[data-step="1"] #choices{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body[data-step="1"] #choices .scoop-thumb{width:100%;height:clamp(95px,19dvh,195px);max-height:none;transform:none}
+body[data-step="1"] #choices .choice{padding:3px 2px 7px;min-height:0!important}
+
+/* Compact controls for phones, without hiding any of the five steps. */
+@media (max-width:700px) and (orientation:portrait), (max-height:550px) and (orientation:landscape){
+ header{padding:3px 6px;min-height:44px}
+ header h1{font-size:clamp(10px,3vw,14px);text-align:center}
+ #sceneOpen{min-height:40px;font-size:12px;padding:4px 7px}
+ #preview .step-tools{position:absolute;z-index:9;inset:6px 6px auto;justify-content:space-between;pointer-events:none}
+ #preview .step-tools button{pointer-events:auto;min-height:44px;font-size:11px;padding:5px 7px}
+ .menu .heading,.menu #note{display:none!important}
+ .menu .step-row{padding:0 0 3px}
+ #steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;overflow:hidden!important}
+ #steps button{min-height:44px;padding:3px 0!important;font-size:clamp(10px,2.85vw,13px);border-radius:11px}
+ .menu #choices{padding:3px 1px 5px;gap:4px!important}
+ .menu #choices .choice{min-height:44px!important;line-height:1.08;padding:2px;gap:1px;border-width:2px;font-size:11px}
+ #choices.flavor-grid .choice .emoji{font-size:18px!important;min-height:19px}
+ #choices.flavor-grid .choice{height:46px}
+ #mixControls{margin:0 0 2px!important;gap:5px!important}
+ #mixControls button{font-size:12px;padding:2px 8px;min-height:42px}
+ #mixControls .mix-illustration{width:19px;height:22px}
+ .mix-side-title,.mix-side-title:nth-of-type(2),.pour-title{margin:0;padding:0 8px;font-size:12px;line-height:16px}
+ .menu .actions{gap:4px;margin:2px 0 0;padding:0}
+ .menu .actions button{min-height:44px;font-size:12px!important;padding:3px 1px!important;border-radius:14px}
+ .menu .actions #photoOpen{height:44px}
+ .menu .actions #customToggle{white-space:normal}
+ #sleeveRail{margin:4px 0 2px;gap:4px;font-size:12px}
+ #decorPresets>span,#decorPresets>#decorPresetButtons{display:none}
+ #decorPresets{margin:0}
+ #presetOpen{display:flex;min-height:44px;width:100%;background:#ffe3c6;font-size:13px;padding:4px 8px}
+ #pageNav{margin:2px;gap:10px}
+ #pageNav button{min-height:44px}
+ #choices.decor-grid,#choices.sauce-groups{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #choices.decor-grid .choice img{height:32px!important;max-height:32px!important}
+ #choices.sauce-groups .choice{font-size:10px;min-height:46px!important}
+ #choices.sauce-groups .choice svg{height:22px;width:27px}
+ #choices.sauce-groups .choice .emoji{font-size:17px}
+ #choices.sauce-groups .choice span:last-child{line-height:1.05}
+}
+@media (max-width:700px) and (orientation:portrait){
+ body .layout{grid-template-rows:minmax(0,1fr) minmax(0,clamp(417px,55%,490px))!important}
+ #choices.sauce-groups{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+ .menu #choices.sauce-groups .choice{font-size:10px;padding:1px;min-height:50px!important}
+}
+@media (max-width:700px) and (orientation:portrait) and (max-height:620px){
+ body .layout{grid-template-rows:minmax(0,36%) minmax(0,64%)!important}
+}
+@media (max-height:550px) and (orientation:landscape){
+ body .layout{grid-template-columns:minmax(0,38%) minmax(0,62%)}
+ #choices.flavor-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #choices.mix-grid{grid-template-columns:repeat(10,minmax(0,1fr))!important}
+ .menu #choices.mix-grid .choice{font-size:10px;min-height:48px!important}
+ #choices.sauce-groups{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+ .menu #choices.sauce-groups .choice{font-size:10px}
+ .menu #choices.sauce-groups .choice svg{height:19px}
+ .menu #choices.sauce-groups .choice .emoji{font-size:16px}
+ .menu #choices.sauce-groups .choice{padding:1px}
+ .menu #choices:not(.mix-grid,.sauce-groups,.decor-grid,.flavor-grid){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .menu #choices .choice img{height:33px!important}
+ body[data-step="1"] #choices .scoop-thumb{height:clamp(72px,32dvh,144px)}
+ #sleeveRail{margin:2px 0}
+ #preview .step-tools button{font-size:10px;padding:3px 5px}
+ #presetOpen{min-height:40px}
+ #preview .toast{font-size:11px}
+}
+
+
+#actionHint{grid-column:2/-1;align-self:center;font-size:clamp(11px,1.6vw,15px);text-align:center;font-weight:700}
+body[data-step="4"] #actionHint{display:none}
+#preview .toast{z-index:6;bottom:auto;top:6px;left:50%;right:auto;transform:translateX(-50%);border-radius:18px;background:#fff8e5ec;padding:5px 9px;pointer-events:none}
+#preview .toast:empty{display:none}
+#steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#steps button{padding-inline:2px!important;min-height:44px}
+@media(min-width:701px) and (min-height:551px) and (max-width:1050px){
+ .step-row{flex-direction:column-reverse;align-items:stretch}
+ #steps{flex:none}
+ .step-tools button{min-height:44px}
+}
+@media (max-width:700px) and (orientation:portrait), (max-height:550px) and (orientation:landscape){
+ .menu #choices.sauce-groups .choice .emoji{min-height:0}
+ .menu #choices.sauce-groups .choice span:last-child{white-space:pre-line;font-size:10px;line-height:1.05}
+ .menu #choices.sauce-groups .choice{height:50px;min-height:50px!important}
+ .menu #choices.sauce-groups .choice svg{height:18px}
+ #preview .toast{max-width:calc(100% - 160px);font-size:11px}
+ .menu #choices.mix-grid .choice{height:44px;min-height:44px!important}
+ .menu #choices.mix-grid{gap:3px!important}
+ .menu #choices.mix-grid .mix-side-title{line-height:15px}
+ body[data-step="0"] .menu #choices{align-content:center;grid-auto-rows:minmax(60px,40%)}
+ body[data-step="0"] .menu #choices .choice img{height:clamp(33px,5.8dvh,50px)!important}
+}
+@media(max-width:700px) and (orientation:portrait){
+ body[data-step="2"] .layout:has(.mix-grid){grid-template-rows:minmax(0,1fr) minmax(0,min(73%,max(432px,55%)))!important}
+}
+@media(max-height:420px) and (orientation:landscape){
+ .menu #choices.sauce-groups .choice{height:44px;min-height:44px!important}
+ .menu #choices.sauce-groups .choice svg{height:14px}
+ .menu #choices.sauce-groups .choice .emoji{font-size:12px}
+ .menu #choices.sauce-groups{gap:2px!important}
+ .menu #choices.sauce-groups .pour-title{line-height:14px}
+ .menu #choices.mix-grid .choice{font-size:10px}
+ .menu #choices.mix-grid{gap:2px!important;padding-block:1px}
+ .menu #choices.mix-grid .mix-side-title{line-height:14px}
+}
+@media (max-width:365px) and (orientation:portrait){
+ #sleeveRail{gap:2px}
+ #sleeveRail strong{font-size:11px}
+ #sleeveRail button{min-width:42px}
+ .menu #choices.sauce-groups .choice span:last-child{font-size:9px}
+}
+
+@media(max-height:420px) and (orientation:landscape) and (max-width:755px){
+ #choices.mix-grid .choice .emoji{font-size:15px!important;min-height:15px}
+ .menu #choices.mix-grid .choice{padding:0}
+}
+@media(max-width:365px) and (orientation:portrait){
+ body .layout{grid-template-rows:minmax(0,1fr) minmax(0,min(72%,410px))!important}
+ body[data-step="2"] .layout:has(.mix-grid){grid-template-rows:minmax(0,1fr) minmax(0,min(83%,432px))!important}
+ .menu #choices.sauce-groups .choice{min-height:44px!important;height:44px}
+}
