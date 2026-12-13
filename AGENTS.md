@@ -10,6 +10,10 @@
 
 Before changing the soft-serve renderer or its ingredients, read [SOFTCREAM_ART.md](SOFTCREAM_ART.md) for visual references, previous trials and comparison cases.
 
+## Play guides and touch onboarding
+
+Before adding or changing a play guide, tutorial, or help control, read [PLAY_GUIDE_RULES.md](PLAY_GUIDE_RULES.md). Keep tutorials optional and use the actual play screen with an isolated practice state.
+
 ## Planned changes
 
 Check [TODO.md](TODO.md) for items relevant to the requested changes. Mark an item complete after implementing and verifying it.
