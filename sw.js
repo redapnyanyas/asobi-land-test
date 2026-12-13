@@ -1,4 +1,4 @@
-const CACHE='asobi-v229-test-register-and-decor-20261213';
+const CACHE='asobi-v230-test-sleeve-choice-20261213';
 const ASSETS=[
  './trace-font/tehon-hiragana.otf',
  './sleeve-diecut-0.png',
@@ -10,8 +10,8 @@ const ASSETS=[
  './sauce-resample.js?test=edges-v211-20261213',
  './play-guide.js?test=bubble-v215-20261213',
  './kana-guide.js?test=kana-v216-20261213',
- './soft-studio.css?test=phone-decor-v228-20261213',
- './soft-studio.js?test=phone-decor-v229-20261213',
+ './soft-studio.css?test=sleeve-choice-v230-20261213',
+ './soft-studio.js?test=sleeve-choice-v230-20261213',
  './soft-bg-pasture.webp',
  './soft-bg-cafe.webp',
  './soft-bg-bench.webp',
@@ -147,7 +147,7 @@ const ASSETS=[
  './icon-512.png',
  './home-park.webp',
  './home-park-header.webp',
- './softcream.html?test=phone-decor-v229-20261213',
+ './softcream.html?test=sleeve-choice-v230-20261213',
  './kakigori.html?test=play-v202-20261212',
  './katahame.html',
  './soft-vector-0-0.svg',

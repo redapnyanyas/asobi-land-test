@@ -160,10 +160,10 @@ function syncStudio(){
  document.body.dataset.step=step;
  decorMenuToggle.hidden=step!==4||!compactStudio.matches;
  if(decorMenuToggle.hidden&&document.body.classList.contains('decor-expanded'))setDecorExpanded(false);
- const rail=studio('sleeveRail'),label=state.cone===5?'カップの かみうけ':'コーンの かみ';
+ const rail=studio('sleeveRail'),title=studio('sleeveTitle');
+ const label=state.cone===5?'カップの かみの いろを えらぼう':'コーンの かみの いろを えらぼう';
  rail.classList.toggle('waffle-holder',state.cone===5);
- rail.setAttribute('aria-label',label);
- if(rail.querySelector('strong').textContent!==label)rail.querySelector('strong').textContent=label;
+ if(title.textContent!==label)title.textContent=label;
  const slot=compactStudio.matches?studio('preview'):document.querySelector('.step-row');
  if(phoneTools.parentNode!==slot)slot.append(phoneTools);
  studio('sleeveRail').hidden=step!==0;

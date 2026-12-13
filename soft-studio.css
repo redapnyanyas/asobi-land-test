@@ -31,8 +31,11 @@
  #sceneGrid :is(img,canvas){height:min(13dvh,70px)}
 }
 #sceneGrid button:first-child{background:linear-gradient(#fffcf6,#ede5d7);border:2px solid #efd6b0}
-#sleeveRail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px 0 8px}
-#sleeveRail strong{grid-column:1/-1;font-size:clamp(11px,2vw,15px);line-height:1.06;text-align:left;padding-left:2px}
+#sleeveRail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:clamp(8px,2dvh,16px) 0 8px}
+#sleeveTitle{margin:0}
+body[data-step="0"] .menu:not(.custom-open) #choices{
+ flex:0 0 auto!important;min-height:0!important;align-content:start;grid-auto-rows:auto
+}
 #sleeveRail .sleeve-choice{
  position:relative;display:grid;align-content:center;justify-items:center;min-width:0;min-height:48px;
  padding:3px 1px;border:2px solid #0000;border-radius:13px;gap:0;background:var(--sleeve-card-color,#fff0d9);
@@ -127,7 +130,6 @@ body[data-step="1"] #choices .choice{padding:3px 2px 7px;min-height:0!important}
  .menu .actions button{min-height:44px;font-size:12px!important;padding:3px 1px!important;border-radius:14px}
  .menu .actions #photoOpen{height:44px}
  .menu .actions #customToggle{white-space:normal}
- #sleeveRail{margin:4px 0 2px;gap:4px;font-size:12px}
  #decorPresets>span,#decorPresets>#decorPresetButtons{display:none}
  #decorPresets{margin:0}
  #presetOpen{display:flex;min-height:44px;width:100%;background:#ffe3c6;font-size:13px;padding:4px 8px}
@@ -161,7 +163,7 @@ body[data-step="1"] #choices .choice{padding:3px 2px 7px;min-height:0!important}
  .menu #choices:not(.mix-grid,.sauce-groups,.decor-grid,.flavor-grid){grid-template-columns:repeat(3,minmax(0,1fr))!important}
  .menu #choices .choice img{height:33px!important}
  body[data-step="1"] #choices .scoop-thumb{height:clamp(72px,32dvh,144px)}
- #sleeveRail{margin:2px 0}
+ #sleeveRail{margin:8px 0 4px}
  #preview .step-tools button{font-size:10px;padding:3px 5px}
  #presetOpen{min-height:40px}
  #preview .toast{font-size:11px}
@@ -188,7 +190,6 @@ body[data-step="4"] #actionHint{display:none}
  .menu #choices.mix-grid .choice{height:44px;min-height:44px!important}
  .menu #choices.mix-grid{gap:3px!important}
  .menu #choices.mix-grid .mix-side-title{line-height:15px}
- body[data-step="0"] .menu #choices{align-content:center;grid-auto-rows:minmax(60px,40%)}
  body[data-step="0"] .menu #choices .choice img{height:clamp(33px,5.8dvh,50px)!important}
 }
 @media(max-width:700px) and (orientation:portrait){
@@ -206,7 +207,6 @@ body[data-step="4"] #actionHint{display:none}
 }
 @media (max-width:365px) and (orientation:portrait){
  #sleeveRail{gap:2px}
- #sleeveRail strong{font-size:11px}
  #sleeveRail .sleeve-choice{font-size:10px;min-height:44px}
  .menu #choices.sauce-groups .choice span:last-child{font-size:9px}
 }
