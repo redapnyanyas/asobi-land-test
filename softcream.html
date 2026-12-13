@@ -522,15 +522,8 @@ function sauceSvg(){
  const p=toppingBounds();
  const src=[1,2,4].includes(v)?`shell-photo-${state.shape}-${v}.webp?v=${v===1?'cold1':'milk2'}`:
   `${v===19?'sauce-approved':'sauce-flow'}-${state.shape}-${v}.webp?v=${v===19?'baked4':v===5?'jam6':'flow14'}`;
- const image=`<image href="${src}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`;
- // Let flowing chocolate retain the sharp edge of its source artwork.
- if(![1,2,4].includes(v))return image;
- // Use only a subpixel feather of the alpha boundary: opaque highlights,
- // the existing contact shade and each photograph's registration are retained.
- return '<defs><filter id="dripEdge" color-interpolation-filters="sRGB">'+
-  '<feGaussianBlur in="SourceGraphic" stdDeviation=".23" result="feather"/>'+
-  '<feComposite in="SourceGraphic" in2="feather" operator="atop"/>'+
-  '</filter></defs><g filter="url(#dripEdge)">'+image+'</g>';
+ const source=[1,2,4,18].includes(v)?` data-sauce-original="${src}"`:'';
+ return `<image href="${src}"${source} x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none"/>`;
 }
 // Whole photographic grains: sample the cream silhouette before placement.
 const sprinkleAlpha={};
@@ -926,7 +919,13 @@ async function renderIcePhoto(transparent){
  async function svgImage(svg){
   svg.setAttribute('width',canvas.width);svg.setAttribute('height',canvas.height);
   await Promise.all(Array.from(svg.querySelectorAll('image'),async node=>{
-   const href=node.getAttribute('href');
+   const original=node.dataset.sauceOriginal;
+   const href=original||node.getAttribute('href');
+   if(original){
+    const pixelScale=Math.min(canvas.width/250,canvas.height/430);
+    const resampled=await SauceResample.data(original,Number(node.getAttribute('width'))*pixelScale,Number(node.getAttribute('height'))*pixelScale).catch(()=>null);
+    if(resampled){node.setAttribute('href',resampled);return}
+   }
    if(href&&!href.startsWith('data:'))node.setAttribute('href',await asDataUrl(href));
   }));
   const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'});
@@ -1029,5 +1028,5 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])photoCanva
 photoSnap.onclick=()=>{if(photoSnap.disabled||photoFrozen)return;photoFrozen=true;photoDrag=null;releasePhotoCamera();photoSnap.hidden=true;photoScale.disabled=true;document.getElementById('photoReset').disabled=true;photoRetake.hidden=false;photoStatus.textContent='とれたよ！';const token=photoToken;photoCanvas.toBlob(blob=>{if(token!==photoToken||!photoFrozen)return;if(!blob){photoStatus.textContent='もういちど とってね';return}photoBlob=blob;photoOutput.prepare(blob,'ice-portrait.jpg');},'image/jpeg',.92);};
 photoRetake.onclick=()=>openPhoto(true);
 </script>
-<script src="soft-studio.js?test=todo-v210-20261213"></script>
+<script src="sauce-resample.js?test=edges-v211-20261213"></script><script src="soft-studio.js?test=todo-v210-20261213"></script>
 </html>

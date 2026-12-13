@@ -1,5 +1,6 @@
-const CACHE='asobi-v210-test-todo-20261213';
+const CACHE='asobi-v211-test-edges-20261213';
 const ASSETS=[
+ './sauce-resample.js?test=edges-v211-20261213',
  './play-guide.js?test=todo-v209-20261213',
  './soft-studio.css?test=todo-v210-20261213',
  './soft-studio.js?test=todo-v210-20261213',
@@ -138,7 +139,7 @@ const ASSETS=[
  './icon-512.png',
  './home-park.webp',
  './home-park-header.webp',
- './softcream.html?test=todo-v210-20261213',
+ './softcream.html?test=edges-v211-20261213',
  './kakigori.html?test=play-v202-20261212',
  './katahame.html',
  './soft-vector-0-0.svg',
