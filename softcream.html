@@ -714,8 +714,8 @@ function updateLayer(id,key,markup){
 function updatePreview(){
  const {cone,shape,flavor,flavor2,mix,sprinkles,sauce}=state;
  const scoop=cone+'/'+shape;
- updateLayer('coneBack',cone+'/'+sleeveColor,()=>dressedConeSvg(cone,false));
- updateLayer('coneFront',cone+'/'+sleeveColor,()=>dressedConeSvg(cone,true));
+ updateLayer('coneBack',cone+'/'+(cone===5?sleeveColor:0),()=>paperSleeve(cone,true)+coneSvg(cone,false));
+ updateLayer('coneFront',cone+'/'+sleeveColor,()=>coneSvg(cone,true)+paperSleeve(cone));
  updateLayer('ice',[scoop,flavor,flavor2,mix].join('/'),iceSvg);
  updateLayer('sauce',scoop+'/'+sauce,sauceSvg);
  updateLayer('sprinkle',[scoop,sprinkles,!!sprinkleAlpha[shape]].join('/'),sprinklesSvg);
@@ -876,6 +876,7 @@ function randomize(){
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  const first=Math.floor(Math.random()*flavors.length);
  state={cone:Math.floor(Math.random()*cones.length),shape:Math.floor(Math.random()*shapes.length),flavor:first,flavor2:pick(flavors.map((_,i)=>i).filter(i=>i!==first)),mix:Math.random()<.5,sauce:pick([0,1,2,4,5,18,19]),sprinkles:pick([false,...sprinkleKinds.map(k=>k.id)])};
+ sleeveColor=Math.floor(Math.random()*paperColors.length);
  activeToppingId=null;page=0;render();beep(700);speak('ランダム！');
 }
 function manageCustom(){let area=document.getElementById('customManage');area.innerHTML='';customs.forEach((c,i)=>{let b=document.createElement('button');b.textContent='× '+c.name;b.title=c.name+'を削除';b.onclick=()=>{if(confirm(c.name+'を削除する？')){if(!saveCustoms(customs.filter((_,idx)=>idx!==i)))return;page=0;render()}};area.append(b)})}
@@ -1030,5 +1031,5 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])photoCanva
 photoSnap.onclick=()=>{if(photoSnap.disabled||photoFrozen)return;photoFrozen=true;photoDrag=null;releasePhotoCamera();photoSnap.hidden=true;photoScale.disabled=true;document.getElementById('photoReset').disabled=true;photoRetake.hidden=false;photoStatus.textContent='とれたよ！';const token=photoToken;photoCanvas.toBlob(blob=>{if(token!==photoToken||!photoFrozen)return;if(!blob){photoStatus.textContent='もういちど とってね';return}photoBlob=blob;photoOutput.prepare(blob,'ice-portrait.jpg');},'image/jpeg',.92);};
 photoRetake.onclick=()=>openPhoto(true);
 </script>
-<script src="sauce-resample.js?test=edges-v211-20261213"></script><script src="soft-studio.js?test=cone-bg-v213-20261213"></script>
+<script src="sauce-resample.js?test=edges-v211-20261213"></script><script src="soft-studio.js?test=cone-restore-v214-20261213"></script>
 </html>

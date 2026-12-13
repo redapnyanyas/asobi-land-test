@@ -93,31 +93,78 @@ function sleeveCard(color,i){
 }
 paperColors.forEach((color,i)=>studio('sleeveRail').append(sleeveCard(color,i)));
 
-// Full generated cutouts, aligned to the existing cone frame so the shape
-// settings for the scoop, sauces and toppings are unchanged. The only mask
-// is at the near lip, where the ice goes inside the cone.
-const wrappedConeArt=[
- {width:230,height:474,box:[196, 32, 887, 1415],lip:'M-5 42C-2.5 44.5 5.5 52.2 10 57C14.5 61.8 17.5 68.2 22 71C26.5 73.8 32.3 72.0 37 74C41.7 76.0 45.5 81.2 50 83C54.5 84.8 60.0 83.7 64 85C68.0 86.3 70.3 90.7 74 91C77.7 91.3 81.8 86.2 86 87C90.2 87.8 94.3 94.7 99 96C103.7 97.3 109.0 94.7 114 95C119.0 95.3 123.3 98.3 129 98C134.7 97.7 142.3 94.3 148 93C153.7 91.7 157.8 91.7 163 90C168.2 88.3 174.0 85.5 179 83C184.0 80.5 188.3 77.2 193 75C197.7 72.8 202.8 73.3 207 70C211.2 66.7 213.2 60.0 218 55C222.8 50.0 233.0 42.5 236 40L238 476H-8Z'},
- {width:239,height:474,box:[197, 36, 884, 1414],lip:'M-5 55C-2.3 56.5 5.3 62.3 11 64C16.7 65.7 24.0 63.3 29 65C34.0 66.7 36.7 71.8 41 74C45.3 76.2 50.2 76.3 55 78C59.8 79.7 65.2 82.5 70 84C74.8 85.5 79.2 85.3 84 87C88.8 88.7 94.3 92.7 99 94C103.7 95.3 107.8 93.7 112 95C116.2 96.3 119.7 101.3 124 102C128.3 102.7 132.7 99.7 138 99C143.3 98.3 150.5 99.2 156 98C161.5 96.8 164.7 94.0 171 92C177.3 90.0 187.0 88.8 194 86C201.0 83.2 207.2 79.0 213 75C218.8 71.0 223.7 66.3 229 62C234.3 57.7 242.3 51.2 245 49L247 476H-8Z'},
- {width:232,height:464,box:[211, 59, 875, 1390],lip:'M-6 45C-3.0 45.7 6.0 47.2 12 49C18.0 50.8 24.0 53.5 30 56C36.0 58.5 41.8 62.2 48 64C54.2 65.8 60.0 66.0 67 67C74.0 68.0 81.7 68.8 90 70C98.3 71.2 107.5 74.5 117 74C126.5 73.5 138.2 68.2 147 67C155.8 65.8 162.2 68.7 170 67C177.8 65.3 186.7 60.3 194 57C201.3 53.7 206.7 51.5 214 47C221.3 42.5 234.0 32.8 238 30L240 466H-8Z'},
- {width:236,height:473,box:[213, 34, 873, 1414],lip:'M-7 34C-4.5 35.7 3.2 40.3 8 44C12.8 47.7 17.7 52.8 22 56C26.3 59.2 29.7 62.2 34 63C38.3 63.8 42.7 59.5 48 61C53.3 62.5 60.3 69.5 66 72C71.7 74.5 77.0 75.3 82 76C87.0 76.7 91.0 74.3 96 76C101.0 77.7 106.5 85.3 112 86C117.5 86.7 123.2 79.7 129 80C134.8 80.3 141.3 88.2 147 88C152.7 87.8 158.0 81.3 163 79C168.0 76.7 172.3 75.8 177 74C181.7 72.2 186.7 69.2 191 68C195.3 66.8 198.7 69.5 203 67C207.3 64.5 210.7 58.5 217 53C223.3 47.5 237.0 37.2 241 34L244 475H-8Z'},
- {width:243,height:484,box:[179, 10, 901, 1437],lip:'M-5 33C-3.0 34.8 2.8 39.5 7 44C11.2 48.5 14.5 55.3 20 60C25.5 64.7 32.5 68.0 40 72C47.5 76.0 56.7 79.8 65 84C73.3 88.2 82.2 92.0 90 97C97.8 102.0 106.7 109.8 112 114C117.3 118.2 116.7 123.5 122 122C127.3 120.5 135.3 111.5 144 105C152.7 98.5 164.3 88.3 174 83C183.7 77.7 193.7 77.5 202 73C210.3 68.5 216.3 62.7 224 56C231.7 49.3 244.0 36.8 248 33L251 486H-8Z'},
- {width:400,height:279,box:[38, 378, 1046, 1173],lip:'M-7 82C-3.7 84.2 6.0 91.5 13 95C20.0 98.5 28.8 99.8 35 103C41.2 106.2 43.5 111.8 50 114C56.5 116.2 66.8 114.5 74 116C81.2 117.5 87.3 119.7 93 123C98.7 126.3 101.3 135.3 108 136C114.7 136.7 126.2 128.3 133 127C139.8 125.7 141.7 125.3 149 128C156.3 130.7 169.0 142.5 177 143C185.0 143.5 190.2 132.7 197 131C203.8 129.3 211.2 131.2 218 133C224.8 134.8 230.2 143.3 238 142C245.8 140.7 257.7 127.7 265 125C272.3 122.3 276.5 124.5 282 126C287.5 127.5 290.7 135.7 298 134C305.3 132.3 317.5 118.3 326 116C334.5 113.7 342.3 121.8 349 120C355.7 118.2 360.2 109.3 366 105C371.8 100.7 377.2 99.3 384 94C390.8 88.7 403.2 76.5 407 73L408 281H-8Z'},
+// A generated paper scan supplies the texture, not the silhouette. The
+// silhouettes follow measurements taken from each original cone photograph.
+const sleeveFits=[
+ {top:[30.9,44.3,67.5,45.3],mid:[37.1,62,61.0,62],toe:[48.7,98.2]},
+ {top:[31.0,43.6,68.3,45.0],mid:[37.2,62,61.0,62],toe:[48.8,98.4]},
+ {top:[36.8,56.1,61.0,56.8],mid:[41.0,72,56.1,72],toe:[48.0,96.7]},
+ {top:[36.7,58.8,59.2,59.3],mid:[41.0,75,54.4,75],toe:[47.2,98.1]},
+ {top:[31.5,45.2,67.5,46.6],mid:[37.7,63,61.3,63],toe:[49.1,99.9]}
 ];
-function dressedConeSvg(cone,front){
- if(!sleeveColor)return coneSvg(cone,front);
- const art=wrappedConeArt[cone];
- const [left,top,right,bottom]=art.box;
+function sleevePlacement(cone){
  const base=coneGeometry[cone],settings=approvedConeSettings(cone);
  const w=base.w*settings.cw/100,h=base.h*settings.ch/100;
- const x=base.x+(base.w-w)/2+settings.cx+w*left/1086;
- const y=base.y+(base.h-h)/2+settings.cy+h*top/1448;
- const sx=w*(right-left)/(1086*art.width),sy=h*(bottom-top)/(1448*art.height);
- const file='sleeved-cone-'+cone+'-'+sleeveColor+'.webp';
- const image='<image href="'+file+'" width="'+art.width+'" height="'+art.height+'"/>';
- const layer=front?'<clipPath id="wrappedConeLip"><path d="'+art.lip+'"/></clipPath>'+
-   '<g clip-path="url(#wrappedConeLip)">'+image+'</g>':image;
- return '<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')">'+layer+'</g>';
+ return 'translate('+(base.x+(base.w-w)/2+settings.cx)+' '+(base.y+(base.h-h)/2+settings.cy)+') scale('+w/100+' '+h/100+')';
+}
+function fittedPaperTexture(x,y,w,h,clip){
+ return `<image href="soft-sleeve-paper.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" clip-path="url(#${clip})" opacity=".27" style="mix-blend-mode:soft-light"/>`;
+}
+function paperCupHolder(color,rear){
+ const transform=sleevePlacement(5);
+ if(rear){
+  // Behind the waffle: only the tabs around the sides of the opening should show.
+  return `<g transform="${transform}">
+   <path d="M10 67.4 L48.4 60.1 Q50 59.8 52 60.2 L90 67.3 L51 77.2 Z" fill="${tint(color,-.25)}"/>
+   <path d="M10 67.4 L48.4 60.1 Q50 59.8 52 60.2 L90 67.3 L86 68.4 L50.9 62.3 L14.9 68.7Z" fill="${tint(color,.30)}"/>
+  </g>`;
+ }
+ // This is a folded paper stand, not a belt on a round cone. Its two
+ // faces meet off center in perspective; the original waffle rim stays visible.
+ const shape='M10 67.4 L42.7 73.7 L90 67.3 L80.1 81.5 Q79.5 82.6 76.5 83.2 L44 87.3 Q42 87.4 40.5 86.8 L20.3 79.1 Z';
+ return `<defs>
+  <path id="paperShape" d="${shape}"/><clipPath id="paperCut"><use href="#paperShape"/></clipPath>
+  <linearGradient id="cupFrontPaper" x1="2%" y1="0%" x2="82%" y2="100%"><stop stop-color="${tint(color,.16)}"/><stop offset="1" stop-color="${tint(color,-.29)}"/></linearGradient>
+  <linearGradient id="cupSidePaper" x1="0%" y1="0%" x2="100%" y2="75%"><stop stop-color="${tint(color,.43)}"/><stop offset="1" stop-color="${tint(color,.06)}"/></linearGradient>
+ </defs><g transform="${transform}">
+  <use href="#paperShape" fill="url(#cupFrontPaper)"/>
+  <path d="M10 67.4 L42.7 73.7 L42.2 87.1 L20.3 79.1 Z" fill="url(#cupSidePaper)"/>
+  ${fittedPaperTexture(10,67,80,21,'paperCut')}
+  <path d="M10.5 67.7 L42.7 74.0 L89.2 67.7" fill="none" stroke="#fff6e7" stroke-width=".45" opacity=".62"/>
+  <path d="M43 74.2 L42.6 86.8" fill="none" stroke="#fff4df" stroke-width=".30" opacity=".44"/>
+  <path d="M44.2 86.8 L76.5 82.6" fill="none" stroke="#21160e" stroke-width=".46" opacity=".22"/>
+ </g>`;
+}
+function paperSleeve(cone,rear=false){
+ if(!sleeveColor)return '';
+ const color=paperColors[sleeveColor];
+ if(cone===5)return paperCupHolder(color,rear);
+ if(rear)return '';
+ const {top:[l,ly,r,ry],mid:[ml,my,mr],toe:[tx,ty]}=sleeveFits[cone];
+ const mid=(l+r)/2,depth=(r-l)*.24;
+ const top=`M${l} ${ly} C${l+(r-l)*.27} ${ly+depth} ${r-(r-l)*.26} ${ry+depth} ${r} ${ry}`;
+ const wrap=`${top} Q${mr+.45} ${my} ${tx+1.0} ${ty-.75} Q${tx+.16} ${ty+.95} ${tx-.78} ${ty-.62} Q${ml-.55} ${my} ${l} ${ly} Z`;
+ const stops=[[-.27,0],[.00,.10],[.18,.34],[.10,.54],[-.06,.72],[-.24,.92],[-.34,1]]
+  .map(([tone,offset])=>`<stop offset="${offset}" stop-color="${tint(color,tone)}"/>`).join('');
+ const sx=mid+(r-mid)*.56,sy=(ly+ry)/2+depth*.52;
+ const seam=`M${sx} ${sy} Q${sx-2.1} ${my+7} ${tx+.45} ${ty-.72}`;
+ return `<defs>
+  <linearGradient id="paperLight" x1="0%" x2="100%" y1="6%" y2="5%">${stops}</linearGradient>
+  <linearGradient id="paperDepth" x1="0%" y1="0%" x2="8%" y2="100%">
+   <stop stop-color="#4f291b" stop-opacity=".12"/><stop offset=".32" stop-color="#fff4dd" stop-opacity=".07"/>
+   <stop offset=".65" stop-color="#fff4dd" stop-opacity="0"/><stop offset="1" stop-color="#281c14" stop-opacity=".17"/>
+  </linearGradient>
+  <path id="paperShape" d="${wrap}"/><clipPath id="paperCut"><use href="#paperShape"/></clipPath>
+ </defs><g transform="${sleevePlacement(cone)}">
+  <use href="#paperShape" fill="url(#paperLight)"/><use href="#paperShape" fill="url(#paperDepth)"/>
+  ${fittedPaperTexture(l,Math.min(ly,ry),r-l,ty-Math.min(ly,ry)+1,'paperCut')}
+  <g clip-path="url(#paperCut)">
+   <path d="${seam}" transform="translate(.27 .16)" fill="none" stroke="#321c12" stroke-width=".74" opacity=".17"/>
+   <path d="${seam}" fill="none" stroke="${tint(color,-.23)}" stroke-width=".37" opacity=".54"/>
+   <path d="${seam}" transform="translate(-.28 0)" fill="none" stroke="#fff5e3" stroke-width=".22" opacity=".44"/>
+   <path d="${top}" transform="translate(0 .30)" fill="none" stroke="#fdf2df" stroke-width=".48" opacity=".71"/>
+  </g>
+ </g>`;
 }
 function swirlViewBox(shape){
  const p=approvedIceBounds(shape);

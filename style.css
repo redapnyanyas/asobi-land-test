@@ -1275,26 +1275,20 @@ main>#game:not(.hidden){
 .guide-head{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:20px}
 #guideClose{background:#ed5436;color:white}
 #guideMenu{display:grid;gap:12px;margin:15px auto 6px}
-#guideTry,#guideFromRead,#practiceAgain{background:#278064;color:white}
-#paintPractice{text-align:center}
-#practiceTip{font-size:clamp(16px,4vw,23px);font-weight:900;margin:10px auto 14px}
-.practice-tools,#practiceColors{display:flex;align-items:center;justify-content:center;gap:8px}
-#practiceColors button{width:45px;height:45px;border-radius:50%;border:3px solid white;background:#ed4031}
-#practiceColors button:nth-child(2){background:#5ca6ff}
-#practiceColors button:nth-child(3){background:#ffda31}
-#playGuide .practice-active{box-shadow:0 0 0 3px #fff,0 0 0 6px #138363}
-#playGuide #practiceCar{background:#fff;display:block;margin:20px auto 8px;padding:5px;width:min(92%,58dvh);line-height:0}
-#practiceCar svg{width:100%}
-#playGuide .guide-target{outline:4px solid #e2600d;outline-offset:2px;position:relative;z-index:1}
-#playGuide .guide-target::after{content:"👆";position:absolute;left:50%;top:85%;font-size:31px;line-height:1;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 1px 1px #855a33)}
-#playGuide #practiceCar.guide-target::after{top:54%}
-@media(max-height:480px){
- #playGuide{width:min(94vw,740px);padding:8px 14px}
- #paintPractice{display:grid;grid-template-columns:minmax(250px,1fr) 50%;align-items:center}
- #paintPractice #practiceTip{grid-area:1/1;margin:4px}
- #paintPractice .practice-tools{grid-area:2/1;align-self:start}
- #playGuide #practiceCar{grid-area:1/2/3/3;width:min(88%,82dvh);margin:12px auto}
-}
+#guideTry,#guideFromRead{background:#278064;color:white}
+#paintLesson[hidden],#paintLessonMarker[hidden]{display:none}
+#app.paint-practicing>header :is(#back,#title,.head-right),
+#app.paint-practicing :is(#paintSave,#paintClear){display:none!important}
+#paintLesson{width:100%;min-width:0;display:flex;align-items:center;gap:7px;text-align:left}
+#paintLesson>span{flex:none;font-size:clamp(15px,3vw,25px)}
+#paintLessonTip{flex:1;min-width:0;font-size:clamp(13px,2.25vw,20px);line-height:1.22;color:#fff}
+#paintLesson button{flex:none;min-height:44px;min-width:44px;padding:3px 7px;font-size:clamp(12px,2vw,16px);color:#79341e;background:#fff5cc}
+#app.paint-practicing #coloring button.paint-lesson-target{outline:3px solid #126d50;outline-offset:-3px;box-shadow:0 0 0 2px #fff3c2}
+#paintLessonMarker{position:fixed;z-index:20;width:30px;height:30px;margin:-15px 0 0 -15px;
+ pointer-events:none;border-radius:50%;border:3px dashed #155f52;background:#fff1a844;
+ box-shadow:0 0 0 2px #fff;box-sizing:border-box}
+#paintLessonMarker:after{content:"👆";position:absolute;left:16px;top:12px;font-size:24px;line-height:1;filter:drop-shadow(0 1px 1px #634b32)}
+@media(max-height:480px){#playGuide{width:min(94vw,740px);padding:8px 14px}}
 @media(orientation:portrait) and (min-width:700px) and (max-width:900px){
  /* Reserve the swatches' normal height under the larger illustration picker. */
  #app #coloring .palette-side:has(#stampPanel:not([hidden]) #stampCustom.chosen){

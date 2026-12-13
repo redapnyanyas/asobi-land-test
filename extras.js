@@ -28,7 +28,15 @@ $('openColor').onclick=()=>{renderColors();show('colorGallery')};$('openKana').o
 $('colorFile').onchange=async e=>{const files=Array.from(e.target.files);e.target.value='';if(!files.length)return;try{for(const file of files){const data=normalizedImage(await loadPicture(file),false);await exOp('color','readwrite',s=>s.put({id:exId(),data}))}await refreshExtra()}catch(err){alert('画像を登録できませんでした')}};
 /* Coloring: separate outline and paint layers, fill with a small gap closing mask. */
 const PAINT_RES=1200,PAINT_SCALE=PAINT_RES/600;
-const paint=$('paintCanvas'),pctx=paint.getContext('2d'),paintLayer=document.createElement('canvas'),px=paintLayer.getContext('2d',{willReadFrequently:true});paintLayer.width=paintLayer.height=PAINT_RES;px.scale(PAINT_SCALE,PAINT_SCALE);px.imageSmoothingQuality='high';pctx.imageSmoothingQuality='high';
+const paint=$('paintCanvas'),pctx=paint.getContext('2d');
+function newPaintInk(){
+ const layer=document.createElement('canvas');layer.width=layer.height=PAINT_RES;
+ const context=layer.getContext('2d',{willReadFrequently:true});
+ context.scale(PAINT_SCALE,PAINT_SCALE);context.imageSmoothingQuality='high';
+ return [layer,context];
+}
+let [paintLayer,px]=newPaintInk(),paintPracticeActive=false;
+pctx.imageSmoothingQuality='high';
 let outlineLayer=null,outlineData=null,paintTool='bucket',paintColor='#e93432',brush=24,paintHistory=[],paintFuture=[],painting=false,lastPaint=null,paintPointer=null;
 // Track exact bucket-painted pixels and underlying pen pixels for clean recoloring.
 let bucketOwner,bucketBase,bucketSeen,bucketQueue,bucketSerial=0;
@@ -1063,6 +1071,7 @@ function quietBoard(){
 document.addEventListener('asobi-leave',({detail:id})=>{
  if(id==='colorGallery')paintLoad++;
  if(id==='coloring'){
+  if(paintPracticeActive)stopPaintPractice(false);
   closePaintPicker(false);
   stopPainting();cancelAnimationFrame(paintFrame);paintFrame=0;paintBounds=null;
   paintHistory=[];paintFuture=[];resetBucketRegions();outlineLayer=outlineData=null;
@@ -1076,6 +1085,7 @@ document.addEventListener('asobi-leave',({detail:id})=>{
 });
 const oldBack=goBack;
 goBack=function(){
+ if(screen==='coloring'&&paintPracticeActive){stopPaintPractice();return}
  if(screen==='coloring'&&$('coloring').dataset.picker){closePaintPicker();return}
  if(screen==='coloring'&&!confirm('ぬりえを おわる？ ぬったいろは きえるよ'))return;
  if(screen==='kana'){
@@ -1149,7 +1159,7 @@ function positionPaintSave(){
 positionPaintSave();
 paintPhone.addEventListener('change',positionPaintSave);
 bindHold($('paintSave'),1000,async()=>{
- if(screen!=='coloring'||painting)return;
+ if(screen!=='coloring'||painting||paintPracticeActive)return;
  $('paintSave').disabled=true;
  try{await savePaint()}finally{$('paintSave').disabled=false}
 });
