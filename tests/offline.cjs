@@ -58,7 +58,7 @@ function request(name,mode='navigate',method='GET'){
  for(const name of ['softcream-adjust.html','softcream-adjust.html?flavor=caramel']){
   assert.equal((await request(name)).url,abs(name));
  }
- for(const name of ['soft-classic.webp','topping-birch-high.PNG','sleeve-finish-0.png','sleeve-finish-1.png','sleeve-finish-2.png','sleeve-finish-3.png','sleeve-finish-4.png','sleeve-finish-5.png','word-art/train.webp','puzzle-construction-cars.webp','stamp-rocket.png','soft-bg-bench.webp','soft-bg-pasture.webp','soft-bg-cafe.webp']){
+ for(const name of ['soft-classic.webp','topping-birch-high.PNG','sleeve-diecut-0.png','sleeve-diecut-1.png','sleeve-diecut-2.png','sleeve-diecut-3.png','sleeve-diecut-4.png','sleeve-diecut-5.png','word-art/train.webp','puzzle-construction-cars.webp','stamp-rocket.png','soft-bg-bench.webp','soft-bg-pasture.webp','soft-bg-cafe.webp']){
   assert.equal((await request(name+'?test=2','cors')).url.split('?')[0],abs(name));
  }
  for(const name of ['../asobi-land/index.html','https://other.invalid/img.png','sw.js?status-check=12']){
