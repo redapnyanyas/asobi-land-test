@@ -16,9 +16,20 @@
 }
 .studio>div:first-child{justify-content:space-between;font-size:20px;margin-bottom:10px}
 .studio button[data-close]{background:#bb5038;color:white}
-#sceneGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#scenePattern{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sceneGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #sceneGrid button{display:flex;flex-direction:column;gap:5px;padding:5px 5px 8px}
-#sceneGrid img{width:100%;height:min(18dvh,130px);object-fit:cover;border-radius:12px}
+#sceneGrid :is(img,canvas){width:100%;height:min(14dvh,115px);object-fit:cover;border-radius:12px}
+#sceneColors{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:12px}
+@media(max-width:480px){
+ #sceneDialog>div:first-child{font-size:clamp(15px,5vw,20px)}
+ #sceneColors strong{width:100%;text-align:center;font-size:14px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #sceneDialog{width:min(95vw,720px);padding:10px}
+ #sceneGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #sceneGrid :is(img,canvas){height:min(13dvh,70px)}
+}
 #sceneGrid button:first-child{background:linear-gradient(#fffcf6,#ede5d7);border:2px solid #efd6b0}
 #sleeveRail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px 0 8px}
 #sleeveRail strong{grid-column:1/-1;font-size:clamp(11px,2vw,15px);line-height:1.06;text-align:left;padding-left:2px}
@@ -33,12 +44,12 @@
  content:'✓';position:absolute;top:1px;right:2px;color:white;background:#a93624;border-radius:50%;
  width:13px;height:13px;font-size:10px;line-height:13px;text-align:center
 }
-#wallColors button{
+#wallColors button,#sceneColors button{
  background:var(--paper,#ffedc9);border:2px solid #fff;border-radius:50%;padding:0;
  min-width:44px;min-height:44px;box-shadow:0 0 0 1px #ccac78;
 }
 .studio [aria-pressed=true]{outline:3px solid #973e29;outline-offset:-3px}
-#wallColors [aria-pressed=true]::after{content:'✓';font-size:20px;color:#452718}
+#wallColors [aria-pressed=true]::after,#sceneColors [aria-pressed=true]::after{content:'✓';font-size:20px;color:#452718}
 #presetManage{width:100%;min-height:44px;margin-bottom:6px}
 #presetOpen{display:none}
 #decorPresetButtons{max-height:125px;overflow-y:auto;padding:3px}

@@ -150,7 +150,7 @@ button:disabled{opacity:.6}button:active:not(:disabled){filter:brightness(.94)}
  #choices.decor-grid .choice img{max-height:38px!important}
 }
 </style>
-<link rel="stylesheet" href="soft-studio.css?test=sleeve-v212-20261213">
+<link rel="stylesheet" href="soft-studio.css?test=cone-bg-v213-20261213">
 <header><a href="./index.html" style="color:#633d2a;text-decoration:none;font-weight:bold">← あそびランド</a><h1>🍦 ちいさなソフトクリームやさん</h1><button id="sceneOpen" aria-haspopup="dialog">🏞️ はいけい</button></header>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="photoTone" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0.018 0.245 0.49 0.735 0.975"/><feFuncG type="table" tableValues="0.018 0.245 0.49 0.735 0.975"/><feFuncB type="table" tableValues="0.018 0.245 0.49 0.735 0.975"/></feComponentTransfer></filter></defs></svg><main class="layout"><section class="preview" id="preview"><svg id="coneBaseSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-hidden="true"><g id="coneBack"></g></svg><svg id="mainIceSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-label="ソフトクリームのプレビュー">
 <g id="legacyStand" style="display:none"></g>
@@ -161,6 +161,7 @@ button:disabled{opacity:.6}button:active:not(:disabled){filter:brightness(.94)}
 <dialog class="studio" id="sceneDialog" aria-label="はいけい">
  <div><strong>はいけいを えらぼう</strong><button data-close>× とじる</button></div>
  <div id="sceneGrid"></div>
+ <div id="sceneColors" role="group" aria-label="もようの いろ"><strong>もようの いろ</strong></div>
 </dialog>
 <dialog class="studio" id="presetDialog" aria-label="おまかせ">
  <div><strong>おまかせ</strong><button data-close>× とじる</button></div>
@@ -713,8 +714,8 @@ function updateLayer(id,key,markup){
 function updatePreview(){
  const {cone,shape,flavor,flavor2,mix,sprinkles,sauce}=state;
  const scoop=cone+'/'+shape;
- updateLayer('coneBack',cone+'/'+(cone===5?sleeveColor:0),()=>paperSleeve(cone,true)+coneSvg(cone,false));
- updateLayer('coneFront',cone+'/'+sleeveColor,()=>coneSvg(cone,true)+paperSleeve(cone));
+ updateLayer('coneBack',cone+'/'+sleeveColor,()=>dressedConeSvg(cone,false));
+ updateLayer('coneFront',cone+'/'+sleeveColor,()=>dressedConeSvg(cone,true));
  updateLayer('ice',[scoop,flavor,flavor2,mix].join('/'),iceSvg);
  updateLayer('sauce',scoop+'/'+sauce,sauceSvg);
  updateLayer('sprinkle',[scoop,sprinkles,!!sprinkleAlpha[shape]].join('/'),sprinklesSvg);
@@ -897,7 +898,7 @@ document.getElementById('upload').onchange=async e=>{
  render();
 };
 async function renderIcePhoto(transparent){
- const background=sceneFiles[sceneIndex];
+ const background=sceneFiles[sceneIndex],motif=sceneMotif(),color=sceneColor;
  const rect=document.getElementById('preview').getBoundingClientRect();
  if(!rect.width||!rect.height)throw Error('preview not visible');
  const ratio=rect.width/rect.height;
@@ -963,7 +964,8 @@ async function renderIcePhoto(transparent){
  await paintDecors('front');
  ctx.drawImage(lip,0,0,canvas.width,canvas.height);
  if(!document.getElementById('preview').classList.contains('photo-tone-off')){const image=ctx.getImageData(0,0,canvas.width,canvas.height),pixels=image.data,table=[.018,.245,.49,.735,.975];for(let j=0;j<pixels.length;j+=4){if(!pixels[j+3])continue;for(let k=0;k<3;k++){const n=pixels[j+k]/255*4,lo=Math.min(3,Math.floor(n));pixels[j+k]=255*(table[lo]+(table[lo+1]-table[lo])*(n-lo));}}ctx.putImageData(image,0,0);}if(!transparent){ctx.globalCompositeOperation='destination-over';
-  if(background){
+  if(motif)paintPattern(canvas,motif,color);
+  else if(background){
    const image=new Image();image.src=background;await image.decode();
    const scale=Math.max(canvas.width/image.width,canvas.height/image.height);
    ctx.drawImage(image,(canvas.width-image.width*scale)/2,(canvas.height-image.height*scale)/2,image.width*scale,image.height*scale);
@@ -1028,5 +1030,5 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])photoCanva
 photoSnap.onclick=()=>{if(photoSnap.disabled||photoFrozen)return;photoFrozen=true;photoDrag=null;releasePhotoCamera();photoSnap.hidden=true;photoScale.disabled=true;document.getElementById('photoReset').disabled=true;photoRetake.hidden=false;photoStatus.textContent='とれたよ！';const token=photoToken;photoCanvas.toBlob(blob=>{if(token!==photoToken||!photoFrozen)return;if(!blob){photoStatus.textContent='もういちど とってね';return}photoBlob=blob;photoOutput.prepare(blob,'ice-portrait.jpg');},'image/jpeg',.92);};
 photoRetake.onclick=()=>openPhoto(true);
 </script>
-<script src="sauce-resample.js?test=edges-v211-20261213"></script><script src="soft-studio.js?test=sleeve-v212-20261213"></script>
+<script src="sauce-resample.js?test=edges-v211-20261213"></script><script src="soft-studio.js?test=cone-bg-v213-20261213"></script>
 </html>
