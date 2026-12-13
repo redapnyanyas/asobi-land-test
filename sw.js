@@ -1,4 +1,4 @@
-const CACHE='asobi-v223-test-sleeve-diecut-20261213';
+const CACHE='asobi-v224-test-puzzle-phone-20261213';
 const ASSETS=[
  './sleeve-diecut-0.png',
  './sleeve-diecut-1.png',
@@ -137,9 +137,9 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?test=kana-v216-20261213',
+ './style.css?test=puzzle-phone-v224-20261213',
  './security.js?v=1',
- './app.js?test=register-v220-20261213',
+ './app.js?test=puzzle-phone-v224-20261213',
  './extras.js?test=trace-car-v218-20261213',
  './manifest.webmanifest',
  './icon-192.png',

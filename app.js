@@ -72,7 +72,7 @@ function cancelPuzzleInput(){
  if(drag){drag.source.style.opacity='1';drag=null;$('dragPiece').classList.add('hidden')}
  setHint($('hintCheck').checked);
 }
-function startGame(im){cancelPuzzleInput();current=im;placed=new Set();order=shuffled();$('referenceImg').src=im.data;$('ghost').style.backgroundImage=`url(${im.data})`;clearHint();document.getElementById('game').classList.toggle('slide-game',puzzleMode==='slide');document.getElementById('game').classList.toggle('slide-five',puzzleMode==='slide'&&gridSize===2);$('hint').textContent=puzzleMode==='slide'?'💡 1て おしえて':'💡 ヒント';$('slideInfo').textContent='あいている ところへ ゆびで スライドしてね！';$('slideInfo').hidden=puzzleMode!=='slide';$('tray').hidden=puzzleMode==='slide';if(puzzleMode==='slide')newSlideBoard();renderBoard();renderTray();show('game');requestAnimationFrame(()=>{fitPuzzleLayout();requestAnimationFrame(fitPuzzleLayout)})}
+function startGame(im){cancelPuzzleInput();current=im;placed=new Set();order=shuffled();$('referenceImg').src=im.data;$('ghost').style.backgroundImage=`url(${im.data})`;clearHint();document.getElementById('game').classList.toggle('slide-game',puzzleMode==='slide');document.getElementById('game').classList.toggle('slide-five',puzzleMode==='slide'&&gridSize===2);$('hint').textContent=puzzleMode==='slide'?'💡 1て うごかす':'💡 ヒント';$('slideInfo').textContent='あいている ところへ ゆびで スライドしてね！';$('slideInfo').hidden=puzzleMode!=='slide';$('tray').hidden=puzzleMode==='slide';if(puzzleMode==='slide')newSlideBoard();renderBoard();renderTray();show('game');requestAnimationFrame(()=>{fitPuzzleLayout();requestAnimationFrame(fitPuzzleLayout)})}
 function puzzleTrayShape(){
  const count=gridSize*gridSize;
  const rows=count<=16?2:3;
@@ -100,6 +100,50 @@ function fitTabletPuzzle(area,layout){
  $('tray').style.setProperty('--tray-cols',cols);
  $('tray').style.setProperty('--tray-rows',rows);
 }
+// On narrow portrait screens the board spans the top, using the lower
+// area for a full example beside the tray. Try different tray shapes so
+// 16- and 25-piece games do not have to squeeze into two wide rows.
+function fitPhonePuzzle(area,layout){
+ const {width,height}=layout.getBoundingClientRect();
+ if(width<100||height<100)return;
+ const tray=$('tray'),slide=puzzleMode==='slide',n=gridSize;
+ const w=Math.floor(width)-4,h=Math.floor(height)-36;
+ const gap=8,caption=20,maxBoard=Math.min(w,760),maxReference=Math.min(w,200);
+ let board,reference,piece=1,cols=1,rows=1;
+ if(slide){
+  const fraction=n/(n+1),info=44;
+  board=Math.max(90,Math.min(maxBoard,Math.floor((h-info-caption-Math.min(130,h*.30))/fraction)));
+  reference=Math.max(1,Math.min(maxReference,Math.floor(h-info-caption-board*fraction)));
+ }else{
+  const preferred=Math.min(106,Math.round((w-112-gap)/n),Math.floor((maxBoard-6)/n));
+  const minBoard=Math.min(maxBoard,Math.max(96,Math.min(Math.floor(maxBoard*.87),h-78)));
+  let best=-Infinity;
+  for(let b=maxBoard;b>=minBoard;b--){
+   const below=h-b;
+   for(let c=n;c<=Math.min(n*n,8);c++){
+    const r=Math.ceil(n*n/c);
+    const cap=Math.min(106,Math.floor((b-6)/n),Math.floor((below-caption)/r),Math.floor((w-gap-42)/c));
+    for(let p=cap;p>=1;p--){
+     const ref=Math.min(maxReference,below-caption,w-gap-c*p);
+     if(ref<42)break;
+     const score=Math.min(p/Math.max(1,preferred),1)*3.7+
+      Math.min(ref/120,1)*2+b/maxBoard*4+p/106*.9+ref/maxReference*.55;
+     if(score>best){best=score;board=b;piece=p;reference=ref;cols=c;rows=r}
+    }
+   }
+  }
+  // Very short split-screen windows fall back to the existing sizing.
+  if(!board)return false;
+ }
+ layout.style.setProperty('--phone-reference',reference+'px');
+ layout.style.setProperty('--phone-tray',cols*piece+'px');
+ area.style.setProperty('--puzzle-board-size',board+'px');
+ area.style.setProperty('--puzzle-piece-size',piece+'px');
+ tray.style.setProperty('--tray-cols',cols);
+ tray.style.setProperty('--tray-rows',rows);
+ area.classList.remove('puzzle-side');
+ return true;
+}
 function fitPuzzleLayout(){
  if(screen!=='game')return;
  const area=document.querySelector('#game .game-area');
@@ -107,7 +151,11 @@ function fitPuzzleLayout(){
  const layout=area.parentElement;
  const tablet=matchMedia('(min-width:700px) and (min-height:600px)').matches;
  layout.classList.toggle('tablet-puzzle',tablet);
+ const phone=!tablet&&matchMedia('(orientation:portrait)').matches;
+ layout.classList.toggle('phone-puzzle',phone);
  if(tablet)return fitTabletPuzzle(area,layout);
+ if(phone&&fitPhonePuzzle(area,layout))return;
+ layout.classList.remove('phone-puzzle');
  const r=area.getBoundingClientRect();
  if(r.width<100||r.height<100)return;
  const count=gridSize*gridSize;
@@ -364,8 +412,8 @@ function endDrag(e){if(!drag||drag.pointer!==e.pointerId)return;moveDrag(e);cons
  target.style.backgroundPosition=position(d.id);target.classList.add('just-placed');
  d.source.remove();if(placed.size===gridSize*gridSize)finishTimer=setTimeout(complete,550)}else tone(false)}
 window.addEventListener('pointermove',moveDrag);window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',e=>{if(drag&&drag.pointer===e.pointerId){drag.source.style.opacity='1';puzzleClick('release');drag=null;$('dragPiece').classList.add('hidden')}});
-function clearHint(){$('hintCheck').checked=false;$('hintToggle').classList.add('hidden');$('hintHelp').classList.add('hidden');setHint(false);$('board').classList.remove('slide-hint')}
-function setHint(value){hint=value;$('board').classList.toggle('hinted',value);if(puzzleMode==='slide')$('board').classList.toggle('slide-hint',value)}
+function clearHint(){$('hintCheck').checked=false;$('hintToggle').classList.add('hidden');$('hintHelp').classList.add('hidden');setHint(false)}
+function setHint(value){value=value&&puzzleMode!=='slide';hint=value;$('board').classList.toggle('hinted',value)}
 // Short, distinct puzzle pickup and release sounds. Unlock audio in pointerdown.
 function puzzleClick(kind){
  try{
@@ -388,9 +436,36 @@ function complete(){if(screen!=='game'||(puzzleMode==='slide'?!slideSolved():pla
 $('start').onclick=()=>show('gallery');$('back').onclick=goBack;$('reset').onclick=()=>{if(current)startGame(current)};$('again').onclick=()=>{$('complete').classList.add('hidden');startGame(current)};$('next').onclick=()=>{$('complete').classList.add('hidden');show('gallery')};
 const hintBtn=$('hint');let hintTimer=null,hintHelpTimer=null,hintPointer=null,hintHeld=false;
 function hintHelp(){clearTimeout(hintHelpTimer);$('hintHelp').textContent='1びょう ながおしで ヒントを とめる・はずす';$('hintHelp').classList.remove('hidden');}
-function finishHint(e,allowStep){if(hintPointer!==e.pointerId)return;clearTimeout(hintTimer);hintTimer=null;hintPointer=null;if(allowStep&&!hintHeld&&screen==='game'&&puzzleMode==='slide')slideHintStep();setHint($('hintCheck').checked);hintHelpTimer=setTimeout(()=>$('hintHelp').classList.add('hidden'),1600);}
-hintBtn.addEventListener('pointerdown',e=>{if(screen!=='game'||hintPointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();hintPointer=e.pointerId;hintHeld=false;hintHelp();hintBtn.setPointerCapture(e.pointerId);if(puzzleMode!=='slide')setHint(true);hintTimer=setTimeout(()=>{if(hintPointer!==e.pointerId||screen!=='game')return;hintHeld=true;const checked=!$('hintCheck').checked;$('hintCheck').checked=checked;$('hintToggle').classList.toggle('hidden',!checked);setHint(checked);$('hintHelp').textContent=checked?'ヒントちゅう・1びょう ながおしで はずす':'ヒントを はずしたよ'},1000);});
-hintBtn.addEventListener('pointerup',e=>finishHint(e,true));for(const ev of ['pointercancel','lostpointercapture'])hintBtn.addEventListener(ev,e=>finishHint(e,false));hintBtn.addEventListener('contextmenu',e=>e.preventDefault());
+function finishHint(e,allowStep){
+ if(hintPointer!==e.pointerId)return;
+ clearTimeout(hintTimer);hintTimer=null;hintPointer=null;
+ if(screen!=='game')return;
+ if(puzzleMode==='slide'){
+  if(allowStep&&!hintHeld&&hintBtn.contains(document.elementFromPoint(e.clientX,e.clientY)))slideHintStep();
+  return;
+ }
+ setHint($('hintCheck').checked);
+ hintHelpTimer=setTimeout(()=>$('hintHelp').classList.add('hidden'),1600);
+}
+hintBtn.addEventListener('pointerdown',e=>{
+ if(screen!=='game'||hintPointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;
+ e.preventDefault();hintPointer=e.pointerId;hintHeld=false;hintBtn.setPointerCapture(e.pointerId);
+ if(puzzleMode!=='slide'){hintHelp();setHint(true)}
+ hintTimer=setTimeout(()=>{
+  if(hintPointer!==e.pointerId||screen!=='game')return;
+  hintHeld=true;
+  if(puzzleMode==='slide')return;
+  const checked=!$('hintCheck').checked;
+  $('hintCheck').checked=checked;
+  $('hintToggle').classList.toggle('hidden',!checked);
+  setHint(checked);
+  $('hintHelp').textContent=checked?'ヒントちゅう・1びょう ながおしで はずす':'ヒントを はずしたよ';
+ },1000);
+});
+hintBtn.addEventListener('click',e=>{if(e.detail===0&&screen==='game'&&puzzleMode==='slide')slideHintStep()});
+hintBtn.addEventListener('pointerup',e=>finishHint(e,true));
+for(const ev of ['pointercancel','lostpointercapture'])hintBtn.addEventListener(ev,e=>finishHint(e,false));
+hintBtn.addEventListener('contextmenu',e=>e.preventDefault());
 
 const lock=$('lock');
 function openParent(){

@@ -494,7 +494,6 @@ main>#game:not(.hidden){
 #game.slide-game .slide-cell{border:1px solid #f8f9ff!important;border-radius:3px!important;padding:0!important;min-width:0!important;min-height:0!important;background-repeat:no-repeat;background-size:calc(var(--grid-size,3)*100%) calc(var(--grid-size,3)*100%);touch-action:manipulation;cursor:default;transition:none}
 #game.slide-game .slide-cell.slide-movable{cursor:pointer;box-shadow:inset 0 0 0 1px #fffc}
 #game.slide-game .slide-cell.slide-blank{background:none!important;background-color:#a2c9e3!important;border:2px dashed #d6eafb!important;cursor:default}
-#game.slide-game .board.slide-hint .slide-movable{box-shadow:inset 0 0 0 4px #ffe26a!important}
 
 /* Physical sliding motion: only the neighbor of the blank can move. */
 #game.slide-game .slide-cell{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important}
@@ -1386,3 +1385,42 @@ main>#game:not(.hidden){
  #kanaLesson[data-mode=advanced] #kanaLessonTip>span:first-child{font-size:12px}
  #kanaLesson[data-mode=advanced] #kanaLessonBubble{font-size:14px;padding-inline:4px}
 }
+
+/* Narrow portrait puzzle: full-width board first, then example + loose pieces. */
+#game .play-layout.phone-puzzle{
+ grid-template-columns:var(--phone-reference,104px) var(--phone-tray,160px)!important;
+ grid-template-rows:24px auto minmax(0,1fr)!important;
+ justify-content:center!important;
+ gap:4px 8px!important;
+}
+#game .phone-puzzle .game-area{display:contents!important}
+#game .phone-puzzle .game-area>.tag{
+ grid-area:1/1/2/3;align-self:center;margin:0!important;
+}
+#game .phone-puzzle .game-area>.board{
+ grid-area:2/1/3/3;
+ /* The two lower columns can be narrower than the full board. */
+ justify-self:center;align-self:start;
+}
+#game .play-layout.phone-puzzle .reference{
+ grid-area:3/1/4/2!important;
+ flex-direction:column!important;align-items:center!important;
+ align-self:start;height:auto!important;gap:0!important;padding:0!important;
+}
+#game .play-layout.phone-puzzle .reference .tag{order:0!important;line-height:20px}
+#game .play-layout.phone-puzzle #referenceImg{
+ width:var(--phone-reference)!important;height:var(--phone-reference)!important;
+ max-width:none!important;max-height:none!important;
+}
+#game .phone-puzzle .game-area>.tray{
+ grid-area:3/2/4/3;align-self:start;justify-self:center;
+ max-width:none!important;margin:20px 0 0!important;
+}
+#game.slide-game .play-layout.phone-puzzle{
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:24px auto auto minmax(0,1fr)!important;
+}
+#game.slide-game .phone-puzzle .game-area>.tag{grid-area:1/1}
+#game.slide-game .phone-puzzle .game-area>.board{grid-area:2/1}
+#game.slide-game .phone-puzzle .game-area>.slide-info{grid-area:3/1;margin:0!important;line-height:18px}
+#game.slide-game .play-layout.phone-puzzle .reference{grid-area:4/1!important}
