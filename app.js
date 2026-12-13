@@ -304,11 +304,10 @@ function slideHintStep(){
  if(!slideNeighbours(slideEmpty).includes(index))return false;
  const tile=$('cells').querySelector('[data-index="'+index+'"]');
  const dir=slideDirection(index);if(!tile||!dir)return false;
- const rect=tile.getBoundingClientRect(),extent=dir.dx?rect.width:rect.height;
  slideAnimating=true;
  tile.classList.add('slide-moving');
  tile.style.transition='transform 180ms ease-in-out';
- tile.style.transform='translate('+dir.dx*extent+'px,'+dir.dy*extent+'px)';
+ tile.style.transform=slideTranslate(dir.dx,dir.dy,1);
  $('slideInfo').textContent='この ピースを うごかすよ！';
  slideTimer=setTimeout(()=>{
   tile.style.transform='';tile.style.transition='';
@@ -319,6 +318,11 @@ function slideHintStep(){
  return true;
 }
 let slideGesture=null,slideAnimating=false;
+// A tile always travels at most one cell. Percentages track its size if
+// the phone or tablet rotates while a release/hint animation is settling.
+function slideTranslate(dx,dy,fraction){
+ return `translate(${dx*100*fraction}%,${dy*100*fraction}%)`;
+}
 function slideDirection(index){
  if(!slideNeighbours(slideEmpty).includes(index))return null;
  const a=slideCoords(slideEmpty),b=slideCoords(index);
@@ -345,7 +349,7 @@ function moveSlide(e){
  // The physical tile is constrained to its rail; sideways motion never moves it.
  const amount=Math.max(0,Math.min(g.extent,along));
  g.progress=amount;
- g.btn.style.transform='translate('+g.dx*amount+'px,'+g.dy*amount+'px)';
+ g.btn.style.transform=slideTranslate(g.dx,g.dy,amount/g.extent);
  g.btn.classList.toggle('slide-ready',amount>=g.extent*.25);
 }
 function finishSlide(e,cancel=false){
@@ -355,8 +359,7 @@ function finishSlide(e,cancel=false){
  const commit=!cancel&&g.progress>=g.extent*.25;
  slideAnimating=true;
  g.btn.style.transition='transform 115ms ease-out';
- const distance=commit?g.extent:0;
- g.btn.style.transform='translate('+g.dx*distance+'px,'+g.dy*distance+'px)';
+ g.btn.style.transform=slideTranslate(g.dx,g.dy,commit?1:0);
  g.btn.classList.remove('slide-ready');
  slideTimer=window.setTimeout(()=>{
   g.btn.style.transition='';

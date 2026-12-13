@@ -1,4 +1,4 @@
-const CACHE='asobi-v226-test-puzzle-drag-20261213';
+const CACHE='asobi-v227-test-puzzle-motion-20261213';
 const ASSETS=[
  './trace-font/tehon-hiragana.otf',
  './sleeve-diecut-0.png',
@@ -140,7 +140,7 @@ const ASSETS=[
  './index.html',
  './style.css?test=puzzle-phone-v224-20261213',
  './security.js?v=1',
- './app.js?test=puzzle-drag-v226-20261213',
+ './app.js?test=puzzle-motion-v227-20261213',
  './extras.js?test=trace-kana-v225-20261213',
  './manifest.webmanifest',
  './icon-192.png',
