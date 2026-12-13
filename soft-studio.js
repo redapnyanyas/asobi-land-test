@@ -37,7 +37,11 @@ function refreshScenePattern(){
  sceneLayer.width=Math.round(width*scale);sceneLayer.height=Math.round(height*scale);
  paintPattern(sceneLayer,sceneMotif(),sceneColor);
 }
-if(typeof ResizeObserver==='function')new ResizeObserver(refreshScenePattern).observe(studio('preview'));
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
+ refreshScenePattern();
+ // Safe-area padding can settle after the orientation resize event.
+ if(step===4&&compactStudio.matches)alignPreviewDecorations();
+}).observe(studio('preview'));
 else window.addEventListener('resize',refreshScenePattern,{passive:true});
 function setScene(i){
  sceneIndex=i;

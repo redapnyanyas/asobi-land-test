@@ -1,4 +1,4 @@
-const CACHE='asobi-v228-test-phone-decor-20261213';
+const CACHE='asobi-v229-test-register-and-decor-20261213';
 const ASSETS=[
  './trace-font/tehon-hiragana.otf',
  './sleeve-diecut-0.png',
@@ -11,7 +11,7 @@ const ASSETS=[
  './play-guide.js?test=bubble-v215-20261213',
  './kana-guide.js?test=kana-v216-20261213',
  './soft-studio.css?test=phone-decor-v228-20261213',
- './soft-studio.js?test=phone-decor-v228-20261213',
+ './soft-studio.js?test=phone-decor-v229-20261213',
  './soft-bg-pasture.webp',
  './soft-bg-cafe.webp',
  './soft-bg-bench.webp',
@@ -140,14 +140,14 @@ const ASSETS=[
  './index.html',
  './style.css?test=puzzle-phone-v224-20261213',
  './security.js?v=1',
- './app.js?test=puzzle-motion-v227-20261213',
- './extras.js?test=trace-kana-v225-20261213',
+ './app.js?test=trace-hold-v229-20261213',
+ './extras.js?test=trace-hold-v229-20261213',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
  './home-park.webp',
  './home-park-header.webp',
- './softcream.html?test=phone-decor-v228-20261213',
+ './softcream.html?test=phone-decor-v229-20261213',
  './kakigori.html?test=play-v202-20261212',
  './katahame.html',
  './soft-vector-0-0.svg',

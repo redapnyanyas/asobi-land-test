@@ -24,19 +24,17 @@ try{
    return point;
   };
   const stop=()=>device.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  for(const [g,dest,ms] of [['gallery','parent',1000],['colorGallery','colorParent',1000],['traceGallery','traceParent',3000]]){
+  for(const [g,dest,ms] of [['gallery','parent',1000],['colorGallery','colorParent',1000],['traceGallery','traceParent',1000]]){
    await enter(g);
    assert.match(await el('#lock').getAttribute('aria-label'),new RegExp(ms/1000+'秒'));
    assert.match(await el(g==='traceGallery'?'#traceGalleryHelp':'#'+g+' .helper').textContent(),new RegExp(ms/1000+'びょう'));
    // Releasing early or leaving the target must never open registration.
-   await start();await p.waitForTimeout(100);await stop();await p.waitForTimeout(ms===1000?1020:320);
+   await start();await p.waitForTimeout(100);await stop();await p.waitForTimeout(1020);
    assert.equal(await on(),g);
-   if(ms===1000){
-    const point=await start();
-    await device.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x-28,y:point.y}]});
-    await p.waitForTimeout(1050);await stop();assert.equal(await on(),g);
-   }
-   await start();await p.waitForTimeout(ms===1000?700:1250);assert.equal(await on(),g);
+   const point=await start();
+   await device.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x-28,y:point.y}]});
+   await p.waitForTimeout(1050);await stop();assert.equal(await on(),g);
+   await start();await p.waitForTimeout(700);assert.equal(await on(),g);
    assert.equal(await el('#lock').evaluate(e=>e.style.getPropertyValue('--hold-time')),ms+'ms');
    await el('#app[data-screen="'+dest+'"]').waitFor({state:'attached',timeout:4000});await stop();
    await el('#back').click();
@@ -47,7 +45,7 @@ try{
   await enter('gallery');await el('#lock').focus();await p.keyboard.down('Enter');
   await p.waitForTimeout(250);await p.evaluate(()=>goBack());
   await p.waitForTimeout(850);await p.keyboard.up('Enter');assert.equal(await on(),'home');
-  assert.deepEqual(errors,[]);await c.close();console.log('PASS',width,height,'puzzle/color 1s, trace 3s, canceled tap/move/navigation');
+  assert.deepEqual(errors,[]);await c.close();console.log('PASS',width,height,'puzzle/color/trace 1s, canceled tap/move/navigation');
  }
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

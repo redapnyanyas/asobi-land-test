@@ -46,14 +46,14 @@ function bindHold(button,ms,perform){
  button.addEventListener('blur',cancel);
  button.addEventListener('contextmenu',e=>e.preventDefault());
 }
-function parentHoldMs(name){return name==='gallery'||name==='colorGallery'?1000:3000}
+const REGISTER_HOLD_MS=1000;
 function show(name){
  cancelHolds();
  if(screen==='game'&&name!=='game')cancelPuzzleInput();
  if(screen!==name)document.dispatchEvent(new CustomEvent('asobi-leave',{detail:screen}));
  screen=name;
  $('app').dataset.screen=name;
- $('lock').setAttribute('aria-label','保護者モード（'+parentHoldMs(name)/1000+'秒長押し）');
+ $('lock').setAttribute('aria-label','保護者モード（'+REGISTER_HOLD_MS/1000+'秒長押し）');
  screens.forEach(s=>$(s).classList.toggle('hidden',s!==name));$('back').classList.toggle('hidden',name==='home');$('reset').classList.toggle('hidden',name!=='game');$('hint').classList.toggle('hidden',name!=='game');$('hintToggle').classList.toggle('hidden',name!=='game'||!$('hintCheck').checked);if(name!=='game')$('hintHelp').classList.add('hidden');$('lock').classList.toggle('hidden',!['gallery','colorGallery','traceGallery'].includes(name));$('title').textContent=({home:'あそびランド',gallery:'パズルを えらぼう',difficulty:'むずかしさを えらぼう',game:puzzleMode==='slide'?`${gridSize}×${gridSize} スライドパズル`:`${gridSize*gridSize}ピース パズル`,parent:'おうちのひと',colorGallery:'ぬりえ・おえかき',coloring:'ぬりえ・おえかき',colorParent:'ぬりえの とうろく',kana:'あいうえお',abc:'ABC',traceMenu:'なぞりがき',traceGallery:'なぞりがき',tracing:'なぞりがき',traceParent:'じゆうなぞりの とうろく'})[name];if(name!=='game')clearHint()}
 function goBack(){if(screen==='game')show('difficulty');else if(screen==='difficulty'||screen==='parent')show('gallery');else if(screen==='gallery'||screen==='colorGallery'||screen==='traceMenu')show('home');else if(screen==='coloring')show('colorGallery');else if(screen==='colorParent')show('colorGallery');else if(screen==='kana'||screen==='abc')show('home');else if(screen==='traceGallery')show('traceMenu');else if(screen==='tracing')show('traceGallery');else if(screen==='traceParent')show('traceGallery')}
 function renderGallery(){const root=$('tiles');root.replaceChildren();const gallery=[...builtinPuzzles,...images];$('empty').classList.toggle('hidden',gallery.length>0);gallery.forEach(im=>{const b=document.createElement('button');b.className='tile';const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=im.data;img.alt=im.name||'パズル';b.append(img);b.onclick=()=>{selectedImage=im;show('difficulty')};root.append(b)})}
@@ -512,7 +512,7 @@ function openParent(){
  else if(screen==='traceGallery'){renderTraceManage();show('traceParent')}
  else if(screen==='gallery'){gridSize=3;selectedImage=null;show('parent')}
 }
-bindHold(lock,()=>parentHoldMs(screen),openParent);
+bindHold(lock,REGISTER_HOLD_MS,openParent);
 function cancelInteractions(){
  cancelHolds();
  if(screen==='game')cancelPuzzleInput();

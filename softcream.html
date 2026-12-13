@@ -656,18 +656,22 @@ function fitPhonePreview(){
   if(normal>0&&matrix)decorZoom=matrix.a/normal;
  }
 }
-window.addEventListener('resize',()=>{
+function alignPreviewDecorations(){
  fitPhonePreview();
- requestAnimationFrame(()=>{
-  for(const d of decors){
-   const el=document.querySelector('.decors-layer [data-decor-id="'+d.id+'"]');
-   if(!el)continue;
-   const pos=decorStagePoint(d);
-   el.style.left=pos.x+'px';el.style.top=pos.y+'px';el.style.transform=decorTransform(d);
-   const visual=document.querySelector('[data-visual-id="'+d.id+'"]');
-   if(visual){visual.style.left=el.style.left;visual.style.top=el.style.top;visual.style.transform=el.style.transform;}
+ for(const d of decors){
+  const el=document.querySelector('.decors-layer [data-decor-id="'+d.id+'"]');
+  // The pointer handler owns this pair until its release/cancel.
+  if(!el||el.onpointermove)continue;
+  const pos=decorStagePoint(d),transform=decorTransform(d);
+  const visual=document.querySelector('[data-visual-id="'+d.id+'"]');
+  for(const node of [el,visual])if(node){
+   node.style.left=pos.x+'px';node.style.top=pos.y+'px';node.style.transform=transform;
   }
- });
+ }
+}
+window.addEventListener('resize',()=>{
+ if(step===4&&compactStudio.matches&&typeof ResizeObserver==='function')return;
+ requestAnimationFrame(alignPreviewDecorations);
 },{passive:true});
 
 /* Store topping positions relative to the current ice artwork, rather than
@@ -1063,5 +1067,5 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])photoCanva
 photoSnap.onclick=()=>{if(photoSnap.disabled||photoFrozen)return;photoFrozen=true;photoDrag=null;releasePhotoCamera();photoSnap.hidden=true;photoScale.disabled=true;document.getElementById('photoReset').disabled=true;photoRetake.hidden=false;photoStatus.textContent='とれたよ！';const token=photoToken;photoCanvas.toBlob(blob=>{if(token!==photoToken||!photoFrozen)return;if(!blob){photoStatus.textContent='もういちど とってね';return}photoBlob=blob;photoOutput.prepare(blob,'ice-portrait.jpg');},'image/jpeg',.92);};
 photoRetake.onclick=()=>openPhoto(true);
 </script>
-<script src="sauce-resample.js?test=edges-v211-20261213"></script><script src="soft-studio.js?test=phone-decor-v228-20261213"></script>
+<script src="sauce-resample.js?test=edges-v211-20261213"></script><script src="soft-studio.js?test=phone-decor-v229-20261213"></script>
 </html>

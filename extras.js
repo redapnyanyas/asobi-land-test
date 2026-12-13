@@ -979,7 +979,7 @@ document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
  const preset=level===4,root=$('traceTiles'),help=$('traceGalleryHelp');
  root.replaceChildren();
  $('traceGalleryTitle').textContent=preset?'もじと え':'じゆうなぞり';
- help.textContent=preset?'よみこみちゅう…':'🔒 を3びょう おして おてほんを とうろくできるよ';
+ help.textContent=preset?'よみこみちゅう…':'🔒 を1びょう おして おてほんを とうろくできるよ';
  $('traceKanaCredit').hidden=!preset;
  show('traceGallery');
  try{
