@@ -34,8 +34,10 @@
 #sleeveRail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:clamp(8px,2dvh,16px) 0 8px}
 #sleeveTitle{margin:0}
 body[data-step="0"] .menu:not(.custom-open) #choices{
- flex:0 0 auto!important;min-height:0!important;align-content:start;grid-auto-rows:auto
+ flex:0 1 auto!important;min-height:44px!important;align-content:start;grid-auto-rows:auto
 }
+/* Only spare space follows the sleeve colors, not the cone grid. */
+body[data-step="0"] .menu .actions{margin-top:auto}
 #sleeveRail .sleeve-choice{
  position:relative;display:grid;align-content:center;justify-items:center;min-width:0;min-height:48px;
  padding:3px 1px;border:2px solid #0000;border-radius:13px;gap:0;background:var(--sleeve-card-color,#fff0d9);

@@ -1,4 +1,4 @@
-const CACHE='asobi-v230-test-sleeve-choice-20261213';
+const CACHE='asobi-v231-test-cone-nav-20261213';
 const ASSETS=[
  './trace-font/tehon-hiragana.otf',
  './sleeve-diecut-0.png',
@@ -10,7 +10,7 @@ const ASSETS=[
  './sauce-resample.js?test=edges-v211-20261213',
  './play-guide.js?test=bubble-v215-20261213',
  './kana-guide.js?test=kana-v216-20261213',
- './soft-studio.css?test=sleeve-choice-v230-20261213',
+ './soft-studio.css?test=cone-nav-v231-20261213',
  './soft-studio.js?test=sleeve-choice-v230-20261213',
  './soft-bg-pasture.webp',
  './soft-bg-cafe.webp',
@@ -147,7 +147,7 @@ const ASSETS=[
  './icon-512.png',
  './home-park.webp',
  './home-park-header.webp',
- './softcream.html?test=sleeve-choice-v230-20261213',
+ './softcream.html?test=cone-nav-v231-20261213',
  './kakigori.html?test=play-v202-20261212',
  './katahame.html',
  './soft-vector-0-0.svg',
