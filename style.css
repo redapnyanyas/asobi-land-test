@@ -810,8 +810,8 @@ main>#game:not(.hidden){
 .word-practice{position:absolute;right:3px;top:3px;z-index:2;width:clamp(20px,3.6vw,30px);height:clamp(20px,3.6vw,30px);min-height:0;padding:0;display:grid;place-items:center;font-size:clamp(12px,2vw,19px);line-height:1;background:#e4f0ce;border:1px solid #a6c285;border-radius:7px;color:#405c28;touch-action:manipulation}
 .word-practice:active{background:#c3dc9d}
 
-/* Practice starts from picture cards; keep the exit only while practicing. */
-#kana:not(.practice-mode) .practice-entry,#abc:not(.practice-mode) .practice-entry{display:none!important}
+/* ABC practice continues to start only from picture cards. */
+#abc:not(.practice-mode) .practice-entry{display:none!important}
 
 /* All matching word cards, preserving the existing three-card size. */
 .word-cards-scroll{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:4px}
@@ -1309,4 +1309,49 @@ main>#game:not(.hidden){
 #colorTiles [aria-label="はくし"]::after{
  content:"🖍️ はくし";position:absolute;inset:0;display:grid;place-items:center;
  color:#864723;font-size:clamp(13px,2vw,22px);pointer-events:none;
+}
+
+/* Compare the same pen divider with both fill tools, only inside the guide. */
+#playGuide{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#playGuide .guide-head{position:sticky;top:-14px;z-index:2;background:#fff9e8;padding:5px 0}
+#playGuide #guidePaint{font-size:clamp(14px,2vw,16px)}
+#playGuide #guidePaint p{line-height:1.5;margin:10px 0}
+.fill-example{border-radius:16px;background:#fff;padding:9px;line-height:1.45}
+.fill-before{display:flex;align-items:center;gap:10px}
+.fill-before svg{width:28%;flex:none}
+.fill-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px;text-align:center}
+.fill-results>div{border-radius:12px;background:#fff5d9;padding:7px 2px;font-size:clamp(11px,3.2vw,15px)}
+.fill-results b{font-size:1.16em}
+.fill-results svg{display:block;width:78%;max-width:134px;margin:4px auto}
+.stamp-examples{display:grid;grid-template-columns:36px 1fr;gap:4px 9px;align-items:center}
+.stamp-examples img{width:34px;height:34px;object-fit:contain}
+.stamp-example-heart{text-align:center;font-size:32px;line-height:1;color:#ed4031}
+@media(orientation:landscape) and (max-height:530px){
+ #playGuide:has(#guidePaint:not([hidden])){width:min(760px,96vw)}
+ #guidePaint:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:15px;align-items:center}
+ #guidePaint>:first-child{grid-area:1/1}
+ .fill-example{grid-area:2/1/6/2}
+ #guidePaint .fill-results svg{max-width:85px}
+ #guidePaint .fill-results>div{font-size:12px}
+ #guidePaint .fill-before svg{width:23%}
+}
+
+/* The word-card and practice buttons are separate destinations. Keep the
+   hiragana hint slot and the same grid height when changing scripts. */
+#app #kana .kana-bottom-actions .practice-entry{
+ background:#257454;color:#fff;border-radius:12px;padding:6px 9px;min-height:44px;
+ font-weight:800;font-size:clamp(12px,1.75vw,16px);
+}
+#app #kana.practice-mode .practice-entry{background:#824629}
+@media(max-width:600px) and (orientation:portrait){
+ #app #kana:not(.word-expanded,.practice-mode) .kana-bottom-actions{
+  display:grid;grid-template-columns:1.25fr 1fr .94fr 1.46fr;gap:4px;
+ }
+ #app #kana:not(.word-expanded,.practice-mode) .kana-bottom-actions button{
+  min-width:0;width:100%;margin:0;white-space:normal;text-wrap:balance;
+  min-height:44px;font-size:clamp(10px,2.84vw,13px);line-height:1.24;padding:3px 2px;
+ }
+}
+@media(orientation:landscape) and (max-height:530px){
+ #app #kana .kana-bottom-actions .practice-entry{font-size:11px;min-height:34px;padding:4px 6px}
 }

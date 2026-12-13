@@ -33,28 +33,88 @@ function setScene(i){
 });
 setScene(0);
 studio('sceneOpen').onclick=()=>studio('sceneDialog').showModal();
-paperColors.forEach((color,i)=>addColor(studio('sleeveRail'),paperNames[i],color,()=>{sleeveColor=i;render()}));
+function sleeveCard(color,i){
+ const button=keyButton(paperNames[i],()=>{sleeveColor=i;render()});
+ button.className='sleeve-choice';
+ const ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 38 29');svg.setAttribute('aria-hidden','true');
+ function path(d,fill,stroke='',opacity='1'){
+  const node=document.createElementNS(ns,'path');node.setAttribute('d',d);node.setAttribute('fill',fill);
+  if(stroke)node.setAttribute('stroke',stroke);node.setAttribute('opacity',opacity);svg.append(node);
+ }
+ if(color){
+  button.style.setProperty('--sleeve-card-color',tint(color,.64));
+  path('M4 5 Q19 8 34 5 L27 24 Q19 27 11 24Z',color,tint(color,-.38));
+  path('M22 7 Q28 6 34 5 L27 24 Q24 25 21 25Z',tint(color,-.18));
+  path('M7 7 Q13 9 23 8 L21 23 Q17 24 13 23 Z','#fff8e6','','.19');
+  path('M6 6.4 Q18 9.4 32 6.7','none','#fff2e7','.7');
+ }else{
+  path('M4 5 Q19 8 34 5 L27 24 Q19 27 11 24Z','none','#aa856f','.82');
+  path('M8 24 L30 5','none','#875d42');
+ }
+ button.prepend(svg);return button;
+}
+paperColors.forEach((color,i)=>studio('sleeveRail').append(sleeveCard(color,i)));
 
-// Normalized wall widths sampled from each foreground image, before the
-// per-cone transform. Nothing moves the existing rim or stretches the cone.
+// Dimensions are measured against the opaque edge of each photographed
+// cone. All paths follow the existing per-cone projection and use the
+// same upper-left light as the scoop; only this optional layer changes.
+const sleeveEdges=[
+ [31.1,66.7,41.9,56.1],[31.5,67.7,41.4,56.4],[32.8,65.5,42.2,54.4],
+ [32.0,64.8,41.1,53.2],[31.0,67.3,42.2,55.8],[5.7,94.5,19.7,78.1]
+];
 function paperSleeve(cone){
  if(!sleeveColor)return '';
- const [a,b,c,d]=[[31,66,41,56],[32,67,41,57],[33,65,42,55],[32,64,41,54],[31,67,42,56],[6,94,19,79]][cone];
+ const [l,r,bl,br]=sleeveEdges[cone];
  const base=coneGeometry[cone],v=approvedConeSettings(cone);
  const w=base.w*v.cw/100,h=base.h*v.ch/100;
  const x=base.x+(base.w-w)/2+v.cx,y=base.y+(base.h-h)/2+v.cy;
- const path='M'+a+' 46 Q50 51 '+b+' 46 L'+d+' 76 Q50 79 '+c+' 76 Z';
- return '<defs><linearGradient id="paperLight">'+
-  '<stop stop-color="#6a3c2a" stop-opacity=".17"/><stop offset=".28" stop-color="white" stop-opacity=".19"/>'+
-  '<stop offset=".52" stop-color="white" stop-opacity=".04"/><stop offset="1" stop-color="#57271c" stop-opacity=".34"/>'+
-  '</linearGradient><pattern id="paperLines" patternUnits="userSpaceOnUse" width="2" height="2">'+
-  '<path d="M0 .3H1.2M.9 1.6H2" stroke="#fff" stroke-width=".24" opacity=".2"/></pattern>'+
-  '<path id="paperShape" d="'+path+'"/></defs>'+
-  '<g transform="translate('+x+' '+y+') scale('+w/100+' '+h/100+')">'+
-  '<use href="#paperShape" fill="'+paperColors[sleeveColor]+'"/><use href="#paperShape" fill="url(#paperLight)"/>'+
-  '<use href="#paperShape" fill="url(#paperLines)"/>'+
-  '<path d="M'+(b-4)+' 47.6 L'+(d-2)+' 76" stroke="#703d2a" stroke-opacity=".22" stroke-width=".65"/>'+
-  '<path d="M'+a+' 46 Q50 51 '+b+' 46" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width=".65"/></g>';
+ const mid=(l+r)/2,bmid=(bl+br)/2;
+ const cup=cone===5, bow=cup?6.8:4.4, hem=cup?4.3:2.8;
+ const top=`M${l} 45.4 Q${mid-1} ${45.5+bow} ${r} 45.6`;
+ const bottom=`M${bl} 75.6 Q${bmid} ${76.1+hem} ${br} 75.7`;
+ const band=`${top} Q${r-2} 57 ${br} 75.7 Q${bmid} ${76.1+hem} ${bl} 75.6 Q${l+1.3} 50 ${l} 45.4 Z`;
+ const color=paperColors[sleeveColor];
+ const stops=[[-.25,0],[.025,.09],[.23,.34],[.12,.54],[-.04,.68],[-.23,.89],[-.38,1]]
+  .map(([tone,offset])=>`<stop offset="${offset}" stop-color="${tint(color,tone)}"/>`).join('');
+ const seamTop=mid+(r-mid)*.58,seamBase=bmid+(br-bmid)*.55;
+ const seam=`M${seamTop} ${cup?48.0:47.3} Q${seamTop-.45} 59 ${seamBase} ${cup?77.4:76.7}`;
+ const coneFile=compressedAsset(coneAsset(cone).replace(/\.png$/,'-front.png'));
+ return `<defs>
+  <linearGradient id="paperLight" x1="0%" x2="100%" y1="8%" y2="3%">${stops}</linearGradient>
+  <linearGradient id="paperDepth" x1="0%" y1="0%" x2="9%" y2="100%">
+   <stop stop-color="#412a1b" stop-opacity=".13"/>
+   <stop offset=".23" stop-color="#fff4d9" stop-opacity=".09"/>
+   <stop offset=".69" stop-color="#f9efd9" stop-opacity="0"/>
+   <stop offset="1" stop-color="#241609" stop-opacity=".11"/>
+  </linearGradient>
+  <path id="paperShape" d="${band}"/>
+  <clipPath id="paperCut"><use href="#paperShape"/></clipPath>
+  <filter id="paperShadow" x="-10%" y="-65%" width="120%" height="230%">
+    <feGaussianBlur stdDeviation=".78"/>
+  </filter>
+  <filter id="paperTooth" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.9 2.5" numOctaves="2" seed="16" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <mask id="paperOnCone" mask-type="alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+   <image href="${coneFile}" x="0" y="0" width="100" height="100" preserveAspectRatio="none"/>
+  </mask>
+ </defs><g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">
+  <g mask="url(#paperOnCone)">
+   <path d="${bottom}" transform="translate(.38 .95)" fill="none" stroke="#301908" stroke-width="2.35" opacity=".6" filter="url(#paperShadow)"/>
+  </g>
+  <use href="#paperShape" fill="url(#paperLight)"/><use href="#paperShape" fill="url(#paperDepth)"/>
+  <g clip-path="url(#paperCut)">
+   <rect x="0" y="43" width="100" height="37" filter="url(#paperTooth)" opacity=".14" style="mix-blend-mode:soft-light"/>
+   <path d="${seam}" transform="translate(.42 .22)" fill="none" stroke="#321c12" stroke-width="1.18" opacity=".39" filter="url(#paperShadow)"/>
+   <path d="${seam}" fill="none" stroke="${tint(color,-.23)}" stroke-width=".39" opacity=".68"/>
+   <path d="${seam}" transform="translate(-.4 0)" fill="none" stroke="#fff5e3" stroke-width=".29" opacity=".47"/>
+   <path d="${top}" fill="none" stroke="url(#paperLight)" stroke-width="1.6"/>
+   <path d="${top}" transform="translate(0 .19)" fill="none" stroke="#fff3d9" stroke-width=".48" opacity=".62"/>
+   <path d="${bottom}" transform="translate(0 -.41)" fill="none" stroke="#fff2dc" stroke-width=".37" opacity=".35"/>
+  </g>
+ </g>`;
 }
 function swirlViewBox(shape){
  const p=approvedIceBounds(shape);
