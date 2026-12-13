@@ -1,4 +1,4 @@
-const CACHE='asobi-v233-test-sleeve-edge-20261213';
+const CACHE='asobi-v234-test-card-text-20261213';
 const ASSETS=[
  './trace-font/tehon-hiragana.otf',
  './sleeve-print-0.png',
@@ -141,7 +141,7 @@ const ASSETS=[
  './style.css?test=puzzle-phone-v224-20261213',
  './security.js?v=1',
  './app.js?test=trace-hold-v229-20261213',
- './extras.js?test=trace-hold-v229-20261213',
+ './extras.js?test=card-text-v234-20261213',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
