@@ -1,4 +1,4 @@
-const CACHE='asobi-v235-test-card-icons-20261213';
+const CACHE='asobi-v236-test-puzzle-card-20261213';
 const ASSETS=[
  './trace-font/tehon-hiragana.otf',
  './sleeve-print-0.png',
@@ -45,7 +45,7 @@ const ASSETS=[
  './word-art/words-01.webp?v=2',
  './word-art/words-02.webp?v=2',
  './word-art/tanuki.webp',
- './word-art/puzzle.webp',
+ './word-art/puzzle-fit.webp',
  './word-art/shaved-ice.webp',
  './word-art/words-03.webp?v=2',
  './word-art/words-04.webp?v=2',
@@ -144,7 +144,7 @@ const ASSETS=[
  './style.css?test=card-icons-v235-20261213',
  './security.js?v=1',
  './app.js?test=trace-hold-v229-20261213',
- './extras.js?test=card-icons-v235-20261213',
+ './extras.js?test=puzzle-card-v236-20261213',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
