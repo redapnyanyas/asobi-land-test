@@ -97,14 +97,36 @@ function sleeveCard(color,i){
 }
 paperColors.forEach((color,i)=>studio('sleeveRail').append(sleeveCard(color,i)));
 
+// The top arcs of the six paper PNGs, left to right, in source pixels.
+const paperTopArcs=[
+ [344,680,410,817,651,820,725.7,678],
+ [352.3,663,420,784,648,785,725.9,670],
+ [384.3,708,448,761,619,764,683.3,709],
+ [358.8,673,426,744,618,753,686.2,688],
+ [350.8,689,418,854,637,858,713.3,687],
+ [139,869,231,1047,829,1048,935,873]
+];
+function paperFrame(cone){
+ const base=coneGeometry[cone],v=approvedConeSettings(cone);
+ const w=base.w*v.cw/100,h=base.h*v.ch/100;
+ return {x:base.x+(base.w-w)/2+v.cx,y:base.y+(base.h-h)/2+v.cy,w,h};
+}
+function coneAbovePaper(cone,foreground){
+ const original=coneSvg(cone,foreground);
+ if(!sleeveColor)return original;
+ const [lx,ly,a,b,c,d,rx,ry]=paperTopArcs[cone],{x,y,w,h}=paperFrame(cone);
+ const id=foreground?'paperRimNear':'paperRimFar';
+ // Keep a few source pixels under the paper so the two antialiased edges
+ // overlap. Trim both cone layers; leave the ice and the artwork untouched.
+ const top=`M0 0 H1086 V${ry} H${rx} C${c} ${d} ${a} ${b} ${lx} ${ly} H0 Z`;
+ return `<defs><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><path d="${top}" transform="translate(${x} ${y}) scale(${w/1086} ${h/1448}) translate(0 4)"/></clipPath></defs>
+ <g clip-path="url(#${id})">${original}</g>`;
+}
 // Each transparent PNG is aligned to the cone's original 1086×1448 frame.
 // Red stores the paper lighting and grain; green stores ink coverage.
-// The same lighting therefore continues through the printed boundary.
-function paperSleeve(cone,rear=false){
- if(!sleeveColor||rear)return '';
- const color=paperColors[sleeveColor],base=coneGeometry[cone],v=approvedConeSettings(cone);
- const w=base.w*v.cw/100,h=base.h*v.ch/100;
- const x=base.x+(base.w-w)/2+v.cx,y=base.y+(base.h-h)/2+v.cy;
+function paperSleeve(cone){
+ if(!sleeveColor)return '';
+ const color=paperColors[sleeveColor],{x,y,w,h}=paperFrame(cone);
  const values=[.924,.886,.823].map((paper,i)=>{
   const ink=parseInt(color.slice(1+i*2,3+i*2),16)/255*.86+.11;
   return `0.55 ${(ink-paper).toFixed(4)} 0 0 ${(paper-.55*.54).toFixed(4)}`;
