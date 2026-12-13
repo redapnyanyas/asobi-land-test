@@ -557,6 +557,7 @@ function setWordExpanded(id,on){wordExpanded[id]=on;$(id).classList.toggle('word
 /* Custom word cards: one shared local database for both alphabets. */
 let customWords=[],wordDbPromise=null,wordEditKey=null,wordBusy=false;
 const wordDrawHistory=new Map();
+let kanaGuideExample=false,kanaGuideRestoringCards=false;
 function customWordName(raw){
  if(typeof raw!=='string')throw Error('name は文字列にしてください');
  const name=raw.normalize('NFKC').trim().replace(/ +/g,' ');
@@ -573,6 +574,9 @@ function customWordMatch(record,id,key){
 function wordItems(id,key,draw=true){
  if(!key||key==='゛'||key==='゜')return [];
  const base=wordTables[id][key]||[],pool=[...base];
+ // The guided example always has the original picture and never shuffles or edits personal cards.
+ if(id==='kana'&&kanaGuideExample)return key==='い'
+  ?[...pool.filter(card=>card[0]==='いぬ'),...pool.filter(card=>card[0]!=='いぬ')]:pool;
  if(id==='kana'&&['ゃ','ゅ','ょ','ー','ん'].includes(key)){
   for(const entries of Object.values(wordTables.kana))for(const item of entries)if(wordLabel(item[0]).includes(key)&&!pool.some(a=>a[0]===item[0]))pool.push(item);
  }
@@ -715,8 +719,9 @@ function initWordManager(){
 function wordLabel(w){return w.replace(/（(?:雹|鼻|凧)）$/,'')}
 function wordDisplay(id,w){w=wordLabel(w);return id==='kana'?kanaValue(w):abcLower?w.toLowerCase():w;}
 const wordColorSwatches=Object.freeze({'むらさき':'#8a59ad','Purple':'#8a59ad','ちゃいろ':'#8e523a','Brown':'#8e523a','しゅいろ':'#ed5837','Vermilion':'#ed5837','きいろ':'#ffe23c','Yellow':'#ffe23c'});
-let openCardPractice=null;
+let openCardPractice=null,startKanaGuideActivity=null;
 function renderWordCards(id){
+ if(id==='kana'&&kanaGuideRestoringCards)return;
  const panel=$(id+'Words');panel.hidden=!wordMode[id];panel.replaceChildren();if(!wordMode[id])return;
  const key=wordChoice[id];const heading=document.createElement('div');heading.className='word-heading';heading.textContent=wordDisplay(id,key)+' の ことば';panel.append(heading);const sound=document.createElement('button');sound.type='button';sound.className='word-sound';sound.textContent=speakEnabled?'🔊':'🔇';sound.setAttribute('aria-label','おと');sound.onclick=()=>{speakEnabled=!speakEnabled;if(!speakEnabled&&'speechSynthesis'in window){speechQueueToken++;speechSynthesis.cancel()}sound.textContent=speakEnabled?'🔊':'🔇'};heading.append(sound);
  const cards=document.createElement('div');cards.className='word-cards';panel.append(cards);
@@ -1198,7 +1203,8 @@ initWordManager();
 
 /* Guided typing practice: reuse the same keyboard and card artwork. */
 (()=>{
- const state={id:null,items:[],index:-1,units:[],pos:0,hint:true,done:false};
+ const makeState=()=>({id:null,items:[],index:-1,units:[],pos:0,hint:true,done:false});
+ let state=makeState();
  const ui={};
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
  const button=(txt,fn)=>{const b=make('button','',txt);b.type='button';b.onclick=fn;return b};
@@ -1228,14 +1234,14 @@ initWordManager();
   const expected=state.units[state.pos];
   for(const b of $(state.id+'Grid').querySelectorAll('button'))b.classList.toggle('practice-key',state.hint&&!state.done&&b.dataset.wordKey===expected);
  }
- function render(){
+ function render(autoTab=true){
   if(!state.id)return;const id=state.id,u=ui[id],entry=state.items[state.index];
   if(!entry)return;
   u.model.textContent=wordDisplay(id,entry.item[0]);
   u.progress.replaceChildren();
   state.units.forEach((ch,i)=>{const span=make('span',i<state.pos?'practice-complete':i===state.pos&&state.hint?'practice-current':'',id==='kana'?kanaValue(ch):abcLower?ch.toLowerCase():ch);u.progress.append(span)});
   u.status.textContent=state.done?'🌟 できた！':'おてほんと おなじ もじを おしてね';
-  if(id==='kana'&&state.hint&&!state.done){const ch=state.units[state.pos],tab=combos.includes(ch)?'combo':'ぁぃぅぇぉゃゅょっ'.includes(ch)?'small':'ぱぴぷぺぽ'.includes(ch)?'semi':voicedRows.join('').includes(ch)?'voiced':'basic';if(kanaTab!==tab){kanaTab=tab;renderKana()}}
+  if(autoTab&&id==='kana'&&state.hint&&!state.done){const ch=state.units[state.pos],tab=combos.includes(ch)?'combo':'ぁぃぅぇぉゃゅょっ'.includes(ch)?'small':'ぱぴぷぺぽ'.includes(ch)?'semi':voicedRows.join('').includes(ch)?'voiced':'basic';if(kanaTab!==tab){kanaTab=tab;renderKana()}}
   mark();
  }
  let celebrationTimer=null;
@@ -1281,7 +1287,11 @@ initWordManager();
   }
   setWordMode(id,false);
   if(id==='abc'){abcUnits=[];abcRefresh()}
-  state.id=id;state.items=pool(id,id==='kana'||selectedWord!==null);state.index=-1;state.hint=true;state.done=false;
+  state.id=id;
+  state.items=id==='kana'&&kanaGuideExample
+   ?wordTables.kana['い'].filter(item=>item[0]==='いぬ').map(item=>({item,units:unitsFor('kana',item[0])}))
+   :pool(id,id==='kana'||selectedWord!==null);
+  state.index=-1;state.hint=true;state.done=false;
   const u=ui[id];u.select.replaceChildren();
   state.items.forEach((e,i)=>{const o=make('option','',wordDisplay(id,e.item[0])+(e.item[2]?' ★':''));o.value=String(i);u.select.append(o)});
   $(id+'DictationWrap').hidden=true;$(id).classList.add('practice-mode');u.panel.hidden=false;u.entry.textContent='れんしゅうを おわる';u.hint.textContent='ヒント ON';u.hint.setAttribute('aria-pressed','true');if(state.items.length){const selected=state.items.findIndex(e=>e.item[0]===selectedWord&&(e.item[2]??null)===selectedImage);if(selected>=0)pick(selected);else if(selectedWord!==null){stop();return}else random()}else{state.units=[];state.pos=0;state.done=true;u.picture.replaceChildren();u.model.textContent='';u.progress.replaceChildren();u.status.textContent='れんしゅうできる カスタムえカードを とうろくしてね';mark()}
@@ -1306,6 +1316,63 @@ initWordManager();
   },true);
  }
  openCardPractice=(id,word,image)=>start(id,word,image);
+ // Swap in a clean board, not a copy that writes into the player's work.
+ // The original practice object and card nodes are parked untouched.
+ startKanaGuideActivity=mode=>{
+  if(screen!=='kana'||kanaRecording||state.id==='abc'||kanaGuideExample||
+     !['letters','advanced','words','practice'].includes(mode))return null;
+  const root=$('kana'),wordPanel=$('kanaWords'),input=$('kanaDictation'),u=ui.kana;
+  const original={
+   state,units:kanaUnits,tab:kanaTab,katakana,hiraHint:kanaHiraHint,
+   word:wordMode.kana,key:wordChoice.kana,expanded:wordExpanded.kana,
+   cardNodes:[...wordPanel.childNodes],keyboardHidden:$('kanaDictationWrap').hidden,
+   input:input.value,selection:[input.selectionStart,input.selectionEnd,input.selectionDirection],
+   message:kanaMicMessage,sound:speakEnabled,scroll:[root.scrollLeft,root.scrollTop],
+   textScroll:$('kanaText').scrollLeft,practiceStatus:u.status.textContent
+  };
+  const oldCards=wordPanel.querySelector('.word-cards');
+  if(oldCards)original.cardScroll=[oldCards.scrollLeft,oldCards.scrollTop];
+  clearCelebration();quietBoard();cancelHolds();
+  state=makeState();kanaGuideExample=true;
+  root.classList.remove('practice-mode');u.panel.hidden=true;u.entry.textContent='✏️ ことばれんしゅう';
+  kanaUnits=[];kanaTab='basic';katakana=false;wordChoice.kana='あ';kanaMicMessage='';
+  $('kanaDictationWrap').hidden=true;input.value='';
+  setWordMode('kana',mode==='words');
+  root.scrollTop=0;root.scrollLeft=0;
+  if(mode==='practice')start('kana','いぬ');
+  let closed=false;
+  return ()=>{
+   if(closed)return;closed=true;
+   clearCelebration();quietBoard();cancelHolds();
+   kanaGuideExample=false;state=original.state;
+   kanaUnits=original.units;kanaTab=original.tab;katakana=original.katakana;kanaHiraHint=original.hiraHint;
+   wordChoice.kana=original.key;wordExpanded.kana=original.expanded;wordMode.kana=original.word;
+   kanaMicMessage=original.message;speakEnabled=original.sound;
+   root.classList.toggle('word-mode',original.word);root.classList.toggle('word-expanded',original.expanded);
+   const toggle=$('kanaWordToggle');toggle.textContent=original.word?'もじあそび':'ことばあそび';
+   toggle.setAttribute('aria-pressed',String(original.word));
+   root.classList.toggle('practice-mode',state.id==='kana');u.panel.hidden=state.id!=='kana';
+   u.entry.textContent=state.id==='kana'?'れんしゅうを おわる':'✏️ ことばれんしゅう';
+   $('kanaDictationWrap').hidden=original.keyboardHidden;
+   input.value=original.input;
+   if(original.selection[0]!==null)input.setSelectionRange(...original.selection);
+   wordPanel.replaceChildren(...original.cardNodes);wordPanel.hidden=!original.word;
+   kanaGuideRestoringCards=true;
+   try{renderKana()}finally{kanaGuideRestoringCards=false;}
+   if(state.id==='kana'){
+    u.select.replaceChildren();
+    state.items.forEach((e,i)=>{const o=make('option','',wordDisplay('kana',e.item[0])+(e.item[2]?' ★':''));o.value=String(i);u.select.append(o)});
+    u.select.value=String(state.index);
+    u.hint.textContent=state.hint?'ヒント ON':'ヒント OFF';u.hint.setAttribute('aria-pressed',String(state.hint));
+    const item=state.items[state.index]?.item;u.picture.replaceChildren(...(item?[art(item)]:[]));
+    if(item)render(false);else{u.model.textContent='';u.progress.replaceChildren()}
+    u.status.textContent=original.practiceStatus;
+   }
+   $('kanaText').scrollLeft=original.textScroll;
+   [root.scrollLeft,root.scrollTop]=original.scroll;
+   if(oldCards&&original.cardScroll)[oldCards.scrollLeft,oldCards.scrollTop]=original.cardScroll;
+  };
+ };
  const oldKana=renderKana,oldABC=renderABC;
  renderKana=function(){oldKana();if(state.id==='kana'){const u=ui.kana;u.model.textContent=wordDisplay('kana',state.items[state.index]?.item[0]||'');mark()}};
  renderABC=function(){oldABC();if(state.id==='abc'){const u=ui.abc;u.model.textContent=wordDisplay('abc',state.items[state.index]?.item[0]||'');mark()}};

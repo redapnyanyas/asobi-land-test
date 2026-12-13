@@ -105,7 +105,7 @@ function paperSleeve(cone,rear=false){
   return `<feFunc${channel} type="table" tableValues="0 ${value} 1"/>`;
  }).join('');
  return `<defs><filter id="sleeveTone" color-interpolation-filters="sRGB"><feComponentTransfer>${rgb}</feComponentTransfer></filter></defs>
- <image href="sleeve-paper-${cone}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" filter="url(#sleeveTone)"/>`;
+ <image href="sleeve-photo-${cone}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" filter="url(#sleeveTone)"/>`;
 }
 function swirlViewBox(shape){
  const p=approvedIceBounds(shape);
