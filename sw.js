@@ -1,4 +1,4 @@
-const CACHE='asobi-v219-test-generated-sleeve-20261213';
+const CACHE='asobi-v220-test-register-hold-20261213';
 const ASSETS=[
  './sleeve-shaped-0.png',
  './sleeve-shaped-1.png',
@@ -139,7 +139,7 @@ const ASSETS=[
  './index.html',
  './style.css?test=kana-v216-20261213',
  './security.js?v=1',
- './app.js?test=todo-v209-20261213',
+ './app.js?test=register-v220-20261213',
  './extras.js?test=trace-car-v218-20261213',
  './manifest.webmanifest',
  './icon-192.png',
