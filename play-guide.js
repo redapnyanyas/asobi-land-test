@@ -38,7 +38,7 @@ function practiceCarDrawing(){
  const data=ctx.getImageData(0,0,PAINT_RES,PAINT_RES).data;
  const mask=new Uint8Array(PAINT_RES*PAINT_RES);
  for(let i=0;i<mask.length;i++)mask[i]=data[4*i+3]>=100?1:0;
- px.save();px.clip(body);px.fillStyle='#2876cb';px.fillRect(290,198,20,232);px.restore();
+ px.save();px.clip(body);px.fillStyle='#f28a29';px.fillRect(290,198,20,232);px.restore();
  return [layer,mask];
 }
 function startPaintPractice(){
@@ -56,7 +56,7 @@ function startPaintPractice(){
  [outlineLayer,outlineData]=practiceCarDrawing();
  paintHistory=[];paintFuture=[];
  bucketOwner=bucketBase=bucketSeen=bucketQueue=null;bucketSerial=0;
- paintTool='bucket';paintColor='#2876cb';brush=24;
+ paintTool='bucket';paintColor='#f28a29';brush=24;
  stampMode='shape';stampSelected='heart';stampSize=48;stampPage=0;englishNameMode=false;
  paintPracticeActive=true;
  $('app').classList.add('paint-practicing');$('paintLesson').hidden=false;
@@ -64,6 +64,7 @@ function startPaintPractice(){
  syncPracticeTools();
  paintLessonState.tracker=new ResizeObserver(schedulePaintLesson);
  paintLessonState.tracker.observe(paint);
+ paintLessonState.tracker.observe(lessonBubble);
  paintLessonState.choices=new MutationObserver(schedulePaintLesson);
  paintLessonState.choices.observe($('stampChoices'),{childList:true});
  refreshPaintLesson();
@@ -93,36 +94,62 @@ function stopPaintPractice(returnToPrevious=true){
  else if(original.picker)setPaintPicker(original.picker);
  $('playHelp').focus({preventScroll:true});
 }
-function paintLessonTarget(){
- const picker=$('coloring').dataset.picker;
- const action=(element,text,advance=true)=>({element,text,advance});
- switch(paintLessonState.step){
- case 0:
-  if(paintPhone.matches&&picker!=='paintColors')return action($('paintColors'),'「いろ」を おしてね',false);
-  return action(document.querySelector('#palette [aria-label="あか"]'),'あかを えらぼう');
- case 1:return action(document.querySelector('[data-tool="bucketColor"]'),'「わけてぬる」を おそう');
- case 2:return {point:[206,346],text:'ひだりを タッチ。かたほう だけ ぬれるよ'};
- case 3:return action(document.querySelector('[data-tool="bucket"]'),'こんどは「ぜんぶぬる」');
- case 4:return {point:[394,346],text:'みぎを タッチ。せんも ぜんぶ ぬれるよ'};
- case 5:return action(document.querySelector('[data-tool="stamp"]'),'「スタンプ」を おそう');
- case 6:
-  if(paintPhone.matches&&picker!=='paintStamps')return action($('paintStamps'),'スタンプの えを ひらこう',false);
-  return action(document.querySelector('#stampChoices [aria-label="ハート"]'),'ハートを えらぼう');
- case 7:return action(document.querySelector('[data-stamp-size="90"]'),'ひだりから 2つめの おおきさに しよう');
- case 8:return {point:[300,118],text:'うえを タッチして スタンプ！'};
- case 9:return action($('paintUndo'),'「もどす」で スタンプを とってみよう');
- default:return {text:'できたね！「おわる」で もどろう'};
+// Keep both the progress and the nearby bubble in the original live region.
+// The bubble is never a button; all input still goes to the real editor.
+const lessonProgress=document.createElement('span'),lessonBubble=document.createElement('span');
+lessonBubble.id='paintLessonBubble';
+$('paintLessonTip').append(lessonProgress,lessonBubble);
+function lessonButton(selector,text,advance=true){
+ return {element:document.querySelector(selector),text,advance};
+}
+function lessonColor(name){
+ if(paintPhone.matches&&$('coloring').dataset.picker!=='paintColors'){
+  return lessonButton('#paintColors','「いろ」を おしてね',false);
  }
+ return lessonButton('#palette [aria-label="'+name+'"]',name+'を えらぼう');
+}
+const paintLessonSteps=[
+ ()=>lessonColor('あお'),
+ ()=>lessonButton('[data-tool="bucketColor"]','「わけてぬる」を おそう'),
+ ()=>({point:[206,346],text:'ひだりだけ あおく ぬろう'}),
+ ()=>lessonColor('あか'),
+ ()=>lessonButton('[data-tool="bucket"]','つぎは「ぜんぶぬる」'),
+ ()=>({point:[394,346],text:'みぎを タッチ。あおも せんも あかに！'}),
+ ()=>lessonButton('[data-tool="stamp"]','「スタンプ」を おそう'),
+ ()=>paintPhone.matches&&$('coloring').dataset.picker!=='paintStamps'
+  ?lessonButton('#paintStamps','スタンプの えを ひらこう',false)
+  :lessonButton('#stampChoices [aria-label="ハート"]','ハートを えらぼう'),
+ ()=>lessonButton('[data-stamp-size="90"]','ひだりから 2つめを おそう'),
+ ()=>({point:[300,118],text:'うえを タッチして スタンプ！'}),
+ ()=>lessonButton('#paintUndo','「もどす」で スタンプを とろう')
+];
+function paintLessonTarget(){
+ return paintLessonSteps[paintLessonState.step]?.()||{text:'できたね！「おわる」で もどろう'};
+}
+function positionLessonBubble(target){
+ const bubble=lessonBubble,area=document.querySelector('#app>main').getBoundingClientRect();
+ const anchor=target.getBoundingClientRect();
+ // Keep the pointer on the target even when the text is pushed in from an edge.
+ const x=anchor.left+anchor.width/2,gap=15;
+ const left=Math.max(area.left+7,Math.min(x-bubble.offsetWidth/2,area.right-7-bubble.offsetWidth));
+ const above=anchor.top-gap-bubble.offsetHeight>=area.top+4;
+ const top=above?anchor.top-gap-bubble.offsetHeight:anchor.bottom+gap;
+ bubble.classList.toggle('above-target',above);
+ bubble.style.left=left+'px';
+ bubble.style.top=Math.max(area.top+4,Math.min(top,area.bottom-bubble.offsetHeight-4))+'px';
+ bubble.style.setProperty('--tip-x',Math.max(13,Math.min(x-left-2,bubble.offsetWidth-17))+'px');
 }
 function refreshPaintLesson(){
  const session=paintLessonState;if(!session)return;
- const item=paintLessonTarget(),marker=$('paintLessonMarker'),tip=$('paintLessonTip');
+ const item=paintLessonTarget(),marker=$('paintLessonMarker');
  if(session.target!==item.element){
   session.target?.classList.remove('paint-lesson-target');
   session.target=item.element;session.target?.classList.add('paint-lesson-target');
  }
- const heading=(session.step===10?'':(session.step+1)+' / 10　')+item.text;
- if(tip.textContent!==heading)tip.textContent=heading;
+ const count=paintLessonSteps.length;
+ const progress='れんしゅう　'+Math.min(count,session.step+1)+' / '+count;
+ if(lessonProgress.textContent!==progress)lessonProgress.textContent=progress;
+ if(lessonBubble.textContent!==item.text)lessonBubble.textContent=item.text;
  $('paintLesson').dataset.step=String(session.step);
  marker.hidden=!item.point;
  if(item.point){
@@ -130,6 +157,7 @@ function refreshPaintLesson(){
   marker.style.left=(r.left+r.size*item.point[0]/600)+'px';
   marker.style.top=(r.top+r.size*item.point[1]/600)+'px';
  }
+ positionLessonBubble(item.point?marker:item.element||$('paintLessonExit'));
 }
 function schedulePaintLesson(){
  const session=paintLessonState;if(!session||session.frame)return;

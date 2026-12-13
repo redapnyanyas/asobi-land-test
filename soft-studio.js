@@ -93,78 +93,19 @@ function sleeveCard(color,i){
 }
 paperColors.forEach((color,i)=>studio('sleeveRail').append(sleeveCard(color,i)));
 
-// A generated paper scan supplies the texture, not the silhouette. The
-// silhouettes follow measurements taken from each original cone photograph.
-const sleeveFits=[
- {top:[30.9,44.3,67.5,45.3],mid:[37.1,62,61.0,62],toe:[48.7,98.2]},
- {top:[31.0,43.6,68.3,45.0],mid:[37.2,62,61.0,62],toe:[48.8,98.4]},
- {top:[36.8,56.1,61.0,56.8],mid:[41.0,72,56.1,72],toe:[48.0,96.7]},
- {top:[36.7,58.8,59.2,59.3],mid:[41.0,75,54.4,75],toe:[47.2,98.1]},
- {top:[31.5,45.2,67.5,46.6],mid:[37.7,63,61.3,63],toe:[49.1,99.9]}
-];
-function sleevePlacement(cone){
- const base=coneGeometry[cone],settings=approvedConeSettings(cone);
- const w=base.w*settings.cw/100,h=base.h*settings.ch/100;
- return 'translate('+(base.x+(base.w-w)/2+settings.cx)+' '+(base.y+(base.h-h)/2+settings.cy)+') scale('+w/100+' '+h/100+')';
-}
-function fittedPaperTexture(x,y,w,h,clip){
- return `<image href="soft-sleeve-paper.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" clip-path="url(#${clip})" opacity=".27" style="mix-blend-mode:soft-light"/>`;
-}
-function paperCupHolder(color,rear){
- const transform=sleevePlacement(5);
- if(rear){
-  // Behind the waffle: only the tabs around the sides of the opening should show.
-  return `<g transform="${transform}">
-   <path d="M10 67.4 L48.4 60.1 Q50 59.8 52 60.2 L90 67.3 L51 77.2 Z" fill="${tint(color,-.25)}"/>
-   <path d="M10 67.4 L48.4 60.1 Q50 59.8 52 60.2 L90 67.3 L86 68.4 L50.9 62.3 L14.9 68.7Z" fill="${tint(color,.30)}"/>
-  </g>`;
- }
- // This is a folded paper stand, not a belt on a round cone. Its two
- // faces meet off center in perspective; the original waffle rim stays visible.
- const shape='M10 67.4 L42.7 73.7 L90 67.3 L80.1 81.5 Q79.5 82.6 76.5 83.2 L44 87.3 Q42 87.4 40.5 86.8 L20.3 79.1 Z';
- return `<defs>
-  <path id="paperShape" d="${shape}"/><clipPath id="paperCut"><use href="#paperShape"/></clipPath>
-  <linearGradient id="cupFrontPaper" x1="2%" y1="0%" x2="82%" y2="100%"><stop stop-color="${tint(color,.16)}"/><stop offset="1" stop-color="${tint(color,-.29)}"/></linearGradient>
-  <linearGradient id="cupSidePaper" x1="0%" y1="0%" x2="100%" y2="75%"><stop stop-color="${tint(color,.43)}"/><stop offset="1" stop-color="${tint(color,.06)}"/></linearGradient>
- </defs><g transform="${transform}">
-  <use href="#paperShape" fill="url(#cupFrontPaper)"/>
-  <path d="M10 67.4 L42.7 73.7 L42.2 87.1 L20.3 79.1 Z" fill="url(#cupSidePaper)"/>
-  ${fittedPaperTexture(10,67,80,21,'paperCut')}
-  <path d="M10.5 67.7 L42.7 74.0 L89.2 67.7" fill="none" stroke="#fff6e7" stroke-width=".45" opacity=".62"/>
-  <path d="M43 74.2 L42.6 86.8" fill="none" stroke="#fff4df" stroke-width=".30" opacity=".44"/>
-  <path d="M44.2 86.8 L76.5 82.6" fill="none" stroke="#21160e" stroke-width=".46" opacity=".22"/>
- </g>`;
-}
+// Each PNG contains just the fitted paper, in the original 1086 x 1448
+// cone frame. Color its grayscale shading, not the cone or the hand-cut lip.
 function paperSleeve(cone,rear=false){
- if(!sleeveColor)return '';
- const color=paperColors[sleeveColor];
- if(cone===5)return paperCupHolder(color,rear);
- if(rear)return '';
- const {top:[l,ly,r,ry],mid:[ml,my,mr],toe:[tx,ty]}=sleeveFits[cone];
- const mid=(l+r)/2,depth=(r-l)*.24;
- const top=`M${l} ${ly} C${l+(r-l)*.27} ${ly+depth} ${r-(r-l)*.26} ${ry+depth} ${r} ${ry}`;
- const wrap=`${top} Q${mr+.45} ${my} ${tx+1.0} ${ty-.75} Q${tx+.16} ${ty+.95} ${tx-.78} ${ty-.62} Q${ml-.55} ${my} ${l} ${ly} Z`;
- const stops=[[-.27,0],[.00,.10],[.18,.34],[.10,.54],[-.06,.72],[-.24,.92],[-.34,1]]
-  .map(([tone,offset])=>`<stop offset="${offset}" stop-color="${tint(color,tone)}"/>`).join('');
- const sx=mid+(r-mid)*.56,sy=(ly+ry)/2+depth*.52;
- const seam=`M${sx} ${sy} Q${sx-2.1} ${my+7} ${tx+.45} ${ty-.72}`;
- return `<defs>
-  <linearGradient id="paperLight" x1="0%" x2="100%" y1="6%" y2="5%">${stops}</linearGradient>
-  <linearGradient id="paperDepth" x1="0%" y1="0%" x2="8%" y2="100%">
-   <stop stop-color="#4f291b" stop-opacity=".12"/><stop offset=".32" stop-color="#fff4dd" stop-opacity=".07"/>
-   <stop offset=".65" stop-color="#fff4dd" stop-opacity="0"/><stop offset="1" stop-color="#281c14" stop-opacity=".17"/>
-  </linearGradient>
-  <path id="paperShape" d="${wrap}"/><clipPath id="paperCut"><use href="#paperShape"/></clipPath>
- </defs><g transform="${sleevePlacement(cone)}">
-  <use href="#paperShape" fill="url(#paperLight)"/><use href="#paperShape" fill="url(#paperDepth)"/>
-  ${fittedPaperTexture(l,Math.min(ly,ry),r-l,ty-Math.min(ly,ry)+1,'paperCut')}
-  <g clip-path="url(#paperCut)">
-   <path d="${seam}" transform="translate(.27 .16)" fill="none" stroke="#321c12" stroke-width=".74" opacity=".17"/>
-   <path d="${seam}" fill="none" stroke="${tint(color,-.23)}" stroke-width=".37" opacity=".54"/>
-   <path d="${seam}" transform="translate(-.28 0)" fill="none" stroke="#fff5e3" stroke-width=".22" opacity=".44"/>
-   <path d="${top}" transform="translate(0 .30)" fill="none" stroke="#fdf2df" stroke-width=".48" opacity=".71"/>
-  </g>
- </g>`;
+ if(!sleeveColor||rear)return '';
+ const color=paperColors[sleeveColor],base=coneGeometry[cone],v=approvedConeSettings(cone);
+ const w=base.w*v.cw/100,h=base.h*v.ch/100;
+ const x=base.x+(base.w-w)/2+v.cx,y=base.y+(base.h-h)/2+v.cy;
+ const rgb=['R','G','B'].map((channel,i)=>{
+  const value=parseInt(color.slice(1+i*2,3+i*2),16)/255;
+  return `<feFunc${channel} type="table" tableValues="0 ${value} 1"/>`;
+ }).join('');
+ return `<defs><filter id="sleeveTone" color-interpolation-filters="sRGB"><feComponentTransfer>${rgb}</feComponentTransfer></filter></defs>
+ <image href="sleeve-paper-${cone}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" filter="url(#sleeveTone)"/>`;
 }
 function swirlViewBox(shape){
  const p=approvedIceBounds(shape);

@@ -51,33 +51,53 @@ const sizes=[[393,852],[852,393],[834,1194],[1194,834]];
    await tap('#playHelp');await tap('#guideTry');
    assert.ok(await el('#paintLesson').isVisible());
    assert.equal(await el('#playGuide').isVisible(),false);
-   const stage=async index=>assert.equal(await el('#paintLesson').getAttribute('data-step'),String(index));
+   const stage=async index=>{
+    assert.equal(await el('#paintLesson').getAttribute('data-step'),String(index));
+    await page.waitForFunction(()=>!paintLessonState.frame);
+    const bubble=el('#paintLessonBubble');
+    assert.ok(await bubble.isVisible());
+    const visible=await bubble.evaluate(node=>{
+     const b=node.getBoundingClientRect(),tip=$('paintLessonTip'),exit=$('paintLessonExit');
+     const target=document.querySelector('#coloring .paint-lesson-target')||(!$('paintLessonMarker').hidden?$('paintLessonMarker'):exit);
+     const clear=el=>{const r=el.getBoundingClientRect();return b.top>=r.bottom||b.bottom<=r.top||b.right<=r.left||b.left>=r.right};
+     return tip.contains(node)&&b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight&&
+      getComputedStyle(node).pointerEvents==='none'&&clear(target)&&clear(exit)&&clear($('paintLessonSay'));
+    });
+    assert.ok(visible,'bubble must stay on screen and clear of controls on step '+index);
+   };
    const marked=()=>tap('#coloring .paint-lesson-target');
    const car=async(x,y)=>{
     const point=await el('#paintCanvas').evaluate((can,[x,y])=>{const r=drawingRect(can);return [r.left+r.size*x/600,r.top+r.size*y/600]},[x,y]);
     await page.touchscreen.tap(...point);
    };
    const pixel=(x,y)=>el('#paintCanvas').evaluate((can,[x,y])=>[...can.getContext('2d').getImageData(x*2,y*2,1,1).data],[x,y]);
+   const chooseColor=async(name,index)=>{
+    if(await el('#paintColors.paint-lesson-target').count()){await marked();await stage(index)}
+    assert.equal(await el('#palette .paint-lesson-target').getAttribute('aria-label'),name);
+    await marked();
+   };
    await stage(0);await tap('[data-tool=eraser]');await stage(0);
-   if(await el('#paintColors.paint-lesson-target').count())await marked();
-   await marked();await marked();await stage(2);
+   await chooseColor('あお',0);await stage(1);await marked();await stage(2);
    await car(510,50);await stage(2); // Wrong place cannot stain the practice sheet.
    await car(206,346);await stage(3);
-   assert.deepEqual(await pixel(206,346),[233,52,50,255]);
+   assert.deepEqual(await pixel(206,346),[40,118,203,255]);
    assert.deepEqual(await pixel(394,346),[255,255,255,255]);
-   assert.deepEqual(await pixel(300,346),[40,118,203,255]);
-   await marked();await car(394,346);await stage(5);
-   assert.deepEqual(await pixel(300,346),[233,52,50,255]);
-   await marked();await stage(6);await marked();await marked();
-   await car(300,118);await stage(9);
+   assert.deepEqual(await pixel(300,346),[242,138,41,255]);
+   await chooseColor('あか',3);await stage(4);await marked();await stage(5);
+   await car(394,346);await stage(6);
+   for(const x of [206,300,394])assert.deepEqual(await pixel(x,346),[233,52,50,255]);
+   assert.deepEqual(await pixel(69,346),[57,45,48,255]);
+   await marked();await stage(7);await marked();await stage(8);await marked();await stage(9);
+   await car(300,118);await stage(10);
    assert.equal(await page.evaluate(()=>paintHistory.length),3);
-   await marked();await stage(10);
+   await marked();await stage(11);
    assert.deepEqual(await pixel(300,118),[255,255,255,255]);
    assert.ok((await el('#paintLessonTip').textContent()).includes('できたね'));
    await page.evaluate(()=>window.stopped=false);
    await tap('#paintLessonExit');await page.waitForFunction(()=>window.stopped);
    assert.deepEqual(await snap(),before);
    assert.equal(await el('#paintLesson').isVisible(),false);
+   assert.equal(await el('#paintLessonBubble').isVisible(),false);
    await tap('#paintRedo');assert.equal((await snap())[4],0);
    await page.reload();await tap('#openColor');assert.equal(await el('#playGuide').isVisible(),false);
    await tap('#playHelp');await tap('#guideRead');await tap('#guideFromRead');
