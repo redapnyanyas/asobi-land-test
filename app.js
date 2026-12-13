@@ -405,12 +405,48 @@ function renderSlideBoard(){
  // Unused cells in the extra column are NOT part of the sliding board.
 }
 function renderTray(){const root=$('tray');if(puzzleMode==='slide'){root.replaceChildren();return;}root.replaceChildren();root.style.setProperty('--grid-size',gridSize);order.forEach(i=>{const slot=document.createElement('div');slot.className='slot';if(!placed.has(i)){const piece=document.createElement('div');piece.className='piece';piece.dataset.index=i;piece.style.backgroundImage=`url(${current.data})`;piece.style.backgroundPosition=position(i);piece.addEventListener('pointerdown',startDrag);slot.append(piece)}root.append(slot)});fitPuzzleLayout()}
-function startDrag(e){if(e.button!==0||drag||screen!=='game'||!e.isPrimary)return;e.preventDefault();const piece=e.currentTarget;const rect=piece.getBoundingClientRect();const clone=$('dragPiece');const cell=$('cells').querySelector('.cell');const size=cell?cell.getBoundingClientRect().width:Math.max(rect.width,rect.height);clone.classList.remove('hidden');clone.style.width=size+'px';clone.style.height=size+'px';clone.style.backgroundImage=piece.style.backgroundImage;clone.style.backgroundPosition=piece.style.backgroundPosition;clone.style.backgroundSize=`${gridSize*100}% ${gridSize*100}%`;drag={id:Number(piece.dataset.index),pointer:e.pointerId,source:piece,size,dx:size/2,dy:size/2};piece.style.opacity='.2';piece.onlostpointercapture=()=>{if(drag?.source===piece)cancelPuzzleInput()};puzzleClick('grab');moveDrag(e);piece.setPointerCapture(e.pointerId)}
-function moveDrag(e){if(!drag||drag.pointer!==e.pointerId)return;const clone=$('dragPiece');clone.style.left=Math.max(0,Math.min(window.innerWidth-drag.size,e.clientX-drag.dx))+'px';clone.style.top=Math.max(0,Math.min(window.innerHeight-drag.size,e.clientY-drag.dy))+'px'}
-function endDrag(e){if(!drag||drag.pointer!==e.pointerId)return;moveDrag(e);const d=drag;drag=null;const a=$('dragPiece').getBoundingClientRect();$('dragPiece').classList.add('hidden');d.source.style.opacity='1';puzzleClick('release');const target=$('cells').querySelector(`[data-index="${d.id}"]`);if(!target||screen!=='game'||puzzleMode==='slide')return;const b=target.getBoundingClientRect();const x=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left));const y=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));const overlap=x*y/(b.width*b.height);if(overlap>=.5){placed.add(d.id);tone(true);
- target.style.backgroundImage=d.source.style.backgroundImage;
- target.style.backgroundPosition=position(d.id);target.classList.add('just-placed');
- d.source.remove();if(placed.size===gridSize*gridSize)finishTimer=setTimeout(complete,550)}else tone(false)}
+function startDrag(e){
+ if(e.button!==0||drag||screen!=='game'||!e.isPrimary)return;
+ e.preventDefault();
+ const piece=e.currentTarget,rect=piece.getBoundingClientRect(),clone=$('dragPiece');
+ const cell=$('cells').querySelector('.cell');
+ const size=cell?cell.getBoundingClientRect().width:Math.max(rect.width,rect.height);
+ clone.classList.remove('hidden');clone.style.width=size+'px';clone.style.height=size+'px';
+ clone.style.backgroundImage=piece.style.backgroundImage;clone.style.backgroundPosition=piece.style.backgroundPosition;
+ clone.style.backgroundSize=`${gridSize*100}% ${gridSize*100}%`;
+ const bounds=$('game').getBoundingClientRect();
+ drag={id:Number(piece.dataset.index),pointer:e.pointerId,source:piece,size,dx:size/2,dy:size/2,bounds};
+ piece.style.opacity='.2';
+ piece.onlostpointercapture=()=>{if(drag?.source===piece)cancelPuzzleInput()};
+ puzzleClick('grab');moveDrag(e);piece.setPointerCapture(e.pointerId);
+}
+function moveDrag(e){
+ if(!drag||drag.pointer!==e.pointerId)return;
+ const {bounds,size,dx,dy}=drag,clone=$('dragPiece');
+ // Keep the preview clear of the app header and the device safe areas.
+ clone.style.left=Math.max(bounds.left,Math.min(bounds.right-size,e.clientX-dx))+'px';
+ clone.style.top=Math.max(bounds.top,Math.min(bounds.bottom-size,e.clientY-dy))+'px';
+}
+function endDrag(e){
+ if(!drag||drag.pointer!==e.pointerId)return;
+ const d=drag;drag=null;
+ $('dragPiece').classList.add('hidden');d.source.style.opacity='1';puzzleClick('release');
+ if(screen!=='game'||puzzleMode==='slide')return;
+ const {clientX:x,clientY:y}=e,{bounds}=d;
+ if(!Number.isFinite(x)||!Number.isFinite(y)||x<bounds.left||x>=bounds.right||y<bounds.top||y>=bounds.bottom)return;
+ const target=$('cells').querySelector(`[data-index="${d.id}"]`);
+ if(!target)return;
+ // Do not count overlap created by clamping the visual preview at an edge.
+ const left=x-d.dx,top=y-d.dy,b=target.getBoundingClientRect();
+ const overlapX=Math.max(0,Math.min(left+d.size,b.right)-Math.max(left,b.left));
+ const overlapY=Math.max(0,Math.min(top+d.size,b.bottom)-Math.max(top,b.top));
+ if(overlapX*overlapY/(b.width*b.height)>=.5){
+  placed.add(d.id);tone(true);
+  target.style.backgroundImage=d.source.style.backgroundImage;
+  target.style.backgroundPosition=position(d.id);target.classList.add('just-placed');
+  d.source.remove();if(placed.size===gridSize*gridSize)finishTimer=setTimeout(complete,550);
+ }else tone(false);
+}
 window.addEventListener('pointermove',moveDrag);window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',e=>{if(drag&&drag.pointer===e.pointerId){drag.source.style.opacity='1';puzzleClick('release');drag=null;$('dragPiece').classList.add('hidden')}});
 function clearHint(){$('hintCheck').checked=false;$('hintToggle').classList.add('hidden');$('hintHelp').classList.add('hidden');setHint(false)}
 function setHint(value){value=value&&puzzleMode!=='slide';hint=value;$('board').classList.toggle('hinted',value)}

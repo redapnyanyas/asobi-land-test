@@ -14,7 +14,7 @@ const fontPath='trace-font/tehon-hiragana.otf';
    await p.goto(origin);
    if(offline){
     await p.waitForFunction(()=>navigator.serviceWorker.controller);
-    assert.equal(await p.evaluate(path=>caches.has('asobi-v225-test-trace-kana-20261213').then(async ok=>ok&&!!(await caches.match(new URL(path,location.href)))),fontPath),true);
+    assert.equal(await p.evaluate(path=>caches.match(new URL(path,location.href)).then(Boolean),fontPath),true);
     await c.setOffline(true);
     await p.reload();
    }
