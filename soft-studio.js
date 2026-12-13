@@ -102,10 +102,13 @@ function paperSleeve(cone,rear=false){
  const x=base.x+(base.w-w)/2+v.cx,y=base.y+(base.h-h)/2+v.cy;
  const rgb=['R','G','B'].map((channel,i)=>{
   const value=parseInt(color.slice(1+i*2,3+i*2),16)/255;
-  return `<feFunc${channel} type="table" tableValues="0 ${value} 1"/>`;
+  // Midtones keep the selected ink. The brighter interval is the same
+  // crease-free warm white stock in all five colorways.
+  const values=[0,value*.25,value*.5,value*.75,value,value+(1-value)*.11,value+(1-value)*.29,[.924,.909,.875][i],[.992,.983,.96][i]];
+  return `<feFunc${channel} type="table" tableValues="${values.map(v=>v.toFixed(4)).join(' ')}"/>`;
  }).join('');
  return `<defs><filter id="sleeveTone" color-interpolation-filters="sRGB"><feComponentTransfer>${rgb}</feComponentTransfer></filter></defs>
- <image href="sleeve-fit-${cone}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" filter="url(#sleeveTone)"/>`;
+ <image href="sleeve-finish-${cone}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" filter="url(#sleeveTone)"/>`;
 }
 function swirlViewBox(shape){
  const p=approvedIceBounds(shape);
