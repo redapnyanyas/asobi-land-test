@@ -959,10 +959,11 @@ $('traceFile').onchange=async e=>{const file=e.target.files[0];e.target.value=''
 document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=()=>{traceLevel=Number(b.dataset.traceLevel);traceIndex=0;if(traceLevel<=3){traceOptions=traceDefs[traceLevel].map(([label,path])=>({label,path}));traceStart()}else{traceOptions=traceLevel===4?(traceSamples??=[...'あいうえおかきくけこさしすせそ'].map(ch=>({label:ch,image:kanaArt(ch)})).concat(['はな','たいよう','おうち','くるま'].map((n,i)=>({label:n,image:simpleArt(['flower','sun','house','car'][i])})))):traceItems.map((it,i)=>({label:'おてほん '+(i+1),image:it.data}));const root=$('traceTiles');root.replaceChildren();traceOptions.forEach((it,i)=>makeTile(root,it.image,()=>{traceIndex=i;traceStart()}));$('traceGalleryTitle').textContent=traceLevel===4?'もじと え':'じゆうなぞり';$('traceGalleryHelp').textContent=traceLevel===5?'🔒 を3びょう おして おてほんを とうろくできるよ':'';show('traceGallery')}});
 let traceReference=null,tracePointer=null,traceMark=null,traceToken=0,traceFrame=0;
 const traceCar=$('traceCar');
+let traceCarFrom=null,traceCarAngle=0,traceCarRight=false;
 function traceMessage(text){if($('traceStatus').textContent!==text)$('traceStatus').textContent=text}
-function traceStop(){tracePointer=null;traceActive=false;tracePrev=null}
+function traceStop(){tracePointer=null;traceActive=false;tracePrev=null;traceCarFrom=null}
 function traceStart(){
- traceStop();traceMark=null;traceCar.style.display='none';traceProgress=0;
+ traceStop();traceMark=null;traceCarAngle=0;traceCarRight=false;traceCar.style.display='none';traceProgress=0;
  $('tracing').querySelectorAll('.trace-confetti-layer').forEach(el=>el.remove());
  const o=traceOptions[traceIndex];$('traceLabel').textContent=o.label;traceDrawBase();show('tracing');
 }
@@ -1010,13 +1011,13 @@ function onRoad(p){
  return false;
 }
 function traceSegment(p){
- if(!onRoad(p)){traceMessage('みちに もどってね');tracePrev=null;return}
+ if(!onRoad(p)){traceMessage('みちに もどってね');tracePrev=null;traceCarFrom=null;return}
  if(!tracePrev){tracePrev=p;traceMessage(tracePrompt)}
  const len=Math.hypot(p.x-tracePrev.x,p.y-tracePrev.y);
  if(tracePath&&len>10){
   for(let d=6;d<len;d+=6){
    if(!onRoad({x:tracePrev.x+(p.x-tracePrev.x)*d/len,y:tracePrev.y+(p.y-tracePrev.y)*d/len})){
-    tracePrev=p;traceCarAt(p);return;
+    tracePrev=p;traceCarFrom=null;traceCarAt(p);return;
    }
   }
  }
@@ -1042,17 +1043,34 @@ traceCanvas.addEventListener('pointermove',e=>{
 for(const t of ['pointerup','pointercancel','lostpointercapture'])traceCanvas.addEventListener(t,e=>{
  if(e.pointerId===tracePointer)traceStop();
 });
-function traceCarAt(p){
+function traceCarAt(p,trackDirection=true){
+ if(trackDirection){
+  if(!traceCarFrom)traceCarFrom=p;
+  else{
+   const dx=p.x-traceCarFrom.x,dy=p.y-traceCarFrom.y;
+   const span=Math.hypot(dx,dy);
+   if(span>=2.5){
+    traceCarFrom=p;
+    // Keep the current mirror on almost-vertical strokes so tiny changes
+    // in the horizontal direction do not flick the roof from side to side.
+    if(Math.abs(dx)>span*.19)traceCarRight=dx>0;
+    const heading=Math.atan2(dy,dx)*180/Math.PI;
+    // The glyph points left. Mirror it before rotating for rightward travel.
+    traceCarAngle=traceCarRight?heading:heading+(heading>0?-180:180);
+   }
+  }
+ }
  traceMark=p;if(traceFrame)return;
  traceFrame=requestAnimationFrame(()=>{
   traceFrame=0;if(!traceMark||screen!=='tracing')return;
   const r=drawingRect(traceCanvas),stage=traceCar.parentElement.getBoundingClientRect();
   traceCar.style.left=(r.left-stage.left+traceMark.x*r.size/600)+'px';
   traceCar.style.top=(r.top-stage.top+traceMark.y*r.size/600)+'px';
+  traceCar.style.transform='translate(-50%,-50%) rotate('+traceCarAngle+'deg) scaleX('+(traceCarRight?-1:1)+')';
   traceCar.style.display='block';
  });
 }
-window.addEventListener('resize',()=>{traceStop();if(traceMark&&screen==='tracing')traceCarAt(traceMark)});
+window.addEventListener('resize',()=>{traceStop();if(traceMark&&screen==='tracing')traceCarAt(traceMark,false)});
 function traceJudge(){
  // Compare sampled reference ink with the child's strokes, with generous 20px tolerance.
  if(!traceReference)return;

@@ -1,4 +1,4 @@
-const CACHE='asobi-v217-test-phone-trace-20261213';
+const CACHE='asobi-v218-test-trace-car-20261213';
 const ASSETS=[
  './sleeve-photo-0.png',
  './sleeve-photo-1.png',
@@ -140,7 +140,7 @@ const ASSETS=[
  './style.css?test=kana-v216-20261213',
  './security.js?v=1',
  './app.js?test=todo-v209-20261213',
- './extras.js?test=trace-v217-20261213',
+ './extras.js?test=trace-car-v218-20261213',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
