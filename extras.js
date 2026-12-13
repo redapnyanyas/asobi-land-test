@@ -946,7 +946,11 @@ $('kanaMic').onclick=()=>{
   kanaRefresh();
  }
 };
-/* Trace levels. Draw only on Apple Pencil pointer events. */
+/* Leave the iPad's Pencil-only gate intact, including Safari's desktop
+   presentation. The iPhone exception is based on the device, not layout. */
+const traceOnPhone=/^iPhone$/i.test(navigator.platform||'')||/\biPhone\b/i.test(navigator.userAgent||'');
+const traceAcceptsPointer=type=>type==='pen'||(traceOnPhone&&type==='touch');
+const tracePrompt=traceOnPhone?'ゆびで なぞってね':'Apple Pencilで なぞってね';
 const traceCanvas=$('traceCanvas'),tx=traceCanvas.getContext('2d');const traceInk=document.createElement('canvas');traceInk.width=traceInk.height=600;const ix=traceInk.getContext('2d',{willReadFrequently:true});const traceTarget=document.createElement('canvas');traceTarget.width=traceTarget.height=600;const mx=traceTarget.getContext('2d',{willReadFrequently:true});let traceLevel=1,traceIndex=0,traceOptions=[],traceActive=false,tracePrev=null,tracePath=null,traceProgress=0;
 let traceSamples=null;
 const traceDefs={1:[['まっすぐ','M 95 300 L 505 300'],['たて','M 300 90 L 300 510'],['ジグザグ','M 90 150 L 210 430 L 330 150 L 450 430']],2:[['なみ','M 70 320 Q 160 110 250 320 T 430 320 T 530 320'],['カーブ','M 110 480 Q 50 90 490 125'],['ぐるぐる','M 300 300 C 120 110 80 460 300 470 C 540 480 550 140 310 125']],3:[['まる','M 300 110 A 190 190 0 1 1 299 110'],['さんかく','M 300 100 L 510 470 L 90 470 Z'],['しかく','M 125 125 L 475 125 L 475 475 L 125 475 Z'],['ほし','M 300 90 L 360 250 L 530 250 L 390 355 L 450 525 L 300 420 L 150 525 L 210 355 L 70 250 L 240 250 Z'],['ハート','M 300 480 C 130 330 60 240 155 150 C 220 90 280 140 300 190 C 340 90 440 100 480 180 C 540 290 400 410 300 480 Z']]};
@@ -968,7 +972,7 @@ function traceDrawBase(){
  tx.fillStyle='white';tx.fillRect(0,0,600,600);tx.imageSmoothingQuality='high';
  function ready(){
   traceReference=mx.getImageData(0,0,600,600).data;
-  $('traceDone').disabled=false;traceMessage('Apple Pencilで なぞってね');
+  $('traceDone').disabled=false;traceMessage(tracePrompt);
  }
  if(o.path){
   tracePath=new Path2D(o.path);
@@ -1007,7 +1011,7 @@ function onRoad(p){
 }
 function traceSegment(p){
  if(!onRoad(p)){traceMessage('みちに もどってね');tracePrev=null;return}
- if(!tracePrev){tracePrev=p;traceMessage('Apple Pencilで なぞってね')}
+ if(!tracePrev){tracePrev=p;traceMessage(tracePrompt)}
  const len=Math.hypot(p.x-tracePrev.x,p.y-tracePrev.y);
  if(tracePath&&len>10){
   for(let d=6;d<len;d+=6){
@@ -1025,12 +1029,13 @@ function traceSegment(p){
 }
 traceCanvas.addEventListener('pointerdown',e=>{
  if(!traceReference||traceActive)return;
- if(e.pointerType!=='pen'){traceMessage('Apple Pencilを つかってね');return}
+ if(!traceAcceptsPointer(e.pointerType)){traceMessage(traceOnPhone?'ゆびで なぞってね':'Apple Pencilを つかってね');return}
+ if(e.pointerType==='touch'&&!e.isPrimary)return;
  e.preventDefault();traceCanvas.setPointerCapture(e.pointerId);
  tracePointer=e.pointerId;traceActive=true;tracePrev=null;traceSegment(pointOnCanvas(e,traceCanvas));
 });
 traceCanvas.addEventListener('pointermove',e=>{
- if(!traceActive||e.pointerId!==tracePointer||e.pointerType!=='pen')return;
+ if(!traceActive||e.pointerId!==tracePointer||!traceAcceptsPointer(e.pointerType))return;
  e.preventDefault();const rect=drawingRect(traceCanvas);
  for(const ev of strokeSamples(e))traceSegment(pointOnCanvas(ev,traceCanvas,rect));
 });
