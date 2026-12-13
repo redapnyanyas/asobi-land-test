@@ -14,7 +14,7 @@ function simpleArt(type){const c=document.createElement('canvas');c.width=c.heig
  x.moveTo(300,435);x.bezierCurveTo(255,370,207,385,214,435);x.bezierCurveTo(232,473,280,463,300,435);
  x.moveTo(298,465);x.bezierCurveTo(340,397,392,409,381,458);x.bezierCurveTo(365,485,328,485,298,465);
 }else if(type==='sun'){x.arc(300,300,115,0,7);for(let i=0;i<12;i++){const a=i*Math.PI/6;x.moveTo(300+155*Math.cos(a),300+155*Math.sin(a));x.lineTo(300+205*Math.cos(a),300+205*Math.sin(a))}}else if(type==='house'){x.moveTo(130,275);x.lineTo(300,110);x.lineTo(470,275);x.moveTo(165,275);x.lineTo(165,480);x.lineTo(435,480);x.lineTo(435,275);x.moveTo(255,480);x.lineTo(255,350);x.lineTo(345,350);x.lineTo(345,480)}else if(type==='car'){x.rect(115,280,370,140);x.moveTo(190,280);x.lineTo(245,205);x.lineTo(380,205);x.lineTo(435,280);x.moveTo(215,420);x.arc(215,420,40,0,7);x.moveTo(420,420);x.arc(420,420,40,0,7)}else{x.arc(300,300,175,0,7)}x.stroke();return c.toDataURL('image/png')}
-function kanaArt(ch){const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='white';x.fillRect(0,0,600,600);x.font='440px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#111';x.fillText(ch,300,310);return c.toDataURL('image/png')}
+function kanaArt(ch){const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='white';x.fillRect(0,0,600,600);x.font='440px AsobiTraceKana';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#111';x.fillText(ch,300,310);return c.toDataURL('image/png')}
 let paperImage;
 const colorPreset=[['はくし',()=>{if(paperImage)return paperImage;const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);return paperImage=c.toDataURL('image/png')}],['くるま',()=> 'coloring-car.webp'],['はたらくくるま',()=> 'coloring-vehicles.webp']];
 async function refreshExtra(){if(!exdb){if(screen==='colorGallery')renderColors();return;}colorItems=(await exOp('color','readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));traceItems=(await exOp('trace','readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));if(['colorGallery','colorParent'].includes(screen))renderColors();if(screen==='traceParent')renderTraceManage();await refreshStamps()}
@@ -952,11 +952,50 @@ const traceOnPhone=/^iPhone$/i.test(navigator.platform||'')||/\biPhone\b/i.test(
 const traceAcceptsPointer=type=>type==='pen'||(traceOnPhone&&type==='touch');
 const tracePrompt=traceOnPhone?'ゆびで なぞってね':'Apple Pencilで なぞってね';
 const traceCanvas=$('traceCanvas'),tx=traceCanvas.getContext('2d');const traceInk=document.createElement('canvas');traceInk.width=traceInk.height=600;const ix=traceInk.getContext('2d',{willReadFrequently:true});const traceTarget=document.createElement('canvas');traceTarget.width=traceTarget.height=600;const mx=traceTarget.getContext('2d',{willReadFrequently:true});let traceLevel=1,traceIndex=0,traceOptions=[],traceActive=false,tracePrev=null,tracePath=null,traceProgress=0;
-let traceSamples=null;
+const traceKanaChars='あいうえおかきくけこさしすせそ';
+let traceSamples=null,traceKanaLoading=null;
+function tracePresets(){
+ if(traceSamples)return Promise.resolve(traceSamples);
+ if(!traceKanaLoading){
+  const face=new FontFace('AsobiTraceKana','url("./trace-font/tehon-hiragana.otf") format("opentype")');
+  traceKanaLoading=face.load().then(loaded=>{
+   document.fonts.add(loaded);
+   traceSamples=[...traceKanaChars].map(ch=>({label:ch,image:kanaArt(ch),kana:true}))
+    .concat(['はな','たいよう','おうち','くるま'].map((label,i)=>({
+     label,image:simpleArt(['flower','sun','house','car'][i])
+    })));
+   return traceSamples;
+  }).catch(error=>{traceKanaLoading=null;throw error});
+ }
+ return traceKanaLoading;
+}
 const traceDefs={1:[['まっすぐ','M 95 300 L 505 300'],['たて','M 300 90 L 300 510'],['ジグザグ','M 90 150 L 210 430 L 330 150 L 450 430']],2:[['なみ','M 70 320 Q 160 110 250 320 T 430 320 T 530 320'],['カーブ','M 110 480 Q 50 90 490 125'],['ぐるぐる','M 300 300 C 120 110 80 460 300 470 C 540 480 550 140 310 125']],3:[['まる','M 300 110 A 190 190 0 1 1 299 110'],['さんかく','M 300 100 L 510 470 L 90 470 Z'],['しかく','M 125 125 L 475 125 L 475 475 L 125 475 Z'],['ほし','M 300 90 L 360 250 L 530 250 L 390 355 L 450 525 L 300 420 L 150 525 L 210 355 L 70 250 L 240 250 Z'],['ハート','M 300 480 C 130 330 60 240 155 150 C 220 90 280 140 300 190 C 340 90 440 100 480 180 C 540 290 400 410 300 480 Z']]};
 function renderTraceManage(){const root=$('traceManage');root.replaceChildren();traceItems.forEach(it=>makeTile(root,it.data,()=>{},async()=>{await exOp('trace','readwrite',s=>s.delete(it.id));await refreshExtra()}))}
 $('traceFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const data=normalizedImage(await loadPicture(file),true);await exOp('trace','readwrite',s=>s.put({id:exId(),data}));await refreshExtra()}catch(err){alert('登録できませんでした')}};
-document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=()=>{traceLevel=Number(b.dataset.traceLevel);traceIndex=0;if(traceLevel<=3){traceOptions=traceDefs[traceLevel].map(([label,path])=>({label,path}));traceStart()}else{traceOptions=traceLevel===4?(traceSamples??=[...'あいうえおかきくけこさしすせそ'].map(ch=>({label:ch,image:kanaArt(ch)})).concat(['はな','たいよう','おうち','くるま'].map((n,i)=>({label:n,image:simpleArt(['flower','sun','house','car'][i])})))):traceItems.map((it,i)=>({label:'おてほん '+(i+1),image:it.data}));const root=$('traceTiles');root.replaceChildren();traceOptions.forEach((it,i)=>makeTile(root,it.image,()=>{traceIndex=i;traceStart()}));$('traceGalleryTitle').textContent=traceLevel===4?'もじと え':'じゆうなぞり';$('traceGalleryHelp').textContent=traceLevel===5?'🔒 を3びょう おして おてほんを とうろくできるよ':'';show('traceGallery')}});
+document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
+ const level=Number(b.dataset.traceLevel);
+ traceLevel=level;traceIndex=0;
+ if(level<=3){traceOptions=traceDefs[level].map(([label,path])=>({label,path}));traceStart();return}
+ const preset=level===4,root=$('traceTiles'),help=$('traceGalleryHelp');
+ root.replaceChildren();
+ $('traceGalleryTitle').textContent=preset?'もじと え':'じゆうなぞり';
+ help.textContent=preset?'よみこみちゅう…':'🔒 を3びょう おして おてほんを とうろくできるよ';
+ $('traceKanaCredit').hidden=!preset;
+ show('traceGallery');
+ try{
+  const options=preset?await tracePresets():traceItems.map((it,i)=>({label:'おてほん '+(i+1),image:it.data}));
+  if(screen!=='traceGallery'||traceLevel!==level)return;
+  traceOptions=options;
+  root.replaceChildren();
+  traceOptions.forEach((it,i)=>{
+   makeTile(root,it.image,()=>{traceIndex=i;traceStart()});
+   root.lastElementChild.setAttribute('aria-label',it.label);
+  });
+  if(preset)help.textContent='';
+ }catch{
+  if(screen==='traceGallery'&&traceLevel===level)help.textContent='もじを よみこめなかったよ。もどって もういちど ひらいてね。';
+ }
+});
 let traceReference=null,tracePointer=null,traceMark=null,traceToken=0,traceFrame=0;
 const traceCar=$('traceCar');
 let traceCarFrom=null,traceCarAngle=0,traceCarRight=false;
@@ -965,7 +1004,8 @@ function traceStop(){tracePointer=null;traceActive=false;tracePrev=null;traceCar
 function traceStart(){
  traceStop();traceMark=null;traceCarAngle=0;traceCarRight=false;traceCar.style.display='none';traceProgress=0;
  $('tracing').querySelectorAll('.trace-confetti-layer').forEach(el=>el.remove());
- const o=traceOptions[traceIndex];$('traceLabel').textContent=o.label;traceDrawBase();show('tracing');
+ const o=traceOptions[traceIndex],label=$('traceLabel');
+ label.textContent=o.label;label.style.fontFamily=o.kana?'AsobiTraceKana':'';traceDrawBase();show('tracing');
 }
 function traceDrawBase(){
  const token=++traceToken,o=traceOptions[traceIndex];traceReference=null;
