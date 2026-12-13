@@ -1,9 +1,10 @@
-const CACHE='asobi-v211-test-edges-20261213';
+const CACHE='asobi-v212-test-sleeve-20261213';
 const ASSETS=[
+ './soft-sleeve-paper.webp',
  './sauce-resample.js?test=edges-v211-20261213',
  './play-guide.js?test=todo-v209-20261213',
- './soft-studio.css?test=todo-v210-20261213',
- './soft-studio.js?test=todo-v210-20261213',
+ './soft-studio.css?test=sleeve-v212-20261213',
+ './soft-studio.js?test=sleeve-v212-20261213',
  './soft-bg-pasture.webp',
  './soft-bg-cafe.webp',
  './soft-bg-bench.webp',
@@ -139,7 +140,7 @@ const ASSETS=[
  './icon-512.png',
  './home-park.webp',
  './home-park-header.webp',
- './softcream.html?test=edges-v211-20261213',
+ './softcream.html?test=sleeve-v212-20261213',
  './kakigori.html?test=play-v202-20261212',
  './katahame.html',
  './soft-vector-0-0.svg',

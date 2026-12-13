@@ -38,81 +38,99 @@ function sleeveCard(color,i){
  button.className='sleeve-choice';
  const ns='http://www.w3.org/2000/svg';
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 38 29');svg.setAttribute('aria-hidden','true');
- function path(d,fill,stroke='',opacity='1'){
+ function path(d,fill,stroke='',opacity='1',kind=''){
   const node=document.createElementNS(ns,'path');node.setAttribute('d',d);node.setAttribute('fill',fill);
-  if(stroke)node.setAttribute('stroke',stroke);node.setAttribute('opacity',opacity);svg.append(node);
+  if(stroke)node.setAttribute('stroke',stroke);node.setAttribute('opacity',opacity);if(kind)node.setAttribute('class',kind);svg.append(node);
  }
+ const cone='M5 3 Q19 9 33 3 C28 12 22 22 19 27 Q18 29 17 26 C13 21 8 10 5 3 Z';
+ const tray='M3 7 L18 11 L35 7 L30 20 L18 24 L8 20 Z';
  if(color){
   button.style.setProperty('--sleeve-card-color',tint(color,.64));
-  path('M4 5 Q19 8 34 5 L27 24 Q19 27 11 24Z',color,tint(color,-.38));
-  path('M22 7 Q28 6 34 5 L27 24 Q24 25 21 25Z',tint(color,-.18));
-  path('M7 7 Q13 9 23 8 L21 23 Q17 24 13 23 Z','#fff8e6','','.19');
-  path('M6 6.4 Q18 9.4 32 6.7','none','#fff2e7','.7');
+  path(cone,color,tint(color,-.38),'1','paper-card-cone');
+  path('M23 6 Q29 5 33 3 L19 27 Q18 29 17 26Z',tint(color,-.14),'','1','paper-card-cone');
+  path('M7 5 Q19 10 30 5','none','#fff2e7','.66','paper-card-cone');
+  path(tray,color,tint(color,-.35),'1','paper-card-tray');
+  path('M3 7 L18 11 L18 24 L8 20Z',tint(color,.35),'','1','paper-card-tray');
  }else{
-  path('M4 5 Q19 8 34 5 L27 24 Q19 27 11 24Z','none','#aa856f','.82');
-  path('M8 24 L30 5','none','#875d42');
+  path(cone,'none','#aa856f','.82','paper-card-cone');
+  path('M8 24 L30 5','none','#875d42','1','paper-card-cone');
+  path(tray,'none','#aa856f','.82','paper-card-tray');
+  path('M8 24 L30 5','none','#875d42','1','paper-card-tray');
  }
  button.prepend(svg);return button;
 }
 paperColors.forEach((color,i)=>studio('sleeveRail').append(sleeveCard(color,i)));
 
-// Dimensions are measured against the opaque edge of each photographed
-// cone. All paths follow the existing per-cone projection and use the
-// same upper-left light as the scoop; only this optional layer changes.
-const sleeveEdges=[
- [31.1,66.7,41.9,56.1],[31.5,67.7,41.4,56.4],[32.8,65.5,42.2,54.4],
- [32.0,64.8,41.1,53.2],[31.0,67.3,42.2,55.8],[5.7,94.5,19.7,78.1]
+// A generated paper scan supplies the texture, not the silhouette. The
+// silhouettes follow measurements taken from each original cone photograph.
+const sleeveFits=[
+ {top:[30.9,44.3,67.5,45.3],mid:[37.1,62,61.0,62],toe:[48.7,98.2]},
+ {top:[31.0,43.6,68.3,45.0],mid:[37.2,62,61.0,62],toe:[48.8,98.4]},
+ {top:[36.8,56.1,61.0,56.8],mid:[41.0,72,56.1,72],toe:[48.0,96.7]},
+ {top:[36.7,58.8,59.2,59.3],mid:[41.0,75,54.4,75],toe:[47.2,98.1]},
+ {top:[31.5,45.2,67.5,46.6],mid:[37.7,63,61.3,63],toe:[49.1,99.9]}
 ];
-function paperSleeve(cone){
- if(!sleeveColor)return '';
- const [l,r,bl,br]=sleeveEdges[cone];
- const base=coneGeometry[cone],v=approvedConeSettings(cone);
- const w=base.w*v.cw/100,h=base.h*v.ch/100;
- const x=base.x+(base.w-w)/2+v.cx,y=base.y+(base.h-h)/2+v.cy;
- const mid=(l+r)/2,bmid=(bl+br)/2;
- const cup=cone===5, bow=cup?6.8:4.4, hem=cup?4.3:2.8;
- const top=`M${l} 45.4 Q${mid-1} ${45.5+bow} ${r} 45.6`;
- const bottom=`M${bl} 75.6 Q${bmid} ${76.1+hem} ${br} 75.7`;
- const band=`${top} Q${r-2} 57 ${br} 75.7 Q${bmid} ${76.1+hem} ${bl} 75.6 Q${l+1.3} 50 ${l} 45.4 Z`;
- const color=paperColors[sleeveColor];
- const stops=[[-.25,0],[.025,.09],[.23,.34],[.12,.54],[-.04,.68],[-.23,.89],[-.38,1]]
-  .map(([tone,offset])=>`<stop offset="${offset}" stop-color="${tint(color,tone)}"/>`).join('');
- const seamTop=mid+(r-mid)*.58,seamBase=bmid+(br-bmid)*.55;
- const seam=`M${seamTop} ${cup?48.0:47.3} Q${seamTop-.45} 59 ${seamBase} ${cup?77.4:76.7}`;
- const coneFile=compressedAsset(coneAsset(cone).replace(/\.png$/,'-front.png'));
+function sleevePlacement(cone){
+ const base=coneGeometry[cone],settings=approvedConeSettings(cone);
+ const w=base.w*settings.cw/100,h=base.h*settings.ch/100;
+ return 'translate('+(base.x+(base.w-w)/2+settings.cx)+' '+(base.y+(base.h-h)/2+settings.cy)+') scale('+w/100+' '+h/100+')';
+}
+function fittedPaperTexture(x,y,w,h,clip){
+ return `<image href="soft-sleeve-paper.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" clip-path="url(#${clip})" opacity=".27" style="mix-blend-mode:soft-light"/>`;
+}
+function paperCupHolder(color,rear){
+ const transform=sleevePlacement(5);
+ if(rear){
+  // Behind the waffle: only the tabs around the sides of the opening should show.
+  return `<g transform="${transform}">
+   <path d="M10 67.4 L48.4 60.1 Q50 59.8 52 60.2 L90 67.3 L51 77.2 Z" fill="${tint(color,-.25)}"/>
+   <path d="M10 67.4 L48.4 60.1 Q50 59.8 52 60.2 L90 67.3 L86 68.4 L50.9 62.3 L14.9 68.7Z" fill="${tint(color,.30)}"/>
+  </g>`;
+ }
+ // This is a folded paper stand, not a belt on a round cone. Its two
+ // faces meet off center in perspective; the original waffle rim stays visible.
+ const shape='M10 67.4 L42.7 73.7 L90 67.3 L80.1 81.5 Q79.5 82.6 76.5 83.2 L44 87.3 Q42 87.4 40.5 86.8 L20.3 79.1 Z';
  return `<defs>
-  <linearGradient id="paperLight" x1="0%" x2="100%" y1="8%" y2="3%">${stops}</linearGradient>
-  <linearGradient id="paperDepth" x1="0%" y1="0%" x2="9%" y2="100%">
-   <stop stop-color="#412a1b" stop-opacity=".13"/>
-   <stop offset=".23" stop-color="#fff4d9" stop-opacity=".09"/>
-   <stop offset=".69" stop-color="#f9efd9" stop-opacity="0"/>
-   <stop offset="1" stop-color="#241609" stop-opacity=".11"/>
+  <path id="paperShape" d="${shape}"/><clipPath id="paperCut"><use href="#paperShape"/></clipPath>
+  <linearGradient id="cupFrontPaper" x1="2%" y1="0%" x2="82%" y2="100%"><stop stop-color="${tint(color,.16)}"/><stop offset="1" stop-color="${tint(color,-.29)}"/></linearGradient>
+  <linearGradient id="cupSidePaper" x1="0%" y1="0%" x2="100%" y2="75%"><stop stop-color="${tint(color,.43)}"/><stop offset="1" stop-color="${tint(color,.06)}"/></linearGradient>
+ </defs><g transform="${transform}">
+  <use href="#paperShape" fill="url(#cupFrontPaper)"/>
+  <path d="M10 67.4 L42.7 73.7 L42.2 87.1 L20.3 79.1 Z" fill="url(#cupSidePaper)"/>
+  ${fittedPaperTexture(10,67,80,21,'paperCut')}
+  <path d="M10.5 67.7 L42.7 74.0 L89.2 67.7" fill="none" stroke="#fff6e7" stroke-width=".45" opacity=".62"/>
+  <path d="M43 74.2 L42.6 86.8" fill="none" stroke="#fff4df" stroke-width=".30" opacity=".44"/>
+  <path d="M44.2 86.8 L76.5 82.6" fill="none" stroke="#21160e" stroke-width=".46" opacity=".22"/>
+ </g>`;
+}
+function paperSleeve(cone,rear=false){
+ if(!sleeveColor)return '';
+ const color=paperColors[sleeveColor];
+ if(cone===5)return paperCupHolder(color,rear);
+ if(rear)return '';
+ const {top:[l,ly,r,ry],mid:[ml,my,mr],toe:[tx,ty]}=sleeveFits[cone];
+ const mid=(l+r)/2,depth=(r-l)*.24;
+ const top=`M${l} ${ly} C${l+(r-l)*.27} ${ly+depth} ${r-(r-l)*.26} ${ry+depth} ${r} ${ry}`;
+ const wrap=`${top} Q${mr+.45} ${my} ${tx+1.0} ${ty-.75} Q${tx+.16} ${ty+.95} ${tx-.78} ${ty-.62} Q${ml-.55} ${my} ${l} ${ly} Z`;
+ const stops=[[-.27,0],[.00,.10],[.18,.34],[.10,.54],[-.06,.72],[-.24,.92],[-.34,1]]
+  .map(([tone,offset])=>`<stop offset="${offset}" stop-color="${tint(color,tone)}"/>`).join('');
+ const sx=mid+(r-mid)*.56,sy=(ly+ry)/2+depth*.52;
+ const seam=`M${sx} ${sy} Q${sx-2.1} ${my+7} ${tx+.45} ${ty-.72}`;
+ return `<defs>
+  <linearGradient id="paperLight" x1="0%" x2="100%" y1="6%" y2="5%">${stops}</linearGradient>
+  <linearGradient id="paperDepth" x1="0%" y1="0%" x2="8%" y2="100%">
+   <stop stop-color="#4f291b" stop-opacity=".12"/><stop offset=".32" stop-color="#fff4dd" stop-opacity=".07"/>
+   <stop offset=".65" stop-color="#fff4dd" stop-opacity="0"/><stop offset="1" stop-color="#281c14" stop-opacity=".17"/>
   </linearGradient>
-  <path id="paperShape" d="${band}"/>
-  <clipPath id="paperCut"><use href="#paperShape"/></clipPath>
-  <filter id="paperShadow" x="-10%" y="-65%" width="120%" height="230%">
-    <feGaussianBlur stdDeviation=".78"/>
-  </filter>
-  <filter id="paperTooth" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="1.9 2.5" numOctaves="2" seed="16" stitchTiles="stitch"/>
-    <feColorMatrix type="saturate" values="0"/>
-  </filter>
-  <mask id="paperOnCone" mask-type="alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
-   <image href="${coneFile}" x="0" y="0" width="100" height="100" preserveAspectRatio="none"/>
-  </mask>
- </defs><g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">
-  <g mask="url(#paperOnCone)">
-   <path d="${bottom}" transform="translate(.38 .95)" fill="none" stroke="#301908" stroke-width="2.35" opacity=".6" filter="url(#paperShadow)"/>
-  </g>
+  <path id="paperShape" d="${wrap}"/><clipPath id="paperCut"><use href="#paperShape"/></clipPath>
+ </defs><g transform="${sleevePlacement(cone)}">
   <use href="#paperShape" fill="url(#paperLight)"/><use href="#paperShape" fill="url(#paperDepth)"/>
+  ${fittedPaperTexture(l,Math.min(ly,ry),r-l,ty-Math.min(ly,ry)+1,'paperCut')}
   <g clip-path="url(#paperCut)">
-   <rect x="0" y="43" width="100" height="37" filter="url(#paperTooth)" opacity=".14" style="mix-blend-mode:soft-light"/>
-   <path d="${seam}" transform="translate(.42 .22)" fill="none" stroke="#321c12" stroke-width="1.18" opacity=".39" filter="url(#paperShadow)"/>
-   <path d="${seam}" fill="none" stroke="${tint(color,-.23)}" stroke-width=".39" opacity=".68"/>
-   <path d="${seam}" transform="translate(-.4 0)" fill="none" stroke="#fff5e3" stroke-width=".29" opacity=".47"/>
-   <path d="${top}" fill="none" stroke="url(#paperLight)" stroke-width="1.6"/>
-   <path d="${top}" transform="translate(0 .19)" fill="none" stroke="#fff3d9" stroke-width=".48" opacity=".62"/>
-   <path d="${bottom}" transform="translate(0 -.41)" fill="none" stroke="#fff2dc" stroke-width=".37" opacity=".35"/>
+   <path d="${seam}" transform="translate(.27 .16)" fill="none" stroke="#321c12" stroke-width=".74" opacity=".17"/>
+   <path d="${seam}" fill="none" stroke="${tint(color,-.23)}" stroke-width=".37" opacity=".54"/>
+   <path d="${seam}" transform="translate(-.28 0)" fill="none" stroke="#fff5e3" stroke-width=".22" opacity=".44"/>
+   <path d="${top}" transform="translate(0 .30)" fill="none" stroke="#fdf2df" stroke-width=".48" opacity=".71"/>
   </g>
  </g>`;
 }
@@ -122,6 +140,10 @@ function swirlViewBox(shape){
 }
 function syncStudio(){
  document.body.dataset.step=step;
+ const rail=studio('sleeveRail'),label=state.cone===5?'カップの かみうけ':'コーンの かみ';
+ rail.classList.toggle('waffle-holder',state.cone===5);
+ rail.setAttribute('aria-label',label);
+ if(rail.querySelector('strong').textContent!==label)rail.querySelector('strong').textContent=label;
  const slot=compactStudio.matches?studio('preview'):document.querySelector('.step-row');
  if(phoneTools.parentNode!==slot)slot.append(phoneTools);
  studio('sleeveRail').hidden=step!==0;

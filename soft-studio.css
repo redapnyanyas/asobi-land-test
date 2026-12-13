@@ -190,3 +190,5 @@ body[data-step="4"] #actionHint{display:none}
 @media(max-height:550px) and (orientation:landscape){
  body[data-step="0"] .menu #choices{grid-auto-rows:minmax(52px,40%);}
 }
+
+#sleeveRail:not(.waffle-holder) .paper-card-tray,#sleeveRail.waffle-holder .paper-card-cone{display:none}
