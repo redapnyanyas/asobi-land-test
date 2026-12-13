@@ -97,22 +97,20 @@ function sleeveCard(color,i){
 }
 paperColors.forEach((color,i)=>studio('sleeveRail').append(sleeveCard(color,i)));
 
-// Each PNG contains just the fitted paper, in the original 1086 x 1448
-// cone frame. Color its grayscale shading, not the cone or the hand-cut lip.
+// Each transparent PNG is aligned to the cone's original 1086×1448 frame.
+// Red stores the paper lighting and grain; green stores ink coverage.
+// The same lighting therefore continues through the printed boundary.
 function paperSleeve(cone,rear=false){
  if(!sleeveColor||rear)return '';
  const color=paperColors[sleeveColor],base=coneGeometry[cone],v=approvedConeSettings(cone);
  const w=base.w*v.cw/100,h=base.h*v.ch/100;
  const x=base.x+(base.w-w)/2+v.cx,y=base.y+(base.h-h)/2+v.cy;
- const rgb=['R','G','B'].map((channel,i)=>{
-  const value=parseInt(color.slice(1+i*2,3+i*2),16)/255;
-  // Midtones keep the selected ink. The brighter interval is the same
-  // crease-free warm white stock in all five colorways.
-  const values=[0,value*.25,value*.5,value*.75,value,value+(1-value)*.11,value+(1-value)*.29,[.858,.818,.751][i],[.955,.921,.868][i]];
-  return `<feFunc${channel} type="table" tableValues="${values.map(v=>v.toFixed(4)).join(' ')}"/>`;
- }).join('');
- return `<defs><filter id="sleeveTone" color-interpolation-filters="sRGB"><feComponentTransfer>${rgb}</feComponentTransfer></filter></defs>
- <image href="sleeve-diecut-${cone}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" filter="url(#sleeveTone)"/>`;
+ const values=[.924,.886,.823].map((paper,i)=>{
+  const ink=parseInt(color.slice(1+i*2,3+i*2),16)/255*.86+.11;
+  return `0.55 ${(ink-paper).toFixed(4)} 0 0 ${(paper-.55*.54).toFixed(4)}`;
+ }).join(' ');
+ return `<defs><filter id="sleeveTone" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${values} 0 0 0 1 0"/></filter></defs>
+ <image href="sleeve-print-${cone}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" filter="url(#sleeveTone)"/>`;
 }
 function swirlViewBox(shape){
  const p=approvedIceBounds(shape);
