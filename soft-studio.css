@@ -79,6 +79,31 @@ body[data-step="1"] #choices{grid-template-columns:repeat(3,minmax(0,1fr))!impor
 body[data-step="1"] #choices .scoop-thumb{width:100%;height:clamp(95px,19dvh,195px);max-height:none;transform:none}
 body[data-step="1"] #choices .choice{padding:3px 2px 7px;min-height:0!important}
 
+/* Reuse the title slot and the existing two grid tracks. Keeping the menu
+   in its track preserves the child's scroll position while editing. */
+#decorMenuToggle{display:none}
+@media (max-width:700px) and (orientation:portrait), (max-height:550px) and (orientation:landscape){
+ body[data-step="4"] header{padding-block:1px}
+ body[data-step="4"] header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #decorMenuToggle:not([hidden]){
+  display:block;min-height:44px;white-space:nowrap;padding:4px 8px;border-radius:15px;
+  color:#fff;background:#18766f;font-size:clamp(11px,3.5vw,15px)
+ }
+ body.decor-expanded #preview{grid-area:1/1/-1/-1;--dot-size:clamp(26px,12.5vw - 12px,44px)}
+ body.decor-expanded #decorMenu{grid-area:-2/-2/-1/-1;visibility:hidden;pointer-events:none}
+ body.decor-expanded #preview .step-tools{display:none}
+ /* A heart has eight colors. Reserve two rows, separate from front/back. */
+ body.decor-expanded #toppingPalette:not(:empty){
+  display:grid!important;grid-template-columns:repeat(4,var(--dot-size));bottom:8px!important
+ }
+ body.decor-expanded .topping-dot{width:var(--dot-size);height:var(--dot-size)}
+ body.decor-expanded #toppingLayerControls{bottom:8px!important}
+ body.decor-expanded #toppingLayerControls button{min-height:44px}
+ body.decor-expanded #toppingPalette:not(:empty)+#toppingLayerControls{
+  bottom:calc(29px + 2 * var(--dot-size))!important
+ }
+}
+
 /* Compact controls for phones, without hiding any of the five steps. */
 @media (max-width:700px) and (orientation:portrait), (max-height:550px) and (orientation:landscape){
  header{padding:3px 6px;min-height:44px}

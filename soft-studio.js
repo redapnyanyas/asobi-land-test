@@ -114,8 +114,48 @@ function swirlViewBox(shape){
  const p=approvedIceBounds(shape);
  return [p.x,p.y,p.w,p.h].join(' ');
 }
+const decorMenuToggle=studio('decorMenuToggle');
+function setDecorExpanded(on){
+ document.body.classList.toggle('decor-expanded',on);
+ decorMenuToggle.setAttribute('aria-expanded',String(!on));
+ decorMenuToggle.textContent=on?'↙ メニューをだす':'↗ メニューをかくす';
+}
+function toggleDecorMenu(){
+ if(step!==4||!compactStudio.matches)return;
+ cancelCustomHold();
+ setDecorExpanded(!document.body.classList.contains('decor-expanded'));
+ render();
+}
+// A fast tap after a drag may not produce click. Accept touch on release,
+// but never activate twice, or accept a swipe that comes back to the button.
+let menuTouch=null,lastMenuTouch=-Infinity;
+decorMenuToggle.onpointerdown=e=>{
+ if(e.pointerType!=='touch'){lastMenuTouch=-Infinity;return}
+ menuTouch=e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+};
+function menuTapWithin(e){
+ return menuTouch?.id===e.pointerId&&Math.hypot(e.clientX-menuTouch.x,e.clientY-menuTouch.y)<=16&&
+  decorMenuToggle.contains(document.elementFromPoint(e.clientX,e.clientY));
+}
+decorMenuToggle.onpointermove=e=>{
+ if(menuTouch?.id===e.pointerId&&!menuTapWithin(e))menuTouch=null;
+};
+decorMenuToggle.onpointercancel=decorMenuToggle.onlostpointercapture=()=>{menuTouch=null};
+decorMenuToggle.onpointerup=e=>{
+ if(e.pointerType!=='touch')return;
+ const activate=menuTapWithin(e);
+ menuTouch=null;lastMenuTouch=performance.now();
+ e.preventDefault();
+ if(activate)toggleDecorMenu();
+};
+decorMenuToggle.onclick=e=>{
+ if(e.detail&&performance.now()-lastMenuTouch<700){e.preventDefault();return}
+ toggleDecorMenu();
+};
 function syncStudio(){
  document.body.dataset.step=step;
+ decorMenuToggle.hidden=step!==4||!compactStudio.matches;
+ if(decorMenuToggle.hidden&&document.body.classList.contains('decor-expanded'))setDecorExpanded(false);
  const rail=studio('sleeveRail'),label=state.cone===5?'カップの かみうけ':'コーンの かみ';
  rail.classList.toggle('waffle-holder',state.cone===5);
  rail.setAttribute('aria-label',label);
