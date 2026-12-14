@@ -1,0 +1,77 @@
+'use strict';
+const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+ try{
+  for(const [width,height] of [[320,568],[393,852],[568,320],[834,1194]]){
+   const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+   const p=await c.newPage(),touch=await c.newCDPSession(p),errors=[];
+   p.setDefaultTimeout(6500);
+   p.on('pageerror',e=>errors.push(e.message));
+   const el=s=>p.locator(s);
+   const center=async a=>{const r=await a.boundingBox();return {x:r.x+r.width/2,y:r.y+r.height/2};};
+   const send=(type,v)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:v?[v]:[]});
+   const letGoAt=async(a,b)=>{
+    const start=await center(a);await send('touchStart',start);
+    for(let i=1;i<=8;i++)await send('touchMove',{x:start.x+(b.x-start.x)*i/8,y:start.y+(b.y-start.y)*i/8});
+    await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   };
+   const near=(a,b)=>assert.ok(Math.abs(a-b)<=1,JSON.stringify({a,b,width,height}));
+   const same=async (node,box,point)=>{
+    const r=await node.boundingBox();near(r.width,box.width);near(r.height,box.height);
+    near(r.x+r.width/2,point.x);near(r.y+r.height/2,point.y);
+   };
+   await p.goto(origin);await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await p.tap('#quizMode');
+   const hand=el('.quiz-card'),target=name=>el('.sort-target[data-category="'+name+'"]');
+   const category=label=>/もち|おせち|かどまつ/.test(label)?'newyear':'christmas';
+   const newyear=[];for(let i=0;i<4;i++)if(category(await hand.nth(i).innerText())==='newyear')newyear.push(i);
+   assert.equal(newyear.length,2);
+   const [f,g]=newyear,first=hand.nth(f),second=hand.nth(g);
+   const r=await target('newyear').boundingBox(),size=await first.locator('.art').boundingBox();
+   const a={x:r.x+8,y:r.y+r.height*.34};
+   await letGoAt(first,a);await same(el('.drag-ghost .art'),size,a);await send('touchEnd');
+   const pasted=el('.quiz-placed[data-quiz-index="'+f+'"]');await same(pasted,size,a);
+   const sameNode=await pasted.elementHandle();
+   const h=await target('christmas').boundingBox(),wrong={x:h.x+h.width/2,y:h.y+h.height/2};
+   await letGoAt(second,wrong);await send('touchEnd');assert.match(await el('#quizStatus').innerText(),/おしい/);assert.equal(await el('.quiz-placed').count(),1);assert.ok(await second.isVisible());
+   await same(pasted,size,a);
+   // Overlapping correct placements are held at the exact chosen points.
+   const q={x:14,y:Math.round(r.height*.34)+8};
+   const originAbs=await target('newyear').evaluate(e=>{const b=e.getBoundingClientRect();return {x:b.x+e.clientLeft,y:b.y+e.clientTop};});
+   const secondSize=await second.locator('.art').boundingBox();assert.equal(await second.getAttribute('aria-pressed'),'true');await target('newyear').tap({position:q});
+   await same(el('.quiz-placed[data-quiz-index="'+g+'"]'),secondSize,{x:originAbs.x+q.x,y:originAbs.y+q.y});
+   await same(pasted,size,a);assert.ok(await pasted.evaluate((node,saved)=>node===saved,sameNode));
+   await p.tap('#stickerHelp');await p.tap('#practiceQuiz');
+   await hand.first().tap();await target('newyear').tap();await p.tap('#practiceExit');
+   assert.equal(await el('.quiz-placed').count(),2);await same(pasted,size,a);
+   // Preserve the printed size and proportional location when reoriented.
+   if(width===393){
+    const layer=await el('.sort-target.year .sorted').boundingBox();
+    await p.setViewportSize({width:852,height:393});
+    await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const next=await el('.sort-target.year .sorted').boundingBox();
+    await same(pasted,size,{x:next.x+(a.x-layer.x)*next.width/layer.width,y:next.y+(a.y-layer.y)*next.height/layer.height});
+    await p.setViewportSize({width,height});
+   }
+   for(let i=0;i<4;i++)if(!newyear.includes(i)){
+    await hand.nth(i).tap();await target('christmas').tap();
+   }
+   assert.match(await el('#quizStatus').innerText(),/ぜんぶ/);assert.equal(await el('.quiz-placed').count(),4);
+   await same(pasted,size,a);await p.tap('#restart');assert.equal(await el('.quiz-placed').count(),0);
+   await el('#quizPlay [data-menu]').tap();await p.tap('#freeMode');await p.tap('#sceneTown');
+   assert.deepEqual(await el('#album [data-parking]').evaluateAll(nodes=>nodes.map(n=>n.dataset.parking)),['police','fire','hospital','factory']);
+   assert.equal(await el('#album [data-place="bus-stop"]').count(),1);
+   const pick=el('#tray button').first(),album=el('#album');
+   await pick.tap();await album.tap();assert.equal(await el('#placed .flipped').count(),0);
+   await p.tap('#flipSticker');assert.equal(await el('#flipSticker').getAttribute('aria-pressed'),'true');assert.ok(await pick.locator('.flipped').isVisible());
+   await letGoAt(pick,await center(album));assert.ok(await el('.drag-ghost .flipped').isVisible());await send('touchEnd');
+   assert.equal(await el('#placed .flipped').count(),1);
+   await p.tap('#flipSticker');assert.equal(await pick.locator('.flipped').count(),0);assert.equal(await el('#placed .flipped').count(),1);
+   await p.tap('#flipSticker');await p.tap('#stickerHelp');await p.tap('#practice');
+   assert.equal(await el('#flipSticker').getAttribute('aria-pressed'),'false');await p.tap('#practiceExit');
+   assert.equal(await el('#flipSticker').getAttribute('aria-pressed'),'true');assert.equal(await el('#placed .flipped').count(),1);
+   assert.deepEqual(errors,[]);await c.close();console.log('PASS quiz exact geometry, wrong return, overlap, restart, separate practice, flip snapshot, town lots and bus stop',width,height);
+  }
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

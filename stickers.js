@@ -41,7 +41,7 @@
  const quizHint='シールを えらんで、あう ほうに はろう';
  let renderedHand=null;
  // Main play state is always retained while optional practice uses its own state.
- const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',albums:{table:[],zoo:[],aquarium:[],town:[]},pages:{table:0,zoo:0,aquarium:0,town:0},chosen:{table:null,zoo:null,aquarium:null,town:null},quiz:newHand(),sorted:new Set(),quizChoice:null,note:quizHint,wrong:null});
+ const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',flipped:false,albums:{table:[],zoo:[],aquarium:[],town:[]},pages:{table:0,zoo:0,aquarium:0,town:0},chosen:{table:null,zoo:null,aquarium:null,town:null},quiz:newHand(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
  let state=live,mode='menu',tutorial=null;
  const currentPage=()=>state.pages[state.scene];
@@ -74,6 +74,16 @@
   if(old.button.hasPointerCapture?.(old.id))old.button.releasePointerCapture(old.id);
  }
  const under=(x,y)=>document.elementFromPoint(x,y);
+ const artSize=button=>{
+  const {width,height}=button.querySelector('.art').getBoundingClientRect();
+  return {width,height};
+ };
+ const sourceSlot=index=>$('quizCard').querySelector('[data-quiz-index="'+index+'"]');
+ function freeSize(){
+  const {clientWidth:width,clientHeight:height}=document.documentElement;
+  const size=Math.max(30,Math.min(66,width*.16,height*.24));
+  return {width:size,height:size};
+ }
  function dropTarget(x,y,source){
   const hit=under(x,y);
   return source.kind==='free'?hit?.closest('#album'):hit?.closest('.sort-target:not(:disabled)');
@@ -83,7 +93,9 @@
   const button=e.target.closest('[data-sticker-input]');
   const control=button&&!button.disabled&&input.get(button);
   if(!control)return;
-  pointer={id:e.pointerId,startX:e.clientX,startY:e.clientY,button,control,moved:false,preview:null,over:null};
+  const source=control.source;
+  const size=source?.kind==='quiz'?artSize(button):source?.kind==='free'?freeSize():null;
+  pointer={id:e.pointerId,startX:e.clientX,startY:e.clientY,button,control,size,flip:source?.kind==='free'&&state.flipped,moved:false,preview:null,over:null};
  });
  document.addEventListener('pointermove',e=>{
   const p=pointer;
@@ -91,16 +103,19 @@
   if(Math.hypot(e.clientX-p.startX,e.clientY-p.startY)>=9)p.moved=true;
   if(!p.moved||!p.control.source)return;
   if(!p.preview){
-   p.preview=document.createElement('span');p.preview.className='drag-ghost';
-   p.preview.setAttribute('aria-hidden','true');p.preview.append(art(p.control.source.item));
+   p.preview=document.createElement('span');p.preview.className=p.control.source.kind==='quiz'?'drag-ghost is-quiz':'drag-ghost';
+   p.preview.setAttribute('aria-hidden','true');p.preview.append(art(p.control.source.item,p.flip));
+   p.preview.style.width=p.size.width+'px';p.preview.style.height=p.size.height+'px';
    document.body.append(p.preview);p.button.classList.add('dragging');
    if(e.pointerType==='mouse')p.button.setPointerCapture?.(e.pointerId);
   }
-  const width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
-  const size=Math.max(30,Math.min(66,width*.16,height*.24));
-  p.preview.style.setProperty('--preview-size',size+'px');
-  p.preview.style.left=Math.max(size/2,Math.min(width-size/2,e.clientX))+'px';
-  p.preview.style.top=Math.max(size/2,Math.min(height-size/2,e.clientY))+'px';
+  const {clientX:x,clientY:y}=e;
+  const {clientWidth:width,clientHeight:height}=document.documentElement;
+  // Quiz placement uses the actual pointer center even at the extreme screen edge.
+  const quiz=p.control.source.kind==='quiz';
+  const halfX=p.size.width/2,halfY=p.size.height/2;
+  p.preview.style.left=(quiz?x:Math.max(halfX,Math.min(width-halfX,x)))+'px';
+  p.preview.style.top=(quiz?y:Math.max(halfY,Math.min(height-halfY,y)))+'px';
   const over=dropTarget(e.clientX,e.clientY,p.control.source);
   if(over!==p.over){p.over?.classList.remove('drop-over');p.over=over;over?.classList.add('drop-over');}
  });
@@ -116,9 +131,9 @@
   }
   if(!target||!source)return;
   if(source.kind==='free'&&mode==='free'&&state.scene===source.scene&&sceneItems()===source.list){
-   setChoice(source.index);place(source.index,x,y);
+   setChoice(source.index);place(source.index,x,y,p.flip);
   }
-  if(source.kind==='quiz'&&mode==='quiz')answer(target.dataset.category,source.index);
+  if(source.kind==='quiz'&&mode==='quiz')answer(target,source.index,x,y,p.size);
  });
  for(const event of ['pointercancel','lostpointercapture'])document.addEventListener(event,e=>{
   if(pointer?.id===e.pointerId)resetPointer();
@@ -128,14 +143,14 @@
  window.addEventListener('resize',resetPointer);
  window.visualViewport?.addEventListener('resize',resetPointer);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetPointer();});
- function art(item){
+ function art(item,flipped=false){
   if(item.file||item.asset||item.data){
    const img=document.createElement('img');
-   img.className='art';img.alt='';img.draggable=false;
+   img.className=flipped?'art flipped':'art';img.alt='';img.draggable=false;
    img.src=item.data||item.asset||'word-art/'+item.file+'.webp';
    return img;
   }
-  const span=document.createElement('span');span.className='art atlas';
+  const span=document.createElement('span');span.className=flipped?'art atlas flipped':'art atlas';
   span.style.backgroundImage='url("word-art/words-'+String(item.sheet).padStart(2,'0')+'.webp?v=2")';
   span.style.backgroundPosition=(item.cell%4)*100/3+'% '+Math.floor(item.cell/4)*100/3+'%';
   span.setAttribute('aria-hidden','true');return span;
@@ -160,7 +175,11 @@
   $('sceneZoo').setAttribute('aria-pressed',String(state.scene==='zoo'));
   $('sceneAquarium').setAttribute('aria-pressed',String(state.scene==='aquarium'));
   $('sceneTown').setAttribute('aria-pressed',String(state.scene==='town'));
-  for(const b of $('tray').children)b.setAttribute('aria-pressed',String(Number(b.dataset.sticker)===selected));
+  $('flipSticker').setAttribute('aria-pressed',String(state.flipped));
+  for(const b of $('tray').children){
+   b.setAttribute('aria-pressed',String(Number(b.dataset.sticker)===selected));
+   b.querySelector('.art').classList.toggle('flipped',state.flipped);
+  }
   $('undo').disabled=$('clearScene').disabled=!placements().length;
   const custom=state.custom;
   $('freeStatus').textContent=practiceStep('free',2)?'はれたね！':
@@ -173,9 +192,9 @@
   $('placeTip').hidden=!practiceStep('free',1);
   $('tray').classList.toggle('is-guided',practiceStep('free',0));
   $('album').classList.toggle('is-guided',practiceStep('free',1));
-  $('placed').replaceChildren(...placements().map(({item,x,y})=>{
+  $('placed').replaceChildren(...placements().map(({item,x,y,flipped})=>{
    const sticker=document.createElement('span');sticker.className='placed-sticker';
-   sticker.style.setProperty('--x',x+'%');sticker.style.setProperty('--y',y+'%');sticker.append(art(item));return sticker;
+   sticker.style.setProperty('--x',x+'%');sticker.style.setProperty('--y',y+'%');sticker.append(art(item,flipped));return sticker;
   }));
  }
  function renderFree(){
@@ -205,7 +224,7 @@
   if(practiceStep('free',0))tutorial.step=1;
   refreshFree();
  }
- function place(n,x,y){
+ function place(n,x,y,flipped=state.flipped){
   const board=$('album'),r=board.getBoundingClientRect(),scope=placements();
   if(!r.width||!r.height||!sceneItems()[n])return false;
   // Keep normalized positions; CSS clamps to the current sticker size on resize.
@@ -213,7 +232,7 @@
   const px=clamp((x-r.left)*100/r.width);
   const py=clamp((y-r.top)*100/r.height);
   if(scope.length>=150){$('freeStatus').textContent='シールで いっぱい！ ひとつ もどせるよ';return false;}
-  scope.push({item:sceneItems()[n],x:px,y:py});
+  scope.push({item:sceneItems()[n],x:px,y:py,flipped});
   if(tutorial?.kind==='free')tutorial.step=2;
   refreshFree();return true;
  }
@@ -335,6 +354,7 @@
   const wrap=$('quizCard'),done=state.sorted.size===state.quiz.length;
   if(renderedHand!==state.quiz){
    renderedHand=state.quiz;
+   for(const b of targets)b.querySelector('.sorted').replaceChildren();
    wrap.replaceChildren(...state.quiz.map((item,n)=>{
     const tile=document.createElement('button');tile.type='button';tile.className='quiz-card';
     tile.dataset.quizIndex=n;
@@ -353,19 +373,30 @@
    const category=b.dataset.category;
    b.disabled=done;
    b.classList.toggle('try-again',state.wrong===category);
-   const finished=[...state.sorted].map(n=>state.quiz[n]).filter(x=>x.category===category);
-   b.querySelector('.sorted').replaceChildren(...finished.map(art));
-   b.setAttribute('aria-label',categories[category]+(finished.length?'、'+finished.map(x=>x.name).join('、'):''));
+   const finished=[...state.sorted].filter(([,spot])=>spot.category===category);
+   const layer=b.querySelector('.sorted');
+   const already=new Set([...layer.children].map(sticker=>Number(sticker.dataset.quizIndex)));
+   for(const [n,spot] of finished){
+    if(already.has(n))continue;
+    const sticker=art(state.quiz[n]);
+    sticker.classList.add('quiz-placed');
+    sticker.dataset.quizIndex=n;
+    sticker.style.left=spot.x+'%';sticker.style.top=spot.y+'%';
+    sticker.style.width=spot.width+'px';sticker.style.height=spot.height+'px';
+    layer.append(sticker);
+   }
+   b.setAttribute('aria-label',categories[category]+(finished.length?'、'+finished.map(([n])=>state.quiz[n].name).join('、'):''));
   }
   $('quizStatus').textContent=state.note;
   const practicing=practiceStep('quiz',0), tip=$('quizTip');
-  tip.hidden=!practicing;
+  tip.hidden=!practicing||Boolean(state.wrong);
   tip.textContent=state.quizChoice===null?'シールを ひとつ えらぼう':'あう ほうに はってみよう';
   wrap.classList.toggle('is-guided',practicing&&state.quizChoice===null);
   targets[0].parentElement.classList.toggle('is-guided',practicing&&state.quizChoice!==null);
   $('restart').textContent=done?'もういちど':'さいしょから';
  }
- function answer(category,index=state.quizChoice){
+ function answer(target,index,x,y,size=null){
+  const category=target.dataset.category;
   const item=index!==null&&state.quiz[index];
   if(!item||state.sorted.has(index)){
    if(state.sorted.size!==state.quiz.length){state.note='さきに シールを えらぼう';renderQuiz();}
@@ -375,7 +406,12 @@
    state.quizChoice=index;
    state.note='おしい！ もう ひとつの ほうも みてみよう';state.wrong=category;
   }else{
-   state.sorted.add(index);state.quizChoice=null;state.wrong=null;
+   const layer=target.querySelector('.sorted').getBoundingClientRect();
+   const dimensions=size||artSize(sourceSlot(index));
+   if(!layer.width||!layer.height||!dimensions.width||!dimensions.height)return;
+   // Keep exact drop center relative to the target, with no clamp, snap or relayout.
+   state.sorted.set(index,{category,x:(x-layer.left)/layer.width*100,y:(y-layer.top)/layer.height*100,...dimensions});
+   state.quizChoice=null;state.wrong=null;
    if(tutorial?.kind==='quiz')tutorial.step=1;
    state.note=state.sorted.size===state.quiz.length?'ぜんぶ はれたね！':'はれたね！ つぎの シールを えらぼう';
   }
@@ -384,7 +420,7 @@
  function restartQuiz(){
   resetPointer();
   const items=tutorial?.kind==='quiz'?pictures.quiz.slice(0,1):newHand();
-  Object.assign(state,{quiz:items,sorted:new Set(),quizChoice:null,note:quizHint,wrong:null});
+  Object.assign(state,{quiz:items,sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
   if(tutorial?.kind==='quiz')tutorial.step=0;
   renderQuiz();
  }
@@ -399,6 +435,7 @@
  bind($('confirmClear'),()=>{$('clearDialog').close();state.albums[state.scene]=[];refreshFree();});
  bind($('cancelClear'),()=>$('clearDialog').close());
  bind($('customToggle'),toggleCustom);
+ bind($('flipSticker'),()=>{resetPointer();state.flipped=!state.flipped;refreshFree();});
  bind($('customPrev'),()=>changeCustomPage(-1));
  bind($('customNext'),()=>changeCustomPage(1));
  $('customGroup').addEventListener('change',e=>{
@@ -413,7 +450,10 @@
  bind($('freeMode'),()=>show('free'));
  bind($('quizMode'),()=>show('quiz'));
  bind($('restart'),restartQuiz);
- for(const b of targets)bind(b,()=>answer(b.dataset.category));
+ for(const b of targets)bind(b,(e,keyboard)=>{
+  const r=b.getBoundingClientRect();
+  answer(b,state.quizChoice,keyboard?r.left+r.width/2:e.clientX,keyboard?r.top+r.height/2:e.clientY);
+ });
  for(const b of document.querySelectorAll('[data-menu]'))bind(b,()=>{
   if(tutorial)endPractice('menu');
   else show('menu');

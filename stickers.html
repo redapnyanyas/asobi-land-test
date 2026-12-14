@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=sticker-v240-20261214">
+<link rel="stylesheet" href="stickers.css?test=sticker-v241-20261214">
 <script src="security.js?v=1" defer></script>
-<script src="stickers.js?test=sticker-v240-20261214" defer></script>
+<script src="stickers.js?test=sticker-v241-20261214" defer></script>
 </head>
 <body>
 <header>
@@ -118,33 +118,59 @@
        <path d="M205 98h23v4h-23Z M210 98l6-17h4l5 17Z"/>
       </g>
       <path d="M29 92h11m172 0h11" stroke="#fff1d8" stroke-width="2"/>
-      <!-- Police box: navy trim, shield sign and a striped canopy. -->
-      <rect x="350" y="23" width="104" height="101" rx="10" fill="#c4d6e7" stroke="#627fa0" stroke-width="2.5"/>
-      <path d="M343 48l21-25h78l20 25Z" fill="#7795ba" stroke="#526d90" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M392 30h19v9q-9 11-19 0Z" fill="#ffe094" stroke="#856b45" stroke-width="2"/>
-      <rect x="359" y="54" width="86" height="21" rx="4" fill="#f7fbfc" stroke="#7792af" stroke-width="1.5"/>
-      <rect x="362" y="81" width="20" height="21" rx="3" fill="#e4f7fb" stroke="#7792af" stroke-width="2"/>
-      <rect x="422" y="81" width="20" height="21" rx="3" fill="#e4f7fb" stroke="#7792af" stroke-width="2"/>
-      <path d="M388 123V84h27v39" fill="#edf6fd" stroke="#7792af" stroke-width="2"/>
-      <path d="M401 85v36m-28-39v20m59-20v20" stroke="#a7bccf" stroke-width="1.5"/>
-      <!-- Fire station: red engine bays stay empty. -->
-      <rect x="476" y="24" width="111" height="100" rx="9" fill="#f8cbb4" stroke="#b77262" stroke-width="2.5"/>
-      <path d="M475 26h112v18H475Z" fill="#d98972" stroke="#af685b" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M533 15q2 7 8 14q3 8-6 9q-10 0-9-7q1-4 4-5q2-3 3-11Z" fill="#fff4c6" stroke="#a96949" stroke-width="1.6"/>
-      <rect x="484" y="49" width="94" height="21" rx="4" fill="#fff7df" stroke="#c18472" stroke-width="1.6"/>
-      <path d="M484 123V78h42v45m10 0V78h42v45" fill="#c77969" stroke="#a85f54" stroke-width="2.5"/>
-      <path d="M489 90h32m-32 9h32m-32 9h32m20-18h32m-32 9h32m-32 9h32" stroke="#f1a68e" stroke-width="2"/>
-      <!-- Hospital and a compact sawtooth-roof factory. -->
-      <rect x="11" y="227" width="120" height="97" rx="10" fill="#f5eee5" stroke="#98ad9a" stroke-width="2.5"/>
-      <path d="M19 231h105v11H19Z" fill="#aed4ba"/>
-      <path d="M67 239h10v7h7v10h-7v7H67v-7h-7v-10h7Z" fill="#5f9a7d"/>
-      <rect x="22" y="266" width="98" height="19" rx="4" fill="#ffffff" stroke="#9ab3a5" stroke-width="1.3"/>
-      <g fill="#c8e7ec" stroke="#88adb0" stroke-width="1.6"><rect x="22" y="292" width="21" height="17" rx="3"/><rect x="101" y="292" width="19" height="17" rx="3"/><path d="M54 324v-32h36v32"/></g>
-      <path d="M72 293v30" stroke="#88adb0" stroke-width="1.5"/>
-      <rect x="211" y="229" width="13" height="53" rx="2" fill="#b99a9c" stroke="#976e72" stroke-width="2"/>
-      <path d="M141 269l31-18v17l25-15v15l29-15v69h-85Z" fill="#cfbdde" stroke="#9884a6" stroke-width="2.5" stroke-linejoin="round"/>
-      <rect x="148" y="273" width="71" height="20" rx="4" fill="#fff4e6" stroke="#a08aaf" stroke-width="1.6"/>
-      <path d="M153 301h19v21h-19Zm33 21v-23h20v23" fill="#eee3f6" stroke="#a28eb1" stroke-width="1.5"/>
+      <!-- Each front parking apron joins the street, with space left empty for stickers. -->
+      <g fill="#a5b1b8" stroke="#83929c" stroke-width="2" stroke-linejoin="round">
+       <path d="M350 84h104v47h-12v12h-80v-12h-12Z" data-parking="police"/>
+       <path d="M474 81h114v50h-12v12h-90v-12h-12Z" data-parking="fire"/>
+       <path d="M27 207h87v10h11v52H16v-52h11Z" data-parking="hospital"/>
+       <path d="M161 207h66v10h15v55H146v-55h15Z" data-parking="factory"/>
+      </g>
+      <g fill="none" stroke="#fff8eb" stroke-width="2.5" stroke-linecap="round">
+       <path d="M362 125V94h80v31m43 0V90h92v35m-549 98v32h85v-32m46 0v34h70v-34"/>
+       <path d="M378 96h48m72-3h66m-524 60v0m16 100h52m54 2h53" opacity=".42"/>
+      </g>
+      <!-- A recessed bus stop on the horizontal road, above the public car park. -->
+      <g data-place="bus-stop">
+       <path d="M375 204l16 12h121l15-12Z" fill="#748e98" stroke="#69838e" stroke-width="1.5"/>
+       <path d="M399 211h104" stroke="#ffe9a8" stroke-width="2.4" stroke-dasharray="9 4"/>
+       <path d="M535 208v16m45-16v16" stroke="#8394ad" stroke-width="2.4"/>
+       <rect x="531" y="201" width="54" height="19" rx="5" fill="#e9f4fa" stroke="#6e8da8" stroke-width="1.6"/>
+       <text x="558" y="214.2" fill="#4b6272" font-size="12" font-weight="700" text-anchor="middle">ばすてい</text>
+      </g>
+      <!-- A short driveway into the construction site. -->
+      <path d="M83 118h76v18h-7v8H90v-8h-7z" fill="#d7b285" stroke="#b98d59" stroke-width="2"/>
+      <path d="M97 125v12m48-12v12" stroke="#fff4dc" stroke-width="2" stroke-dasharray="3 3"/>
+      <!-- Police box, door facing its apron. -->
+      <rect x="350" y="13" width="104" height="72" rx="9" fill="#c4d6e7" stroke="#627fa0" stroke-width="2.5"/>
+      <path d="M343 32l21-19h78l20 19Z" fill="#7795ba" stroke="#526d90" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M393 16h18v9q-9 9-18 0Z" fill="#ffe094" stroke="#856b45" stroke-width="1.5"/>
+      <rect x="359" y="34" width="86" height="19" rx="4" fill="#f7fbfc" stroke="#7792af" stroke-width="1.5"/>
+      <rect x="362" y="59" width="20" height="17" rx="3" fill="#e4f7fb" stroke="#7792af" stroke-width="2"/>
+      <rect x="423" y="59" width="20" height="17" rx="3" fill="#e4f7fb" stroke="#7792af" stroke-width="2"/>
+      <path d="M388 84V58h27v26" fill="#edf6fd" stroke="#7792af" stroke-width="2"/>
+      <path d="M401 59v23m-28-22v15m60-15v15" stroke="#a7bccf" stroke-width="1.5"/>
+      <!-- Open fire engine bays: shutters are rolled up, with visible floors. -->
+      <rect x="475" y="11" width="113" height="75" rx="8" fill="#f8cbb4" stroke="#b77262" stroke-width="2.5"/>
+      <rect x="483" y="17" width="97" height="19" rx="4" fill="#fff7df" stroke="#c18472" stroke-width="1.6"/>
+      <path d="M483 86V40h44v46m9 0V40h44v46" fill="#654e4d" stroke="#a85f54" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M486 83l7-15h24l7 15zm53 0l7-15h24l7 15z" fill="#b39386"/>
+      <path d="M488 45h34m19 0h34" stroke="#e8a08c" stroke-width="5" stroke-linecap="round"/>
+      <path d="M490 45h30m23 0h30" stroke="#f4c9b7" stroke-width="1.3" stroke-dasharray="3 2"/>
+      <!-- Hospital and factory doors face the road and the stalls above them. -->
+      <rect x="13" y="258" width="116" height="71" rx="9" fill="#f5eee5" stroke="#98ad9a" stroke-width="2.5"/>
+      <path d="M20 294h101v10H20Z" fill="#aed4ba"/>
+      <g fill="#c8e7ec" stroke="#88adb0" stroke-width="1.6">
+       <rect x="21" y="270" width="24" height="17" rx="3"/><rect x="100" y="270" width="19" height="17" rx="3"/>
+       <path d="M55 259h34v27H55Z"/>
+      </g>
+      <path d="M72 261v24" stroke="#88adb0" stroke-width="1.5"/>
+      <path d="M67 291h10v5h5v10h-5v5H67v-5h-5v-10h5Z" fill="#5f9a7d"/>
+      <rect x="25" y="311" width="92" height="16" rx="4" fill="#ffffff" stroke="#9ab3a5" stroke-width="1.3"/>
+      <rect x="216" y="253" width="12" height="40" rx="2" fill="#b99a9c" stroke="#976e72" stroke-width="2"/>
+      <path d="M144 285l30-15v14l23-13v14l29-14v57h-82Z" fill="#cfbdde" stroke="#9884a6" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M171 260h25v25h-25Z" fill="#766684" stroke="#9884a6" stroke-width="2"/>
+      <path d="M175 263h17" stroke="#e0c8eb" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="150" y="297" width="69" height="22" rx="4" fill="#fff4e6" stroke="#a08aaf" stroke-width="1.6"/>
       <!-- Stall markings on a wide empty parking apron, with a road entrance. -->
       <path d="M337 261h30v-35h211q12 0 12 11v79q0 11-12 11H378q-11 0-11-11v-35h-30Z" fill="#a8b4ba" stroke="#758b95" stroke-width="2.5"/>
       <path d="M390 271v-36h160v36m-120-36v34m40-34v34m40-34v34m40-34v34M390 292v24h160v-24m-120 24v-24m40 24v-24m40 24v-24" fill="none" stroke="#fff5df" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -152,10 +178,10 @@
       <rect x="450" y="272" width="91" height="17" rx="5" fill="#fdf6e7"/>
       <g fill="#644d40" font-size="13" font-weight="700" text-anchor="middle">
        <text x="124" y="27">こうじちゅう</text>
-       <text x="402" y="69">こうばん</text>
-       <text x="531" y="64">しょうぼうしょ</text>
-       <text x="71" y="280">びょういん</text>
-       <text x="183" y="287">こうじょう</text>
+       <text x="402" y="48">こうばん</text>
+       <text x="531" y="31">しょうぼうしょ</text>
+       <text x="71" y="323">びょういん</text>
+       <text x="184" y="312">こうじょう</text>
        <text x="495.5" y="284" font-size="12">ちゅうしゃじょう</text>
        <text x="571" y="267" fill="#fff" font-size="17">P</text>
       </g>
@@ -167,6 +193,7 @@
    <div class="tray-wrap">
     <div class="shelf-head">
      <p id="freeStatus" class="instruction" role="status">シールを えらんで、えに はろう</p>
+     <button id="flipSticker" type="button" aria-pressed="false">↔ むきを かえる</button>
      <button id="customToggle" type="button" aria-pressed="false">カスタムシール</button>
     </div>
     <p id="selectTip" class="lesson-tip" role="status" hidden>ひとつ シールを えらぼう</p>
@@ -194,7 +221,7 @@
    <div id="prompt">
     <p id="quizStatus" class="instruction" role="status">シールを えらんで、あう ほうに はろう</p>
     <div id="quizCard" class="quiz-hand" aria-label="クイズの シール"></div>
-    <p id="quizTip" class="lesson-tip" hidden>この シールに あう ほうを おそう</p>
+    <p id="quizTip" class="lesson-tip" role="status" hidden>この シールに あう ほうを おそう</p>
    </div>
    <div class="targets">
     <button type="button" class="sort-target year" data-category="newyear">

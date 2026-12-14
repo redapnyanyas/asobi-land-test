@@ -259,3 +259,26 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  #customToggle{font-size:clamp(.6rem,2.1dvh,.72rem);padding-inline:3px}
  .custom-pages select{font-size:.66rem}
 }
+
+/* A quiz answer preserves the user's artwork size and its actual drop center. */
+.sort-target{position:relative;overflow:visible}
+.targets .sorted{position:absolute;inset:0;min-height:0;display:block;pointer-events:none;z-index:1}
+.targets .sorted .quiz-placed{position:absolute;display:block;max-width:none;max-height:none;transform:translate(-50%,-50%)}
+.sort-target>b,.sort-target>span:first-child{position:relative;z-index:2;pointer-events:none}
+.sort-target>b{border-radius:9px;background:#fffc;padding-inline:.34em}
+#quizStatus{width:100%;height:2.4em;line-height:1.2;display:grid;align-content:center}
+#quizTip{position:absolute;top:0}
+#prompt:has(#quizTip:not([hidden])) #quizStatus{visibility:hidden}
+.drag-ghost.is-quiz{filter:none}
+@media(orientation:landscape) and (max-height:540px){
+ #quizStatus{font-size:clamp(.72rem,3dvh,.98rem)}
+}
+
+/* Mirroring applies to the art, not labels or the quiz. */
+.art.flipped{transform:scaleX(-1)}
+#flipSticker{min-height:34px;padding:2px 5px;white-space:nowrap;font-size:clamp(.65rem,2.6vw,.83rem)}
+#flipSticker[aria-pressed=true]{background:#ffe0a9;border-color:#c7834e;box-shadow:inset 0 -2px #d49f67}
+@media(orientation:landscape) and (max-height:440px){
+ #flipSticker{min-height:29px;font-size:clamp(.6rem,2.1dvh,.72rem);padding-inline:3px}
+ .shelf-head .instruction{font-size:clamp(.59rem,2.1dvh,.73rem)}
+}
