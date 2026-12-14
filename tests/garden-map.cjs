@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+ try{
+  const p=await b.newPage({viewport:{width:834,height:1194},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+  p.setDefaultTimeout(6500);
+  await p.goto(origin);await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');
+  await p.tap('#freeMode');await p.tap('#sceneGarden');
+  const map=p.locator('#gardenMap'),board=p.locator('#album');
+  await p.waitForFunction(()=>document.querySelector('#gardenMap').getAttribute('viewBox')==='0 0 1200 720');
+  const loc=n=>p.locator('#gardenPlaced [data-garden-region="'+n+'"] .placed-sticker');
+  const tap=async(x,y)=>{const r=await board.boundingBox();await board.tap({position:{x:r.width*x,y:r.height*y}});};
+  const xy=el=>el.evaluate(e=>[e.style.getPropertyValue('--x'),e.style.getPropertyValue('--y')]);
+  await p.tap('#tray button');await tap(.25,.22);
+  assert.equal(await loc('field').count(),1);
+  const field=await xy(loc('field'));
+  await p.tap('[data-garden="flowers"]');assert.equal(await map.getAttribute('viewBox'),'0 0 1200 720');await p.tap('#tray button');await tap(.23,.75);
+  assert.equal(await loc('flowers').count(),1);
+  const flowers=await xy(loc('flowers'));
+  await p.tap('[data-garden="orchard"]');await p.tap('#tray button');await tap(.77,.37);
+  assert.equal(await loc('orchard').count(),1);const orchard=await xy(loc('orchard'));
+  for(const [vw,vh] of [[393,852],[852,393],[1194,834],[834,1194]]){
+   await p.setViewportSize({width:vw,height:vh});
+   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   const wide=vw>=750&&vh>=600;
+   for(const [scene,box,exact] of [['field','0 0 600 360',field],['flowers','0 360 600 360',flowers],['orchard','600 0 600 720',orchard]]){
+    await p.tap('[data-garden="'+scene+'"]');
+    assert.equal(await map.getAttribute('viewBox'),wide?'0 0 1200 720':box);
+    assert.deepEqual(await xy(wide?loc(scene):p.locator('#placed .placed-sticker')),exact);
+    assert.equal(await p.evaluate(()=>scrollY),0);
+   }
+  }
+  await p.tap('[data-garden="field"]');if(await p.locator('#tray button').first().getAttribute('aria-pressed')!=='true')await p.tap('#tray button');await tap(.76,.68);
+  // A sticker can cross the area boundary in free play; undo edits the area it landed in.
+  assert.equal(await board.getAttribute('data-scene'),'orchard');assert.equal(await loc('orchard').count(),2);
+  await p.tap('#undo');assert.equal(await loc('orchard').count(),1);assert.deepEqual(await xy(loc('orchard')),orchard);
+  await p.tap('#stickerHelp');await p.tap('#practice');await p.tap('#practiceExit');
+  assert.equal(await map.getAttribute('viewBox'),'0 0 1200 720');
+  for(const [n,pos] of [['field',field],['flowers',flowers],['orchard',orchard]])assert.deepEqual(await xy(loc(n)),pos);
+  console.log('PASS one shared SVG, three mobile crops, tablet portrait/landscape, relative positions, cross-area placement, undo and practice restore');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

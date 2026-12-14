@@ -9,7 +9,13 @@ const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']
   const ctx=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   const page=await ctx.newPage(),touch=await ctx.newCDPSession(page),errors=[];
   page.setDefaultTimeout(6000);page.on('pageerror',e=>errors.push(e.message));
-  const loc=s=>page.locator(s),placed=()=>loc('#placed .placed-sticker').count();
+  const loc=s=>page.locator(s),placed=async()=>{
+   if(await loc('#gardenPlaced').isVisible()){
+    const scene=await loc('#album').getAttribute('data-scene');
+    return loc('#gardenPlaced [data-garden-region="'+scene+'"] .placed-sticker').count();
+   }
+   return loc('#placed .placed-sticker').count();
+  };
   const center=async el=>{const r=await el.boundingBox();return {x:r.x+r.width/2,y:r.y+r.height/2}};
   const send=(type,p)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:p?[p]:[]});
   const drag=async(from,to,end='touchEnd')=>{
@@ -81,13 +87,20 @@ const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']
   await page.tap('#sceneTown');assert.equal(await placed(),1);
   assert.match(await loc('#tray button').first().innerText(),/だんぷかー/);
   await page.tap('#sceneGarden');await fixed();assert.equal(await album.getAttribute('data-scene'),'field');
-  await page.tap('#tray [data-sticker="0"]');await page.tap('#album');assert.equal(await placed(),1);
+  await page.tap('#tray [data-sticker="0"]');
+  const gardenBounds=await album.boundingBox(),wide=width>=750&&height>=600;
+  await album.tap({position:{x:gardenBounds.width*(wide?.25:.5),y:gardenBounds.height*(wide?.25:.5)}});
+  assert.equal(await placed(),1);
   await loc('#gardenNav [data-garden="flowers"]').tap();await fixed();assert.equal(await placed(),0);
-  assert.equal(await loc('#album .garden-flowers').isVisible(),true);
-  await page.tap('#tray [data-sticker="0"]');await page.tap('#album');assert.equal(await placed(),1);
+  assert.equal(await loc('#gardenMap').isVisible(),true);
+  await page.tap('#tray [data-sticker="0"]');
+  await album.tap({position:{x:gardenBounds.width*(wide?.25:.5),y:gardenBounds.height*(wide?.75:.5)}});
+  assert.equal(await placed(),1);
   await loc('#gardenNav [data-garden="orchard"]').tap();await fixed();assert.equal(await placed(),0);
-  assert.equal(await loc('#album .garden-orchard').isVisible(),true);
-  await drag(loc('#tray button').first(),await center(album));assert.equal(await placed(),1);
+  assert.equal(await loc('#gardenMap').isVisible(),true);
+  const mapBox=await album.boundingBox();
+  await drag(loc('#tray button').first(),{x:mapBox.x+mapBox.width*(width>=750&&height>=600?.75:.5),y:mapBox.y+mapBox.height*.5});
+  assert.equal(await placed(),1);
   await page.tap('#sceneTown');await page.tap('#sceneGarden');
   assert.equal(await album.getAttribute('data-scene'),'orchard');assert.equal(await placed(),1);
   await loc('#gardenNav [data-garden="field"]').tap();assert.equal(await placed(),1);

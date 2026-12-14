@@ -44,7 +44,15 @@
   shuffled(pictures.quiz.filter(item=>item.category===category)).slice(0,2)));
  const quizHint='シールを えらんで、あう ほうに はろう';
  let renderedHand=null;
- const garden=new Set(['field','flowers','orchard']);
+ const gardenAreas={
+  field:{x:0,y:0,w:600,h:360},
+  flowers:{x:0,y:360,w:600,h:360},
+  orchard:{x:600,y:0,w:600,h:720}
+ };
+ const garden=new Set(Object.keys(gardenAreas));
+ const fullGarden={x:0,y:0,w:1200,h:720};
+ const wideGarden=window.matchMedia('(min-width:750px) and (min-height:600px)');
+ const gardenView=()=>wideGarden.matches?fullGarden:gardenAreas[state.scene];
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  // Main play state is always retained while optional practice uses its own state.
@@ -148,6 +156,7 @@
  window.addEventListener('blur',resetPointer);
  window.addEventListener('pagehide',resetPointer);
  window.addEventListener('resize',resetPointer);
+ wideGarden.addEventListener('change',()=>{resetPointer();if(mode==='free')refreshFree();});
  window.visualViewport?.addEventListener('resize',resetPointer);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetPointer();});
  function art(item,flipped=false){
@@ -202,10 +211,38 @@
   $('placeTip').hidden=!practiceStep('free',1);
   $('tray').classList.toggle('is-guided',practiceStep('free',0));
   $('album').classList.toggle('is-guided',practiceStep('free',1));
-  $('placed').replaceChildren(...placements().map(({item,x,y,flipped})=>{
-   const sticker=document.createElement('span');sticker.className='placed-sticker';
-   sticker.style.setProperty('--x',x+'%');sticker.style.setProperty('--y',y+'%');sticker.append(art(item,flipped));return sticker;
-  }));
+  renderAlbum();
+ }
+ function drawPlacement({item,x,y,flipped}){
+  const sticker=document.createElement('span');sticker.className='placed-sticker';
+  sticker.style.setProperty('--x',x+'%');sticker.style.setProperty('--y',y+'%');
+  sticker.append(art(item,flipped));return sticker;
+ }
+ let lastGardenBox='';
+ function renderAlbum(){
+  const inGarden=garden.has(state.scene),big=inGarden&&wideGarden.matches;
+  $('freePlay').classList.toggle('wide-garden',big);
+  if(inGarden){
+   const {x,y,w,h}=gardenView(),box=x+' '+y+' '+w+' '+h;
+   if(lastGardenBox!==box){$('gardenMap').setAttribute('viewBox',box);lastGardenBox=box;}
+  }
+  $('placed').hidden=big;$('gardenPlaced').hidden=!big;
+  if(!big){
+   $('placed').replaceChildren(...placements().map(drawPlacement));
+   if($('gardenPlaced').children.length)$('gardenPlaced').replaceChildren();
+   return;
+  }
+  if($('placed').children.length)$('placed').replaceChildren();
+  const sheet=$('gardenPlaced');
+  if(!sheet.children.length){
+   sheet.append(...Object.entries(gardenAreas).map(([name,a])=>{
+    const layer=document.createElement('span');layer.className='garden-region';layer.dataset.gardenRegion=name;
+    layer.style.left=a.x/fullGarden.w*100+'%';layer.style.top=a.y/fullGarden.h*100+'%';
+    layer.style.width=a.w/fullGarden.w*100+'%';layer.style.height=a.h/fullGarden.h*100+'%';
+    return layer;
+   }));
+  }
+  for(const layer of sheet.children)layer.replaceChildren(...state.albums[layer.dataset.gardenRegion].map(drawPlacement));
  }
  function renderFree(){
   const scenePages=pictures[state.scene],nav=$('stickerPages');
@@ -234,17 +271,28 @@
   if(practiceStep('free',0))tutorial.step=1;
   refreshFree();
  }
+ function gardenPoint(x,y){
+  if(!garden.has(state.scene)||!wideGarden.matches)return {scene:state.scene,x,y};
+  const gx=x*fullGarden.w,gy=y*fullGarden.h;
+  const scene=gx>=gardenAreas.orchard.x?'orchard':gy>=gardenAreas.flowers.y?'flowers':'field';
+  const area=gardenAreas[scene];
+  return {scene,x:(gx-area.x)/area.w,y:(gy-area.y)/area.h};
+ }
+ function albumPoint(x,y){
+  const r=$('album').getBoundingClientRect();
+  return r.width&&r.height?gardenPoint((x-r.left)/r.width,(y-r.top)/r.height):null;
+ }
  function place(n,x,y,flipped=state.flipped){
-  const board=$('album'),r=board.getBoundingClientRect(),scope=placements();
-  if(!r.width||!r.height||!sceneItems()[n])return false;
-  // Keep normalized positions; CSS clamps to the current sticker size on resize.
-  const clamp=v=>Math.min(100,Math.max(0,v));
-  const px=clamp((x-r.left)*100/r.width);
-  const py=clamp((y-r.top)*100/r.height);
+  const point=albumPoint(x,y),item=sceneItems()[n];
+  if(!point||!item)return false;
+  const scope=state.albums[point.scene];
+  const clamp=value=>Math.min(100,Math.max(0,value*100));
   if(scope.length>=150){$('freeStatus').textContent='シールで いっぱい！ ひとつ もどせるよ';return false;}
-  scope.push({item:sceneItems()[n],x:px,y:py,flipped});
+  scope.push({item,x:clamp(point.x),y:clamp(point.y),flipped});
   if(tutorial?.kind==='free')tutorial.step=2;
-  refreshFree();return true;
+  // After a cross-region placement, Undo acts on the area just edited.
+  if(point.scene!==state.scene)changeScene(point.scene);else refreshFree();
+  return true;
  }
  // Reuse the word-card database without writing to it. Enumerate keys only;
  // at most one page of image data is read and decoded at a time.
@@ -435,10 +483,18 @@
   renderQuiz();
  }
  bind($('album'),(e,keyboard)=>{
-  const n=getChoice();
-  if(n===null){$('freeStatus').textContent='さきに シールを えらぼう';return;}
   const r=$('album').getBoundingClientRect();
-  place(n,keyboard?r.left+r.width/2:e.clientX,keyboard?r.top+r.height/2:e.clientY);
+  const area=garden.has(state.scene)&&wideGarden.matches?gardenAreas[state.scene]:fullGarden;
+  const x=keyboard?r.left+r.width*(area.x+area.w/2)/fullGarden.w:e.clientX;
+  const y=keyboard?r.top+r.height*(area.y+area.h/2)/fullGarden.h:e.clientY;
+  const n=getChoice();
+  if(n===null){
+   const point=albumPoint(x,y);
+   if(point&&point.scene!==state.scene)changeScene(point.scene);
+   else $('freeStatus').textContent='さきに シールを えらぼう';
+   return;
+  }
+  place(n,x,y);
  });
  bind($('undo'),()=>{placements().pop();refreshFree();});
  bind($('clearScene'),()=>$('clearDialog').showModal());

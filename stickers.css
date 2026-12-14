@@ -289,9 +289,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .garden-nav button[aria-pressed=true]{background:#ffe0a9;border-color:#c7834e;box-shadow:inset 0 -2px #d49f67}
 .album-wrap:has(.garden-nav:not([hidden])){grid-template-rows:auto minmax(0,1fr);gap:4px}
 .album-wrap:has(.garden-nav:not([hidden])) #placeTip{top:42px}
-#album:not([data-scene=field]) .garden-field,
-#album:not([data-scene=flowers]) .garden-flowers,
-#album:not([data-scene=orchard]) .garden-orchard{display:none}
+#album:not([data-scene=field]):not([data-scene=flowers]):not([data-scene=orchard]) .garden-map{display:none}
 @media(orientation:portrait) and (max-width:470px){
  .toolbar .tabs{display:grid;grid-template-columns:1fr 1.18fr 1.18fr .62fr .74fr;gap:3px}
  .toolbar .tabs button{min-width:0;padding-inline:2px}
@@ -302,4 +300,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .album-wrap:has(.garden-nav:not([hidden])) #placeTip{top:36px}
  #album{min-height:0}
  .tray-wrap .shelf-pages button{min-width:38px}
+}
+
+/* Both compact crops and the overview are projections of the same garden. */
+#gardenPlaced{position:absolute;inset:0;pointer-events:none}
+.garden-region{position:absolute;display:block;container-type:size;pointer-events:none}
+#freePlay.wide-garden .album-wrap{max-height:calc((min(100vw,1100px) - 34px)*.44)}
+@media(orientation:portrait){
+ #freePlay.wide-garden .free-layout{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  max-height:min(100%,calc((100vw - 30px)*.76 + 225px));
+ }
+ #freePlay.wide-garden .album-wrap{max-height:none}
 }
