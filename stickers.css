@@ -409,3 +409,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(orientation:landscape) and (max-height:440px){
  .tray .sticker-choice:is(.has-mid-name,.has-long-name) .sticker-label{font-size:clamp(.59rem,2dvh,.72rem)}
 }
+
+/* The oval curry plate has more transparent padding than its shelf neighbors. */
+#tray .has-curry-preview{--name-space:17px}
+#tray .has-curry-preview .sticker-label{font-size:clamp(.59rem,calc(100cqw / 6.2),.875rem)}
+#tray .curry-preview{transform:scale(1.24)}
+@media(orientation:landscape) and (max-height:440px){
+ #tray .has-curry-preview{--name-space:24px}
+}
+#tray .curry-preview.flipped{transform:scale(-1.24,1.24)}
+@media(orientation:landscape) and (max-height:360px){
+ #tray .curry-preview{transform:scale(1.6)}
+ #tray .curry-preview.flipped{transform:scale(-1.6,1.6)}
+}

@@ -35,7 +35,7 @@
   ]
  };
  // Three friendly sizes, not a literal scale model. Unlisted and custom art stays medium.
- const smallStickers=new Set(['いちご','たまご','ぎょうざ','ぷりん','かに','えび','ひとで','くまのみ','ちょうちょ','てんとうむし','はち','れもん','みかん']);
+ const smallStickers=new Set(['いちご','たまご','ぷりん','かに','えび','ひとで','くまのみ','ちょうちょ','てんとうむし','はち','れもん','みかん']);
  const largeStickers=new Set(['ぱふぇ','ぴざ','ほっとけーき','らーめん','かれーらいす','かつどん','しょくぱん','きりん','ぞう','しろくま','ごりら','いるか','ばす','しょうぼうしゃ','とらっく','だんぷかー','しょべるかー','ぶるどーざー','くれーんしゃ']);
  const stickerScale=item=>item.data?1:smallStickers.has(item.name) ? .72 : largeStickers.has(item.name) ? 1.24 : 1;
  const categories={newyear:'おしょうがつ',christmas:'クリスマス'};
@@ -347,7 +347,9 @@
    b.classList.toggle('has-long-name',item.name.length>=9);
    b.dataset.sticker=n;
    const label=document.createElement('span');label.className='sticker-label';label.textContent=item.name;b.title=item.name;
-   b.append(art(item),label);
+   const picture=art(item);
+   if(item.file==='curry-rice-bold'){b.classList.add('has-curry-preview');picture.classList.add('curry-preview');}
+   b.append(picture,label);
    bind(b,()=>choose(n),{kind:'free',item,index:n,scene:state.scene,list});
    return b;
   }));

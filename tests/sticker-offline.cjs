@@ -9,6 +9,10 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await p.goto(origin);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:22000});
   await ctx.setOffline(true);await p.reload();
   await p.locator('#openStickers img').evaluate(el=>el.decode());
+  for(const [selector,file] of [['.home-tile.soft img','home-softserve-brown.webp'],['#openTrace img','home-pencil-brown.webp']]){
+   const dimensions=await p.locator(selector).evaluate(async img=>{await img.decode();return [img.src.split('/').at(-1),img.naturalWidth,img.naturalHeight]});
+   assert.deepEqual(dimensions,[file,256,256]);
+  }
   const seasonCards=[
    ['kana','か','かどまつ','kadomatsu-card'],['kana','く','くりすますりーす','christmas-wreath-card'],
    ['abc','K','Kadomatsu','kadomatsu-card'],['abc','C','Christmas wreath','christmas-wreath-card']

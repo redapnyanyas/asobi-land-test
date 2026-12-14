@@ -1,11 +1,13 @@
-const CACHE='asobi-v257-test-home-20261215';
+const CACHE='asobi-v258-test-home-20261215';
 const ASSETS=[
- './stickers.html?test=sticker-v256-20261215',
- './stickers.css?test=sticker-v256-20261215',
- './stickers.js?test=sticker-v256-20261215',
+ './stickers.html?test=sticker-v258-20261215',
+ './stickers.css?test=sticker-v258-20261215',
+ './stickers.js?test=sticker-v258-20261215',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',
+ './word-art/home-softserve-brown.webp',
+ './word-art/home-pencil-brown.webp',
  './trace-font/tehon-hiragana.otf',
  './sleeve-print-0.png',
  './sleeve-print-1.png',
