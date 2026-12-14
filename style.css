@@ -1440,3 +1440,48 @@ main>#game:not(.hidden){
  #app #home .hero :is(#start,#openColor){padding-block:1px!important}
  #app #home .game-tile .menu-raster{width:clamp(28px,10.5dvh,52px);height:clamp(28px,10.5dvh,52px)}
 }
+
+/* All eight home choices use one grid and the same illustration slot. */
+#app #home .home-choices{
+ --home-art-size:clamp(44px,9dvh,85px);
+ --home-choice-height:clamp(90px,15.6dvh,143px);
+ position:relative;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ width:100%;gap:var(--space);align-items:stretch;grid-auto-rows:1fr;
+}
+#app #home .home-choices .home-tile{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;
+ min-height:var(--home-choice-height);width:100%;padding:5px 2px;
+ border:3px solid white;border-radius:clamp(16px,2.6vw,28px);
+ box-shadow:0 4px 0 #a87549,0 8px 12px #9456281c,inset 0 -5px 0 #5b2d1210;
+ background:linear-gradient(var(--tile-light),var(--tile-dark));font-size:clamp(13px,2vw,21px);
+ color:#563721;line-height:1.12;text-shadow:0 1px #ffffff80;text-align:center;text-decoration:none;
+ font-weight:900;touch-action:manipulation;transition:transform .12s;-webkit-tap-highlight-color:transparent;
+}
+#app #home .home-tile:active{transform:translateY(3px)}
+#app #home .home-tile:focus-visible{outline:3px solid #603f2e;outline-offset:2px}
+#app #home .home-tile.puzzle{--tile-light:#91e9ff;--tile-dark:#4aa5f4}
+#app #home .home-tile.paint{--tile-light:#ffed95;--tile-dark:#ffba48}
+#app #home .home-tile.kana{--tile-light:#ffd1e7;--tile-dark:#f9a3cb}
+#app #home .home-tile.abc{--tile-light:#c6f5a0;--tile-dark:#7cda74}
+#app #home .home-tile.soft{--tile-light:#ffe1ec;--tile-dark:#ff9eb9}
+#app #home .home-tile.shaved{--tile-light:#ccf3ff;--tile-dark:#80cee9}
+#app #home .home-tile.trace{--tile-light:#eae4ff;--tile-dark:#c6b3ff}
+#app #home .home-tile.stickers{--tile-light:#fff6cb;--tile-dark:#ffd989}
+#app #home .home-tile .home-art{
+ width:var(--home-art-size);height:var(--home-art-size);min-height:0;flex:0 0 auto;
+ object-fit:contain;pointer-events:none;
+}
+#app #home .home-sprite{background-size:400% 400%;background-repeat:no-repeat}
+#app #home .home-tile .home-letter-icon{font-size:calc(var(--home-art-size)*.34);padding:0}
+#app #home .home-tile-name{min-height:2.22em;display:block;max-width:100%;white-space:normal}
+#app #home .home-tile-name small{display:block;font-size:.69em;margin-top:.14em;color:#644a2d}
+@media(orientation:portrait) and (max-width:699px){
+ #app #home .home-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #app #home .home-choices{--home-art-size:clamp(33px,10.5dvh,56px);--home-choice-height:clamp(66px,19dvh,95px)}
+ #app #home .home-choices .home-tile{gap:2px;border-width:2px;padding-block:3px;font-size:clamp(11px,1.7vw,15px)}
+}
+@media(orientation:portrait) and (max-height:640px){
+ #app #home .home-choices .home-tile{gap:3px;padding-block:3px}
+}

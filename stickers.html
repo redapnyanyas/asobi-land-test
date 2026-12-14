@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ed6653">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
+<title>シールあそび｜あそびランド</title>
+<link rel="stylesheet" href="stickers.css?test=sticker-v238-20261214">
+<script src="stickers.js?test=sticker-v238-20261214" defer></script>
+</head>
+<body>
+<header>
+ <a href="index.html" id="homeLink">⌂ ホーム</a>
+ <strong>シールあそび <small>こうじちゅう</small></strong>
+ <button type="button" id="stickerHelp" aria-haspopup="dialog">？ あそびかた</button>
+</header>
+<main>
+ <section id="modeMenu" aria-labelledby="menuTitle">
+  <h1 id="menuTitle">どうやって あそぶ？</h1>
+  <div class="mode-grid">
+   <button type="button" id="freeMode"><span aria-hidden="true">🍽️</span><b>じゆうモード</b><small>すきな ところに はろう</small></button>
+   <button type="button" id="quizMode"><span aria-hidden="true">🎄</span><b>クイズモード</b><small>あう ほうに はろう</small></button>
+  </div>
+ </section>
+ <section id="freePlay" hidden aria-labelledby="freeTitle">
+  <div class="toolbar">
+   <button type="button" class="back" data-menu>← モード</button>
+   <h1 id="freeTitle">じゆうモード</h1>
+   <div class="tabs" aria-label="シールを はる ばしょ">
+    <button type="button" id="sceneTable" aria-pressed="true">🍽️ しょくたく</button>
+    <button type="button" id="sceneZoo" aria-pressed="false">🌳 どうぶつえん</button>
+   </div>
+  </div>
+  <div class="free-layout">
+   <div class="album-wrap">
+    <button type="button" id="album" aria-label="えの すきな ばしょに シールを はる">
+     <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene table" aria-hidden="true">
+      <defs>
+       <pattern id="checks" width="68" height="68" patternUnits="userSpaceOnUse"><rect width="68" height="68" fill="#fff1df"/><path d="M0 17h68M17 0v68" stroke="#e99d90" stroke-opacity=".35" stroke-width="34"/></pattern>
+       <pattern id="linen" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#e8ae96" opacity=".35"/></pattern>
+      </defs>
+      <rect width="600" height="340" fill="url(#checks)"/><rect width="600" height="340" fill="url(#linen)"/>
+      <rect x="18" y="23" width="564" height="294" rx="35" fill="#e5aa75" stroke="#b17f54" stroke-width="4"/>
+      <path d="M26 88H574M20 167H580M26 248H574" stroke="#c28a5e" stroke-width="2" opacity=".54"/>
+      <g fill="#fffaf2" stroke="#c78f64" stroke-width="3">
+       <ellipse cx="160" cy="173" rx="102" ry="99"/><ellipse cx="440" cy="173" rx="102" ry="99"/>
+      </g>
+      <g fill="none" stroke="#e6ded4" stroke-width="3">
+       <ellipse cx="160" cy="173" rx="77" ry="74"/><ellipse cx="440" cy="173" rx="77" ry="74"/>
+      </g>
+      <g stroke="#f9f1df" stroke-width="8" stroke-linecap="round" opacity=".95">
+       <path d="M285 118l-5 111M307 119l-5 110"/>
+      </g>
+      <path d="M283 133l3-31m-9 30 3-31m-8 30 3-31" stroke="#f9f1df" stroke-width="3" stroke-linecap="round"/>
+     </svg>
+     <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene zoo" aria-hidden="true">
+      <rect width="600" height="340" fill="#baebfb"/>
+      <path d="M0 169Q125 51 285 156Q443 57 600 158V340H0Z" fill="#8ed49f"/>
+      <path d="M0 188Q61 169 114 179Q220 214 325 165Q438 130 600 173V340H0Z" fill="#a8da79"/>
+      <path d="M226 340Q207 273 300 237Q352 217 334 178L359 174Q393 222 360 259Q320 294 389 340Z" fill="#ffe5a7"/>
+      <path d="M24 229Q143 214 244 235V295Q140 274 24 294Z" fill="#b9e7a0" stroke="#c49256" stroke-width="3"/>
+      <path d="M398 229Q505 205 578 222V283Q502 271 398 293Z" fill="#b9e7a0" stroke="#c49256" stroke-width="3"/>
+      <g fill="#fff6df" stroke="#bd8653" stroke-width="2">
+       <path d="M24 264Q115 251 244 266V278Q120 263 24 275Z"/><path d="M398 263Q490 241 578 250V262Q503 254 398 276Z"/>
+       <rect x="29" y="245" width="9" height="46" rx="3"/><rect x="91" y="239" width="9" height="42" rx="3"/><rect x="153" y="240" width="9" height="42" rx="3"/><rect x="229" y="246" width="9" height="44" rx="3"/>
+       <rect x="400" y="251" width="9" height="42" rx="3"/><rect x="459" y="236" width="9" height="43" rx="3"/><rect x="517" y="232" width="9" height="41" rx="3"/><rect x="566" y="233" width="9" height="43" rx="3"/>
+      </g>
+      <g fill="#fbffff" opacity=".9"><path d="M62 53a18 18 0 0 1 33-9a23 23 0 0 1 41 9a10 10 0 0 1 6 19H56a11 11 0 1 1 6-19Z"/><path d="M407 53a17 17 0 0 1 31-4a23 23 0 0 1 42 8a11 11 0 0 1-4 21h-69a13 13 0 0 1 0-25Z"/></g>
+      <path d="M56 192v-43m486 43v-58" stroke="#94654c" stroke-width="11" stroke-linecap="round"/>
+      <g fill="#61ad79" stroke="#559667" stroke-width="3"><ellipse cx="56" cy="124" rx="35" ry="39"/><ellipse cx="542" cy="100" rx="36" ry="48"/></g>
+      <path d="M270 169v-54m72 54v-54" stroke="#9e6744" stroke-width="8"/><rect x="254" y="93" width="104" height="38" rx="10" fill="#fff0c9" stroke="#9e6744" stroke-width="4"/><text x="306" y="116" fill="#7e5942" text-anchor="middle" font-size="14" font-weight="bold">どうぶつえん</text>
+     </svg>
+     <span id="placed" aria-hidden="true"></span>
+    </button>
+    <p id="placeTip" class="lesson-tip" hidden>すきな ところを おして はろう</p>
+   </div>
+   <div class="tray-wrap">
+    <p id="freeStatus" class="instruction" role="status">シールを えらんで、えに はろう</p>
+    <p id="selectTip" class="lesson-tip" hidden>ひとつ シールを えらぼう</p>
+    <div id="tray" class="tray" aria-label="シールの ならび"></div>
+    <div class="actions">
+     <button type="button" id="undo">↶ ひとつ もどす</button>
+     <button type="button" id="clearScene">さいしょから</button>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id="quizPlay" hidden aria-labelledby="quizTitle">
+  <div class="toolbar">
+   <button type="button" class="back" data-menu>← モード</button>
+   <h1 id="quizTitle">クイズモード</h1>
+  </div>
+  <div class="quiz-layout">
+   <div id="prompt">
+    <p id="quizStatus" class="instruction" role="status">どっちの シールかな？</p>
+    <div id="quizCard"></div>
+    <p id="quizTip" class="lesson-tip" hidden>この シールに あう ほうを おそう</p>
+   </div>
+   <div class="targets">
+    <button type="button" class="sort-target year" data-category="newyear">
+     <span aria-hidden="true">🎍</span><b>おしょうがつ</b><span class="sorted" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="sort-target xmas" data-category="christmas">
+     <span aria-hidden="true">🎄</span><b>クリスマス</b><span class="sorted" aria-hidden="true"></span>
+    </button>
+   </div>
+   <button type="button" id="restart">さいしょから</button>
+  </div>
+ </section>
+ <div id="practiceBar" hidden>
+  <span>れんしゅう</span>
+  <button type="button" id="practiceExit">れんしゅうを おわる</button>
+ </div>
+</main>
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+ <h2 id="helpTitle">あそびかた</h2>
+ <p><b>じゆうモード</b><br>シールを えらんで、えの すきな ところを おして はります。</p>
+ <p><b>クイズモード</b><br>シールを みて、「おしょうがつ」か「クリスマス」の あう ほうを おします。</p>
+ <div class="actions">
+  <button type="button" id="practice" data-practice="free">じゆうモードを やってみよう</button>
+  <button type="button" id="practiceQuiz" data-practice="quiz">クイズモードを やってみよう</button>
+  <button type="button" id="closeHelp">とじる</button>
+ </div>
+</dialog>
+<dialog id="clearDialog" aria-labelledby="clearTitle">
+ <h2 id="clearTitle">ぜんぶ はがす？</h2>
+ <div class="actions"><button type="button" id="confirmClear">はがす</button><button type="button" id="cancelClear">そのまま</button></div>
+</dialog>
+</body>
+</html>

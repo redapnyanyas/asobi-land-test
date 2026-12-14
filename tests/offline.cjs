@@ -51,7 +51,7 @@ function request(name,mode='navigate',method='GET'){
  failInstall=false;await lifecycle('install');assert.equal(skipped,1);
  await lifecycle('activate');assert.equal(claimed,1);
  assert.deepEqual(removed,['asobi-v199-test-previous']);
- for(const name of ['','index.html','softcream.html','kakigori.html','katahame.html']){
+ for(const name of ['','index.html','softcream.html','kakigori.html','katahame.html','stickers.html']){
   const result=await request(name+'?refresh=123');
   assert.equal(new URL(result.url).pathname,new URL(name,scope).pathname);
  }
