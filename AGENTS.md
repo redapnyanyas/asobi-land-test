@@ -14,6 +14,10 @@ Before changing the soft-serve renderer or its ingredients, read [SOFTCREAM_ART.
 
 Before adding or changing a play guide, tutorial, or help control, read [PLAY_GUIDE_RULES.md](PLAY_GUIDE_RULES.md). Keep tutorials optional and use the actual play screen with an isolated practice state.
 
+## Picture cards and shared game art
+
+Before creating or reusing picture-card art in a game, read [WORD_ART_STYLE.md](WORD_ART_STYLE.md). Reuse the same artwork where it fits; if a scene needs a different depiction, leave the standard card unchanged and use the alternate only in that game.
+
 ## Planned changes
 
 Check [TODO.md](TODO.md) for items relevant to the requested changes. Mark an item complete after implementing and verifying it.
