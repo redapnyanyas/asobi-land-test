@@ -95,9 +95,9 @@ function syncHistory(){
  $('paintUndo').disabled=!paintHistory.length;
  $('paintRedo').disabled=!paintFuture.length;
 }
-function snapshot(full=true){
+function snapshot(full=true,image=null){
  const tiles=new Map();
- if(full)tiles.set(0,{x:0,y:0,image:px.getImageData(0,0,PAINT_RES,PAINT_RES)});
+ if(full)tiles.set(0,{x:0,y:0,image:image||px.getImageData(0,0,PAINT_RES,PAINT_RES)});
  paintHistory.push(tiles);if(paintHistory.length>16)paintHistory.shift();
  paintFuture=[];syncHistory();
 }
@@ -311,7 +311,14 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
 document.querySelectorAll('[data-brush]').forEach(b=>b.onclick=()=>{if(painting)return;brush=Number(b.dataset.brush);chooseControl('[data-brush]',b)});
 $('paintUndo').onclick=()=>swapPaint(paintHistory,paintFuture);
 $('paintRedo').onclick=()=>swapPaint(paintFuture,paintHistory);
-$('paintClear').onclick=()=>{if(!painting&&confirm('ぬった いろを ぜんぶ けす？')){snapshot();px.clearRect(0,0,600,600);resetBucketRegions();paintRender()}};
+$('paintClear').onclick=()=>{
+ if(painting)return;
+ const image=px.getImageData(0,0,PAINT_RES,PAINT_RES);
+ let i=3;
+ for(;i<image.data.length&&image.data[i]===0;i+=4){}
+ if(i>=image.data.length)return;
+ snapshot(true,image);px.clearRect(0,0,600,600);resetBucketRegions();paintRender();
+};
 // iPad web apps cannot write directly to Photos. Open the native share sheet,
 // where the user can select “画像を保存”. Do not claim a download is in Photos.
 $('paintSave').onclick=async()=>{
@@ -551,7 +558,7 @@ for(const [k,j,e,file,desc] of [
  ['く','くりーむぱん','Cream bun','cream-bun','かすたーどくりーむが はいった ぱん'],
  ['ろ','ろーるぱん','Bread roll','bread-roll','きじを くるっと まいた ぱん'],
  ['ば','ばたー','Butter',null,'ぎゅうにゅうの あぶらから つくる たべもの'],
- ['か','かれーらいす','Curry rice','curry-rice','ごはんに かれーを かけた りょうり'],
+ ['か','かれーらいす','Curry rice','curry-rice-bold','ごはんに かれーを かけた りょうり'],
  ['か','かつどん','Katsudon','katsudon','ごはんに とんかつと たまごを のせた りょうり'],
  ['か','かまめし','Kamameshi','kamameshi','かまで おこめと ぐを いっしょに たいた りょうり'],
  ['て','てんどん','Tendon','tendon','ごはんに てんぷらを のせた りょうり']

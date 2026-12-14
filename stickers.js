@@ -4,7 +4,7 @@
  const atlas=(name,sheet,cell)=>({name,sheet,cell});
  const pictures={
   table:[
-   {label:'ごはん',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),atlas('ぎょうざ',22,3),atlas('たまご',2,14),{name:'かれーらいす',file:'curry-rice'},{name:'かつどん',file:'katsudon'}]},
+   {label:'ごはん',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),atlas('ぎょうざ',22,3),atlas('たまご',2,14),{name:'かれーらいす',file:'curry-rice-bold'},{name:'かつどん',file:'katsudon'}]},
    {label:'ぱん',items:[atlas('ぱん',8,5),atlas('しょくぱん',11,10),{name:'あんぱん',file:'anpan'},{name:'かれーぱん',file:'curry-bread'},{name:'めろんぱん',file:'melon-bread'},{name:'くりーむぱん',file:'cream-bun'},{name:'ろーるぱん',file:'bread-roll'}]},
    {label:'デザート',items:[atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),atlas('どーなつ',9,13),atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9)]},
    {label:'のみもの',items:[atlas('ぎゅうにゅう',8,9),atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]}
@@ -14,8 +14,8 @@
    {label:'その２',items:[atlas('こあら',1,11),atlas('ごりら',8,14),atlas('ぶた',10,4),atlas('うさぎ',0,6),atlas('しろくま',2,1),atlas('あひる',0,1),atlas('わに',16,4),atlas('つる',3,4)]}
   ],
   aquarium:[
-   {label:'その１',items:[atlas('さかな',1,14),atlas('まんぼう',5,10),{name:'いるか',asset:'sticker-art/dolphin.webp'},{name:'くらげ',asset:'sticker-art/jellyfish.webp'},{name:'くまのみ',asset:'sticker-art/clownfish.webp'},atlas('らっこ',13,0)]},
-   {label:'その２',items:[atlas('たこ',16,1),atlas('かに',16,0),atlas('えび',0,9),{name:'ひとで',asset:'sticker-art/starfish.webp'},atlas('ちょうちんあんこう',18,0)]}
+   {label:'その１',items:[atlas('さかな',1,14),atlas('まんぼう',5,10),{name:'いるか',asset:'sticker-art/dolphin-bold.webp'},{name:'くらげ',asset:'sticker-art/jellyfish-bold.webp'},{name:'くまのみ',asset:'sticker-art/clownfish-bold.webp'},atlas('らっこ',13,0)]},
+   {label:'その２',items:[atlas('たこ',16,1),atlas('かに',16,0),atlas('えび',0,9),{name:'ひとで',asset:'sticker-art/starfish-bold.webp'},atlas('ちょうちんあんこう',18,0)]}
   ],
   town:[
    {label:'はたらく くるま',items:[atlas('ぱとかー',23,4),atlas('しょうぼうしゃ',17,10),atlas('きゅうきゅうしゃ',11,5),atlas('ばす',10,0),atlas('ごみしゅうしゅうしゃ',22,8),atlas('とらっく',20,2)]},
@@ -75,7 +75,7 @@
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  // Main play state is always retained while optional practice uses its own state.
- const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',flipped:false,albums:perScene(()=>[]),pages:perScene(()=>0),chosen:perScene(()=>null),...newQuizRound(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
+ const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',flipped:false,albums:perScene(()=>[]),lastCleared:perScene(()=>null),pages:perScene(()=>0),chosen:perScene(()=>null),...newQuizRound(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
  let state=live,mode='menu',tutorial=null;
  const currentPage=()=>state.pages[state.scene];
@@ -229,9 +229,12 @@
    b.setAttribute('aria-pressed',String(Number(b.dataset.sticker)===selected));
    b.querySelector('.art').classList.toggle('flipped',state.flipped);
   }
-  $('undo').disabled=$('clearScene').disabled=!placements().length;
+  const empty=!placements().length,canRestore=empty&&!!state.lastCleared[state.scene];
+  $('clearScene').disabled=empty;
+  $('undo').disabled=empty&&!canRestore;
+  $('undo').textContent=canRestore?'↶ ぜんぶ もどす':'↶ ひとつ もどす';
   const custom=state.custom;
-  $('freeStatus').textContent=practiceStep('free',2)?'はれたね！':
+  $('freeStatus').textContent=canRestore?'ぜんぶ はがしたよ。もどせるよ':practiceStep('free',2)?'はれたね！':
    custom.active&&custom.loading?'えカードを よみこみちゅう…':
    custom.active&&custom.error?'えカードを よみこめなかったよ':
    custom.active&&!sceneItems().length?'とうろくした えカードが ないよ':
@@ -556,8 +559,20 @@
   }
   place(n,x,y);
  });
- bind($('undo'),()=>{placements().pop();refreshFree();});
- bind($('clearScene'),()=>{state.albums[state.scene]=[];refreshFree();});
+ bind($('undo'),()=>{
+  const scene=state.scene;
+  if(placements().length)placements().pop();
+  else if(state.lastCleared[scene]){
+   state.albums[scene]=state.lastCleared[scene];state.lastCleared[scene]=null;
+  }
+  refreshFree();
+ });
+ bind($('clearScene'),()=>{
+  if(!placements().length)return;
+  // Keep one clear checkpoint per album; temporary practice has its own state.
+  state.lastCleared[state.scene]=placements();
+  state.albums[state.scene]=[];refreshFree();
+ });
  bind($('customToggle'),toggleCustom);
  bind($('flipSticker'),()=>{resetPointer();state.flipped=!state.flipped;refreshFree();});
  bind($('customPrev'),()=>changeCustomPage(-1));

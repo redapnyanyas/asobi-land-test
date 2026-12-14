@@ -18,6 +18,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    assert.ok(Math.abs((await rect(berry)).width-(await rect(parfait)).width)<.1);
    const r=await rect(album);
    await berry.tap();await page.touchscreen.tap(r.x+r.width*.31,r.y+r.height*.51);
+   await page.tap('#flipSticker');
    const dest={x:r.x+r.width*.69,y:r.y+r.height*.52},src=await rect(parfait),touch=await page.context().newCDPSession(page);
    const send=(type,p)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:p?[p]:[]});
    await send('touchStart',{x:src.x+src.width/2,y:src.y+src.height/2});
@@ -28,9 +29,20 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    const small=await rect(stamps.nth(0)),large=await rect(stamps.nth(1));
    assert.ok(large.width>small.width*1.6,JSON.stringify({width,height,small,large}));
    assert.ok(Math.abs(ghost.width-large.width)<=1,JSON.stringify({ghost,large}));
+   const state=()=>stamps.evaluateAll(items=>items.map(el=>[
+    el.style.getPropertyValue('--x'),el.style.getPropertyValue('--y'),
+    el.style.getPropertyValue('--sticker-scale'),el.querySelector('.art').classList.contains('flipped')
+   ]));
+   const before=await state();assert.deepEqual(before.map(el=>el[3]),[false,true]);
    await page.tap('#clearScene');
    assert.equal(await stamps.count(),0);
    assert.equal(await page.locator('dialog[open]').count(),0);
+   await page.tap('#sceneZoo');
+   assert.equal(await page.locator('#undo').isDisabled(),true);
+   await page.tap('#sceneTable');
+   assert.match(await page.locator('#undo').innerText(),/ぜんぶ/);
+   await page.tap('#undo');assert.deepEqual(await state(),before);
+   await page.tap('#undo');assert.deepEqual(await state(),before.slice(0,1));
    await page.close();
   }
   console.log('PASS free-mode sticker sizes, same tray artwork scale, touch drag preview, and one-tap clear');
