@@ -4,7 +4,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
  try{
-  for(const [width,height,offline] of [[320,568,false],[393,852,true],[568,320,false],[852,393,false],[834,1194,false],[1194,834,false]]){
+  for(const [width,height,offline,capacity] of [[320,568,false,8],[393,852,true,8],[568,320,false,8],[852,393,false,8],[750,800,false,12],[900,680,false,18],[834,1194,false,24],[1194,834,false,24]]){
    const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:offline?'allow':'block'});
    const p=await c.newPage();p.setDefaultTimeout(6500);
    const touch=await c.newCDPSession(p);
@@ -12,7 +12,8 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    await p.evaluate(async()=>{
     const el=document.createElement('canvas');el.width=64;el.height=64;
     const ctx=el.getContext('2d');ctx.fillStyle='#ff8277';ctx.fillRect(8,8,48,48);
-    const value=el.toDataURL(), keys=['あお','あか','あき','あひる','あめ','あり','あじ','あし','あかり','あさ','かさ','ぱんだ','bus'];
+    const value=el.toDataURL(), keys=['あお','あか','あき','あひる','あめ','あり','あじ','あし','あかり','あさ','あおば','あおむし','あさごはん','あたま','かさ','ぱんだ','bus'];
+    for(const letter of 'かきくけこさしすせそたちつてと')keys.push('あ'+letter+letter+'しーる');
     await new Promise((ok,no)=>{
      const rq=indexedDB.open('asobi-custom-word-cards',1);
      rq.onupgradeneeded=()=>rq.result.createObjectStore('cards',{keyPath:'key'});
@@ -38,13 +39,28 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
     }));
     assert.deepEqual(bad,[],JSON.stringify({width,height,bad}));
     assert.equal(await p.evaluate(()=>scrollY),0);
+    const box=await p.locator('#album').boundingBox();
+    assert.ok(box.height>=105,JSON.stringify({width,height,box}));
+    if(capacity>=12&&await tray.count()>=capacity){
+     const tiles=await tray.evaluateAll(list=>list.map(e=>e.getBoundingClientRect().width));
+     assert.ok(tiles.every(w=>w>=44),JSON.stringify({width,height,tiles}));
+    }
    };
-   await p.tap('#customToggle');await p.waitForFunction(()=>document.querySelectorAll('#tray button').length===8);
-   assert.equal(await n(),1);await fixed();assert.equal(await p.locator('#customCount').innerText(),'1 / 2');
-   await p.tap('#customNext');await p.waitForFunction(()=>document.querySelectorAll('#tray button').length===2);
-   assert.equal(await p.locator('#customCount').innerText(),'2 / 2');await fixed();
+   await p.tap('#customToggle');await p.waitForFunction(n=>document.querySelectorAll('#tray button').length===n,capacity);
+   assert.equal(await n(),1);await fixed();const pages=Math.ceil(29/capacity);assert.equal(await p.locator('#customCount').innerText(),'1 / '+pages);
+   await p.tap('#customNext');await p.waitForFunction(n=>document.querySelectorAll('#tray button').length===n,Math.min(capacity,29-capacity));
+   assert.equal(await p.locator('#customCount').innerText(),'2 / '+pages);await fixed();
    await tray.first().locator('img').evaluate(e=>e.decode());
    await tray.first().tap();await p.tap('#album');assert.equal(await n(),2);
+   if(capacity===24){
+    const selected=await tray.first().textContent();
+    await p.setViewportSize({width:393,height:852});
+    await p.waitForFunction(name=>document.querySelector('#tray [aria-pressed="true"]')?.textContent===name,selected);
+    assert.equal(await tray.count(),5);assert.equal(await n(),2);await fixed();
+    await p.setViewportSize({width,height});
+    await p.waitForFunction(name=>document.querySelector('#tray [aria-pressed="true"]')?.textContent===name,selected);
+    assert.equal(await tray.count(),5);assert.equal(await n(),2);
+   }
    await p.selectOption('#customGroup','か');await p.waitForFunction(()=>document.querySelector('#tray button')?.textContent==='カサ');
    assert.equal(await tray.count(),1,'unsafe saved image excluded');assert.equal(await n(),2);
    const src=await tray.first().boundingBox();const target=await p.locator('#album').boundingBox();
@@ -65,7 +81,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
      q.onsuccess=()=>{db.close();ok(q.result);};q.onerror=()=>no(q.error);
     };r.onerror=()=>no(r.error);
    }));
-   assert.equal(keys.length,15,'stickers do not alter the user database');
+   assert.equal(keys.length,34,'stickers do not alter the user database');
    console.log('PASS custom data, categories, pages, placement, restore and unchanged DB',width,height,offline?'offline':'online');await c.close();
   }
   const p=await b.newPage({serviceWorkers:'block'});await p.goto(new URL('stickers.html',origin).href);

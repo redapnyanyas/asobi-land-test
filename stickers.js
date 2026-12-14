@@ -70,12 +70,19 @@
  // The road in the middle is visible from both sides, so the crops meet naturally.
  const townCrops={work:{x:0,y:0,w:330,h:340},bus:{x:270,y:0,w:330,h:340}};
  const wideMap=window.matchMedia('(min-width:750px) and (min-height:600px)');
+ // Keep the same tap-sized rows; extra space buys more rows, not smaller stickers.
+ function customPageCapacity(){
+  const w=window.innerWidth,h=window.innerHeight;
+  if(w<750||h<600)return 8;
+  if(w<=h)return h>=1000?24:h>=900?18:12;
+  return w>=980&&h>=720?24:w>=850&&h>=650?18:12;
+ }
  const gardenView=()=>wideMap.matches?fullGarden:gardenAreas[state.scene];
  const townView=()=>wideMap.matches?fullTown:townCrops[state.townPart];
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  // Main play state is always retained while optional practice uses its own state.
- const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',flipped:false,albums:perScene(()=>[]),lastCleared:perScene(()=>null),pages:perScene(()=>0),chosen:perScene(()=>null),...newQuizRound(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
+ const initial=()=>({custom:{active:false,index:null,group:'',page:0,size:customPageCapacity(),cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',flipped:false,albums:perScene(()=>[]),lastCleared:perScene(()=>null),pages:perScene(()=>0),chosen:perScene(()=>null),...newQuizRound(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
  let state=live,mode='menu',tutorial=null;
  const currentPage=()=>state.pages[state.scene];
@@ -103,7 +110,7 @@
  }
  function resetPointer(){
   const old=pointer;if(!old)return;
-  pointer=null;old.preview?.remove();old.over?.classList.remove('drop-over');
+  pointer=null;old.preview?.remove();
   old.button.classList.remove('dragging');
   if(old.button.hasPointerCapture?.(old.id))old.button.releasePointerCapture(old.id);
  }
@@ -137,7 +144,7 @@
   if(!control)return;
   const source=control.source;
   const size=source?.kind==='quiz'?artSize(button):null;
-  pointer={id:e.pointerId,startX:e.clientX,startY:e.clientY,button,control,size,flip:source?.kind==='free'&&state.flipped,moved:false,preview:null,over:null};
+  pointer={id:e.pointerId,startX:e.clientX,startY:e.clientY,button,control,size,flip:source?.kind==='free'&&state.flipped,moved:false,preview:null};
  });
  document.addEventListener('pointermove',e=>{
   const p=pointer;
@@ -159,8 +166,6 @@
   const halfX=size.width/2,halfY=size.height/2;
   p.preview.style.left=(quiz?x:Math.max(halfX,Math.min(width-halfX,x)))+'px';
   p.preview.style.top=(quiz?y:Math.max(halfY,Math.min(height-halfY,y)))+'px';
-  const over=dropTarget(e.clientX,e.clientY,p.control.source);
-  if(over!==p.over){p.over?.classList.remove('drop-over');p.over=over;over?.classList.add('drop-over');}
  });
  document.addEventListener('pointerup',e=>{
   const p=pointer;if(!p||p.id!==e.pointerId)return;
@@ -183,8 +188,8 @@
  });
  window.addEventListener('blur',resetPointer);
  window.addEventListener('pagehide',resetPointer);
- window.addEventListener('resize',resetPointer);
- wideMap.addEventListener('change',()=>{resetPointer();if(mode==='free')refreshFree();});
+ window.addEventListener('resize',()=>{resetPointer();if(mode==='free')syncCustomCapacity();});
+ wideMap.addEventListener('change',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity())refreshFree();});
  window.visualViewport?.addEventListener('resize',resetPointer);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetPointer();});
  function art(item,flipped=false){
@@ -205,7 +210,7 @@
   $('practiceBar').hidden=!tutorial;
   $('stickerHelp').hidden=Boolean(tutorial);
   $('playLabel').textContent=tutorial?'れんしゅう':'こうじちゅう';
-  if(which==='free')renderFree();
+  if(which==='free'&&!syncCustomCapacity())renderFree();
   if(which==='quiz')renderQuiz();
   if(focus){
    const title=section[which].querySelector('h1');title.tabIndex=-1;title.focus({preventScroll:true});
@@ -360,7 +365,6 @@
  const customKey=name=>name.normalize('NFKC').trim().replace(/ +/g,' ')
   .replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).toLowerCase();
  const customNameOk=name=>typeof name==='string'&&name.length<=60&&(/^[ぁ-ゖァ-ヶー]+$/u.test(name)||/^[A-Za-z][A-Za-z ' -]*$/.test(name));
- const pageSize=8;
  const lineNames=['あ','か','さ','た','な','は','ま','や','ら','わ','ABC'];
  const lineChars=['ぁあぃいぅうぇえぉおゔ','かがきぎくぐけげこごゕゖ','さざしじすずせぜそぞ','ただちぢっつづてでとど','なにぬねの','はばぱひびぴふぶぷへべぺほぼぽ','まみむめも','ゃやゅゆょよ','らりるれろ','ゎわゐゑをんー'];
  function groupFor(key){
@@ -398,7 +402,17 @@
     ?[{name:r.name,data:r.value}]:[]);
   }finally{db.close();}
  }
- async function loadCustomPage(scope){
+ function syncCustomCapacity(){
+  const custom=state.custom,size=customPageCapacity();
+  if(!custom.active||custom.size===size)return false;
+  const keys=custom.index?.get(custom.group)||[];
+  const selected=custom.cards[custom.choice];
+  const keep=selected?customKey(selected.name):null;
+  const anchor=keep?keys.indexOf(keep):custom.page*custom.size;
+  custom.page=Math.floor(Math.max(0,anchor)/size);
+  custom.size=size;loadCustomPage(state,keep);return true;
+ }
+ async function loadCustomPage(scope,keep=null){
   const custom=scope.custom,id=++custom.request;
   custom.loading=true;custom.error=false;custom.cards=[];custom.choice=null;
   if(scope===state&&mode==='free'&&custom.active)renderFree();
@@ -408,8 +422,12 @@
    custom.index=index;
    if(!index.get(custom.group)?.length)custom.group=lineNames.find(n=>index.get(n).length)||'';
    const keys=index.get(custom.group)||[];
-   const cards=await fetchCustomCards(keys.slice(custom.page*pageSize,(custom.page+1)*pageSize));
-   if(id===custom.request)custom.cards=cards;
+   const cards=await fetchCustomCards(keys.slice(custom.page*custom.size,(custom.page+1)*custom.size));
+   if(id===custom.request){
+    custom.cards=cards;
+    const choice=keep===null?-1:cards.findIndex(item=>customKey(item.name)===keep);
+    custom.choice=choice<0?null:choice;
+   }
   }catch{if(id===custom.request)custom.error=true;}
   finally{
    if(id===custom.request){
@@ -421,13 +439,14 @@
  function changeCustomPage(offset){
   const custom=state.custom, count=custom.index?.get(custom.group)?.length||0;
   const next=custom.page+offset;
-  if(custom.loading||next<0||next>=Math.ceil(count/pageSize))return;
+  if(custom.loading||next<0||next>=Math.ceil(count/custom.size))return;
   resetPointer();custom.page=next;loadCustomPage(state);
  }
  function showCustomControls(){
   const custom=state.custom;
   $('stickerPages').hidden=custom.active||garden.has(state.scene);
   $('customPages').hidden=!custom.active;
+  $('tray').classList.toggle('is-wide-custom',custom.active&&wideMap.matches);
   const toggle=$('customToggle');
   toggle.hidden=Boolean(tutorial);
   toggle.textContent=custom.active?'きほんのシール':'カスタムシール';
@@ -442,7 +461,7 @@
   }
   select.value=custom.group;
   select.disabled=custom.loading||!groups.length;
-  const pages=Math.ceil((custom.index?.get(custom.group)?.length||0)/pageSize);
+  const pages=Math.ceil((custom.index?.get(custom.group)?.length||0)/custom.size);
   $('customPrev').disabled=custom.loading||custom.page<=0;
   $('customNext').disabled=custom.loading||custom.page+1>=pages;
   $('customCount').textContent=pages?(custom.page+1)+' / '+pages:'';
@@ -452,6 +471,7 @@
   resetPointer();
   const custom=state.custom;custom.active=!custom.active;
   if(!custom.active){renderFree();return;}
+  if(syncCustomCapacity())return;
   if(custom.index&&!custom.error&&!custom.loading){renderFree();return;}
   loadCustomPage(state);
  }
