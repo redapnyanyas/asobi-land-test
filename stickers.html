@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=sticker-v244-20261214">
+<link rel="stylesheet" href="stickers.css?test=sticker-v245-20261214">
 <script src="security.js?v=1" defer></script>
 <script src="stickers.js?test=sticker-v244-20261214" defer></script>
 </head>
@@ -291,13 +291,12 @@
     <div id="quizCard" class="quiz-hand" aria-label="クイズの シール"></div>
     <p id="quizTip" class="lesson-tip" role="status" hidden>この シールに あう ほうを おそう</p>
    </div>
-   <div class="targets">
-    <button type="button" class="sort-target year" data-category="newyear">
-     <span aria-hidden="true">🎍</span><b>おしょうがつ</b><span class="sorted" aria-hidden="true"></span>
-    </button>
-    <button type="button" class="sort-target xmas" data-category="christmas">
-     <span aria-hidden="true">🎄</span><b>クリスマス</b><span class="sorted" aria-hidden="true"></span>
-    </button>
+   <div class="quiz-board">
+    <div class="quiz-board-labels" aria-hidden="true"><span>おしょうがつ</span><span>クリスマス</span></div>
+    <div class="targets" role="group" aria-label="シールを はる ばしょ">
+     <button type="button" class="sort-target year" data-category="newyear" aria-label="おしょうがつ"><span class="sorted" aria-hidden="true"></span></button>
+     <button type="button" class="sort-target xmas" data-category="christmas" aria-label="クリスマス"><span class="sorted" aria-hidden="true"></span></button>
+    </div>
    </div>
    <button type="button" id="restart">さいしょから</button>
   </div>

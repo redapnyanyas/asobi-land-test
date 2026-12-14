@@ -25,6 +25,21 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    await p.goto(origin);await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await p.tap('#quizMode');
    const hand=el('.quiz-card'),target=name=>el('.sort-target[data-category="'+name+'"]');
    const category=label=>/もち|おせち|かどまつ/.test(label)?'newyear':'christmas';
+   const board=await el('.quiz-board').evaluate(node=>{
+    const [l,r]=[...node.querySelectorAll('.sort-target')];
+    const a=l.getBoundingClientRect(),b=r.getBoundingClientRect();
+    const divider={x:(a.right+b.left)/2,y:a.y+a.height/2};
+    const style=e=>{const x=getComputedStyle(e);return [x.backgroundColor,x.borderRadius,x.boxShadow];};
+    return {labels:[...node.querySelectorAll('.quiz-board-labels span')].map(n=>n.textContent),
+     empty:[l.textContent,r.textContent],matching:JSON.stringify(style(l))===JSON.stringify(style(r)),
+     flat:style(l).slice(1),divider,blocked:!document.elementFromPoint(divider.x,divider.y)?.closest('.sort-target'),
+     gap:b.left-a.right,equal:Math.abs(a.width-b.width)<1&&a.height===b.height};
+   });
+   assert.deepEqual(board.labels,['おしょうがつ','クリスマス']);assert.deepEqual(board.empty,['','']);
+   assert.ok(board.matching&&board.blocked&&board.equal&&board.gap===2,JSON.stringify(board));
+   assert.deepEqual(board.flat,['0px','none']);
+   if(process.env.SCREENSHOTS&&width===393)await p.screenshot({path:'/tmp/flatquiz245.png'});
+
    const newyear=[];for(let i=0;i<4;i++)if(category(await hand.nth(i).innerText())==='newyear')newyear.push(i);
    assert.equal(newyear.length,2);
    const [f,g]=newyear,first=hand.nth(f),second=hand.nth(g);
@@ -33,6 +48,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    await letGoAt(first,a);await same(el('.drag-ghost .art'),size,a);await send('touchEnd');
    const pasted=el('.quiz-placed[data-quiz-index="'+f+'"]');await same(pasted,size,a);
    const sameNode=await pasted.elementHandle();
+   await letGoAt(second,board.divider);await send('touchEnd');assert.equal(await el('.quiz-placed').count(),1);assert.ok(await second.isVisible());
    const h=await target('christmas').boundingBox(),wrong={x:h.x+h.width/2,y:h.y+h.height/2};
    await letGoAt(second,wrong);await send('touchEnd');assert.match(await el('#quizStatus').innerText(),/おしい/);assert.equal(await el('.quiz-placed').count(),1);assert.ok(await second.isVisible());
    await same(pasted,size,a);
