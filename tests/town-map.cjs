@@ -10,7 +10,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
  await p.goto(origin);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:22000});
  await c.setOffline(true);await p.reload();
  await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await p.tap('#freeMode');await p.tap('#sceneTown');
- const map=p.locator('#townMap'),board=p.locator('#album'),work=p.locator('[data-town-part="work"]'),bus=p.locator('[data-town-part="bus"]');
+ const map=p.locator('#townMap'),board=p.locator('#mapStage'),work=p.locator('[data-town-part="work"]'),bus=p.locator('[data-town-part="bus"]');
  const placed=p.locator('#placed .placed-sticker'),painter=p.locator('#tray button');
  const sameState=()=>placed.evaluateAll(es=>es.map(el=>({x:parseFloat(el.style.getPropertyValue('--x')),y:parseFloat(el.style.getPropertyValue('--y'))})));
  const capture=async f=>{await p.screenshot({path:f});};
@@ -45,6 +45,8 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await p.waitForFunction(w=>document.querySelector('#townNav').hidden===w,wide);
   assert.equal(await map.getAttribute('viewBox'),wide?'0 0 600 340':'270 0 330 340');
   assert.deepEqual(await sameState(),coords2);
+  const scale=await map.evaluate(m=>{const t=m.getScreenCTM();return [t.a,t.d];});
+  assert.ok(Math.abs(scale[0]-scale[1])<.0001,JSON.stringify({width,height,scale}));
   if(wide){
    const box=await rect(board),base=await p.locator('#placed').boundingBox();
    for(let i=0;i<2;i++){

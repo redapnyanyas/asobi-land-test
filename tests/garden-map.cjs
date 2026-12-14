@@ -11,7 +11,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   const map=p.locator('#gardenMap'),board=p.locator('#album');
   await p.waitForFunction(()=>document.querySelector('#gardenMap').getAttribute('viewBox')==='0 0 1200 720');
   const loc=n=>p.locator('#gardenPlaced [data-garden-region="'+n+'"] .placed-sticker');
-  const tap=async(x,y)=>{const r=await board.boundingBox();await board.tap({position:{x:r.width*x,y:r.height*y}});};
+  const tap=async(x,y)=>{const r=await p.locator('#mapStage').boundingBox();await p.touchscreen.tap(r.x+r.width*x,r.y+r.height*y);};
   const xy=el=>el.evaluate(e=>[e.style.getPropertyValue('--x'),e.style.getPropertyValue('--y')]);
   await p.tap('#tray button');await tap(.25,.22);
   assert.equal(await loc('field').count(),1);
@@ -29,6 +29,8 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
     await p.tap('[data-garden="'+scene+'"]');
     assert.equal(await map.getAttribute('viewBox'),wide?'0 0 1200 720':box);
     assert.deepEqual(await xy(wide?loc(scene):p.locator('#placed .placed-sticker')),exact);
+    const scale=await map.evaluate(m=>{const t=m.getScreenCTM();return [t.a,t.d];});
+    assert.ok(Math.abs(scale[0]-scale[1])<.0001,JSON.stringify({scene,vw,vh,scale}));
     assert.equal(await p.evaluate(()=>scrollY),0);
    }
   }

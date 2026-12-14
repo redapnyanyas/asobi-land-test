@@ -1,8 +1,8 @@
-const CACHE='asobi-v248-test-sticker-20261214';
+const CACHE='asobi-v249-test-sticker-20261214';
 const ASSETS=[
- './stickers.html?test=sticker-v248-20261214',
- './stickers.css?test=sticker-v247-20261214',
- './stickers.js?test=sticker-v248-20261214',
+ './stickers.html?test=sticker-v249-20261214',
+ './stickers.css?test=sticker-v249-20261214',
+ './stickers.js?test=sticker-v249-20261214',
  './word-art/kadomatsu.webp',
  './word-art/christmas-wreath.webp',
  './word-art/sticker.webp',
@@ -267,11 +267,11 @@ const ASSETS=[
  './piece-16.png',
  './piece-17.png',
  './piece-18.png',
- './dolphin.png',
- './jelly.png',
- './ai-clown.png',
+ './sticker-art/dolphin.webp',
+ './sticker-art/jellyfish.webp',
+ './sticker-art/clownfish.webp',
  './octopus.png',
- './ai-starfish.png',
+ './sticker-art/starfish.webp',
  './crab.png',
  './pineapple.png',
  './deco-cherry.png',

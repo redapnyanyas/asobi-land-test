@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=sticker-v247-20261214">
+<link rel="stylesheet" href="stickers.css?test=sticker-v249-20261214">
 <script src="security.js?v=1" defer></script>
-<script src="stickers.js?test=sticker-v248-20261214" defer></script>
+<script src="stickers.js?test=sticker-v249-20261214" defer></script>
 </head>
 <body>
 <header>
@@ -112,7 +112,8 @@
        <path d="M522 301q5-15 18-16t22 16z"/><path d="M559 305q9-18 22-14q9 2 14 14z"/>
       </g>
      </svg>
-     <svg id="townMap" viewBox="0 0 600 340" preserveAspectRatio="none" class="scene town" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+     <span id="mapStage" hidden>
+     <svg id="townMap" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid meet" class="scene town" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <rect width="600" height="340" fill="#b7dba2"/>
       <path d="M0 136h257V0h76v136h267v78H333v126h-76V214H0Z" fill="#f8e7c5"/>
       <path d="M0 142h263V0h64v142h273v66H327v132h-64V208H0Z" fill="#929fa9"/>
@@ -196,7 +197,7 @@
        <text x="571" y="267" fill="#fff" font-size="17">P</text>
       </g>
      </svg>
-     <svg id="gardenMap" viewBox="0 0 600 360" preserveAspectRatio="none" class="scene garden-map" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+     <svg id="gardenMap" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet" class="scene garden-map" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <rect width="1200" height="720" fill="#b4d995"/>
       <path d="M0 0h1200v105C1090 68 1010 110 906 94S706 55 616 80 439 106 357 83 181 62 0 102Z" fill="#d1eff7"/>
       <g fill="#f7ffff" opacity=".86">
@@ -253,8 +254,9 @@
       <rect x="920" y="325" width="183" height="33" rx="10" fill="#fff1cd" stroke="#a97654" stroke-width="3"/>
       <text x="1012" y="349" text-anchor="middle" font-size="23" font-weight="700" fill="#70513c">かじゅえん</text>
      </svg>
+      <span id="gardenPlaced" aria-hidden="true" hidden></span>
+     </span>
      <span id="placed" aria-hidden="true"></span>
-     <span id="gardenPlaced" aria-hidden="true" hidden></span>
     </button>
     <p id="placeTip" class="lesson-tip" hidden>すきな ところを おして はろう</p>
    </div>
@@ -275,7 +277,7 @@
     <div id="tray" class="tray" aria-label="シールの ならび"></div>
     <div class="actions">
      <button type="button" id="undo">↶ ひとつ もどす</button>
-     <button type="button" id="clearScene">さいしょから</button>
+     <button type="button" id="clearScene">ぜんぶ はがす</button>
     </div>
    </div>
   </div>
@@ -312,10 +314,6 @@
   <button type="button" id="practiceQuiz" data-practice="quiz">クイズモードを やってみよう</button>
   <button type="button" id="closeHelp">とじる</button>
  </div>
-</dialog>
-<dialog id="clearDialog" aria-labelledby="clearTitle">
- <h2 id="clearTitle">ぜんぶ はがす？</h2>
- <div class="actions"><button type="button" id="confirmClear">はがす</button><button type="button" id="cancelClear">そのまま</button></div>
 </dialog>
 </body>
 </html>

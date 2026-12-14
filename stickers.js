@@ -14,8 +14,8 @@
    {label:'その２',items:[atlas('こあら',1,11),atlas('ごりら',8,14),atlas('ぶた',10,4),atlas('うさぎ',0,6),atlas('しろくま',2,1),atlas('あひる',0,1),atlas('わに',16,4),atlas('つる',3,4)]}
   ],
   aquarium:[
-   {label:'その１',items:[atlas('さかな',1,14),atlas('まんぼう',5,10),{name:'いるか',asset:'dolphin.png'},{name:'くらげ',asset:'jelly.png'},{name:'くまのみ',asset:'ai-clown.png'},atlas('らっこ',13,0)]},
-   {label:'その２',items:[atlas('たこ',16,1),atlas('かに',16,0),atlas('えび',0,9),{name:'ひとで',asset:'ai-starfish.png'},atlas('ちょうちんあんこう',18,0)]}
+   {label:'その１',items:[atlas('さかな',1,14),atlas('まんぼう',5,10),{name:'いるか',asset:'sticker-art/dolphin.webp'},{name:'くらげ',asset:'sticker-art/jellyfish.webp'},{name:'くまのみ',asset:'sticker-art/clownfish.webp'},atlas('らっこ',13,0)]},
+   {label:'その２',items:[atlas('たこ',16,1),atlas('かに',16,0),atlas('えび',0,9),{name:'ひとで',asset:'sticker-art/starfish.webp'},atlas('ちょうちんあんこう',18,0)]}
   ],
   town:[
    {label:'はたらく くるま',items:[atlas('ぱとかー',23,4),atlas('しょうぼうしゃ',17,10),atlas('きゅうきゅうしゃ',11,5),atlas('ばす',10,0),atlas('ごみしゅうしゅうしゃ',22,8),atlas('とらっく',20,2)]},
@@ -34,6 +34,10 @@
    {name:'くりすますりーす',file:'christmas-wreath',category:'christmas'}
   ]
  };
+ // Three friendly sizes, not a literal scale model. Unlisted and custom art stays medium.
+ const smallStickers=new Set(['いちご','たまご','ぎょうざ','ぷりん','かに','えび','ひとで','くまのみ','ちょうちょ','てんとうむし','はち','れもん','みかん']);
+ const largeStickers=new Set(['ぱふぇ','ぴざ','ほっとけーき','らーめん','かれーらいす','かつどん','しょくぱん','きりん','ぞう','しろくま','ごりら','いるか','ばす','しょうぼうしゃ','とらっく','だんぷかー','しょべるかー','ぶるどーざー','くれーんしゃ']);
+ const stickerScale=item=>item.data?1:smallStickers.has(item.name) ? .72 : largeStickers.has(item.name) ? 1.24 : 1;
  const categories={newyear:'おしょうがつ',christmas:'クリスマス'};
  const shuffled=items=>{
   const arr=items.slice();
@@ -109,14 +113,22 @@
   return {width,height};
  };
  const sourceSlot=index=>$('quizCard').querySelector('[data-quiz-index="'+index+'"]');
- function freeSize(){
-  const {clientWidth:width,clientHeight:height}=document.documentElement;
-  const size=Math.max(30,Math.min(66,width*.16,height*.24));
+ const usesMap=()=>state.scene==='town'||garden.has(state.scene);
+ const artBoard=()=>$(usesMap()?'mapStage':'album');
+ function freeSize(item,x,y){
+  let layer=artBoard();
+  if(state.scene==='town')layer=$('placed');
+  else if(garden.has(state.scene)&&wideMap.matches){
+   const region=albumPoint(x,y)?.scene||state.scene;
+   layer=$('gardenPlaced').querySelector('[data-garden-region="'+region+'"]')||layer;
+  }
+  const {clientWidth:width,clientHeight:height}=layer;
+  const size=Math.min(72,width*.19,height*.26)*stickerScale(item);
   return {width:size,height:size};
  }
  function dropTarget(x,y,source){
   const hit=under(x,y);
-  return source.kind==='free'?hit?.closest('#album'):hit?.closest('.sort-target:not(:disabled)');
+  return source.kind==='free'?(hit?.closest('#album')&&albumPoint(x,y)?$('album'):null):hit?.closest('.sort-target:not(:disabled)');
  }
  document.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0||pointer)return;
@@ -124,7 +136,7 @@
   const control=button&&!button.disabled&&input.get(button);
   if(!control)return;
   const source=control.source;
-  const size=source?.kind==='quiz'?artSize(button):source?.kind==='free'?freeSize():null;
+  const size=source?.kind==='quiz'?artSize(button):null;
   pointer={id:e.pointerId,startX:e.clientX,startY:e.clientY,button,control,size,flip:source?.kind==='free'&&state.flipped,moved:false,preview:null,over:null};
  });
  document.addEventListener('pointermove',e=>{
@@ -135,7 +147,6 @@
   if(!p.preview){
    p.preview=document.createElement('span');p.preview.className=p.control.source.kind==='quiz'?'drag-ghost is-quiz':'drag-ghost';
    p.preview.setAttribute('aria-hidden','true');p.preview.append(art(p.control.source.item,p.flip));
-   p.preview.style.width=p.size.width+'px';p.preview.style.height=p.size.height+'px';
    document.body.append(p.preview);p.button.classList.add('dragging');
    if(e.pointerType==='mouse')p.button.setPointerCapture?.(e.pointerId);
   }
@@ -143,7 +154,9 @@
   const {clientWidth:width,clientHeight:height}=document.documentElement;
   // Quiz placement uses the actual pointer center even at the extreme screen edge.
   const quiz=p.control.source.kind==='quiz';
-  const halfX=p.size.width/2,halfY=p.size.height/2;
+  const size=quiz?p.size:freeSize(p.control.source.item,x,y);
+  p.preview.style.width=size.width+'px';p.preview.style.height=size.height+'px';
+  const halfX=size.width/2,halfY=size.height/2;
   p.preview.style.left=(quiz?x:Math.max(halfX,Math.min(width-halfX,x)))+'px';
   p.preview.style.top=(quiz?y:Math.max(halfY,Math.min(height-halfY,y)))+'px';
   const over=dropTarget(e.clientX,e.clientY,p.control.source);
@@ -232,6 +245,7 @@
  }
  function drawPlacement({item,x,y,flipped}){
   const sticker=document.createElement('span');sticker.className='placed-sticker';
+  sticker.style.setProperty('--sticker-scale',stickerScale(item));
   sticker.style.setProperty('--x',x+'%');sticker.style.setProperty('--y',y+'%');
   sticker.append(art(item,flipped));return sticker;
  }
@@ -239,11 +253,19 @@
  function renderAlbum(){
   const inGarden=garden.has(state.scene),inTown=state.scene==='town',big=inGarden&&wideMap.matches;
   $('freePlay').classList.toggle('wide-map',(inGarden||inTown)&&wideMap.matches);
+  const stage=$('mapStage');
+  stage.hidden=!inGarden&&!inTown;
+  if(!stage.hidden){
+   const {w,h}=inTown?townView():gardenView();
+   stage.style.setProperty('--map-ratio',w/h);
+  }
   if(inGarden){
    const {x,y,w,h}=gardenView(),box=x+' '+y+' '+w+' '+h;
    if(lastGardenBox!==box){$('gardenMap').setAttribute('viewBox',box);lastGardenBox=box;}
   }
   const placed=$('placed');
+  const parent=stage.hidden?$('album'):stage;
+  if(placed.parentElement!==parent)parent.append(placed);
   placed.classList.toggle('town-placed',inTown);
   if(inTown){
    const {x,y,w,h}=townView(),box=x+' '+y+' '+w+' '+h;
@@ -305,9 +327,10 @@
   return {scene,x:(gx-area.x)/area.w,y:(gy-area.y)/area.h};
  }
  function albumPoint(x,y){
-  const r=$('album').getBoundingClientRect();
+  const r=artBoard().getBoundingClientRect();
   if(!r.width||!r.height)return null;
   const nx=(x-r.left)/r.width,ny=(y-r.top)/r.height;
+  if(usesMap()&&(nx<0||nx>1||ny<0||ny>1))return null;
   if(state.scene==='town'){
    const view=townView();
    return {scene:'town',x:(view.x+nx*view.w)/fullTown.w,y:(view.y+ny*view.h)/fullTown.h};
@@ -520,7 +543,7 @@
   renderQuiz();
  }
  bind($('album'),(e,keyboard)=>{
-  const r=$('album').getBoundingClientRect();
+  const r=artBoard().getBoundingClientRect();
   const area=garden.has(state.scene)&&wideMap.matches?gardenAreas[state.scene]:fullGarden;
   const x=keyboard?r.left+r.width*(area.x+area.w/2)/fullGarden.w:e.clientX;
   const y=keyboard?r.top+r.height*(area.y+area.h/2)/fullGarden.h:e.clientY;
@@ -534,9 +557,7 @@
   place(n,x,y);
  });
  bind($('undo'),()=>{placements().pop();refreshFree();});
- bind($('clearScene'),()=>$('clearDialog').showModal());
- bind($('confirmClear'),()=>{$('clearDialog').close();state.albums[state.scene]=[];refreshFree();});
- bind($('cancelClear'),()=>$('clearDialog').close());
+ bind($('clearScene'),()=>{state.albums[state.scene]=[];refreshFree();});
  bind($('customToggle'),toggleCustom);
  bind($('flipSticker'),()=>{resetPointer();state.flipped=!state.flipped;refreshFree();});
  bind($('customPrev'),()=>changeCustomPage(-1));
