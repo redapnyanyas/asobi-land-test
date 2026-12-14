@@ -48,7 +48,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    await p.locator('#stickerPages button').getByText('のみもの').tap();
    await decoded(tray.filter({hasText:'みず'}).locator('img'),'/drinking-water.webp');
    if(process.env.SCREENSHOTS&&width===393)await p.screenshot({path:'/tmp/table246-final.png'});
-   await p.tap('#sceneGarden');await p.tap('[data-garden="orchard"]');
+   await p.tap('#sceneGarden');await p.tap(width>=750&&height>=600?'[data-garden-shelf="orchard"]':'[data-garden="orchard"]');
    assert.deepEqual(await tray.allTextContents(),['りんご','みかん','なし','もも','れもん']);
    const mandarin=tray.filter({hasText:'みかん'}).locator('.atlas');
    assert.match(await mandarin.evaluate(e=>e.style.backgroundImage),/words-05\.webp\?v=2/);

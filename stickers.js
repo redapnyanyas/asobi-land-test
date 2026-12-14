@@ -220,10 +220,13 @@
   $('sceneAquarium').setAttribute('aria-pressed',String(state.scene==='aquarium'));
   $('sceneTown').setAttribute('aria-pressed',String(state.scene==='town'));
   $('sceneGarden').setAttribute('aria-pressed',String(garden.has(state.scene)));
-  $('gardenNav').hidden=!garden.has(state.scene);
+  const inGarden=garden.has(state.scene);
+  $('gardenNav').hidden=!inGarden||wideMap.matches;
+  $('gardenShelf').hidden=!inGarden||!wideMap.matches||state.custom.active;
   $('townNav').hidden=state.scene!=='town'||wideMap.matches;
   for(const button of $('townNav').children)button.setAttribute('aria-pressed',String(button.dataset.townPart===state.townPart));
   for(const button of $('gardenNav').children)button.setAttribute('aria-pressed',String(button.dataset.garden===state.scene));
+  for(const button of $('gardenShelf').children)button.setAttribute('aria-pressed',String(button.dataset.gardenShelf===state.scene));
   $('flipSticker').setAttribute('aria-pressed',String(state.flipped));
   for(const b of $('tray').children){
    b.setAttribute('aria-pressed',String(Number(b.dataset.sticker)===selected));
@@ -592,6 +595,7 @@
  });
  bind($('sceneGarden'),()=>changeScene(state.gardenLast));
  for(const b of $('gardenNav').children)bind(b,()=>changeScene(b.dataset.garden));
+ for(const b of $('gardenShelf').children)bind(b,()=>changeScene(b.dataset.gardenShelf));
  bind($('freeMode'),()=>show('free'));
  bind($('quizMode'),()=>show('quiz'));
  bind($('restart'),restartQuiz);
