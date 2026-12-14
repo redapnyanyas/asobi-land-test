@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=sticker-v255-20261215">
+<link rel="stylesheet" href="stickers.css?test=sticker-v256-20261215">
 <script src="security.js?v=1" defer></script>
-<script src="stickers.js?test=sticker-v255-20261215" defer></script>
+<script src="stickers.js?test=sticker-v256-20261215" defer></script>
 </head>
 <body>
 <header>
@@ -267,7 +267,9 @@
      <button id="customToggle" type="button" aria-pressed="false">カスタムシール</button>
     </div>
     <p id="selectTip" class="lesson-tip" role="status" hidden>ひとつ シールを えらぼう</p>
+    <div class="shelf-navigation">
     <div id="gardenShelf" class="shelf-pages" role="group" aria-label="おにわの シールの しゅるい" hidden>
+     <button type="button" data-wide-all aria-pressed="false">ぜんぶ</button>
      <button type="button" data-garden-shelf="field" aria-pressed="false">やさい</button>
      <button type="button" data-garden-shelf="flowers" aria-pressed="false">はな</button>
      <button type="button" data-garden-shelf="orchard" aria-pressed="false">くだもの</button>
@@ -275,9 +277,12 @@
     <div id="stickerPages" class="shelf-pages" role="group" aria-label="シールの ページ"></div>
     <div id="customPages" class="shelf-pages custom-pages" hidden>
      <select id="customGroup" aria-label="あいうえおで シールを しぼる"></select>
-     <button type="button" id="customPrev" aria-label="まえの シールの ページ">‹</button>
-     <span id="customCount" aria-live="polite"></span>
-     <button type="button" id="customNext" aria-label="つぎの シールの ページ">›</button>
+    </div>
+    <div id="shelfPager" class="shelf-pages" aria-label="シールの ページ" hidden>
+     <button type="button" id="shelfPrev" aria-label="まえの シールの ページ">‹</button>
+     <span id="shelfCount" aria-live="polite"></span>
+     <button type="button" id="shelfNext" aria-label="つぎの シールの ページ">›</button>
+    </div>
     </div>
     <div id="tray" class="tray" aria-label="シールの ならび"></div>
     <div class="actions">

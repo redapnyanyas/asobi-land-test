@@ -255,13 +255,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #customToggle{min-height:34px;padding:2px 5px;white-space:nowrap;font-size:clamp(.65rem,2.6vw,.83rem)}
 #customToggle[aria-pressed=true]{background:#ffe0a9;border-color:#c7834e}
 .custom-pages{align-items:center}
-.tray.is-wide-custom{grid-template-columns:repeat(6,minmax(0,1fr))}
-.tray.is-wide-custom .art{max-width:100%}
+.tray.is-wide-shelf{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tray.is-wide-shelf .art{max-width:100%}
 @media(orientation:portrait) and (min-width:750px) and (min-height:1000px){
- .tray.is-wide-custom{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .tray.is-wide-shelf{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
 .custom-pages select{min-height:36px;padding:2px 4px;border:1px solid #e2bd93;border-radius:10px;background:#fff8e6;color:inherit;font:inherit;font-size:.78rem}
-#customCount{min-width:26px;text-align:center;font-size:.72rem}
+#shelfCount{min-width:26px;text-align:center;font-size:.72rem}
 @media(orientation:landscape) and (max-height:440px){
  .shelf-head .instruction{font-size:clamp(.61rem,2.22dvh,.76rem);margin:0}
  #customToggle,.custom-pages select{min-height:29px}
@@ -333,12 +333,79 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 /* Give a wide custom shelf room for tap targets without squeezing the map. */
 @media(orientation:portrait) and (min-width:750px) and (min-height:600px){
- #freePlay:has(.tray.is-wide-custom) .free-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;max-height:none}
- #freePlay:has(.tray.is-wide-custom) .album-wrap{max-height:min(100%,calc((100vw - 34px)*.65))}
+ #freePlay:has(.tray.is-wide-shelf) .free-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;max-height:none}
+ #freePlay:has(.tray.is-wide-shelf) .album-wrap{max-height:min(100%,calc((100vw - 34px)*.65))}
 }
 @media(orientation:landscape) and (min-width:750px) and (min-height:600px){
- #freePlay:has(.tray.is-wide-custom) .free-layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+ .tray.is-wide-shelf[data-capacity="12"]{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-@media(orientation:landscape) and (min-width:750px) and (max-width:849px) and (min-height:600px){
- .tray.is-wide-custom{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* Keep ordinary names readable. Only very long custom labels are compacted,
+   and selecting one shows the complete name above the shelf. */
+.tray .sticker-choice .sticker-label{display:block;max-height:none;overflow:visible}
+.tray.is-custom .sticker-choice.has-long-name .sticker-label{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+ overflow:hidden;max-height:2.44em;
+}
+.shelf-head:has(>.full-sticker-name){display:grid;grid-template-columns:minmax(0,1fr) auto auto;row-gap:2px}
+.shelf-head .full-sticker-name{
+ grid-column:1/-1;display:block;max-height:none;overflow:visible;text-align:left;min-height:0;
+}
+.shelf-head:has(>.full-sticker-name) #flipSticker{grid-column:2}
+/* Same grid rows, tap areas and tool strip for basic and custom stickers. */
+.shelf-navigation{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;min-height:36px;margin:0 0 5px}
+.shelf-navigation:has(#gardenShelf[hidden]):has(#stickerPages[hidden]):has(#customPages[hidden]):has(#shelfPager[hidden]){display:none}
+.shelf-navigation .shelf-pages{margin:0}
+#shelfPager{align-items:center;flex:none}
+.tray{
+ --slot-height:clamp(53px,9.3dvh,82px);--shelf-rows:2;
+ grid-template-rows:repeat(var(--shelf-rows),minmax(0,var(--slot-height)));grid-auto-rows:var(--slot-height);
+}
+.tray.is-wide-shelf[data-capacity="15"]{--shelf-rows:3;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tray.is-wide-shelf[data-capacity="18"]{--shelf-rows:3}
+.tray.is-wide-shelf[data-capacity="24"]{--shelf-rows:4}
+.sticker-choice{
+ display:flex;min-height:0;flex-direction:column;align-items:center;justify-content:center;
+ container-type:size;--name-space:18px;
+}
+.sticker-choice.has-mid-name{--name-space:34px}
+.sticker-choice.has-long-name{--name-space:38px}
+.tray .sticker-choice .art{
+ width:clamp(10px,min(clamp(27px,10vw,57px),100cqw,calc(100cqh - var(--name-space) - 2px)),57px);
+ height:auto;flex:none;
+}
+@media(orientation:portrait) and (min-width:750px) and (min-height:1000px){
+ .tray.is-wide-shelf[data-capacity="24"]{--shelf-rows:3}
+}
+@media(orientation:landscape) and (min-width:750px) and (min-height:600px){
+ .tray.is-wide-shelf[data-capacity="12"]{--shelf-rows:3}
+}
+@media(orientation:landscape) and (max-height:440px){
+ .free-layout{position:relative}
+ .shelf-navigation{min-height:30px;margin-bottom:3px}
+ .shelf-head:has(>.full-sticker-name){display:flex;justify-content:flex-end}
+ .shelf-head .full-sticker-name{
+  position:absolute;left:5px;right:42%;bottom:5px;z-index:3;
+  pointer-events:none;background:#fffaf2ed;border-radius:7px;padding:3px 6px;
+ }
+ .tray{grid-template-rows:repeat(2,minmax(0,1fr))}
+ .tray .sticker-choice .art{
+  width:clamp(9px,min(29px,100cqw,calc(100cqh - var(--name-space) - 1px)),29px);
+ }
+ .sticker-choice.has-mid-name{--name-space:25px}
+ .sticker-choice.has-long-name{--name-space:33px}
+}
+
+@media(orientation:landscape) and (min-width:750px) and (max-width:1020px) and (min-height:600px){
+ .shelf-navigation{gap:3px}
+ .shelf-navigation .shelf-pages{gap:3px}
+ .shelf-navigation .shelf-pages button{min-width:35px;padding-inline:4px;font-size:.69rem}
+}
+ .tray .sticker-choice.has-mid-name .sticker-label{font-size:clamp(9.25px,calc(100cqw / 4.12),.875rem)}
+/* Fit at least five kana per line where the tap target has room. */
+.tray .sticker-choice.has-long-name .sticker-label{
+ font-size:clamp(9.25px,calc(100cqw / 5.12),.875rem);
+}
+@media(orientation:landscape) and (max-height:440px){
+ .tray .sticker-choice:is(.has-mid-name,.has-long-name) .sticker-label{font-size:clamp(.59rem,2dvh,.72rem)}
 }

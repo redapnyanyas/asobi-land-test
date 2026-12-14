@@ -4,7 +4,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
  try{
-  for(const [width,height,offline,capacity] of [[320,568,false,8],[393,852,true,8],[568,320,false,8],[852,393,false,8],[750,800,false,12],[900,680,false,18],[834,1194,false,24],[1194,834,false,24]]){
+  for(const [width,height,offline,capacity] of [[320,568,false,8],[393,852,true,8],[568,320,false,8],[852,393,false,8],[750,800,false,12],[900,680,false,15],[834,1194,false,24],[1194,834,false,24]]){
    const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:offline?'allow':'block'});
    const p=await c.newPage();p.setDefaultTimeout(6500);
    const touch=await c.newCDPSession(p);
@@ -46,10 +46,12 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
      assert.ok(tiles.every(w=>w>=44),JSON.stringify({width,height,tiles}));
     }
    };
+   const boardBefore=await p.locator('#album').boundingBox();
    await p.tap('#customToggle');await p.waitForFunction(n=>document.querySelectorAll('#tray button').length===n,capacity);
-   assert.equal(await n(),1);await fixed();const pages=Math.ceil(29/capacity);assert.equal(await p.locator('#customCount').innerText(),'1 / '+pages);
-   await p.tap('#customNext');await p.waitForFunction(n=>document.querySelectorAll('#tray button').length===n,Math.min(capacity,29-capacity));
-   assert.equal(await p.locator('#customCount').innerText(),'2 / '+pages);await fixed();
+   const boardAfter=await p.locator('#album').boundingBox();assert.ok(Math.abs(boardBefore.width-boardAfter.width)<1,'the custom and basic shelves must not resize the board horizontally');
+   assert.equal(await n(),1);await fixed();const pages=Math.ceil(29/capacity);assert.equal(await p.locator('#shelfCount').innerText(),'1 / '+pages);
+   await p.tap('#shelfNext');await p.waitForFunction(n=>document.querySelectorAll('#tray button').length===n,Math.min(capacity,29-capacity));
+   assert.equal(await p.locator('#shelfCount').innerText(),'2 / '+pages);await fixed();
    await tray.first().locator('img').evaluate(e=>e.decode());
    await tray.first().tap();await p.tap('#album');assert.equal(await n(),2);
    if(capacity===24){
@@ -84,7 +86,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    assert.equal(keys.length,34,'stickers do not alter the user database');
    console.log('PASS custom data, categories, pages, placement, restore and unchanged DB',width,height,offline?'offline':'online');await c.close();
   }
-  const p=await b.newPage({serviceWorkers:'block'});await p.goto(new URL('stickers.html',origin).href);
+  const p=await b.newPage({viewport:{width:393,height:852},serviceWorkers:'block'});await p.goto(new URL('stickers.html',origin).href);
   await p.click('#freeMode');await p.click('#customToggle');
   await p.waitForFunction(()=>document.querySelector('#freeStatus').textContent.includes('ないよ'));
   assert.equal(await p.locator('#tray button').count(),0);

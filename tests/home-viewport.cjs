@@ -29,9 +29,19 @@ const {chromium}=require('playwright');
       noScroll:Math.abs(root.scrollHeight-root.clientHeight)<=1&&root.scrollTop===0&&scrollY===0};
      },inset);
      assert.deepEqual(m,{size:8,broken:[],arts:1,footer:true,noScroll:true},JSON.stringify({width,height,inset,update,m}));
+     const letters=await p.evaluate(()=>['openKana','openABC'].map(id=>{
+      const btn=document.getElementById(id),icon=btn.querySelector('.home-letter-icon'),bounds=btn.getBoundingClientRect();
+      return [icon.textContent,icon.querySelector('img,svg')===null,[...icon.children].every(g=>{
+       const r=g.getBoundingClientRect(),style=getComputedStyle(g);
+       return r.left>=bounds.left&&r.right<=bounds.right&&r.top>=bounds.top&&r.bottom<=bounds.bottom&&parseFloat(style.webkitTextStrokeWidth)>.5;
+      })];
+     }));
+     assert.deepEqual(letters,[['あいう',true,true],['ABC',true,true]]);
+
     }
     await style.evaluate(e=>e.remove());
    }
+   if(process.env.SCREENSHOTS&&(width===393||width===834))await p.screenshot({path:'/tmp/home256-'+width+'.png'});
    await p.close();console.log('PASS 8 fixed home tiles, equal art and update controls',width,height);
   }
  }finally{await b.close()}

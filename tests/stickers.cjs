@@ -37,7 +37,8 @@ const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']
   await fixed();await page.tap('#freeMode');await fixed();
   await page.tap('#tray [data-sticker="0"]');await page.tap('#album');assert.equal(await placed(),1);
   const tableBox=await loc('#album').boundingBox();
-  assert.deepEqual(await loc('#stickerPages button').allTextContents(),['ごはん','ぱん','デザート','のみもの']);
+  const wide=width>=750&&height>=600;
+  assert.deepEqual(await loc('#stickerPages button').allTextContents(),[...(wide?['ぜんぶ']:[]),'ごはん','ぱん','デザート','のみもの']);
   await loc('#stickerPages button').getByText('ぱん',{exact:true}).tap();
   assert.equal(await loc('#tray button').count(),7);
   assert.match(await loc('#tray button').last().innerText(),/ろーるぱん/);assert.equal(await placed(),1);await fixed();
@@ -50,7 +51,7 @@ const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']
   await page.tap('#sceneAquarium');await fixed();
   assert.equal(await loc('#album').getAttribute('data-scene'),'aquarium');
   assert.equal(await loc('#album .scene:visible').count(),1);assert.equal(await loc('#album .aquarium').isVisible(),true);
-  assert.equal(await loc('#tray button').count(),6);assert.equal(await placed(),0);
+  assert.equal(await loc('#tray button').count(),wide?11:6);assert.equal(await placed(),0);
   await loc('#tray img').first().evaluate(im=>im.decode());
   const album=loc('#album'),ab=await album.boundingBox();
   await drag(loc('#tray button').first(),{x:ab.x+14,y:ab.y+14});
@@ -62,7 +63,7 @@ const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']
   assert.equal(await loc('.drag-ghost').count(),0);
   await loc('#stickerPages button').last().tap();
   assert.match(await loc('#tray button').first().innerText(),/たこ/);assert.equal(await placed(),1);
-  await loc('#stickerPages button').first().tap();
+  await loc('#stickerPages button').getByText('その１',{exact:true}).tap();
   if(width===393){
    await page.setViewportSize({width:568,height:320});await fixed();
    const fits=await page.evaluate(()=>{const a=document.querySelector('#album').getBoundingClientRect(),s=document.querySelector('.placed-sticker').getBoundingClientRect();return s.left>=a.left&&s.top>=a.top&&s.right<=a.right&&s.bottom<=a.bottom;});assert.ok(fits);
@@ -88,7 +89,7 @@ const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']
   assert.match(await loc('#tray button').first().innerText(),/だんぷかー/);
   await page.tap('#sceneGarden');await fixed();assert.equal(await album.getAttribute('data-scene'),'field');
   await page.tap('#tray [data-sticker="0"]');
-  const gardenBounds=await loc('#mapStage').boundingBox(),wide=width>=750&&height>=600;
+  const gardenBounds=await loc('#mapStage').boundingBox();
   const gardenChoice=scene=>loc((wide?'#gardenShelf [data-garden-shelf':'#gardenNav [data-garden')+'="'+scene+'"]');
   await page.touchscreen.tap(gardenBounds.x+gardenBounds.width*(wide?.25:.5),gardenBounds.y+gardenBounds.height*(wide?.25:.5));
   assert.equal(await placed(),1);

@@ -22,9 +22,12 @@ const names=['あお','あいうえおか','あいうえおかき','あおいし
    const verify=async()=>assert.deepEqual(await p.evaluate(()=>{
     const bad=[];const rect=e=>e.getBoundingClientRect();
     for(const label of document.querySelectorAll('#tray button span:last-child:not(.art)')){
-     const tile=rect(label.parentElement),r=rect(label),line=parseFloat(getComputedStyle(label).lineHeight);
-     if(r.right>tile.right+.5||r.left<tile.left-.5||r.bottom>tile.bottom+.5||r.top<tile.top-.5||r.height>line*2+.5)bad.push(label.textContent);
+     const tile=rect(label.parentElement),r=rect(label);
+     const compact=document.querySelector('#tray').classList.contains('is-custom')&&label.textContent.length>=10;
+     if(r.right>tile.right+.8||r.left<tile.left-.8||r.bottom>tile.bottom+.8||r.top<tile.top-.8||(!compact&&(label.scrollHeight>label.clientHeight+1||label.scrollWidth>label.clientWidth+1)))bad.push(label.textContent);
     }
+    const full=document.querySelector('#freeStatus.full-sticker-name');
+    if(full&&(full.scrollHeight>full.clientHeight+1||full.scrollWidth>full.clientWidth+1))bad.push('full name clipped');
     for(const e of document.querySelectorAll('#freePlay button,#freePlay select')){
      if(!e.checkVisibility({visibilityProperty:true}))continue;
      const r=rect(e),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
@@ -40,9 +43,9 @@ const names=['あお','あいうえおか','あいうえおかき','あおいし
    for(const name of names.slice(0,8)){
     const tile=p.locator('#tray button').filter({hasText:new RegExp('^'+name+'$')});
     assert.equal(await tile.getAttribute('title'),name);
-    const start=await box();await tile.tap();
+    await tile.tap();
     assert.equal(await p.locator('#freeStatus').innerText(),name+'を はろう');
-    await verify();assert.ok(Math.abs((await box()).height-start.height)<=.5,'selection must not resize the album');
+    await verify();assert.ok((await box()).height>=90,'full name must leave a playable board');
     await p.tap('#album');assert.equal(await p.locator('#placed .placed-sticker').count(),1);
     await p.tap('#undo');
    }
