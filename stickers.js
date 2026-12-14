@@ -51,12 +51,16 @@
  };
  const garden=new Set(Object.keys(gardenAreas));
  const fullGarden={x:0,y:0,w:1200,h:720};
- const wideGarden=window.matchMedia('(min-width:750px) and (min-height:600px)');
- const gardenView=()=>wideGarden.matches?fullGarden:gardenAreas[state.scene];
+ const fullTown={x:0,y:0,w:600,h:340};
+ // The road in the middle is visible from both sides, so the crops meet naturally.
+ const townCrops={work:{x:0,y:0,w:330,h:340},bus:{x:270,y:0,w:330,h:340}};
+ const wideMap=window.matchMedia('(min-width:750px) and (min-height:600px)');
+ const gardenView=()=>wideMap.matches?fullGarden:gardenAreas[state.scene];
+ const townView=()=>wideMap.matches?fullTown:townCrops[state.townPart];
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  // Main play state is always retained while optional practice uses its own state.
- const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',flipped:false,albums:perScene(()=>[]),pages:perScene(()=>0),chosen:perScene(()=>null),quiz:newHand(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
+ const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',flipped:false,albums:perScene(()=>[]),pages:perScene(()=>0),chosen:perScene(()=>null),quiz:newHand(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
  let state=live,mode='menu',tutorial=null;
  const currentPage=()=>state.pages[state.scene];
@@ -156,7 +160,7 @@
  window.addEventListener('blur',resetPointer);
  window.addEventListener('pagehide',resetPointer);
  window.addEventListener('resize',resetPointer);
- wideGarden.addEventListener('change',()=>{resetPointer();if(mode==='free')refreshFree();});
+ wideMap.addEventListener('change',()=>{resetPointer();if(mode==='free')refreshFree();});
  window.visualViewport?.addEventListener('resize',resetPointer);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetPointer();});
  function art(item,flipped=false){
@@ -193,6 +197,8 @@
   $('sceneTown').setAttribute('aria-pressed',String(state.scene==='town'));
   $('sceneGarden').setAttribute('aria-pressed',String(garden.has(state.scene)));
   $('gardenNav').hidden=!garden.has(state.scene);
+  $('townNav').hidden=state.scene!=='town'||wideMap.matches;
+  for(const button of $('townNav').children)button.setAttribute('aria-pressed',String(button.dataset.townPart===state.townPart));
   for(const button of $('gardenNav').children)button.setAttribute('aria-pressed',String(button.dataset.garden===state.scene));
   $('flipSticker').setAttribute('aria-pressed',String(state.flipped));
   for(const b of $('tray').children){
@@ -218,15 +224,24 @@
   sticker.style.setProperty('--x',x+'%');sticker.style.setProperty('--y',y+'%');
   sticker.append(art(item,flipped));return sticker;
  }
- let lastGardenBox='';
+ let lastGardenBox='',lastTownBox='';
  function renderAlbum(){
-  const inGarden=garden.has(state.scene),big=inGarden&&wideGarden.matches;
-  $('freePlay').classList.toggle('wide-garden',big);
+  const inGarden=garden.has(state.scene),inTown=state.scene==='town',big=inGarden&&wideMap.matches;
+  $('freePlay').classList.toggle('wide-map',(inGarden||inTown)&&wideMap.matches);
   if(inGarden){
    const {x,y,w,h}=gardenView(),box=x+' '+y+' '+w+' '+h;
    if(lastGardenBox!==box){$('gardenMap').setAttribute('viewBox',box);lastGardenBox=box;}
   }
-  $('placed').hidden=big;$('gardenPlaced').hidden=!big;
+  const placed=$('placed');
+  placed.classList.toggle('town-placed',inTown);
+  if(inTown){
+   const {x,y,w,h}=townView(),box=x+' '+y+' '+w+' '+h;
+   if(lastTownBox!==box){$('townMap').setAttribute('viewBox',box);lastTownBox=box;}
+   placed.style.left=(-x/w*100)+'%';placed.style.width=(fullTown.w/w*100)+'%';
+  }else{
+   placed.style.removeProperty('left');placed.style.removeProperty('width');
+  }
+  placed.hidden=big;$('gardenPlaced').hidden=!big;
   if(!big){
    $('placed').replaceChildren(...placements().map(drawPlacement));
    if($('gardenPlaced').children.length)$('gardenPlaced').replaceChildren();
@@ -272,7 +287,7 @@
   refreshFree();
  }
  function gardenPoint(x,y){
-  if(!garden.has(state.scene)||!wideGarden.matches)return {scene:state.scene,x,y};
+  if(!garden.has(state.scene)||!wideMap.matches)return {scene:state.scene,x,y};
   const gx=x*fullGarden.w,gy=y*fullGarden.h;
   const scene=gx>=gardenAreas.orchard.x?'orchard':gy>=gardenAreas.flowers.y?'flowers':'field';
   const area=gardenAreas[scene];
@@ -280,7 +295,13 @@
  }
  function albumPoint(x,y){
   const r=$('album').getBoundingClientRect();
-  return r.width&&r.height?gardenPoint((x-r.left)/r.width,(y-r.top)/r.height):null;
+  if(!r.width||!r.height)return null;
+  const nx=(x-r.left)/r.width,ny=(y-r.top)/r.height;
+  if(state.scene==='town'){
+   const view=townView();
+   return {scene:'town',x:(view.x+nx*view.w)/fullTown.w,y:(view.y+ny*view.h)/fullTown.h};
+  }
+  return gardenPoint(nx,ny);
  }
  function place(n,x,y,flipped=state.flipped){
   const point=albumPoint(x,y),item=sceneItems()[n];
@@ -484,7 +505,7 @@
  }
  bind($('album'),(e,keyboard)=>{
   const r=$('album').getBoundingClientRect();
-  const area=garden.has(state.scene)&&wideGarden.matches?gardenAreas[state.scene]:fullGarden;
+  const area=garden.has(state.scene)&&wideMap.matches?gardenAreas[state.scene]:fullGarden;
   const x=keyboard?r.left+r.width*(area.x+area.w/2)/fullGarden.w:e.clientX;
   const y=keyboard?r.top+r.height*(area.y+area.h/2)/fullGarden.h:e.clientY;
   const n=getChoice();
@@ -513,6 +534,10 @@
  bind($('sceneZoo'),()=>changeScene('zoo'));
  bind($('sceneAquarium'),()=>changeScene('aquarium'));
  bind($('sceneTown'),()=>changeScene('town'));
+ for(const b of $('townNav').children)bind(b,()=>{
+  if(!Object.hasOwn(townCrops,b.dataset.townPart)||state.scene!=='town'||wideMap.matches)return;
+  resetPointer();state.townPart=b.dataset.townPart;refreshFree();
+ });
  bind($('sceneGarden'),()=>changeScene(state.gardenLast));
  for(const b of $('gardenNav').children)bind(b,()=>changeScene(b.dataset.garden));
  bind($('freeMode'),()=>show('free'));

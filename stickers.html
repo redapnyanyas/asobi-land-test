@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=sticker-v243-20261214">
+<link rel="stylesheet" href="stickers.css?test=sticker-v244-20261214">
 <script src="security.js?v=1" defer></script>
-<script src="stickers.js?test=sticker-v243-20261214" defer></script>
+<script src="stickers.js?test=sticker-v244-20261214" defer></script>
 </head>
 <body>
 <header>
@@ -46,6 +46,10 @@
      <button type="button" data-garden="field" aria-pressed="false">🥕 はたけ</button>
      <button type="button" data-garden="flowers" aria-pressed="false">🌷 かだん</button>
      <button type="button" data-garden="orchard" aria-pressed="false">🍎 かじゅえん</button>
+    </div>
+    <div id="townNav" class="garden-nav" role="group" aria-label="まちの みる ばしょ" hidden>
+     <button type="button" data-town-part="work" aria-pressed="false">🚧 こうじげんば がわ</button>
+     <button type="button" data-town-part="bus" aria-pressed="false">🚌 ばすてい がわ</button>
     </div>
     <button type="button" id="album" aria-label="えの すきな ばしょに シールを はる">
      <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene table" aria-hidden="true">
@@ -108,7 +112,7 @@
        <path d="M522 301q5-15 18-16t22 16z"/><path d="M559 305q9-18 22-14q9 2 14 14z"/>
       </g>
      </svg>
-     <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene town" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+     <svg id="townMap" viewBox="0 0 600 340" preserveAspectRatio="none" class="scene town" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <rect width="600" height="340" fill="#b7dba2"/>
       <path d="M0 136h257V0h76v136h267v78H333v126h-76V214H0Z" fill="#f8e7c5"/>
       <path d="M0 142h263V0h64v142h273v66H327v132h-64V208H0Z" fill="#929fa9"/>
