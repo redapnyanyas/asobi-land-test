@@ -1,0 +1,60 @@
+'use strict';
+const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+ try{
+  for(const [width,height,offline] of [[320,568,false],[393,852,true],[568,320,false],[852,393,false],[834,1194,false],[1194,834,false]]){
+   const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:offline?'allow':'block'});
+   const p=await c.newPage(),touch=await c.newCDPSession(p),errors=[];
+   p.setDefaultTimeout(7000);p.on('pageerror',e=>errors.push(e.message));
+   await p.goto(origin);
+   if(offline){
+    await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:22000});
+    await c.setOffline(true);await p.reload();
+   }
+   const decoded=async (img,suffix)=>{
+    assert.ok((await img.getAttribute('src')).endsWith(suffix));
+    const dims=await img.evaluate(async el=>{await el.decode();return [el.naturalWidth,el.naturalHeight];});
+    assert.deepEqual(dims,[256,256]);
+   };
+   if(width===393){
+    for(const [id,k,word] of [['kana','か','かれーらいす'],['abc','C','Curry rice']]){
+     await p.tap(id==='kana'?'#openKana':'#openABC');
+     await p.evaluate(([id,k])=>{setWordMode(id,true);chooseWord(id,k);setWordExpanded(id,true);},[id,k]);
+     const card=p.locator('#'+id+'Words .word-card').filter({hasText:word});
+     await decoded(card.locator('img'),'/curry-rice.webp');await p.tap('#back');
+    }
+    await p.tap('#openKana');
+    await p.evaluate(()=>{setWordMode('kana',true);chooseWord('kana','み');setWordExpanded('kana',true);});
+    const water=p.locator('#kanaWords .word-card').filter({has:p.locator('.word-label').getByText(/^みず$/)});
+    assert.match(await water.locator('img').getAttribute('src'),/words-05\.webp\?v=2$/);
+    await p.tap('#back');
+   }
+   await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await p.tap('#freeMode');
+   const board=p.locator('#album'),tray=p.locator('#tray button'),placed=p.locator('#placed .placed-sticker');
+   assert.equal(await board.locator('.scene.table [data-table-plate]').count(),1);
+   const plate=await board.locator('.scene.table [data-table-plate]').boundingBox(),album=await board.boundingBox();
+   assert.ok(plate.x+plate.width<album.x+album.width*.5);
+   await tray.first().tap();await board.tap({position:{x:Math.round(album.width*.27),y:Math.round(album.height*.50)}});
+   assert.equal(await placed.count(),1);
+   const curry=tray.filter({hasText:'かれーらいす'});await decoded(curry.locator('img'),'/curry-rice.webp');
+   const r=await curry.boundingBox(),a={x:r.x+r.width/2,y:r.y+r.height/2},z={x:album.x+album.width*.74,y:album.y+album.height*.53};
+   const send=(type,v)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:v?[v]:[]});
+   await send('touchStart',a);for(let i=1;i<=8;i++)await send('touchMove',{x:a.x+(z.x-a.x)*i/8,y:a.y+(z.y-a.y)*i/8});await send('touchEnd');
+   assert.equal(await placed.count(),2);
+   await decoded(placed.last().locator('img'),'/curry-rice.webp');
+   const xy=await placed.last().boundingBox();assert.ok(xy.x+xy.width/2>album.x+album.width/2);
+   await p.locator('#stickerPages button').getByText('のみもの').tap();
+   await decoded(tray.filter({hasText:'みず'}).locator('img'),'/drinking-water.webp');
+   if(process.env.SCREENSHOTS&&width===393)await p.screenshot({path:'/tmp/table246-final.png'});
+   await p.tap('#sceneGarden');await p.tap('[data-garden="orchard"]');
+   assert.deepEqual(await tray.allTextContents(),['りんご','みかん','なし','もも','れもん']);
+   const mandarin=tray.filter({hasText:'みかん'}).locator('.atlas');
+   assert.match(await mandarin.evaluate(e=>e.style.backgroundImage),/words-05\.webp\?v=2/);
+   assert.equal(await mandarin.evaluate(e=>e.style.backgroundPosition),'33.3333% 100%');
+   assert.deepEqual(errors,[]);assert.equal(await p.evaluate(()=>scrollY),0);
+   await c.close();console.log('PASS table placement, card art sharing, drinking water, whole fruit',width,height,offline?'offline':'online');
+  }
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

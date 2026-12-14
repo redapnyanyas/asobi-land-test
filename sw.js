@@ -1,8 +1,8 @@
-const CACHE='asobi-v245-test-sticker-20261214';
+const CACHE='asobi-v246-test-sticker-20261214';
 const ASSETS=[
- './stickers.html?test=sticker-v245-20261214',
+ './stickers.html?test=sticker-v246-20261214',
  './stickers.css?test=sticker-v245-20261214',
- './stickers.js?test=sticker-v244-20261214',
+ './stickers.js?test=sticker-v246-20261214',
  './sticker-art/kadomatsu.svg',
  './sticker-art/christmas-wreath.svg',
  './word-art/sticker.webp',
@@ -27,6 +27,8 @@ const ASSETS=[
  './word-art/cream-bun.webp',
  './word-art/bread-roll.webp',
  './word-art/katsudon.webp',
+ './word-art/curry-rice.webp',
+ './sticker-art/drinking-water.webp',
  './word-art/kamameshi.webp',
  './word-art/tendon.webp',
  './coloring-vehicles.webp',
@@ -150,7 +152,7 @@ const ASSETS=[
  './style.css?test=sticker-v239-20261214',
  './security.js?v=1',
  './app.js?test=trace-hold-v229-20261213',
- './extras.js?test=sticker-v238-20261214',
+ './extras.js?test=sticker-v246-20261214',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',

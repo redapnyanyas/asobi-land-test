@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
 const origin=process.env.ASOBI_TEST_ORIGIN||'http://127.0.0.1:8000/';
-const names=['たぬき','ひょう','ひょう（雹）','りゃま','ひゅうがなつ','けむし','ちょうちんあんこう','りゅうせい','りゅう','さかな','ひよこ','たまご','どんぐり','まめ','きょうりゅう','かまめし','しょくぱん','りょうり','たこ','たこ（凧）','はな','はな（鼻）','ぱずる','かきごおり'];
+const names=['たぬき','ひょう','ひょう（雹）','りゃま','ひゅうがなつ','けむし','ちょうちんあんこう','りゅうせい','りゅう','さかな','ひよこ','たまご','どんぐり','まめ','きょうりゅう','かまめし','しょくぱん','りょうり','たこ','たこ（凧）','はな','はな（鼻）','ぱずる','かきごおり','かれーらいす'];
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});try{
  for (const [width,height] of [[320,568],[393,852],[568,320],[852,393],[834,1194],[1194,834]]){
   const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'});

@@ -13,7 +13,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await p.tap('#freeMode');
   const board=p.locator('#album'),place=()=>board.tap({position:{x:100,y:90}});
   const tray=p.locator('#tray .sticker-choice');
-  assert.equal(await tray.count(),5);
+  assert.equal(await tray.count(),7);
   await tray.first().tap();await place();
   assert.equal(await p.locator('#placed .placed-sticker').count(),1);
   // The shared, versioned atlas also exists in the wholly offline install.

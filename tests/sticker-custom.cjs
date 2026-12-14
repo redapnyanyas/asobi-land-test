@@ -72,7 +72,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await p.click('#freeMode');await p.click('#customToggle');
   await p.waitForFunction(()=>document.querySelector('#freeStatus').textContent.includes('ないよ'));
   assert.equal(await p.locator('#tray button').count(),0);
-  await p.click('#customToggle');assert.equal(await p.locator('#tray button').count(),5);
+  await p.click('#customToggle');assert.equal(await p.locator('#tray button').count(),7);
   console.log('PASS no custom registration empty state without creating database');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
