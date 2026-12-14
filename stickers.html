@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=sticker-v241-20261214">
+<link rel="stylesheet" href="stickers.css?test=sticker-v242-20261214">
 <script src="security.js?v=1" defer></script>
-<script src="stickers.js?test=sticker-v241-20261214" defer></script>
+<script src="stickers.js?test=sticker-v242-20261214" defer></script>
 </head>
 <body>
 <header>
@@ -37,10 +37,16 @@
     <button type="button" id="sceneZoo" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🌳 </span>どうぶつえん</button>
     <button type="button" id="sceneAquarium" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🐟 </span>すいぞくかん</button>
     <button type="button" id="sceneTown" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🚗 </span>まち</button>
+    <button type="button" id="sceneGarden" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🌱 </span>おにわ</button>
    </div>
   </div>
   <div class="free-layout">
    <div class="album-wrap">
+    <div id="gardenNav" class="garden-nav" role="group" aria-label="おにわを えらぶ" hidden>
+     <button type="button" data-garden="field" aria-pressed="false">🥕 はたけ</button>
+     <button type="button" data-garden="flowers" aria-pressed="false">🌷 かだん</button>
+     <button type="button" data-garden="orchard" aria-pressed="false">🍎 かじゅえん</button>
+    </div>
     <button type="button" id="album" aria-label="えの すきな ばしょに シールを はる">
      <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene table" aria-hidden="true">
       <defs>
@@ -184,6 +190,55 @@
        <text x="184" y="312">こうじょう</text>
        <text x="495.5" y="284" font-size="12">ちゅうしゃじょう</text>
        <text x="571" y="267" fill="#fff" font-size="17">P</text>
+      </g>
+     </svg>
+     <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene garden-field" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <rect width="600" height="340" fill="#bfe7f5"/>
+      <path d="M0 105Q77 59 177 101Q282 38 383 96Q481 54 600 110V340H0Z" fill="#a8d798"/>
+      <path d="M0 133q89-20 191-11q104 13 228-9q91-16 181 5v222H0Z" fill="#c1de99"/>
+      <path d="M22 56q8-17 21-14q8-14 22-11q17 2 21 17q16 1 17 10q0 11-15 11H30q-13 0-8-13Zm411-5q5-14 18-13q10-16 24-11q14 3 18 17q21-1 24 11q2 13-14 13h-62q-17 0-8-17Z" fill="#fbfffc" opacity=".92"/>
+      <path d="M22 326L69 127Q72 116 86 114H510q18 0 21 14l45 196q3 10-8 10H32q-13 0-10-8Z" fill="#e7bf8e" stroke="#ad8159" stroke-width="3"/>
+      <path d="M56 165L66 134q5-10 19-10h431q10 0 15 9l7 32q2 10-10 10H66q-13 0-10-10Z" fill="#b98563" stroke="#a17052" stroke-width="2"/>
+      <path d="M46 231l10-35q2-9 17-9h454q15 0 17 10l8 34q2 11-11 11H57q-15 0-11-11Z" fill="#bf8d67" stroke="#a17052" stroke-width="2"/>
+      <path d="M35 311l11-48q3-10 17-10h475q15 0 17 11l10 47q3 12-11 12H48q-17 0-13-12Z" fill="#c6956e" stroke="#a87654" stroke-width="2"/>
+      <path d="M74 142q155-5 451 0M63 207q153-5 474 0M53 275q169-5 495 0" fill="none" stroke="#d7aa83" stroke-width="3" stroke-linecap="round" opacity=".67"/>
+      <path d="M108 115H490" stroke="#a57856" stroke-width="2" opacity=".35"/>
+      <path d="M8 292q4-8 10 0m568 2q4-8 10 0M9 223q6-8 12 0m559 0q5-8 10 0" fill="none" stroke="#93bb75" stroke-width="2.5" stroke-linecap="round"/>
+     </svg>
+     <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene garden-flowers" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <rect width="600" height="340" fill="#c7e4aa"/>
+      <path d="M0 0h600v73Q465 51 358 82Q231 106 120 67Q56 46 0 63Z" fill="#b5dc9f"/>
+      <path d="M293 0h36q-44 53-18 103q23 49 12 97q-15 64 63 140h-91q-56-61-36-128q15-45-4-86q-28-59 38-126Z" fill="#f3e2b5"/>
+      <path d="M0 75q27-20 44 0q16-13 41-2m437-6q12-12 28-2q17-16 50 3M0 299q23-17 38-2q21-20 45 2m445-2q18-18 34-1q21-20 38 1" fill="none" stroke="#acd498" stroke-width="4" stroke-linecap="round"/>
+      <path d="M32 115h188l14 130q2 17-17 17H31q-20 0-18-17Z" fill="#b67d65" stroke="#995c4b" stroke-width="2"/>
+      <path d="M365 115h196l23 131q3 16-15 16H371q-18 0-17-16Z" fill="#b67d65" stroke="#995c4b" stroke-width="2"/>
+      <path d="M44 99h157q15 0 18 14l17 114q2 17-16 17H30q-19 0-17-18l19-113q3-14 12-14Zm334 0h169q11 0 16 14l21 113q3 18-15 18H367q-18 0-16-18l14-113q3-14 13-14Z" fill="#dba38a" stroke="#ad745e" stroke-width="3"/>
+      <path d="M52 116h144q9 0 12 10l12 95q1 8-8 8H35q-8 0-7-9l15-94q2-10 9-10Zm331 0h160q7 0 10 10l15 94q2 9-8 9H372q-9 0-8-9l11-94q1-10 8-10Z" fill="#b98c71" stroke="#a07158" stroke-width="2"/>
+      <path d="M50 131q55-8 149-2m185 2q72-5 157 1" fill="none" stroke="#cfa287" stroke-width="2.7" stroke-linecap="round" opacity=".64"/>
+      <path d="M19 249h209m131 1h218" stroke="#d29b84" stroke-width="2" stroke-linecap="round"/>
+      <path d="M264 305q14-12 24 1m34-255q12-10 24 0" fill="none" stroke="#e7d5a4" stroke-width="3.5" stroke-linecap="round"/>
+     </svg>
+     <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene garden-orchard" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <rect width="600" height="340" fill="#cdebf5"/>
+      <path d="M0 123q93-60 201-21q96-63 223 4q100-37 176 11v223H0Z" fill="#a8d89e"/>
+      <path d="M0 194q130-25 250-1q157-39 350-10v157H0Z" fill="#c8e1a3"/>
+      <path d="M0 340q45-52 162-53q114-2 191 12q130 24 247-13v54Z" fill="#e7e2ac"/>
+      <path d="M21 45q6-12 17-10q8-14 20-11q14 3 15 14q17 1 18 12q0 12-14 12H29q-14 0-8-17Zm438 1q6-12 17-10q6-12 19-9q15 3 16 14q17 0 18 10q1 11-13 11h-49q-14 0-8-16Z" fill="#f7fffc" opacity=".9"/>
+      <g fill="#99bb83" opacity=".44"><ellipse cx="114" cy="268" rx="81" ry="14"/><ellipse cx="299" cy="286" rx="93" ry="18"/><ellipse cx="486" cy="266" rx="82" ry="15"/></g>
+      <g fill="#ad8768" stroke="#8e6d55" stroke-width="3" stroke-linejoin="round">
+       <path d="M101 257q10-41 6-72h16q-2 36 9 73q-13 10-31-1Z"/>
+       <path d="M284 274q10-46 6-84h19q-2 43 11 82q-13 14-36 2Z"/>
+       <path d="M473 256q9-39 6-73h17q-2 41 9 72q-13 12-32 1Z"/>
+      </g>
+      <path d="M25 164q0-28 28-39q3-29 37-37q25-8 42 6q32-6 47 15q22 4 31 28q14 24-9 44q-13 17-38 16q-24 19-47 7q-29 13-48-3q-35-5-43-37Z" fill="#86b980" stroke="#6b9e6a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M382 165q0-29 27-40q6-30 37-35q24-7 42 6q33-5 48 16q24 5 33 27q11 25-10 43q-14 16-38 15q-24 19-48 7q-29 13-48-4q-35-4-43-35Z" fill="#89bd82" stroke="#6c9f67" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M190 161q0-35 26-51q4-32 37-44q33-14 55 1q38-4 53 20q30 5 43 34q11 27-8 46q-6 23-45 36q-25 22-56 15q-34 13-59-11q-38-4-46-46Z" fill="#79ad78" stroke="#609462" stroke-width="3.2" stroke-linejoin="round"/>
+      <g fill="none" stroke="#a8cf9e" stroke-width="3" stroke-linecap="round" opacity=".76">
+       <path d="M62 116q22-21 52-19m93 55q6-20 24-28m16-35q22-20 44-13m121 63q11-21 32-22"/>
+       <path d="M61 181q14 14 38 14m162 7q14 8 35 6m197-19q15 5 35-4"/>
+      </g>
+      <g fill="none" stroke="#a1bd7c" stroke-width="2.4" stroke-linecap="round">
+       <path d="M17 284q5-8 10 0m169-14q5-8 10 0m211 9q6-8 13-1m126-9q6-7 12 0M75 311q6-5 12 0m422-2q6-5 13 0"/>
       </g>
      </svg>
      <span id="placed" aria-hidden="true"></span>

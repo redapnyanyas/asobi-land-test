@@ -4,7 +4,8 @@
  const atlas=(name,sheet,cell)=>({name,sheet,cell});
  const pictures={
   table:[
-   {label:'ごはん',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),atlas('ぱん',8,5),atlas('ぎょうざ',22,3),atlas('たまご',2,14)]},
+   {label:'ごはん',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),atlas('ぎょうざ',22,3),atlas('たまご',2,14)]},
+   {label:'ぱん',items:[atlas('ぱん',8,5),atlas('しょくぱん',11,10),{name:'あんぱん',file:'anpan'},{name:'かれーぱん',file:'curry-bread'},{name:'めろんぱん',file:'melon-bread'},{name:'くりーむぱん',file:'cream-bun'},{name:'ろーるぱん',file:'bread-roll'}]},
    {label:'デザート',items:[atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),atlas('どーなつ',9,13),atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9)]},
    {label:'のみもの',items:[atlas('ぎゅうにゅう',8,9),atlas('じゅーす',12,9),atlas('おちゃ',13,1),atlas('みず',5,14)]}
   ],
@@ -21,6 +22,9 @@
    {label:'こうじの くるま',items:[atlas('だんぷかー',22,12),atlas('しょべるかー',23,11),atlas('ぶるどーざー',23,1),atlas('くれーんしゃ',23,9),atlas('ろーどろーらー',24,3),atlas('ふぉーくりふと',24,0)]},
    {label:'のりもの',items:[atlas('くるま',1,5),atlas('ばいく',22,15),atlas('じてんしゃ',9,2)]}
   ],
+  field:[{label:'はたけ',items:[atlas('にんじん',3,15),atlas('だいこん',9,7),atlas('とまと',3,9),atlas('なす',3,12),atlas('きゅうり',11,4),atlas('じゃがいも',12,8),atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4)]}],
+  flowers:[{label:'かだん',items:[{name:'はな',file:'flower'},atlas('ひまわり',5,0),atlas('ちゅーりっぷ',3,2),atlas('さくら',2,0),atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
+  orchard:[{label:'かじゅえん',items:[atlas('りんご',7,5),{name:'みかん',file:'mandarin'},atlas('なし',3,13),atlas('もも',6,6),atlas('れもん',7,10),atlas('ひゅうがなつ',18,8),atlas('ぐれーぷふるーつ',22,5)]}],
   quiz:[
    {name:'かがみもち',file:'mochi',category:'newyear'},
    {name:'くりすますつりー',file:'christmas-tree',category:'christmas'},
@@ -40,8 +44,11 @@
   shuffled(pictures.quiz.filter(item=>item.category===category)).slice(0,2)));
  const quizHint='シールを えらんで、あう ほうに はろう';
  let renderedHand=null;
+ const garden=new Set(['field','flowers','orchard']);
+ const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
+ const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  // Main play state is always retained while optional practice uses its own state.
- const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',flipped:false,albums:{table:[],zoo:[],aquarium:[],town:[]},pages:{table:0,zoo:0,aquarium:0,town:0},chosen:{table:null,zoo:null,aquarium:null,town:null},quiz:newHand(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
+ const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',flipped:false,albums:perScene(()=>[]),pages:perScene(()=>0),chosen:perScene(()=>null),quiz:newHand(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
  let state=live,mode='menu',tutorial=null;
  const currentPage=()=>state.pages[state.scene];
@@ -175,6 +182,9 @@
   $('sceneZoo').setAttribute('aria-pressed',String(state.scene==='zoo'));
   $('sceneAquarium').setAttribute('aria-pressed',String(state.scene==='aquarium'));
   $('sceneTown').setAttribute('aria-pressed',String(state.scene==='town'));
+  $('sceneGarden').setAttribute('aria-pressed',String(garden.has(state.scene)));
+  $('gardenNav').hidden=!garden.has(state.scene);
+  for(const button of $('gardenNav').children)button.setAttribute('aria-pressed',String(button.dataset.garden===state.scene));
   $('flipSticker').setAttribute('aria-pressed',String(state.flipped));
   for(const b of $('tray').children){
    b.setAttribute('aria-pressed',String(Number(b.dataset.sticker)===selected));
@@ -307,7 +317,7 @@
  }
  function showCustomControls(){
   const custom=state.custom;
-  $('stickerPages').hidden=custom.active;
+  $('stickerPages').hidden=custom.active||garden.has(state.scene);
   $('customPages').hidden=!custom.active;
   const toggle=$('customToggle');
   toggle.hidden=Boolean(tutorial);
@@ -337,7 +347,7 @@
   loadCustomPage(state);
  }
  function changeScene(scene){
-  resetPointer();state.scene=scene;renderFree();
+  resetPointer();if(garden.has(scene))state.gardenLast=scene;state.scene=scene;renderFree();
  }
  function changePage(i){
   if(i===currentPage()||!pictures[state.scene][i])return;
@@ -447,6 +457,8 @@
  bind($('sceneZoo'),()=>changeScene('zoo'));
  bind($('sceneAquarium'),()=>changeScene('aquarium'));
  bind($('sceneTown'),()=>changeScene('town'));
+ bind($('sceneGarden'),()=>changeScene(state.gardenLast));
+ for(const b of $('gardenNav').children)bind(b,()=>changeScene(b.dataset.garden));
  bind($('freeMode'),()=>show('free'));
  bind($('quizMode'),()=>show('quiz'));
  bind($('restart'),restartQuiz);
