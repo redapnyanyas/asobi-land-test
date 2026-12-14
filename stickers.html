@@ -2,19 +2,22 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=sticker-v238-20261214">
-<script src="stickers.js?test=sticker-v238-20261214" defer></script>
+<link rel="stylesheet" href="stickers.css?test=sticker-v239-20261214">
+<script src="stickers.js?test=sticker-v239-20261214" defer></script>
 </head>
 <body>
 <header>
  <a href="index.html" id="homeLink">⌂ ホーム</a>
- <strong>シールあそび <small>こうじちゅう</small></strong>
- <button type="button" id="stickerHelp" aria-haspopup="dialog">？ あそびかた</button>
+ <strong>シールあそび <small id="playLabel">こうじちゅう</small></strong>
+ <div class="guide-actions">
+  <button type="button" id="stickerHelp" aria-haspopup="dialog">？ あそびかた</button>
+  <div id="practiceBar" hidden><button type="button" id="practiceExit">れんしゅうを おわる</button></div>
+ </div>
 </header>
 <main>
  <section id="modeMenu" aria-labelledby="menuTitle">
@@ -29,8 +32,10 @@
    <button type="button" class="back" data-menu>← モード</button>
    <h1 id="freeTitle">じゆうモード</h1>
    <div class="tabs" aria-label="シールを はる ばしょ">
-    <button type="button" id="sceneTable" aria-pressed="true">🍽️ しょくたく</button>
-    <button type="button" id="sceneZoo" aria-pressed="false">🌳 どうぶつえん</button>
+    <button type="button" id="sceneTable" aria-pressed="true"><span class="scene-symbol" aria-hidden="true">🍽️ </span>しょくたく</button>
+    <button type="button" id="sceneZoo" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🌳 </span>どうぶつえん</button>
+    <button type="button" id="sceneAquarium" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🐟 </span>すいぞくかん</button>
+    <button type="button" id="sceneTown" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🚗 </span>まち</button>
    </div>
   </div>
   <div class="free-layout">
@@ -72,13 +77,96 @@
       <g fill="#61ad79" stroke="#559667" stroke-width="3"><ellipse cx="56" cy="124" rx="35" ry="39"/><ellipse cx="542" cy="100" rx="36" ry="48"/></g>
       <path d="M270 169v-54m72 54v-54" stroke="#9e6744" stroke-width="8"/><rect x="254" y="93" width="104" height="38" rx="10" fill="#fff0c9" stroke="#9e6744" stroke-width="4"/><text x="306" y="116" fill="#7e5942" text-anchor="middle" font-size="14" font-weight="bold">どうぶつえん</text>
      </svg>
+     <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene aquarium" aria-hidden="true">
+      <defs>
+       <linearGradient id="tankWater" x2="0" y2="1">
+        <stop offset="0" stop-color="#d7f7ff"/><stop offset=".5" stop-color="#a5e0ed"/><stop offset="1" stop-color="#82cbdc"/>
+       </linearGradient>
+      </defs>
+      <rect width="600" height="340" fill="url(#tankWater)"/>
+      <path d="M0 0h130L66 228H0zm189 0h79l-67 220-47 14z" fill="#fff" opacity=".19"/>
+      <path d="M0 35Q60 23 119 37T241 36t121 0t119 0t119 0V0H0Z" fill="#fff" opacity=".38"/>
+      <path d="M0 294q76-27 158-13t144 10t134-9t164 6v52H0z" fill="#f8e6b9"/>
+      <path d="M0 319q81-26 172-13t155 7t137-4t136 2" fill="none" stroke="#e6cd99" stroke-width="3" opacity=".72"/>
+      <g fill="none" stroke="#f9ffff" stroke-width="3" opacity=".72">
+       <circle cx="88" cy="137" r="13"/><circle cx="67" cy="104" r="8"/><circle cx="94" cy="81" r="5"/>
+       <circle cx="522" cy="125" r="15"/><circle cx="539" cy="84" r="9"/><circle cx="514" cy="57" r="5"/>
+      </g>
+      <g fill="none" stroke-linecap="round">
+       <path d="M44 293q24-38 3-70q-8-13-4-34m18 104q-3-33 18-54q8-9 8-22m-49 75q-5-29-24-43" stroke="#59b88c" stroke-width="10"/>
+       <path d="M541 290q-22-41-3-64q8-11 5-26m12 89q8-37 30-53m-57 55q-2-25-24-39" stroke="#64b879" stroke-width="10"/>
+      </g>
+      <g fill="#a7b7ba" stroke="#859caa" stroke-width="2">
+       <path d="M17 302q7-16 23-15t26 14z"/><path d="M59 305q6-11 16-10q10 2 13 10z"/>
+       <path d="M522 301q5-15 18-16t22 16z"/><path d="M559 305q9-18 22-14q9 2 14 14z"/>
+      </g>
+     </svg>
+     <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene town" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <rect width="600" height="340" fill="#b7dba2"/>
+      <path d="M0 136h257V0h76v136h267v78H333v126h-76V214H0Z" fill="#f8e7c5"/>
+      <path d="M0 142h263V0h64v142h273v66H327v132h-64V208H0Z" fill="#929fa9"/>
+      <path d="M0 175h239m110 0h251M295 0v119m0 111v110" stroke="#f9f2dd" stroke-width="3.3" stroke-dasharray="13 10"/>
+      <path d="M234 149v13m0 8v13m0 8v11m8-53v13m0 8v13m0 8v11m106-53v13m0 8v13m0 8v11m8-53v13m0 8v13m0 8v11M271 119h13m6 0h13m6 0h12m-50 9h13m6 0h13m6 0h12m-50 94h13m6 0h13m6 0h12m-50 8h13m6 0h13m6 0h12" stroke="#fff5e6" stroke-width="2.4" opacity=".9"/>
+      <!-- A sand lot with an empty center for construction vehicles. -->
+      <rect x="10" y="10" width="226" height="113" rx="15" fill="#eccb94" stroke="#c8935b" stroke-width="2.5"/>
+      <path d="M17 103q22-27 44-13q25-27 54-12q-4 16-15 25Z" fill="#e4b678"/>
+      <path d="M24 27h196M24 111h53m89 0h56M23 27v52m198-52v51" fill="none" stroke="#c38c50" stroke-width="3" stroke-dasharray="9 5" opacity=".83"/>
+      <rect x="80" y="12" width="88" height="22" rx="6" fill="#fff2cd" stroke="#bf8751" stroke-width="2"/>
+      <g fill="#e27b4b" stroke="#be673e" stroke-width="1.8">
+       <path d="M22 98h23v4H22Z M27 98l6-17h4l5 17Z"/>
+       <path d="M205 98h23v4h-23Z M210 98l6-17h4l5 17Z"/>
+      </g>
+      <path d="M29 92h11m172 0h11" stroke="#fff1d8" stroke-width="2"/>
+      <!-- Police box: navy trim, shield sign and a striped canopy. -->
+      <rect x="350" y="23" width="104" height="101" rx="10" fill="#c4d6e7" stroke="#627fa0" stroke-width="2.5"/>
+      <path d="M343 48l21-25h78l20 25Z" fill="#7795ba" stroke="#526d90" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M392 30h19v9q-9 11-19 0Z" fill="#ffe094" stroke="#856b45" stroke-width="2"/>
+      <rect x="359" y="54" width="86" height="21" rx="4" fill="#f7fbfc" stroke="#7792af" stroke-width="1.5"/>
+      <rect x="362" y="81" width="20" height="21" rx="3" fill="#e4f7fb" stroke="#7792af" stroke-width="2"/>
+      <rect x="422" y="81" width="20" height="21" rx="3" fill="#e4f7fb" stroke="#7792af" stroke-width="2"/>
+      <path d="M388 123V84h27v39" fill="#edf6fd" stroke="#7792af" stroke-width="2"/>
+      <path d="M401 85v36m-28-39v20m59-20v20" stroke="#a7bccf" stroke-width="1.5"/>
+      <!-- Fire station: red engine bays stay empty. -->
+      <rect x="476" y="24" width="111" height="100" rx="9" fill="#f8cbb4" stroke="#b77262" stroke-width="2.5"/>
+      <path d="M475 26h112v18H475Z" fill="#d98972" stroke="#af685b" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M533 15q2 7 8 14q3 8-6 9q-10 0-9-7q1-4 4-5q2-3 3-11Z" fill="#fff4c6" stroke="#a96949" stroke-width="1.6"/>
+      <rect x="484" y="49" width="94" height="21" rx="4" fill="#fff7df" stroke="#c18472" stroke-width="1.6"/>
+      <path d="M484 123V78h42v45m10 0V78h42v45" fill="#c77969" stroke="#a85f54" stroke-width="2.5"/>
+      <path d="M489 90h32m-32 9h32m-32 9h32m20-18h32m-32 9h32m-32 9h32" stroke="#f1a68e" stroke-width="2"/>
+      <!-- Hospital and a compact sawtooth-roof factory. -->
+      <rect x="11" y="227" width="120" height="97" rx="10" fill="#f5eee5" stroke="#98ad9a" stroke-width="2.5"/>
+      <path d="M19 231h105v11H19Z" fill="#aed4ba"/>
+      <path d="M67 239h10v7h7v10h-7v7H67v-7h-7v-10h7Z" fill="#5f9a7d"/>
+      <rect x="22" y="266" width="98" height="19" rx="4" fill="#ffffff" stroke="#9ab3a5" stroke-width="1.3"/>
+      <g fill="#c8e7ec" stroke="#88adb0" stroke-width="1.6"><rect x="22" y="292" width="21" height="17" rx="3"/><rect x="101" y="292" width="19" height="17" rx="3"/><path d="M54 324v-32h36v32"/></g>
+      <path d="M72 293v30" stroke="#88adb0" stroke-width="1.5"/>
+      <rect x="211" y="229" width="13" height="53" rx="2" fill="#b99a9c" stroke="#976e72" stroke-width="2"/>
+      <path d="M141 269l31-18v17l25-15v15l29-15v69h-85Z" fill="#cfbdde" stroke="#9884a6" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="148" y="273" width="71" height="20" rx="4" fill="#fff4e6" stroke="#a08aaf" stroke-width="1.6"/>
+      <path d="M153 301h19v21h-19Zm33 21v-23h20v23" fill="#eee3f6" stroke="#a28eb1" stroke-width="1.5"/>
+      <!-- Stall markings on a wide empty parking apron, with a road entrance. -->
+      <path d="M337 261h30v-35h211q12 0 12 11v79q0 11-12 11H378q-11 0-11-11v-35h-30Z" fill="#a8b4ba" stroke="#758b95" stroke-width="2.5"/>
+      <path d="M390 271v-36h160v36m-120-36v34m40-34v34m40-34v34m40-34v34M390 292v24h160v-24m-120 24v-24m40 24v-24m40 24v-24" fill="none" stroke="#fff5df" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="559" y="247" width="24" height="27" rx="4" fill="#6b9cc5" stroke="#466d99" stroke-width="1.5"/>
+      <rect x="450" y="272" width="91" height="17" rx="5" fill="#fdf6e7"/>
+      <g fill="#644d40" font-size="13" font-weight="700" text-anchor="middle">
+       <text x="124" y="27">こうじちゅう</text>
+       <text x="402" y="69">こうばん</text>
+       <text x="531" y="64">しょうぼうしょ</text>
+       <text x="71" y="280">びょういん</text>
+       <text x="183" y="287">こうじょう</text>
+       <text x="495.5" y="284" font-size="12">ちゅうしゃじょう</text>
+       <text x="571" y="267" fill="#fff" font-size="17">P</text>
+      </g>
+     </svg>
      <span id="placed" aria-hidden="true"></span>
     </button>
     <p id="placeTip" class="lesson-tip" hidden>すきな ところを おして はろう</p>
    </div>
    <div class="tray-wrap">
     <p id="freeStatus" class="instruction" role="status">シールを えらんで、えに はろう</p>
-    <p id="selectTip" class="lesson-tip" hidden>ひとつ シールを えらぼう</p>
+    <p id="selectTip" class="lesson-tip" role="status" hidden>ひとつ シールを えらぼう</p>
+    <div id="stickerPages" class="shelf-pages" role="group" aria-label="シールの ページ"></div>
     <div id="tray" class="tray" aria-label="シールの ならび"></div>
     <div class="actions">
      <button type="button" id="undo">↶ ひとつ もどす</button>
@@ -94,8 +182,8 @@
   </div>
   <div class="quiz-layout">
    <div id="prompt">
-    <p id="quizStatus" class="instruction" role="status">どっちの シールかな？</p>
-    <div id="quizCard"></div>
+    <p id="quizStatus" class="instruction" role="status">シールを えらんで、あう ほうに はろう</p>
+    <div id="quizCard" class="quiz-hand" aria-label="クイズの シール"></div>
     <p id="quizTip" class="lesson-tip" hidden>この シールに あう ほうを おそう</p>
    </div>
    <div class="targets">
@@ -109,15 +197,12 @@
    <button type="button" id="restart">さいしょから</button>
   </div>
  </section>
- <div id="practiceBar" hidden>
-  <span>れんしゅう</span>
-  <button type="button" id="practiceExit">れんしゅうを おわる</button>
- </div>
 </main>
 <dialog id="helpDialog" aria-labelledby="helpTitle">
  <h2 id="helpTitle">あそびかた</h2>
  <p><b>じゆうモード</b><br>シールを えらんで、えの すきな ところを おして はります。</p>
- <p><b>クイズモード</b><br>シールを みて、「おしょうがつ」か「クリスマス」の あう ほうを おします。</p>
+ <p><b>クイズモード</b><br>シールを えらんで、「おしょうがつ」か「クリスマス」の あう ほうに はります。</p>
+ <p>シールを ゆびで うごかして はることも できます。</p>
  <div class="actions">
   <button type="button" id="practice" data-practice="free">じゆうモードを やってみよう</button>
   <button type="button" id="practiceQuiz" data-practice="quiz">クイズモードを やってみよう</button>

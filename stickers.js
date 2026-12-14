@@ -3,13 +3,31 @@
  const $=id=>document.getElementById(id);
  const atlas=(name,sheet,cell)=>({name,sheet,cell});
  const pictures={
-  table:[atlas('おにぎり',0,12),atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),atlas('ぴざ',10,11),atlas('どーなつ',9,13),atlas('らーめん',7,4)],
-  zoo:[atlas('きりん',1,2),atlas('ぞう',9,6),atlas('ぱんだ',10,9),atlas('らいおん',7,2),atlas('とら',3,10),atlas('さる',1,15),atlas('しまうま',2,2),atlas('ぺんぎん',10,15)],
+  table:[
+   {label:'ごはん',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),atlas('ぱん',8,5),atlas('ぎょうざ',22,3),atlas('たまご',2,14)]},
+   {label:'デザート',items:[atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),atlas('どーなつ',9,13),atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9)]},
+   {label:'のみもの',items:[atlas('ぎゅうにゅう',8,9),atlas('じゅーす',12,9),atlas('おちゃ',13,1),atlas('みず',5,14)]}
+  ],
+  zoo:[
+   {label:'その１',items:[atlas('きりん',1,2),atlas('ぞう',9,6),atlas('ぱんだ',10,9),atlas('らいおん',7,2),atlas('とら',3,10),atlas('さる',1,15),atlas('しまうま',2,2),atlas('ぺんぎん',10,15)]},
+   {label:'その２',items:[atlas('こあら',1,11),atlas('ごりら',8,14),atlas('ぶた',10,4),atlas('うさぎ',0,6),atlas('しろくま',2,1),atlas('あひる',0,1),atlas('わに',16,4),atlas('つる',3,4)]}
+  ],
+  aquarium:[
+   {label:'その１',items:[atlas('さかな',1,14),atlas('まんぼう',5,10),{name:'いるか',asset:'dolphin.png'},{name:'くらげ',asset:'jelly.png'},{name:'くまのみ',asset:'ai-clown.png'},atlas('らっこ',13,0)]},
+   {label:'その２',items:[atlas('たこ',16,1),atlas('かに',16,0),atlas('えび',0,9),{name:'ひとで',asset:'ai-starfish.png'},atlas('ちょうちんあんこう',18,0)]}
+  ],
+  town:[
+   {label:'はたらく くるま',items:[atlas('ぱとかー',23,4),atlas('しょうぼうしゃ',17,10),atlas('きゅうきゅうしゃ',11,5),atlas('ばす',10,0),atlas('ごみしゅうしゅうしゃ',22,8),atlas('とらっく',20,2)]},
+   {label:'こうじの くるま',items:[atlas('だんぷかー',22,12),atlas('しょべるかー',23,11),atlas('ぶるどーざー',23,1),atlas('くれーんしゃ',23,9),atlas('ろーどろーらー',24,3),atlas('ふぉーくりふと',24,0)]},
+   {label:'のりもの',items:[atlas('くるま',1,5),atlas('ばいく',22,15),atlas('じてんしゃ',9,2)]}
+  ],
   quiz:[
    {name:'かがみもち',file:'mochi',category:'newyear'},
    {name:'くりすますつりー',file:'christmas-tree',category:'christmas'},
    {name:'おせちりょうり',file:'osechi',category:'newyear'},
-   {name:'さんたさん',file:'santa',category:'christmas'}
+   {name:'さんたさん',file:'santa',category:'christmas'},
+   {name:'かどまつ',asset:'sticker-art/kadomatsu.svg',category:'newyear'},
+   {name:'くりすますりーす',asset:'sticker-art/christmas-wreath.svg',category:'christmas'}
   ]
  };
  const categories={newyear:'おしょうがつ',christmas:'クリスマス'};
@@ -18,20 +36,100 @@
   for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
   return arr;
  };
+ const newHand=()=>shuffled(Object.keys(categories).flatMap(category=>
+  shuffled(pictures.quiz.filter(item=>item.category===category)).slice(0,2)));
+ const quizHint='シールを えらんで、あう ほうに はろう';
+ let renderedHand=null;
  // Main play state is always retained while optional practice uses its own state.
- const initial=()=>({scene:'table',albums:{table:[],zoo:[]},chosen:{table:null,zoo:null},quiz:shuffled(pictures.quiz),progress:0,note:'どっちの シールかな？',wrong:null});
+ const initial=()=>({scene:'table',albums:{table:[],zoo:[],aquarium:[],town:[]},pages:{table:0,zoo:0,aquarium:0,town:0},chosen:{table:null,zoo:null,aquarium:null,town:null},quiz:newHand(),sorted:new Set(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
  let state=live,mode='menu',tutorial=null;
- const sceneItems=()=>pictures[state.scene],placements=()=>state.albums[state.scene];
+ const currentPage=()=>state.pages[state.scene];
+ const sceneItems=()=>pictures[state.scene][currentPage()].items,placements=()=>state.albums[state.scene];
+ let renderedPages=null;
  const practiceStep=(kind,step)=>tutorial?.kind===kind&&tutorial.step===step;
  const section={menu:$('modeMenu'),free:$('freePlay'),quiz:$('quizPlay')};
  const targets=[...document.querySelectorAll('.sort-target')];
  const help=$('helpDialog');
+ // One pointer sequence owns one action. Keyboard and AT keep native click;
+ // touch commits on pointerup rather than depending on synthesized post-drag clicks.
+ const input=new WeakMap();
+ let pointer=null;
+ function bind(button,action,source=null){
+  button.dataset.stickerInput='';
+  input.set(button,{action,source});
+  button.addEventListener('click',e=>{
+   if(button.disabled)return;
+   if(!window.PointerEvent||e.detail===0)action(e,e.detail===0);
+   else e.preventDefault();
+  });
+ }
+ function resetPointer(){
+  const old=pointer;if(!old)return;
+  pointer=null;old.preview?.remove();old.over?.classList.remove('drop-over');
+  old.button.classList.remove('dragging');
+  if(old.button.hasPointerCapture?.(old.id))old.button.releasePointerCapture(old.id);
+ }
+ const under=(x,y)=>document.elementFromPoint(x,y);
+ function dropTarget(x,y,source){
+  const hit=under(x,y);
+  return source.kind==='free'?hit?.closest('#album'):hit?.closest('.sort-target:not(:disabled)');
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||pointer)return;
+  const button=e.target.closest('[data-sticker-input]');
+  const control=button&&!button.disabled&&input.get(button);
+  if(!control)return;
+  pointer={id:e.pointerId,startX:e.clientX,startY:e.clientY,button,control,moved:false,preview:null,over:null};
+ });
+ document.addEventListener('pointermove',e=>{
+  const p=pointer;
+  if(!p||p.id!==e.pointerId)return;
+  if(Math.hypot(e.clientX-p.startX,e.clientY-p.startY)>=9)p.moved=true;
+  if(!p.moved||!p.control.source)return;
+  if(!p.preview){
+   p.preview=document.createElement('span');p.preview.className='drag-ghost';
+   p.preview.setAttribute('aria-hidden','true');p.preview.append(art(p.control.source.item));
+   document.body.append(p.preview);p.button.classList.add('dragging');
+   if(e.pointerType==='mouse')p.button.setPointerCapture?.(e.pointerId);
+  }
+  const width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
+  const size=Math.max(30,Math.min(66,width*.16,height*.24));
+  p.preview.style.setProperty('--preview-size',size+'px');
+  p.preview.style.left=Math.max(size/2,Math.min(width-size/2,e.clientX))+'px';
+  p.preview.style.top=Math.max(size/2,Math.min(height-size/2,e.clientY))+'px';
+  const over=dropTarget(e.clientX,e.clientY,p.control.source);
+  if(over!==p.over){p.over?.classList.remove('drop-over');p.over=over;over?.classList.add('drop-over');}
+ });
+ document.addEventListener('pointerup',e=>{
+  const p=pointer;if(!p||p.id!==e.pointerId)return;
+  const {clientX:x,clientY:y}=e,source=p.control.source;
+  const moved=p.moved||Math.hypot(x-p.startX,y-p.startY)>=9;
+  const target=moved&&source?dropTarget(x,y,source):under(x,y);
+  resetPointer();
+  if(!moved){
+   if(p.button.contains(target)&&!p.button.disabled)p.control.action(e,false);
+   return;
+  }
+  if(!target||!source)return;
+  if(source.kind==='free'&&mode==='free'&&state.scene===source.scene&&currentPage()===source.page){
+   state.chosen[state.scene]=source.index;place(source.index,x,y);
+  }
+  if(source.kind==='quiz'&&mode==='quiz')answer(target.dataset.category,source.index);
+ });
+ for(const event of ['pointercancel','lostpointercapture'])document.addEventListener(event,e=>{
+  if(pointer?.id===e.pointerId)resetPointer();
+ });
+ window.addEventListener('blur',resetPointer);
+ window.addEventListener('pagehide',resetPointer);
+ window.addEventListener('resize',resetPointer);
+ window.visualViewport?.addEventListener('resize',resetPointer);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)resetPointer();});
  function art(item){
-  if(item.file){
+  if(item.file||item.asset){
    const img=document.createElement('img');
    img.className='art';img.alt='';img.draggable=false;
-   img.src='word-art/'+item.file+'.webp';
+   img.src=item.asset||'word-art/'+item.file+'.webp';
    return img;
   }
   const span=document.createElement('span');span.className='art atlas';
@@ -40,14 +138,15 @@
   span.setAttribute('aria-hidden','true');return span;
  }
  function show(which,focus=true){
-  mode=which;
+  resetPointer();mode=which;
   for(const [key,el] of Object.entries(section))el.hidden=key!==which;
   $('practiceBar').hidden=!tutorial;
+  $('stickerHelp').hidden=Boolean(tutorial);
+  $('playLabel').textContent=tutorial?'れんしゅう':'こうじちゅう';
   if(which==='free')renderFree();
   if(which==='quiz')renderQuiz();
   if(focus){
    const title=section[which].querySelector('h1');title.tabIndex=-1;title.focus({preventScroll:true});
-   window.scrollTo({top:0,behavior:'instant'});
   }
  }
  function refreshFree(){
@@ -56,10 +155,13 @@
   $('album').classList.toggle('selected',selected!==null);
   $('sceneTable').setAttribute('aria-pressed',String(state.scene==='table'));
   $('sceneZoo').setAttribute('aria-pressed',String(state.scene==='zoo'));
+  $('sceneAquarium').setAttribute('aria-pressed',String(state.scene==='aquarium'));
+  $('sceneTown').setAttribute('aria-pressed',String(state.scene==='town'));
   for(const b of $('tray').children)b.setAttribute('aria-pressed',String(Number(b.dataset.sticker)===selected));
   $('undo').disabled=$('clearScene').disabled=!placements().length;
-  $('freeStatus').textContent=practiceStep('free',2)?'はれたね！':selected===null?'シールを えらんで、えに はろう':sceneItems()[selected].name+'を すきな ところに はろう';
+  $('freeStatus').textContent=practiceStep('free',2)?'はれたね！':selected===null?'シールを えらんで、えに はろう':sceneItems()[selected].name+'を はろう';
   $('selectTip').hidden=!practiceStep('free',0);
+  $('freeStatus').hidden=practiceStep('free',0);
   $('placeTip').hidden=!practiceStep('free',1);
   $('tray').classList.toggle('is-guided',practiceStep('free',0));
   $('album').classList.toggle('is-guided',practiceStep('free',1));
@@ -69,12 +171,21 @@
   }));
  }
  function renderFree(){
+  const scenePages=pictures[state.scene],nav=$('stickerPages');
+  if(renderedPages!==scenePages){
+   renderedPages=scenePages;
+   nav.replaceChildren(...scenePages.map(({label},i)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=label;
+    bind(b,()=>changePage(i));return b;
+   }));
+  }
+  for(let i=0;i<nav.children.length;i++)nav.children[i].setAttribute('aria-pressed',String(i===currentPage()));
   $('tray').replaceChildren(...sceneItems().map((item,n)=>{
    const b=document.createElement('button');b.type='button';b.className='sticker-choice';
    b.dataset.sticker=n;
    const label=document.createElement('span');label.textContent=item.name;
    b.append(art(item),label);
-   b.onclick=()=>choose(n);
+   bind(b,()=>choose(n),{kind:'free',item,index:n,scene:state.scene,page:currentPage()});
    return b;
   }));
   refreshFree();
@@ -97,80 +208,111 @@
   refreshFree();return true;
  }
  function changeScene(scene){
-  state.scene=scene;renderFree();
+  resetPointer();state.scene=scene;renderFree();
+ }
+ function changePage(i){
+  if(i===currentPage()||!pictures[state.scene][i])return;
+  resetPointer();state.pages[state.scene]=i;state.chosen[state.scene]=null;renderFree();
+ }
+ function selectQuiz(n){
+  if(state.sorted.has(n))return;
+  state.quizChoice=state.quizChoice===n?null:n;
+  state.note=state.quizChoice===null?quizHint:state.quiz[n].name+'は どっちかな？';
+  state.wrong=null;
+  renderQuiz();
  }
  function renderQuiz(){
-  const item=state.quiz[state.progress];
-  const wrap=$('quizCard');
-  wrap.replaceChildren();
-  if(item){
-   const tile=document.createElement('button');tile.type='button';tile.className='quiz-card';
-   const name=document.createElement('span');name.textContent=item.name;
-   tile.append(art(item),name);wrap.append(tile);
-   tile.onclick=()=>{if(state.wrong)return;state.note=item.name+'は どっちかな？';$('quizStatus').textContent=state.note;};
+  const wrap=$('quizCard'),done=state.sorted.size===state.quiz.length;
+  if(renderedHand!==state.quiz){
+   renderedHand=state.quiz;
+   wrap.replaceChildren(...state.quiz.map((item,n)=>{
+    const tile=document.createElement('button');tile.type='button';tile.className='quiz-card';
+    tile.dataset.quizIndex=n;
+    const name=document.createElement('span');name.textContent=item.name;
+    tile.append(art(item),name);
+    bind(tile,()=>selectQuiz(n),{kind:'quiz',item,index:n});
+    return tile;
+   }));
+  }
+  for(const tile of wrap.children){
+   const n=Number(tile.dataset.quizIndex),spent=state.sorted.has(n);
+   tile.disabled=spent;tile.classList.toggle('spent',spent);
+   tile.setAttribute('aria-pressed',String(n===state.quizChoice));
   }
   for(const b of targets){
    const category=b.dataset.category;
-   b.disabled=!item;
+   b.disabled=done;
    b.classList.toggle('try-again',state.wrong===category);
-   const finished=state.quiz.slice(0,state.progress).filter(x=>x.category===category);
+   const finished=[...state.sorted].map(n=>state.quiz[n]).filter(x=>x.category===category);
    b.querySelector('.sorted').replaceChildren(...finished.map(art));
    b.setAttribute('aria-label',categories[category]+(finished.length?'、'+finished.map(x=>x.name).join('、'):''));
   }
   $('quizStatus').textContent=state.note;
-  $('quizTip').hidden=!practiceStep('quiz',0);
-  $('restart').textContent=state.progress===state.quiz.length?'もういちど':'さいしょから';
+  const practicing=practiceStep('quiz',0), tip=$('quizTip');
+  tip.hidden=!practicing;
+  tip.textContent=state.quizChoice===null?'シールを ひとつ えらぼう':'あう ほうに はってみよう';
+  wrap.classList.toggle('is-guided',practicing&&state.quizChoice===null);
+  targets[0].parentElement.classList.toggle('is-guided',practicing&&state.quizChoice!==null);
+  $('restart').textContent=done?'もういちど':'さいしょから';
  }
- function answer(category){
-  const item=state.quiz[state.progress];if(!item)return;
+ function answer(category,index=state.quizChoice){
+  const item=index!==null&&state.quiz[index];
+  if(!item||state.sorted.has(index)){
+   if(state.sorted.size!==state.quiz.length){state.note='さきに シールを えらぼう';renderQuiz();}
+   return;
+  }
   if(item.category!==category){
+   state.quizChoice=index;
    state.note='おしい！ もう ひとつの ほうも みてみよう';state.wrong=category;
   }else{
-   state.progress++;state.wrong=null;
+   state.sorted.add(index);state.quizChoice=null;state.wrong=null;
    if(tutorial?.kind==='quiz')tutorial.step=1;
-   state.note=state.progress===state.quiz.length?'ぜんぶ はれたね！':'ぴったり！ つぎは どっちかな？';
+   state.note=state.sorted.size===state.quiz.length?'ぜんぶ はれたね！':'はれたね！ つぎの シールを えらぼう';
   }
   renderQuiz();
  }
  function restartQuiz(){
-  const items=tutorial?.kind==='quiz'?pictures.quiz.slice(0,1):shuffled(pictures.quiz);
-  Object.assign(state,{quiz:items,progress:0,note:'どっちの シールかな？',wrong:null});
+  resetPointer();
+  const items=tutorial?.kind==='quiz'?pictures.quiz.slice(0,1):newHand();
+  Object.assign(state,{quiz:items,sorted:new Set(),quizChoice:null,note:quizHint,wrong:null});
   if(tutorial?.kind==='quiz')tutorial.step=0;
   renderQuiz();
  }
- $('album').onclick=e=>{
+ bind($('album'),(e,keyboard)=>{
   const n=state.chosen[state.scene];
   if(n===null){$('freeStatus').textContent='さきに シールを えらぼう';return;}
   const r=$('album').getBoundingClientRect();
-  place(n,e.detail===0?r.left+r.width/2:e.clientX,e.detail===0?r.top+r.height/2:e.clientY);
- };
- $('undo').onclick=()=>{placements().pop();refreshFree();};
- $('clearScene').onclick=()=>$('clearDialog').showModal();
- $('confirmClear').onclick=()=>{$('clearDialog').close();state.albums[state.scene]=[];refreshFree();};
- $('cancelClear').onclick=()=>$('clearDialog').close();
- $('sceneTable').onclick=()=>changeScene('table');
- $('sceneZoo').onclick=()=>changeScene('zoo');
- $('freeMode').onclick=()=>show('free');
- $('quizMode').onclick=()=>show('quiz');
- $('restart').onclick=restartQuiz;
- for(const b of targets)b.onclick=()=>answer(b.dataset.category);
- for(const b of document.querySelectorAll('[data-menu]'))b.onclick=()=>{
+  place(n,keyboard?r.left+r.width/2:e.clientX,keyboard?r.top+r.height/2:e.clientY);
+ });
+ bind($('undo'),()=>{placements().pop();refreshFree();});
+ bind($('clearScene'),()=>$('clearDialog').showModal());
+ bind($('confirmClear'),()=>{$('clearDialog').close();state.albums[state.scene]=[];refreshFree();});
+ bind($('cancelClear'),()=>$('clearDialog').close());
+ bind($('sceneTable'),()=>changeScene('table'));
+ bind($('sceneZoo'),()=>changeScene('zoo'));
+ bind($('sceneAquarium'),()=>changeScene('aquarium'));
+ bind($('sceneTown'),()=>changeScene('town'));
+ bind($('freeMode'),()=>show('free'));
+ bind($('quizMode'),()=>show('quiz'));
+ bind($('restart'),restartQuiz);
+ for(const b of targets)bind(b,()=>answer(b.dataset.category));
+ for(const b of document.querySelectorAll('[data-menu]'))bind(b,()=>{
   if(tutorial)endPractice('menu');
   else show('menu');
- };
- $('stickerHelp').onclick=()=>help.showModal();
- $('closeHelp').onclick=()=>help.close();
+ });
+ bind($('stickerHelp'),()=>help.showModal());
+ bind($('closeHelp'),()=>help.close());
  function endPractice(which=tutorial?.origin||'menu'){
   if(!tutorial)return;
   tutorial=null;state=live;show(which);
   $('stickerHelp').focus({preventScroll:true});
  }
- for(const b of document.querySelectorAll('[data-practice]'))b.onclick=()=>{
+ for(const b of document.querySelectorAll('[data-practice]'))bind(b,()=>{
   const kind=b.dataset.practice,origin=tutorial?.origin||mode;
   help.close();tutorial={kind,origin,step:0};state=initial();
   if(kind==='quiz')restartQuiz();
   show(kind);
- };
- $('practiceExit').onclick=()=>endPractice();
+ });
+ bind($('practiceExit'),()=>endPractice());
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();

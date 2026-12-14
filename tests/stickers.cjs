@@ -1,75 +1,107 @@
 'use strict';
-const assert=require('node:assert/strict');
-const {chromium}=require('playwright');
-const base=process.env.ASOBI_URL||'http://localhost:8000/';
+const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
+const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']);
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
  try{
-  for(const [width,height] of [[320,568],[393,852],[568,320],[852,393],[834,1194],[1194,834]]){
-   const c=await browser.newContext({isMobile:true,hasTouch:true,viewport:{width,height},serviceWorkers:'block'});
-   const p=await c.newPage(),errors=[];
-   p.on('pageerror',e=>errors.push(e.message));
-   const wait=async(fn,arg)=>p.waitForFunction(fn,arg,{timeout:3000});
-   const count=()=>p.locator('#placed .placed-sticker').count();
-   if(process.env.ASOBI_TEST_HOME){
-    await p.goto(base); await p.locator('a[href^="stickers.html"]').tap();
-    await p.waitForURL('**/stickers.html*');
-   }else await p.goto(new URL('stickers.html',base).href);
-   assert.ok(await p.locator('#modeMenu').isVisible());
-   assert.ok(!await p.locator('#helpDialog').isVisible());
-   await p.tap('#freeMode');
-   await p.tap('#album');
-   assert.match(await p.locator('#freeStatus').textContent(),/さきに/);
-   await p.tap('[data-sticker="0"]');
-   await p.tap('#album');
-   assert.equal(await count(),1);
-   const r=await p.locator('#album').boundingBox();
-   await p.tap('[data-sticker="1"]');
-   await p.touchscreen.tap(r.x+6,r.y+6);
-   await wait(()=>document.querySelectorAll('#placed .placed-sticker').length===2);
-   const inside=()=>p.evaluate(()=>{
-    const b=document.querySelector('#album').getBoundingClientRect();
-    const p=[...document.querySelectorAll('.placed-sticker')].at(-1).getBoundingClientRect();
-    return p.left>=b.left&&p.top>=b.top&&p.right<=b.right&&p.bottom<=b.bottom;
+ for(const [width,height] of [[320,568],[393,852],[568,320],[852,393],[834,1194],[1194,834]]){
+  const ctx=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+  const page=await ctx.newPage(),touch=await ctx.newCDPSession(page),errors=[];
+  page.setDefaultTimeout(6000);page.on('pageerror',e=>errors.push(e.message));
+  const loc=s=>page.locator(s),placed=()=>loc('#placed .placed-sticker').count();
+  const center=async el=>{const r=await el.boundingBox();return {x:r.x+r.width/2,y:r.y+r.height/2}};
+  const send=(type,p)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:p?[p]:[]});
+  const drag=async(from,to,end='touchEnd')=>{
+   const a=await center(from);await send('touchStart',a);
+   for(let f=1;f<=7;f++)await send('touchMove',{x:a.x+(to.x-a.x)*f/7,y:a.y+(to.y-a.y)*f/7});
+   await send(end);
+  };
+  const fixed=async()=>{
+   const result=await page.evaluate(async()=>{
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const controls=[...document.querySelectorAll('header a,header button,main button')].filter(e=>e.checkVisibility({visibilityProperty:true}));
+    const bad=controls.flatMap(e=>{const r=e.getBoundingClientRect();return r.x<-.5||r.y<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5||!e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))?[[e.id||e.textContent,[r.x,r.y,r.width,r.height],document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.id, document.activeElement?.id]]:[]});
+    return {bad,y:scrollY,height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth,viewport:[innerWidth,innerHeight]};
    });
-   assert.ok(await inside());
-   await p.setViewportSize({width:height,height:width});
-   assert.ok(await inside());
-   await p.setViewportSize({width,height});
-   await p.tap('#undo');await wait(()=>document.querySelectorAll('#placed .placed-sticker').length===1);
-   assert.equal(await count(),1);
-   await p.tap('#sceneZoo');assert.equal(await count(),0);
-   await p.tap('[data-sticker="2"]');await p.tap('#album');assert.equal(await count(),1);
-   await p.tap('#sceneTable');assert.equal(await count(),1);
-   await p.tap('#stickerHelp');assert.ok(await p.locator('#helpDialog').isVisible());await p.tap('#practice');
-   assert.ok(await p.locator('#selectTip').isVisible());assert.equal(await count(),0);
-   await p.tap('[data-sticker="1"]');assert.ok(await p.locator('#placeTip').isVisible());
-   await p.tap('#album');assert.match(await p.locator('#freeStatus').textContent(),/はれたね/);
-   await p.tap('#practiceExit');assert.equal(await count(),1);
-   assert.equal(await p.locator('[data-sticker="1"]').getAttribute('aria-pressed'),'true');
-   await p.tap('#clearScene');await p.tap('#cancelClear');assert.equal(await count(),1);
-   await p.tap('#clearScene');await p.tap('#confirmClear');assert.equal(await count(),0);
-   await p.tap('#freePlay [data-menu]');await p.tap('#quizMode');
-   const right=async()=>/もち|おせち/.test(await p.locator('#quizCard').textContent())?'newyear':'christmas';
-   const dst=cat=>'.sort-target[data-category="'+cat+'"]';
-   const correct=await right(),wrong=correct==='newyear'?'christmas':'newyear';
-   await p.tap(dst(wrong));assert.match(await p.locator('#quizStatus').textContent(),/おしい/);
-   await p.tap(dst(correct));
-   await wait(()=>document.querySelectorAll('.sorted .art').length===1);
-   await p.tap('#stickerHelp');await p.tap('#practiceQuiz');
-   assert.ok(await p.locator('#quizTip').isVisible());
-   await p.tap(dst(await right()));
-   assert.match(await p.locator('#quizStatus').textContent(),/ぜんぶ はれたね/);
-   await p.tap('#practiceExit');assert.equal(await p.locator('.sorted .art').count(),1);
-   for(let i=0;i<3;i++)await p.tap(dst(await right()));
-   assert.match(await p.locator('#quizStatus').textContent(),/ぜんぶ はれたね/);
-   await p.tap('#restart');assert.equal(await p.locator('.sorted .art').count(),0);
-   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   await p.tap('#homeLink');await p.waitForURL('**/index.html');
-   assert.ok(await p.locator('#home').isVisible());
-   assert.deepEqual(errors,[]);
-   await c.close();
-   console.log('PASS stickers',width,height);
+   assert.deepEqual(result.bad,[],JSON.stringify({width,height,result}));
+   assert.equal(result.y,0);assert.ok(result.height<=result.viewport[1]&&result.width<=result.viewport[0],JSON.stringify(result));
+  };
+  await page.goto(origin);await page.tap('#openStickers');await page.waitForURL('**/stickers.html?*');
+  await fixed();await page.tap('#freeMode');await fixed();
+  await page.tap('#tray [data-sticker="0"]');await page.tap('#album');assert.equal(await placed(),1);
+  const tableBox=await loc('#album').boundingBox();
+  assert.deepEqual(await loc('#stickerPages button').allTextContents(),['ごはん','デザート','のみもの']);
+  await loc('#stickerPages button').getByText('デザート').tap();
+  assert.match(await loc('#tray button').first().innerText(),/いちご/);assert.equal(await placed(),1);
+  await loc('#stickerPages button').getByText('のみもの').tap();
+  assert.match(await loc('#tray button').first().innerText(),/ぎゅうにゅう/);assert.equal(await placed(),1);await fixed();
+  assert.deepEqual(await loc('#album').boundingBox(),tableBox,'page change keeps the board fixed');
+  await loc('#stickerPages button').getByText('ごはん').tap();
+  await page.tap('#sceneAquarium');await fixed();
+  assert.equal(await loc('#album').getAttribute('data-scene'),'aquarium');
+  assert.equal(await loc('#album .scene:visible').count(),1);assert.equal(await loc('#album .aquarium').isVisible(),true);
+  assert.equal(await loc('#tray button').count(),6);assert.equal(await placed(),0);
+  await loc('#tray img').first().evaluate(im=>im.decode());
+  const album=loc('#album'),ab=await album.boundingBox();
+  await drag(loc('#tray button').first(),{x:ab.x+14,y:ab.y+14});
+  assert.equal(await placed(),1,'one drag, one sticker');
+  await drag(loc('#tray button').nth(1),{x:width/2,y:12});
+  assert.equal(await placed(),1,'outside release changes nothing');
+  await drag(loc('#tray button').nth(1),await center(album),'touchCancel');
+  assert.equal(await placed(),1,'cancellation changes nothing');
+  assert.equal(await loc('.drag-ghost').count(),0);
+  await loc('#stickerPages button').last().tap();
+  assert.match(await loc('#tray button').first().innerText(),/たこ/);assert.equal(await placed(),1);
+  await loc('#stickerPages button').first().tap();
+  if(width===393){
+   await page.setViewportSize({width:568,height:320});await fixed();
+   const fits=await page.evaluate(()=>{const a=document.querySelector('#album').getBoundingClientRect(),s=document.querySelector('.placed-sticker').getBoundingClientRect();return s.left>=a.left&&s.top>=a.top&&s.right<=a.right&&s.bottom<=a.bottom;});assert.ok(fits);
+   await page.setViewportSize({width,height});
   }
+  await page.tap('#stickerHelp');await page.tap('#practice');await fixed();
+  assert.equal(await placed(),0);await page.tap('#tray [data-sticker="1"]');await page.tap('#album');
+  await page.tap('#practiceExit');assert.equal(await placed(),1);assert.equal(await album.getAttribute('data-scene'),'aquarium');
+  await page.tap('#sceneZoo');await fixed();assert.equal(await placed(),0);
+  await page.tap('#sceneTable');assert.equal(await placed(),1);
+  await page.tap('#sceneAquarium');assert.equal(await placed(),1);
+  await page.tap('#undo');assert.equal(await placed(),0);
+  await page.tap('#sceneTown');await fixed();assert.equal(await album.getAttribute('data-scene'),'town');
+  assert.equal(await loc('#album .town').isVisible(),true);
+  assert.equal(await loc('#album .scene:visible').count(),1);
+  assert.match(await loc('#tray button').first().innerText(),/ぱとかー/);
+  await drag(loc('#tray button').first(),await center(album));assert.equal(await placed(),1);
+  await loc('#stickerPages button').getByText('こうじの くるま').tap();await fixed();
+  assert.match(await loc('#tray button').first().innerText(),/だんぷかー/);
+  assert.equal(await placed(),1);
+  await page.tap('#sceneTable');assert.equal(await placed(),1);
+  await page.tap('#sceneTown');assert.equal(await placed(),1);
+  assert.match(await loc('#tray button').first().innerText(),/だんぷかー/);
+  await page.locator('#freePlay [data-menu]').tap();await page.tap('#quizMode');await fixed();
+  const hand=()=>loc('.quiz-card:not(.spent)'),target=k=>loc('.sort-target[data-category="'+k+'"]');
+  assert.equal(await hand().count(),4);
+  const firstName=await hand().last().innerText(),right=newyear.has(firstName.trim())?'newyear':'christmas';
+  await drag(hand().last(),await center(target(right==='newyear'?'christmas':'newyear')));
+  assert.equal(await hand().count(),4);assert.match(await loc('#quizStatus').innerText(),/おしい/);
+  await drag(hand().last(),await center(target(right)));
+  assert.equal(await hand().count(),3);assert.equal(await loc('.sorted .art').count(),1);
+  await page.tap('#stickerHelp');await page.tap('#practiceQuiz');await fixed();assert.equal(await hand().count(),1);
+  await hand().first().tap();await target('newyear').tap();assert.match(await loc('#quizStatus').innerText(),/ぜんぶ/);
+  await page.tap('#practiceExit');assert.equal(await hand().count(),3);
+  while(await hand().count()){
+   const c=hand().last(),label=await c.innerText();await c.tap();await target(newyear.has(label.trim())?'newyear':'christmas').tap();
+  }
+  await fixed();assert.match(await loc('#quizStatus').innerText(),/ぜんぶ/);
+  if(width===393){
+   const seen=new Set();for(let i=0;i<12;i++){
+    await page.tap('#restart');const names=(await hand().allTextContents()).map(x=>x.trim());
+    assert.equal(names.length,4);assert.equal(new Set(names).size,4);assert.equal(names.filter(x=>newyear.has(x)).length,2);
+    seen.add(names.sort().join('/'));
+   }
+   assert.ok(seen.size>1,'restart reselects questions, not just reorders');
+  }
+  await page.tap('#homeLink');await page.waitForURL('**/index.html');assert.deepEqual(errors,[]);
+  await ctx.close();console.log('PASS fixed scene, tap/drop, 4-card sorting, practice and home',width,height);
+ }
  }finally{await browser.close();}
-})().catch(e=>{console.error(e);process.exitCode=1;});
+})().catch(e=>{console.error(e);process.exitCode=1});
