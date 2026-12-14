@@ -9,6 +9,20 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await p.goto(origin);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:22000});
   await ctx.setOffline(true);await p.reload();
   await p.locator('#openStickers img').evaluate(el=>el.decode());
+  const seasonCards=[
+   ['kana','か','かどまつ','kadomatsu'],['kana','く','くりすますりーす','christmas-wreath'],
+   ['abc','K','Kadomatsu','kadomatsu'],['abc','C','Christmas wreath','christmas-wreath']
+  ];
+  for(const [id,letter,word,file] of seasonCards){
+   await p.tap(id==='kana'?'#openKana':'#openABC');
+   await p.evaluate(([id,letter])=>{setWordMode(id,true);chooseWord(id,letter);setWordExpanded(id,true);},[id,letter]);
+   const picture=p.locator('#'+id+'Words .word-card').filter({hasText:word}).locator('img');
+   const result=await picture.evaluate(async img=>{await img.decode();return [img.getAttribute('src'),img.naturalWidth,img.naturalHeight];});
+   assert.ok(result[0].endsWith('/word-art/'+file+'.webp'));
+   assert.deepEqual(result.slice(1),[256,256]);
+   await p.tap('#back');
+  }
+
   await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');
   await p.tap('#freeMode');
   const board=p.locator('#album'),place=()=>board.tap({position:{x:100,y:90}});
@@ -47,6 +61,11 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await p.tap('[data-garden="orchard"]');assert.equal(await p.locator('#placed .placed-sticker').count(),1);
   await p.locator('#freePlay [data-menu]').tap();await p.tap('#quizMode');
   const target=k=>p.locator('.sort-target[data-category='+k+']');
+  for(const file of ['kadomatsu','christmas-wreath']){
+   const picture=p.locator('#quizPlay img[src="word-art/'+file+'.webp"]');
+   await picture.evaluate(img=>img.decode());
+  }
+
   const hand=()=>p.locator('#quizCard .quiz-card:not(.spent)');
   assert.equal(await hand().count(),4);
   for(let n=0;n<4;n++){

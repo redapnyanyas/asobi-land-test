@@ -30,8 +30,8 @@
    {name:'くりすますつりー',file:'christmas-tree',category:'christmas'},
    {name:'おせちりょうり',file:'osechi',category:'newyear'},
    {name:'さんたさん',file:'santa',category:'christmas'},
-   {name:'かどまつ',asset:'sticker-art/kadomatsu.svg',category:'newyear'},
-   {name:'くりすますりーす',asset:'sticker-art/christmas-wreath.svg',category:'christmas'}
+   {name:'かどまつ',file:'kadomatsu',category:'newyear'},
+   {name:'くりすますりーす',file:'christmas-wreath',category:'christmas'}
   ]
  };
  const categories={newyear:'おしょうがつ',christmas:'クリスマス'};
