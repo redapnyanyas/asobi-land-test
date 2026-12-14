@@ -41,11 +41,14 @@
  const quizHint='シールを えらんで、あう ほうに はろう';
  let renderedHand=null;
  // Main play state is always retained while optional practice uses its own state.
- const initial=()=>({scene:'table',albums:{table:[],zoo:[],aquarium:[],town:[]},pages:{table:0,zoo:0,aquarium:0,town:0},chosen:{table:null,zoo:null,aquarium:null,town:null},quiz:newHand(),sorted:new Set(),quizChoice:null,note:quizHint,wrong:null});
+ const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',albums:{table:[],zoo:[],aquarium:[],town:[]},pages:{table:0,zoo:0,aquarium:0,town:0},chosen:{table:null,zoo:null,aquarium:null,town:null},quiz:newHand(),sorted:new Set(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
  let state=live,mode='menu',tutorial=null;
  const currentPage=()=>state.pages[state.scene];
- const sceneItems=()=>pictures[state.scene][currentPage()].items,placements=()=>state.albums[state.scene];
+ const sceneItems=()=>state.custom.active?state.custom.cards:pictures[state.scene][currentPage()].items;
+ const placements=()=>state.albums[state.scene];
+ const getChoice=()=>state.custom.active?state.custom.choice:state.chosen[state.scene];
+ const setChoice=value=>{if(state.custom.active)state.custom.choice=value;else state.chosen[state.scene]=value;};
  let renderedPages=null;
  const practiceStep=(kind,step)=>tutorial?.kind===kind&&tutorial.step===step;
  const section={menu:$('modeMenu'),free:$('freePlay'),quiz:$('quizPlay')};
@@ -112,8 +115,8 @@
    return;
   }
   if(!target||!source)return;
-  if(source.kind==='free'&&mode==='free'&&state.scene===source.scene&&currentPage()===source.page){
-   state.chosen[state.scene]=source.index;place(source.index,x,y);
+  if(source.kind==='free'&&mode==='free'&&state.scene===source.scene&&sceneItems()===source.list){
+   setChoice(source.index);place(source.index,x,y);
   }
   if(source.kind==='quiz'&&mode==='quiz')answer(target.dataset.category,source.index);
  });
@@ -126,10 +129,10 @@
  window.visualViewport?.addEventListener('resize',resetPointer);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetPointer();});
  function art(item){
-  if(item.file||item.asset){
+  if(item.file||item.asset||item.data){
    const img=document.createElement('img');
    img.className='art';img.alt='';img.draggable=false;
-   img.src=item.asset||'word-art/'+item.file+'.webp';
+   img.src=item.data||item.asset||'word-art/'+item.file+'.webp';
    return img;
   }
   const span=document.createElement('span');span.className='art atlas';
@@ -150,7 +153,7 @@
   }
  }
  function refreshFree(){
-  const selected=state.chosen[state.scene];
+  const selected=getChoice();
   $('album').dataset.scene=state.scene;
   $('album').classList.toggle('selected',selected!==null);
   $('sceneTable').setAttribute('aria-pressed',String(state.scene==='table'));
@@ -159,7 +162,12 @@
   $('sceneTown').setAttribute('aria-pressed',String(state.scene==='town'));
   for(const b of $('tray').children)b.setAttribute('aria-pressed',String(Number(b.dataset.sticker)===selected));
   $('undo').disabled=$('clearScene').disabled=!placements().length;
-  $('freeStatus').textContent=practiceStep('free',2)?'はれたね！':selected===null?'シールを えらんで、えに はろう':sceneItems()[selected].name+'を はろう';
+  const custom=state.custom;
+  $('freeStatus').textContent=practiceStep('free',2)?'はれたね！':
+   custom.active&&custom.loading?'えカードを よみこみちゅう…':
+   custom.active&&custom.error?'えカードを よみこめなかったよ':
+   custom.active&&!sceneItems().length?'とうろくした えカードが ないよ':
+   selected===null?'シールを えらんで、えに はろう':sceneItems()[selected].name+'を はろう';
   $('selectTip').hidden=!practiceStep('free',0);
   $('freeStatus').hidden=practiceStep('free',0);
   $('placeTip').hidden=!practiceStep('free',1);
@@ -180,18 +188,20 @@
    }));
   }
   for(let i=0;i<nav.children.length;i++)nav.children[i].setAttribute('aria-pressed',String(i===currentPage()));
-  $('tray').replaceChildren(...sceneItems().map((item,n)=>{
+  showCustomControls();
+  const list=sceneItems();
+  $('tray').replaceChildren(...list.map((item,n)=>{
    const b=document.createElement('button');b.type='button';b.className='sticker-choice';
    b.dataset.sticker=n;
    const label=document.createElement('span');label.textContent=item.name;
    b.append(art(item),label);
-   bind(b,()=>choose(n),{kind:'free',item,index:n,scene:state.scene,page:currentPage()});
+   bind(b,()=>choose(n),{kind:'free',item,index:n,scene:state.scene,list});
    return b;
   }));
   refreshFree();
  }
  function choose(n){
-  state.chosen[state.scene]=state.chosen[state.scene]===n&&!tutorial?null:n;
+  setChoice(getChoice()===n&&!tutorial?null:n);
   if(practiceStep('free',0))tutorial.step=1;
   refreshFree();
  }
@@ -206,6 +216,106 @@
   scope.push({item:sceneItems()[n],x:px,y:py});
   if(tutorial?.kind==='free')tutorial.step=2;
   refreshFree();return true;
+ }
+ // Reuse the word-card database without writing to it. Enumerate keys only;
+ // at most one page of image data is read and decoded at a time.
+ const customKey=name=>name.normalize('NFKC').trim().replace(/ +/g,' ')
+  .replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).toLowerCase();
+ const customNameOk=name=>typeof name==='string'&&name.length<=60&&(/^[ぁ-ゖァ-ヶー]+$/u.test(name)||/^[A-Za-z][A-Za-z ' -]*$/.test(name));
+ const pageSize=8;
+ const lineNames=['あ','か','さ','た','な','は','ま','や','ら','わ','ABC'];
+ const lineChars=['ぁあぃいぅうぇえぉおゔ','かがきぎくぐけげこごゕゖ','さざしじすずせぜそぞ','ただちぢっつづてでとど','なにぬねの','はばぱひびぴふぶぷへべぺほぼぽ','まみむめも','ゃやゅゆょよ','らりるれろ','ゎわゐゑをんー'];
+ function groupFor(key){
+  if(/^[a-z]/.test(key))return 'ABC';
+  return lineNames[lineChars.findIndex(chars=>chars.includes(key[0]))]||'わ';
+ }
+ function cardDB(){
+  return new Promise((resolve,reject)=>{
+   const r=indexedDB.open('asobi-custom-word-cards');
+   let empty=false;
+   r.onupgradeneeded=e=>{
+    if(e.oldVersion===0){empty=true;r.transaction.abort();}
+   };
+   r.onsuccess=()=>{if(!r.result.objectStoreNames.contains('cards')){r.result.close();resolve(null);}else resolve(r.result);};
+   r.onerror=()=>empty?resolve(null):reject(r.error);
+  });
+ }
+ const resultOf=req=>new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+ async function fetchCustomKeys(){
+  const db=await cardDB(), index=new Map(lineNames.map(n=>[n,[]]));
+  if(db)try{
+   const keys=await resultOf(db.transaction('cards','readonly').objectStore('cards').getAllKeys());
+   for(const k of keys)if(customNameOk(k)&&k===customKey(k))index.get(groupFor(k)).push(k);
+   for(const list of index.values())list.sort((a,b)=>a.localeCompare(b,'ja'));
+  }finally{db.close();}
+  return index;
+ }
+ async function fetchCustomCards(keys){
+  if(!keys.length)return [];
+  const db=await cardDB();if(!db)return [];
+  try{
+   const store=db.transaction('cards','readonly').objectStore('cards');
+   const records=await Promise.all(keys.map(k=>resultOf(store.get(k))));
+   return records.flatMap((r,i)=>r&&r.key===keys[i]&&customNameOk(r.name)&&customKey(r.name)===r.key&&AsobiSecurity.storedImage(r.value)
+    ?[{name:r.name,data:r.value}]:[]);
+  }finally{db.close();}
+ }
+ async function loadCustomPage(scope){
+  const custom=scope.custom,id=++custom.request;
+  custom.loading=true;custom.error=false;custom.cards=[];custom.choice=null;
+  if(scope===state&&mode==='free'&&custom.active)renderFree();
+  try{
+   const index=custom.index||await fetchCustomKeys();
+   if(id!==custom.request)return;
+   custom.index=index;
+   if(!index.get(custom.group)?.length)custom.group=lineNames.find(n=>index.get(n).length)||'';
+   const keys=index.get(custom.group)||[];
+   const cards=await fetchCustomCards(keys.slice(custom.page*pageSize,(custom.page+1)*pageSize));
+   if(id===custom.request)custom.cards=cards;
+  }catch{if(id===custom.request)custom.error=true;}
+  finally{
+   if(id===custom.request){
+    custom.loading=false;
+    if(scope===state&&mode==='free'&&custom.active)renderFree();
+   }
+  }
+ }
+ function changeCustomPage(offset){
+  const custom=state.custom, count=custom.index?.get(custom.group)?.length||0;
+  const next=custom.page+offset;
+  if(custom.loading||next<0||next>=Math.ceil(count/pageSize))return;
+  resetPointer();custom.page=next;loadCustomPage(state);
+ }
+ function showCustomControls(){
+  const custom=state.custom;
+  $('stickerPages').hidden=custom.active;
+  $('customPages').hidden=!custom.active;
+  const toggle=$('customToggle');
+  toggle.hidden=Boolean(tutorial);
+  toggle.textContent=custom.active?'きほんのシール':'カスタムシール';
+  toggle.setAttribute('aria-pressed',String(custom.active));
+  if(!custom.active)return;
+  const select=$('customGroup'), groups=lineNames.filter(n=>custom.index?.get(n)?.length);
+  const options=groups.length?groups:[''];
+  if(select.options.length!==options.length||options.some((n,i)=>select.options[i]?.value!==n)){
+   select.replaceChildren(...options.map(n=>{
+    const label=document.createElement('option');label.value=n;label.textContent=n==='ABC'?'ABC':n?n+'ぎょう':'えカード なし';return label;
+   }));
+  }
+  select.value=custom.group;
+  select.disabled=custom.loading||!groups.length;
+  const pages=Math.ceil((custom.index?.get(custom.group)?.length||0)/pageSize);
+  $('customPrev').disabled=custom.loading||custom.page<=0;
+  $('customNext').disabled=custom.loading||custom.page+1>=pages;
+  $('customCount').textContent=pages?(custom.page+1)+' / '+pages:'';
+ }
+ function toggleCustom(){
+  if(tutorial)return;
+  resetPointer();
+  const custom=state.custom;custom.active=!custom.active;
+  if(!custom.active){renderFree();return;}
+  if(custom.index&&!custom.error&&!custom.loading){renderFree();return;}
+  loadCustomPage(state);
  }
  function changeScene(scene){
   resetPointer();state.scene=scene;renderFree();
@@ -279,7 +389,7 @@
   renderQuiz();
  }
  bind($('album'),(e,keyboard)=>{
-  const n=state.chosen[state.scene];
+  const n=getChoice();
   if(n===null){$('freeStatus').textContent='さきに シールを えらぼう';return;}
   const r=$('album').getBoundingClientRect();
   place(n,keyboard?r.left+r.width/2:e.clientX,keyboard?r.top+r.height/2:e.clientY);
@@ -288,6 +398,14 @@
  bind($('clearScene'),()=>$('clearDialog').showModal());
  bind($('confirmClear'),()=>{$('clearDialog').close();state.albums[state.scene]=[];refreshFree();});
  bind($('cancelClear'),()=>$('clearDialog').close());
+ bind($('customToggle'),toggleCustom);
+ bind($('customPrev'),()=>changeCustomPage(-1));
+ bind($('customNext'),()=>changeCustomPage(1));
+ $('customGroup').addEventListener('change',e=>{
+  const custom=state.custom,group=e.currentTarget.value;
+  if(!custom.active||custom.loading||group===custom.group||!custom.index?.get(group)?.length)return;
+  resetPointer();custom.group=group;custom.page=0;loadCustomPage(state);
+ });
  bind($('sceneTable'),()=>changeScene('table'));
  bind($('sceneZoo'),()=>changeScene('zoo'));
  bind($('sceneAquarium'),()=>changeScene('aquarium'));

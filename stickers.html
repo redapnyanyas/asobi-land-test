@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ed6653">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=sticker-v239-20261214">
-<script src="stickers.js?test=sticker-v239-20261214" defer></script>
+<link rel="stylesheet" href="stickers.css?test=sticker-v240-20261214">
+<script src="security.js?v=1" defer></script>
+<script src="stickers.js?test=sticker-v240-20261214" defer></script>
 </head>
 <body>
 <header>
@@ -164,9 +165,18 @@
     <p id="placeTip" class="lesson-tip" hidden>すきな ところを おして はろう</p>
    </div>
    <div class="tray-wrap">
-    <p id="freeStatus" class="instruction" role="status">シールを えらんで、えに はろう</p>
+    <div class="shelf-head">
+     <p id="freeStatus" class="instruction" role="status">シールを えらんで、えに はろう</p>
+     <button id="customToggle" type="button" aria-pressed="false">カスタムシール</button>
+    </div>
     <p id="selectTip" class="lesson-tip" role="status" hidden>ひとつ シールを えらぼう</p>
     <div id="stickerPages" class="shelf-pages" role="group" aria-label="シールの ページ"></div>
+    <div id="customPages" class="shelf-pages custom-pages" hidden>
+     <select id="customGroup" aria-label="あいうえおで シールを しぼる"></select>
+     <button type="button" id="customPrev" aria-label="まえの シールの ページ">‹</button>
+     <span id="customCount" aria-live="polite"></span>
+     <button type="button" id="customNext" aria-label="つぎの シールの ページ">›</button>
+    </div>
     <div id="tray" class="tray" aria-label="シールの ならび"></div>
     <div class="actions">
      <button type="button" id="undo">↶ ひとつ もどす</button>

@@ -244,3 +244,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media not all and (orientation:landscape) and (max-height:440px){
  .tray{grid-template-rows:repeat(2,clamp(53px,9.3dvh,82px))}
 }
+
+/* Custom cards only replace the shelf, never the album or its layout. */
+.shelf-head{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;flex:none;margin-bottom:3px}
+.shelf-head .instruction{flex:1 1 auto;min-width:0;margin:0;font-size:clamp(.67rem,2.75vw,.94rem);overflow-wrap:anywhere}
+#customToggle{min-height:34px;padding:2px 5px;white-space:nowrap;font-size:clamp(.65rem,2.6vw,.83rem)}
+#customToggle[aria-pressed=true]{background:#ffe0a9;border-color:#c7834e}
+.custom-pages{align-items:center}
+.custom-pages select{min-height:36px;padding:2px 4px;border:1px solid #e2bd93;border-radius:10px;background:#fff8e6;color:inherit;font:inherit;font-size:.78rem}
+#customCount{min-width:26px;text-align:center;font-size:.72rem}
+@media(orientation:landscape) and (max-height:440px){
+ .shelf-head .instruction{font-size:clamp(.61rem,2.22dvh,.76rem);margin:0}
+ #customToggle,.custom-pages select{min-height:29px}
+ #customToggle{font-size:clamp(.6rem,2.1dvh,.72rem);padding-inline:3px}
+ .custom-pages select{font-size:.66rem}
+}

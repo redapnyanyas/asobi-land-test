@@ -1,0 +1,78 @@
+'use strict';
+const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+ try{
+  for(const [width,height,offline] of [[320,568,false],[393,852,true],[568,320,false],[852,393,false],[834,1194,false],[1194,834,false]]){
+   const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:offline?'allow':'block'});
+   const p=await c.newPage();p.setDefaultTimeout(6500);
+   const touch=await c.newCDPSession(p);
+   await p.goto(origin);
+   await p.evaluate(async()=>{
+    const el=document.createElement('canvas');el.width=64;el.height=64;
+    const ctx=el.getContext('2d');ctx.fillStyle='#ff8277';ctx.fillRect(8,8,48,48);
+    const value=el.toDataURL(), keys=['あお','あか','あき','あひる','あめ','あり','あじ','あし','あかり','あさ','かさ','ぱんだ','bus'];
+    await new Promise((ok,no)=>{
+     const rq=indexedDB.open('asobi-custom-word-cards',1);
+     rq.onupgradeneeded=()=>rq.result.createObjectStore('cards',{keyPath:'key'});
+     rq.onsuccess=()=>{
+      const db=rq.result,t=db.transaction('cards','readwrite'),s=t.objectStore('cards');
+      for(const key of keys)s.put({key,name:key==='かさ'?'カサ':key,value});
+      s.put({key:'かい',name:'かい',value:'data:image/svg+xml;base64,abcd'});
+      s.put({key:'<test>',name:'<test>',value});
+      t.oncomplete=()=>{db.close();ok();};t.onerror=()=>{db.close();no(t.error);};
+     };rq.onerror=()=>no(rq.error);
+    });
+   });
+   if(offline){
+    await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:18000});
+    await c.setOffline(true);await p.reload();
+   }
+   await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');
+   await p.tap('#freeMode');await p.locator('#tray button').first().tap();await p.tap('#album');
+   const tray=p.locator('#tray button'),n=()=>p.locator('.placed-sticker').count();
+   const fixed=async()=>{
+    const bad=await p.evaluate(()=>[...document.querySelectorAll('#freePlay button,#freePlay select')].filter(e=>e.checkVisibility({visibilityProperty:true})).flatMap(e=>{
+     const r=e.getBoundingClientRect();return r.bottom>innerHeight||r.right>innerWidth||r.left<0||r.top<0||!e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))?[e.id||e.textContent]:[];
+    }));
+    assert.deepEqual(bad,[],JSON.stringify({width,height,bad}));
+    assert.equal(await p.evaluate(()=>scrollY),0);
+   };
+   await p.tap('#customToggle');await p.waitForFunction(()=>document.querySelectorAll('#tray button').length===8);
+   assert.equal(await n(),1);await fixed();assert.equal(await p.locator('#customCount').innerText(),'1 / 2');
+   await p.tap('#customNext');await p.waitForFunction(()=>document.querySelectorAll('#tray button').length===2);
+   assert.equal(await p.locator('#customCount').innerText(),'2 / 2');await fixed();
+   await tray.first().locator('img').evaluate(e=>e.decode());
+   await tray.first().tap();await p.tap('#album');assert.equal(await n(),2);
+   await p.selectOption('#customGroup','か');await p.waitForFunction(()=>document.querySelector('#tray button')?.textContent==='カサ');
+   assert.equal(await tray.count(),1,'unsafe saved image excluded');assert.equal(await n(),2);
+   const src=await tray.first().boundingBox();const target=await p.locator('#album').boundingBox();
+   const from={x:src.x+src.width/2,y:src.y+src.height/2},to={x:target.x+target.width/2,y:target.y+target.height/2};
+   const send=(type,pt)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:pt?[pt]:[]});
+   await send('touchStart',from);
+   for(let i=1;i<=7;i++)await send('touchMove',{x:from.x+(to.x-from.x)*i/7,y:from.y+(to.y-from.y)*i/7});
+   await send('touchEnd');assert.equal(await n(),3);
+   await p.tap('#customToggle');assert.equal(await n(),3);assert.equal(await tray.first().innerText(),'おにぎり');
+   await p.tap('#customToggle');assert.equal(await tray.first().innerText(),'カサ');
+   await p.tap('#stickerHelp');await p.tap('#practice');
+   assert.equal(await n(),0);assert.ok(!await p.locator('#customToggle').isVisible());
+   await p.tap('#practiceExit');assert.equal(await n(),3);assert.equal(await tray.first().innerText(),'カサ');await fixed();
+   await p.selectOption('#customGroup','ABC');await p.waitForFunction(()=>document.querySelector('#tray button')?.textContent==='bus');
+   const keys=await p.evaluate(()=>new Promise((ok,no)=>{
+    const r=indexedDB.open('asobi-custom-word-cards');r.onsuccess=()=>{
+     const db=r.result,q=db.transaction('cards','readonly').objectStore('cards').getAllKeys();
+     q.onsuccess=()=>{db.close();ok(q.result);};q.onerror=()=>no(q.error);
+    };r.onerror=()=>no(r.error);
+   }));
+   assert.equal(keys.length,15,'stickers do not alter the user database');
+   console.log('PASS custom data, categories, pages, placement, restore and unchanged DB',width,height,offline?'offline':'online');await c.close();
+  }
+  const p=await b.newPage({serviceWorkers:'block'});await p.goto(new URL('stickers.html',origin).href);
+  await p.click('#freeMode');await p.click('#customToggle');
+  await p.waitForFunction(()=>document.querySelector('#freeStatus').textContent.includes('ないよ'));
+  assert.equal(await p.locator('#tray button').count(),0);
+  await p.click('#customToggle');assert.equal(await p.locator('#tray button').count(),6);
+  console.log('PASS no custom registration empty state without creating database');
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
