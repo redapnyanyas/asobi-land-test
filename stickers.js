@@ -310,7 +310,7 @@
   $('tray').replaceChildren(...list.map((item,n)=>{
    const b=document.createElement('button');b.type='button';b.className='sticker-choice';
    b.dataset.sticker=n;
-   const label=document.createElement('span');label.textContent=item.name;
+   const label=document.createElement('span');label.className='sticker-label';label.textContent=item.name;b.title=item.name;
    b.append(art(item),label);
    bind(b,()=>choose(n),{kind:'free',item,index:n,scene:state.scene,list});
    return b;
