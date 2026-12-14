@@ -30,8 +30,8 @@
    {name:'くりすますつりー',file:'christmas-tree',category:'christmas'},
    {name:'おせちりょうり',file:'osechi',category:'newyear'},
    {name:'さんたさん',file:'santa',category:'christmas'},
-   {name:'かどまつ',file:'kadomatsu',category:'newyear'},
-   {name:'くりすますりーす',file:'christmas-wreath',category:'christmas'}
+   {name:'かどまつ',file:'kadomatsu-card',category:'newyear'},
+   {name:'くりすますりーす',file:'christmas-wreath-card',category:'christmas'}
   ]
  };
  // Three friendly sizes, not a literal scale model. Unlisted and custom art stays medium.

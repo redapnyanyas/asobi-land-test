@@ -10,8 +10,8 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await ctx.setOffline(true);await p.reload();
   await p.locator('#openStickers img').evaluate(el=>el.decode());
   const seasonCards=[
-   ['kana','か','かどまつ','kadomatsu'],['kana','く','くりすますりーす','christmas-wreath'],
-   ['abc','K','Kadomatsu','kadomatsu'],['abc','C','Christmas wreath','christmas-wreath']
+   ['kana','か','かどまつ','kadomatsu-card'],['kana','く','くりすますりーす','christmas-wreath-card'],
+   ['abc','K','Kadomatsu','kadomatsu-card'],['abc','C','Christmas wreath','christmas-wreath-card']
   ];
   for(const [id,letter,word,file] of seasonCards){
    await p.tap(id==='kana'?'#openKana':'#openABC');
@@ -69,7 +69,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await p.tap('[data-garden="orchard"]');assert.equal(await p.locator('#placed .placed-sticker').count(),1);
   await p.locator('#freePlay [data-menu]').tap();await p.tap('#quizMode');
   const target=k=>p.locator('.sort-target[data-category='+k+']');
-  for(const file of ['kadomatsu','christmas-wreath']){
+  for(const file of ['kadomatsu-card','christmas-wreath-card']){
    const picture=p.locator('#quizPlay img[src="word-art/'+file+'.webp"]');
    await picture.evaluate(img=>img.decode());
   }

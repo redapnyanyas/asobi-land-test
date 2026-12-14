@@ -1,10 +1,10 @@
-const CACHE='asobi-v249-test-sticker-20261214';
+const CACHE='asobi-v250-test-sticker-20261214';
 const ASSETS=[
- './stickers.html?test=sticker-v249-20261214',
+ './stickers.html?test=sticker-v250-20261214',
  './stickers.css?test=sticker-v249-20261214',
- './stickers.js?test=sticker-v249-20261214',
- './word-art/kadomatsu.webp',
- './word-art/christmas-wreath.webp',
+ './stickers.js?test=sticker-v250-20261214',
+ './word-art/kadomatsu-card.webp',
+ './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',
  './trace-font/tehon-hiragana.otf',
  './sleeve-print-0.png',
@@ -152,7 +152,7 @@ const ASSETS=[
  './style.css?test=sticker-v239-20261214',
  './security.js?v=1',
  './app.js?test=trace-hold-v229-20261213',
- './extras.js?test=sticker-v248-20261214',
+ './extras.js?test=sticker-v250-20261214',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
