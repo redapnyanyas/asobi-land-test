@@ -7,7 +7,7 @@
    {label:'ごはん',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),atlas('ぎょうざ',22,3),atlas('たまご',2,14),{name:'かれーらいす',file:'curry-rice-bold'},{name:'かつどん',file:'katsudon'}]},
    {label:'ぱん',items:[atlas('ぱん',8,5),atlas('しょくぱん',11,10),{name:'あんぱん',file:'anpan'},{name:'かれーぱん',file:'curry-bread'},{name:'めろんぱん',file:'melon-bread'},{name:'くりーむぱん',file:'cream-bun'},{name:'ろーるぱん',file:'bread-roll'}]},
    {label:'デザート',items:[atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),atlas('どーなつ',9,13),atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9)]},
-   {label:'のみもの',items:[atlas('ぎゅうにゅう',8,9),atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]}
+   {label:'のみもの',items:[{name:'ぎゅうにゅう',asset:'sticker-art/milk-glass.webp'},atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]}
   ],
   zoo:[
    {label:'その１',items:[atlas('きりん',1,2),atlas('ぞう',9,6),atlas('ぱんだ',10,9),atlas('らいおん',7,2),atlas('とら',3,10),atlas('さる',1,15),atlas('しまうま',2,2),atlas('ぺんぎん',10,15)]},
@@ -22,8 +22,8 @@
    {label:'こうじの くるま',items:[atlas('だんぷかー',22,12),atlas('しょべるかー',23,11),atlas('ぶるどーざー',23,1),atlas('くれーんしゃ',23,9),atlas('ろーどろーらー',24,3),atlas('ふぉーくりふと',24,0)]},
    {label:'のりもの',items:[atlas('くるま',1,5),atlas('ばいく',22,15),atlas('じてんしゃ',9,2)]}
   ],
-  field:[{label:'はたけ',items:[atlas('にんじん',3,15),atlas('だいこん',9,7),atlas('とまと',3,9),atlas('なす',3,12),atlas('きゅうり',11,4),atlas('じゃがいも',12,8),atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4)]}],
-  flowers:[{label:'かだん',items:[{name:'はな',file:'flower'},atlas('ひまわり',5,0),atlas('ちゅーりっぷ',3,2),atlas('さくら',2,0),atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
+  field:[{label:'はたけ',items:[atlas('にんじん',3,15),atlas('だいこん',9,7),atlas('とまと',3,9),atlas('なす',3,12),{name:'きゅうり',asset:'sticker-art/cucumber-vine.webp'},atlas('じゃがいも',12,8),atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4)]}],
+  flowers:[{label:'かだん',items:[{name:'はな',asset:'sticker-art/garden-flowers.webp'},{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp'},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
   orchard:[{label:'かじゅえん',items:[atlas('りんご',7,5),atlas('みかん',5,13),atlas('なし',3,13),atlas('もも',6,6),atlas('れもん',7,10)]}],
   quiz:[
    {name:'かがみもち',file:'mochi',category:'newyear'},
