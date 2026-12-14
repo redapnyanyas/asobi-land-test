@@ -25,6 +25,26 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    await p.goto(origin);await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await p.tap('#quizMode');
    const hand=el('.quiz-card'),target=name=>el('.sort-target[data-category="'+name+'"]');
    const category=label=>/もち|おせち|かどまつ/.test(label)?'newyear':'christmas';
+   const sampleNames=async()=>Promise.all(['newyear','christmas'].map(async side=>{
+    const area=target(side),image=area.locator('.quiz-example img');
+    assert.equal(await image.count(),1);await image.evaluate(async el=>{await el.decode();});
+    const label=await area.getAttribute('aria-label');
+    return label.split('みほんは ')[1].split('、')[0];
+   }));
+   const checkExamples=async()=>{
+    const samples=await sampleNames(),cards=(await hand.allTextContents()).map(text=>text.trim());
+    assert.equal(category(samples[0]),'newyear');assert.equal(category(samples[1]),'christmas');
+    assert.ok(samples.every(example=>!cards.includes(example)),JSON.stringify({samples,cards}));
+    assert.equal(await el('.quiz-placed').count(),0);
+    const accepts=await el('.quiz-example').evaluateAll(nodes=>nodes.every(node=>{
+     const r=node.getBoundingClientRect();
+     return node.closest('.sort-target')===document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.sort-target');
+    }));
+    assert.ok(accepts,'example artwork does not block the sorting area');
+    return samples;
+   };
+   const liveExamples=await checkExamples();
+
    const board=await el('.quiz-board').evaluate(node=>{
     const [l,r]=[...node.querySelectorAll('.sort-target')];
     const a=l.getBoundingClientRect(),b=r.getBoundingClientRect();
@@ -59,8 +79,10 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    await same(el('.quiz-placed[data-quiz-index="'+g+'"]'),secondSize,{x:originAbs.x+q.x,y:originAbs.y+q.y});
    await same(pasted,size,a);assert.ok(await pasted.evaluate((node,saved)=>node===saved,sameNode));
    await p.tap('#stickerHelp');await p.tap('#practiceQuiz');
+   assert.equal(await hand.count(),1);await checkExamples();
    await hand.first().tap();await target('newyear').tap();await p.tap('#practiceExit');
    assert.equal(await el('.quiz-placed').count(),2);await same(pasted,size,a);
+   assert.deepEqual(await sampleNames(),liveExamples);
    // Preserve the printed size and proportional location when reoriented.
    if(width===393){
     const layer=await el('.sort-target.year .sorted').boundingBox();
@@ -75,6 +97,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    }
    assert.match(await el('#quizStatus').innerText(),/ぜんぶ/);assert.equal(await el('.quiz-placed').count(),4);
    await same(pasted,size,a);await p.tap('#restart');assert.equal(await el('.quiz-placed').count(),0);
+   await checkExamples();
    await el('#quizPlay [data-menu]').tap();await p.tap('#freeMode');await p.tap('#sceneTown');
    assert.deepEqual(await el('#album [data-parking]').evaluateAll(nodes=>nodes.map(n=>n.dataset.parking)),['police','fire','hospital','factory']);
    assert.equal(await el('#album [data-place="bus-stop"]').count(),1);

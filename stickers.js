@@ -40,8 +40,19 @@
   for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
   return arr;
  };
- const newHand=()=>shuffled(Object.keys(categories).flatMap(category=>
-  shuffled(pictures.quiz.filter(item=>item.category===category)).slice(0,2)));
+ // A recognizable picture in each area works as a clue before children can read.
+ const quizExampleNames={newyear:['かがみもち','かどまつ'],christmas:['くりすますつりー','さんたさん']};
+ function newQuizRound(practice=false){
+  const quizExamples=Object.fromEntries(Object.keys(categories).map(category=>{
+   const names=quizExampleNames[category];
+   // Practice asks about kagami mochi, so it uses a different New Year example.
+   const name=practice?names[category==='newyear'?1:0]:names[Math.floor(Math.random()*names.length)];
+   return [category,pictures.quiz.find(item=>item.category===category&&item.name===name)];
+  }));
+  const quiz=practice?pictures.quiz.slice(0,1):shuffled(Object.keys(categories).flatMap(category=>
+   shuffled(pictures.quiz.filter(item=>item.category===category&&item!==quizExamples[category])).slice(0,2)));
+  return {quiz,quizExamples};
+ }
  const quizHint='シールを えらんで、あう ほうに はろう';
  let renderedHand=null;
  const gardenAreas={
@@ -60,7 +71,7 @@
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  // Main play state is always retained while optional practice uses its own state.
- const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',flipped:false,albums:perScene(()=>[]),pages:perScene(()=>0),chosen:perScene(()=>null),quiz:newHand(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
+ const initial=()=>({custom:{active:false,index:null,group:'',page:0,cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',flipped:false,albums:perScene(()=>[]),pages:perScene(()=>0),chosen:perScene(()=>null),...newQuizRound(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
  let state=live,mode='menu',tutorial=null;
  const currentPage=()=>state.pages[state.scene];
@@ -433,7 +444,12 @@
   const wrap=$('quizCard'),done=state.sorted.size===state.quiz.length;
   if(renderedHand!==state.quiz){
    renderedHand=state.quiz;
-   for(const b of targets)b.querySelector('.sorted').replaceChildren();
+   for(const b of targets){
+    b.querySelector('.sorted').replaceChildren();
+    const item=state.quizExamples[b.dataset.category];
+    const example=b.querySelector('.quiz-example');
+    example.replaceChildren(art(item));
+   }
    wrap.replaceChildren(...state.quiz.map((item,n)=>{
     const tile=document.createElement('button');tile.type='button';tile.className='quiz-card';
     tile.dataset.quizIndex=n;
@@ -464,7 +480,8 @@
     sticker.style.width=spot.width+'px';sticker.style.height=spot.height+'px';
     layer.append(sticker);
    }
-   b.setAttribute('aria-label',categories[category]+(finished.length?'、'+finished.map(([n])=>state.quiz[n].name).join('、'):''));
+   b.setAttribute('aria-label',categories[category]+'、みほんは '+state.quizExamples[category].name+
+    (finished.length?'、はった シール：'+finished.map(([n])=>state.quiz[n].name).join('、'):''));
   }
   $('quizStatus').textContent=state.note;
   const practicing=practiceStep('quiz',0), tip=$('quizTip');
@@ -498,8 +515,7 @@
  }
  function restartQuiz(){
   resetPointer();
-  const items=tutorial?.kind==='quiz'?pictures.quiz.slice(0,1):newHand();
-  Object.assign(state,{quiz:items,sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
+  Object.assign(state,newQuizRound(tutorial?.kind==='quiz'),{sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
   if(tutorial?.kind==='quiz')tutorial.step=0;
   renderQuiz();
  }

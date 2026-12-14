@@ -259,6 +259,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 
 /* A quiz answer preserves the user's artwork size and its actual drop center. */
+.quiz-example{
+ position:absolute;left:50%;top:5px;transform:translateX(-50%);
+ width:clamp(25px,6.1dvh,50px);aspect-ratio:1;pointer-events:none;
+}
 .targets .sorted{position:absolute;inset:0;min-height:0;display:block;pointer-events:none;z-index:1}
 .targets .sorted .quiz-placed{position:absolute;display:block;max-width:none;max-height:none;transform:translate(-50%,-50%)}
 #quizStatus{width:100%;height:2.4em;line-height:1.2;display:grid;align-content:center}

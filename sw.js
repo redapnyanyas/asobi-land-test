@@ -1,8 +1,8 @@
-const CACHE='asobi-v246-test-sticker-20261214';
+const CACHE='asobi-v247-test-sticker-20261214';
 const ASSETS=[
- './stickers.html?test=sticker-v246-20261214',
- './stickers.css?test=sticker-v245-20261214',
- './stickers.js?test=sticker-v246-20261214',
+ './stickers.html?test=sticker-v247-20261214',
+ './stickers.css?test=sticker-v247-20261214',
+ './stickers.js?test=sticker-v247-20261214',
  './sticker-art/kadomatsu.svg',
  './sticker-art/christmas-wreath.svg',
  './word-art/sticker.webp',
