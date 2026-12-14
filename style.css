@@ -651,17 +651,19 @@ main>#game:not(.hidden){
 #kana .kana-tabs [data-kana-tab="small"]{min-width:42px}
 /* Real text, with the same warm contour used by the neighboring picture cards. */
 #home .home-letter-icon{
- display:inline-flex;align-items:center;justify-content:center;gap:.075em;
+ display:block;position:relative;isolation:isolate;
  font-family:"Hiragino Maru Gothic ProN","Arial Rounded MT Bold",system-ui,sans-serif;
  line-height:1;font-weight:900;overflow:visible;white-space:nowrap;
 }
 #home .home-letter-icon span{
- display:inline-block;font-size:inherit;color:#f9cf62;text-shadow:none;
- -webkit-text-stroke:clamp(1.15px,.102em,2.9px) #583321;paint-order:stroke fill;
+ display:block;position:absolute;top:var(--glyph-y);left:var(--glyph-x);
+ transform:translate(-50%,-50%) rotate(var(--glyph-tilt));
+ font-size:inherit;color:#f9cf62;text-shadow:none;
+ -webkit-text-stroke:clamp(1.15px,.091em,3px) #633b25;paint-order:stroke fill;
 }
-#home .home-letter-icon span:nth-child(1){color:#f79681;transform:translateY(.065em) rotate(-8deg)}
-#home .home-letter-icon span:nth-child(2){transform:translateY(-.083em) rotate(5deg)}
-#home .home-letter-icon span:nth-child(3){color:#86cbe8;transform:translateY(.065em) rotate(8deg)}
+#home .home-letter-icon span:nth-child(1){--glyph-x:28%;--glyph-y:33%;--glyph-tilt:-8deg;color:#f79681}
+#home .home-letter-icon span:nth-child(2){--glyph-x:71%;--glyph-y:28%;--glyph-tilt:8deg}
+#home .home-letter-icon span:nth-child(3){--glyph-x:53%;--glyph-y:71%;--glyph-tilt:-5deg;color:#86cbe8}
 #home .abc-icon span:nth-child(2){color:#a4dd93}
 #home .kana-icon span:nth-child(2){color:#8ed2df}
 #home .kana-icon span:nth-child(3){color:#d8b8ef}
@@ -1476,7 +1478,8 @@ main>#game:not(.hidden){
  object-fit:contain;pointer-events:none;
 }
 #app #home .home-sprite{background-size:400% 400%;background-repeat:no-repeat}
-#app #home .home-tile .home-letter-icon{font-size:calc(var(--home-art-size)*.41);padding:0}
+#app #home .home-tile .home-letter-icon{font-size:calc(var(--home-art-size)*.51);padding:0}
+#app #home .home-tile .abc-icon{font-size:calc(var(--home-art-size)*.59)}
 #app #home .home-tile-name{min-height:2.22em;display:block;max-width:100%;white-space:normal}
 #app #home .home-tile-name small{display:block;font-size:.69em;margin-top:.14em;color:#644a2d}
 @media(orientation:portrait) and (max-width:699px){
