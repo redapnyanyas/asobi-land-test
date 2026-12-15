@@ -6,7 +6,7 @@
   {name:'パトカー',color:'scratch-art/patrol-coloring.svg',lines:'scratch-art/patrol-coloring-dry.svg'}
  ];
  const size=layer.width, radius=size*.085, grid=30, step=size/grid;
- const AUTO_FINISH_COVERAGE=.90;
+ const AUTO_FINISH_COVERAGE=.95;
  const pale=layer.getContext('2d'), bright=color.getContext('2d');
  const sourceImages=new Map(), dryImages=new Map(), covered=new Uint8Array(grid*grid), weight=new Uint32Array(grid*grid);
  let pointer=null,last=null,index=0,version=0,ready=false,celebrated=false,washed=null,total=0,shown=0;
