@@ -69,9 +69,12 @@ h1:focus{outline:none}
 .quiz-board-labels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;
  gap:2px;margin-bottom:4px;font-size:clamp(.77rem,3.4vw,1.2rem);line-height:1.2;white-space:nowrap}
 .targets{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;
- border:1px solid #a79175;background:#a79175}
+ border:1px solid transparent}
 .sort-target{min-height:clamp(101px,24dvh,187px);padding:0;min-width:0;border:0;border-radius:0;
- background:#fff9e9;box-shadow:none;position:relative;overflow:visible}
+ background:transparent;box-shadow:none;position:relative;isolation:isolate;overflow:visible}
+/* Round the drawn panels only: keep the exact drop position and don't clip the art. */
+.sort-target::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+ border:1px solid #a79175;border-radius:clamp(8px,2vw,14px);background:#fff9e9}
 .sort-target:disabled{opacity:1}
 #quizPlay .sort-target:active{filter:none}
 #quizPlay .sort-target:focus-visible{outline-offset:-4px}

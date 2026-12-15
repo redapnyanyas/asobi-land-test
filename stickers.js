@@ -6,7 +6,7 @@
   table:[
    {label:'ごはん',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),{name:'ぎょうざ',file:'sticker-gyoza-ramen-style'},atlas('たまご',2,14),{name:'かれーらいす',file:'sticker-curry-ramen-style'},{name:'かつどん',file:'sticker-katsudon-ramen-style'}]},
    {label:'ぱん',items:[atlas('ぱん',8,5),atlas('しょくぱん',11,10),{name:'あんぱん',file:'anpan'},{name:'かれーぱん',file:'curry-bread'},{name:'めろんぱん',file:'melon-bread'},{name:'くりーむぱん',file:'cream-bun'},{name:'ろーるぱん',file:'bread-roll'}]},
-   {label:'デザート',items:[atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),atlas('どーなつ',9,13),atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9)]},
+   {label:'デザート',items:[atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),{name:'どーなつ',asset:'word-art/donut-clear.png'},atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9)]},
    {label:'のみもの',items:[{name:'ぎゅうにゅう',asset:'sticker-art/milk-glass.webp'},atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]}
   ],
   zoo:[
@@ -281,6 +281,10 @@
    const title=section[which].querySelector('h1');title.tabIndex=-1;title.focus({preventScroll:true});
   }
  }
+ function setFreeStatus(message){
+  const status=$('freeStatus');
+  status.textContent=message;status.hidden=!message;
+ }
  function refreshFree(){
   const selected=getChoice();
   $('album').dataset.scene=state.scene;
@@ -312,13 +316,11 @@
   $('undo').disabled=empty&&!canRestore;
   $('undo').textContent=canRestore?'↶ ぜんぶ もどす':'↶ ひとつ もどす';
   const custom=state.custom;
-  $('freeStatus').textContent=canRestore?'ぜんぶ はがしたよ。もどせるよ':practiceStep('free',2)?'はれたね！':
+  setFreeStatus(practiceStep('free',0)?'':canRestore?'ぜんぶ はがしたよ。もどせるよ':practiceStep('free',2)?'はれたね！':
    custom.active&&custom.loading?'えカードを よみこみちゅう…':
    custom.active&&custom.error?'えカードを よみこめなかったよ':
-   custom.active&&!sceneItems().length?'とうろくした えカードが ないよ':
-   selected===null?'シールを えらんで、えに はろう':'すきな ところに はろう';
+   custom.active&&!sceneItems().length?'とうろくした えカードが ないよ':'');
   $('selectTip').hidden=!practiceStep('free',0);
-  $('freeStatus').hidden=practiceStep('free',0);
   $('placeTip').hidden=!practiceStep('free',1);
   $('tray').classList.toggle('is-guided',practiceStep('free',0));
   $('album').classList.toggle('is-guided',practiceStep('free',1));
@@ -429,7 +431,7 @@
   if(!point||!item)return false;
   const scope=state.albums[point.scene];
   const clamp=value=>Math.min(100,Math.max(0,value*100));
-  if(scope.length>=150){$('freeStatus').textContent='シールで いっぱい！ ひとつ もどせるよ';return false;}
+  if(scope.length>=150){setFreeStatus('シールで いっぱい！ ひとつ もどせるよ');return false;}
   scope.push({item,x:clamp(point.x),y:clamp(point.y),flipped});
   if(tutorial?.kind==='free')tutorial.step=2;
   // After a cross-region placement, Undo acts on the area just edited.
@@ -737,7 +739,6 @@
   if(n===null){
    const point=albumPoint(x,y);
    if(point&&point.scene!==state.scene)changeScene(point.scene);
-   else $('freeStatus').textContent='さきに シールを えらぼう';
    return;
   }
   place(n,x,y);
