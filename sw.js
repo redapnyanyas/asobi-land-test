@@ -1,4 +1,4 @@
-const CACHE='asobi-v288-test-orchard-clearing-20261216';
+const CACHE='asobi-v289-test-flower-garden-20261216';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -8,9 +8,9 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp',
- './stickers.html?test=stickers-v288-20261216',
+ './stickers.html?test=stickers-v289-20261216',
  './stickers.css?test=stickers-v279-20261215',
- './stickers.js?test=stickers-v279-20261215',
+ './stickers.js?test=stickers-v289-20261216',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',

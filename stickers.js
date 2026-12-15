@@ -32,7 +32,7 @@
    atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4),crop('いちご',0,3,'strawberry-plant'),
    {name:'さつまいも',asset:'sticker-art/sweet-potato-harvested.webp',planted:'sticker-art/sweet-potato-in-soil.webp',scale:1.14}
   ]}],
-  flowers:[{label:'かだん',items:[{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp',planted:'sticker-art/cherry-tree-planted.webp',scale:1.85},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
+  flowers:[{label:'はなのにわ',items:[{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp',planted:'sticker-art/cherry-tree-planted.webp',scale:1.85},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
   orchard:[{label:'かじゅえん',items:[
    fruitTree('りんご',7,5,'apple-tree'),fruitTree('みかん',5,13,'mandarin-tree'),fruitTree('なし',3,13,'pear-tree'),
    fruitTree('もも',6,6,'peach-tree'),fruitTree('れもん',7,10,'lemon-tree')
