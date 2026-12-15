@@ -1,4 +1,4 @@
-const CACHE='asobi-v277-test-stickers-header-20261215';
+const CACHE='asobi-v278-test-dragon-coloring-20261215';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -106,6 +106,7 @@ const ASSETS=[
  './ai-banana.png',
  './ai-grapes.png',
  './coloring-car.webp',
+ './coloring-dragon.webp',
  './puzzle-emergency-cars.webp',
  './kakigori-gem-icon.webp',
  './ice-bowl-glass.webp',
@@ -180,7 +181,7 @@ const ASSETS=[
  './style.css?test=style-v276-20261215',
  './security.js?v=1',
  './app.js?test=puzzle-v276-20261215',
- './extras.js?test=extras-v271-20261215',
+ './extras.js?test=extras-v278-20261215',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
