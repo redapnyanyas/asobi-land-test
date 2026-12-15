@@ -1,4 +1,4 @@
-const CACHE='asobi-v283-test-abc-coloring-line-20261216';
+const CACHE='asobi-v284-test-patrol-outlines-20261216';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
