@@ -1,15 +1,15 @@
 (() => {
- const page=$('scratchPaint'), entry=$('openScratchPaint'), layer=$('scratchPale'), color=$('scratchBright');
- const next=$('scratchNext'), reset=$('scratchReset'), done=$('scratchDone');
- if(!page||!entry||!layer||!color)return;
+ const page=$('scratchPaint'), gallery=$('colorGallery'), tiles=$('scratchTiles'), layer=$('scratchPale'), color=$('scratchBright');
+ const reset=$('scratchReset'), done=$('scratchDone');
+ if(!page||!gallery||!tiles||!layer||!color)return;
  const pictures=[
-  {name:'パトカー',color:'scratch-art/patrol-color.webp',lines:'scratch-art/patrol-lines.webp'}
+  {name:'パトカー',color:'scratch-art/patrol-generated.webp'}
  ];
- next.hidden=pictures.length<2;
- const size=layer.width, radius=size*.13, grid=30, step=size/grid;
+ const size=layer.width, radius=size*.085, grid=30, step=size/grid;
  const pale=layer.getContext('2d'), bright=color.getContext('2d');
  const sourceImages=new Map(), covered=new Uint8Array(grid*grid), weight=new Uint32Array(grid*grid);
  let pointer=null,last=null,index=0,version=0,ready=false,celebrated=false,washed=null,total=0,shown=0;
+ let returnTile=null,returnScroll=0;
  let keyPoint={x:size/2,y:size/2};
  function getPicture(src){
   if(!sourceImages.has(src)){
@@ -44,15 +44,15 @@
   page.setAttribute('aria-busy','true');
   reset.disabled=true;
   try{
-   const [img,lines]=await Promise.all([getPicture(picture.color),getPicture(picture.lines)]);
+   const [img,lines]=await Promise.all([getPicture(picture.color),picture.lines?getPicture(picture.lines):null]);
    if(token!==version||page.classList.contains('hidden'))return;
    const scale=size/Math.max(img.naturalWidth,img.naturalHeight);
    const w=img.naturalWidth*scale,h=img.naturalHeight*scale,x=(size-w)/2,y=(size-h)/2;
-   if(Math.abs(lines.naturalWidth/lines.naturalHeight-img.naturalWidth/img.naturalHeight)*size>1)
+   if(lines&&Math.abs(lines.naturalWidth/lines.naturalHeight-img.naturalWidth/img.naturalHeight)*size>1)
     throw new Error('scratch picture ratio');
    bright.fillStyle='#fff';bright.fillRect(0,0,size,size);
    bright.drawImage(img,x,y,w,h);
-   washed={image:lines,x,y,w,h};
+   washed=lines?{image:lines,x,y,w,h}:{image:drawScratchOutline(color),x:0,y:0,w:size,h:size};
    weight.fill(0);total=0;
    for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
     const cx=(col+.5)*step,cy=(row+.5)*step;
@@ -131,8 +131,18 @@
    y:Math.max(0,Math.min(size,keyPoint.y+delta[1]*radius))}:keyPoint;
   reveal(keyPoint,to);keyPoint=to;
  });
- entry.addEventListener('click',()=>{index=0;show('scratchPaint');openPicture()});
- next.addEventListener('click',()=>{index=(index+1)%pictures.length;openPicture()});
+ // Each local artwork pair gets its own tile; no separate menu or upload path.
+ pictures.forEach((picture,i)=>{
+  const button=document.createElement('button'),image=document.createElement('img'),name=document.createElement('span');
+  button.type='button';button.className='scratch-card';button.setAttribute('aria-controls','scratchPaint');
+  image.loading='lazy';image.decoding='sync';image.alt='';image.src=picture.thumb||picture.color;
+  name.textContent=picture.name;button.append(image,name);
+  button.addEventListener('click',()=>{
+   returnTile=button;returnScroll=gallery.scrollTop;
+   index=i;show('scratchPaint');openPicture();
+  });
+  tiles.append(button);
+ });
  let resetTap=null;
  reset.addEventListener('pointerdown',e=>{
   if(e.isPrimary&&e.pointerType!=='mouse')resetTap={id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -146,16 +156,17 @@
  document.addEventListener('asobi-leave',e=>{
   if(e.detail!=='scratchPaint')return;
   version++;ready=false;stop();page.removeAttribute('aria-busy');
+  const previous=returnTile,top=returnScroll;returnTile=null;
+  requestAnimationFrame(()=>{
+   if(!previous?.isConnected||gallery.classList.contains('hidden'))return;
+   gallery.scrollTop=top;
+   const card=previous.getBoundingClientRect(),shelf=gallery.getBoundingClientRect();
+   if(card.top<shelf.top)gallery.scrollTop+=card.top-shelf.top-4;
+   else if(card.bottom>shelf.bottom)gallery.scrollTop+=card.bottom-shelf.bottom+4;
+   previous.focus({preventScroll:true});
+  });
  });
  window.addEventListener('blur',stop);
  window.addEventListener('pagehide',stop);
- if('IntersectionObserver'in window){
-  const observer=new IntersectionObserver(entries=>{
-   if(!entries.some(item=>item.isIntersecting))return;
-   observer.disconnect();
-   Promise.all([getPicture(pictures[0].color),getPicture(pictures[0].lines)]).catch(()=>{});
-  });
-  observer.observe(entry);
- }
 })();
 

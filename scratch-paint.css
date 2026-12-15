@@ -1,15 +1,19 @@
 /* This picture-only activity deliberately does not use the paint editor's state or tools. */
-#openScratchPaint{
- display:flex;align-items:center;justify-content:center;gap:12px;
- width:min(100%,520px);min-height:60px;margin:0 auto 15px;padding:7px 14px;
- border:2px solid #fff;background:#ffde97;box-shadow:0 3px #e4af68;
- color:#683420;font-size:clamp(18px,3.2vw,24px);
+
+#colorGallery .scratch-gallery{
+ width:min(100%,950px);margin:16px auto 10px;padding-top:12px;border-top:2px solid #e7b964;
 }
-.scratch-entry-copy{display:grid;text-align:left;gap:2px;line-height:1.15}
-.scratch-entry-copy small{font-size:12px;color:#71432e}
-.scratch-entry-art{position:relative;flex:none;width:46px;height:46px;border-radius:10px;overflow:hidden;background:#fffaf0;border:2px solid white}
-.scratch-entry-art img,.scratch-entry-art::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.scratch-entry-art::after{content:"";background:#f7ede4bd;clip-path:polygon(0 0,100% 0,0 100%)}
+.scratch-gallery h2{margin:0 0 4px}
+.scratch-gallery-note{margin:0 0 9px;font-size:13px}
+.scratch-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px}
+.scratch-card{
+ min-width:0;min-height:44px;padding:0;overflow:hidden;text-align:center;
+ border:3px solid #fff;border-radius:13px;background:#ffebad;color:#683420;
+ box-shadow:0 2px #e4af68;
+}
+.scratch-card img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fcf6e6}
+.scratch-card span{display:block;padding:5px 2px;font-size:clamp(12px,2.1vw,16px);line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:700px){.scratch-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}}
 main>#scratchPaint.screen:not(.hidden){
  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
  gap:clamp(5px,1.2dvh,13px);padding:clamp(5px,1.2dvh,12px) clamp(7px,2vw,18px);
