@@ -11,6 +11,7 @@
  const sourceImages=new Map(), dryImages=new Map(), covered=new Uint8Array(grid*grid), weight=new Uint32Array(grid*grid);
  let pointer=null,last=null,index=0,version=0,ready=false,celebrated=false,washed=null,total=0,shown=0;
  let returnTile=null,returnScroll=0;
+ let confettiLayer=null,confettiTimer=null;
  let keyPoint={x:size/2,y:size/2};
  function getPicture(src){
   if(!sourceImages.has(src)){
@@ -46,8 +47,30 @@
   const id=pointer;pointer=null;last=null;
   if(id!==null&&layer.hasPointerCapture(id))layer.releasePointerCapture(id);
  }
+ function clearCelebration(){
+  clearTimeout(confettiTimer);confettiTimer=null;
+  confettiLayer?.remove();confettiLayer=null;
+ }
+ function celebrate(){
+  done.textContent='🎉 すごい！ できたね！ 🎉';
+  page.classList.add('scratch-complete');
+  tone(true);
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  confettiLayer=document.createElement('div');
+  confettiLayer.className='scratch-confetti';
+  confettiLayer.setAttribute('aria-hidden','true');
+  const shapes=['⭐','✨','🎉','💛','❤️'];
+  for(let i=0;i<36;i++){
+   const bit=document.createElement('span');
+   bit.className='confetti';bit.textContent=shapes[i%shapes.length];
+   bit.style.left=(i*37%96+1)+'%';
+   bit.style.animationDelay=(i%8*.07)+'s';confettiLayer.append(bit);
+  }
+  page.append(confettiLayer);
+  confettiTimer=setTimeout(clearCelebration,3400);
+ }
  function clear(){
-  stop();
+  stop();clearCelebration();
   covered.fill(0);shown=0;celebrated=false;
   done.textContent='';page.classList.remove('scratch-complete');
   pale.clearRect(0,0,size,size);
@@ -113,7 +136,7 @@
   }
   if(shown/total>=AUTO_FINISH_COVERAGE){
    celebrated=true;
-   done.textContent='✨ できた！';page.classList.add('scratch-complete');
+   celebrate();
   }
  }
  function point(e,rect){
@@ -186,7 +209,7 @@
  reset.addEventListener('click',clear);
  document.addEventListener('asobi-leave',e=>{
   if(e.detail!=='scratchPaint')return;
-  version++;ready=false;stop();page.removeAttribute('aria-busy');
+  version++;ready=false;stop();clearCelebration();page.removeAttribute('aria-busy');
   const previous=returnTile,top=returnScroll;returnTile=null;
   requestAnimationFrame(()=>{
    if(!previous?.isConnected||gallery.classList.contains('hidden'))return;
@@ -198,6 +221,5 @@
   });
  });
  window.addEventListener('blur',stop);
- window.addEventListener('pagehide',stop);
+ window.addEventListener('pagehide',()=>{stop();clearCelebration()});
 })();
-

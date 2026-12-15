@@ -48,3 +48,7 @@ main>#scratchPaint.screen:not(.hidden){
  .scratch-actions{flex-direction:column;align-self:center}
 }
 
+
+#scratchPaint{position:relative}
+.scratch-confetti{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.scratch-complete #scratchDone{z-index:1;font-size:clamp(15px,3.5vw,23px)}
