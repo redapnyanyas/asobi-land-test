@@ -1,4 +1,4 @@
-const CACHE='asobi-v274-test-puzzle-six-20261215';
+const CACHE='asobi-v275-test-puzzle-thumb-20261215';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -179,7 +179,7 @@ const ASSETS=[
  './index.html',
  './style.css?test=style-v274-20261215',
  './security.js?v=1',
- './app.js?test=puzzle-v274-20261215',
+ './app.js?test=puzzle-v275-20261215',
  './extras.js?test=extras-v271-20261215',
  './manifest.webmanifest',
  './icon-192.png',
