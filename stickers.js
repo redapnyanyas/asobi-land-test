@@ -4,6 +4,7 @@
  const atlas=(name,sheet,cell)=>({name,sheet,cell});
  // Keep the harvested picture in the tray; show the planted art from drag onward.
  const crop=(name,sheet,cell,plant)=>({...atlas(name,sheet,cell),planted:"sticker-art/"+plant+".webp",scale:1.14});
+ const fruitTree=(name,sheet,cell,plant)=>({...atlas(name,sheet,cell),planted:"sticker-art/"+plant+".webp",scale:1.85});
  const pictures={
   table:[
    {label:'ごはん',tabArt:'おにぎり',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),{name:'ぎょうざ',file:'sticker-gyoza-ramen-style'},atlas('たまご',2,14),{name:'かれーらいす',file:'sticker-curry-ramen-style'},{name:'かつどん',file:'sticker-katsudon-ramen-style'}]},
@@ -32,7 +33,10 @@
    {name:'さつまいも',asset:'sticker-art/sweet-potato-harvested.webp',planted:'sticker-art/sweet-potato-in-soil.webp',scale:1.14}
   ]}],
   flowers:[{label:'かだん',items:[{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp',planted:'sticker-art/cherry-tree-planted.webp',scale:1.85},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
-  orchard:[{label:'かじゅえん',items:[atlas('りんご',7,5),{...atlas('みかん',5,13),planted:'sticker-art/mandarin-tree.webp',scale:1.85},atlas('なし',3,13),atlas('もも',6,6),atlas('れもん',7,10)]}],
+  orchard:[{label:'かじゅえん',items:[
+   fruitTree('りんご',7,5,'apple-tree'),fruitTree('みかん',5,13,'mandarin-tree'),fruitTree('なし',3,13,'pear-tree'),
+   fruitTree('もも',6,6,'peach-tree'),fruitTree('れもん',7,10,'lemon-tree')
+  ]}],
   quiz:[
    {name:'かがみもち',file:'mochi',category:'newyear'},
    {name:'くりすますつりー',file:'christmas-tree',category:'christmas'},

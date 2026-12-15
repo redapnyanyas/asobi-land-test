@@ -1,4 +1,4 @@
-const CACHE='asobi-v278-test-dragon-coloring-20261215';
+const CACHE='asobi-v279-test-fruit-rail-20261215';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -8,9 +8,9 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp',
- './stickers.html?test=stickers-v277-20261215',
- './stickers.css?test=stickers-v277-20261215',
- './stickers.js?test=stickers-v277-20261215',
+ './stickers.html?test=stickers-v279-20261215',
+ './stickers.css?test=stickers-v279-20261215',
+ './stickers.js?test=stickers-v279-20261215',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',
@@ -56,6 +56,10 @@ const ASSETS=[
  './sticker-art/cherry-tree.webp',
  './sticker-art/cherry-tree-planted.webp',
  './sticker-art/mandarin-tree.webp',
+ './sticker-art/apple-tree.webp',
+ './sticker-art/pear-tree.webp',
+ './sticker-art/peach-tree.webp',
+ './sticker-art/lemon-tree.webp',
  './word-art/sunflower-clear.webp',
  './word-art/kamameshi.webp',
  './word-art/tendon.webp',
