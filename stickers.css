@@ -17,8 +17,20 @@ header{min-height:51px;display:grid;grid-template-columns:1fr auto 1fr;justify-i
 header a,header button{font-size:clamp(.68rem,2.8vw,.94rem);white-space:nowrap;line-height:1.15}
 header a{justify-self:start;display:grid;place-items:center;min-height:44px;color:#492417;text-decoration:none;padding-inline:2px}
 header button{justify-self:end;color:#643c29;padding-inline:.44rem}
-header strong{text-align:center;line-height:1.05;font-size:clamp(.92rem,4.8vw,1.5rem);white-space:nowrap}
-header strong small{display:block;font-size:.62em;font-weight:700;opacity:.95;margin-top:4px}
+.header-nav{justify-self:start;display:flex;align-items:center;gap:6px}
+.header-nav .home-symbol{display:none}
+.header-title{text-align:center;line-height:1.05;font-size:clamp(.92rem,4.8vw,1.5rem);white-space:nowrap}
+.header-title strong{display:block}
+.header-title :is(small,h1){display:block;font-size:.62em;font-weight:700;opacity:.95;margin:4px 0 0}
+@media(max-width:470px){
+ header.is-free{grid-template-columns:max-content minmax(0,1fr) max-content;gap:3px}
+ header.is-free .header-nav{gap:2px}
+ header.is-free .header-nav a{min-width:44px}
+ header.is-free .header-nav a span{display:none}
+ header.is-free .home-symbol{display:block}
+ header.is-free #freeModeBack{padding-inline:4px}
+ header.is-free #practiceExit{padding-inline:3px}
+}
 main{width:min(100%,1100px);margin-inline:auto;padding:clamp(8px,2vw,22px) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 h1{font-size:clamp(1.04rem,4vw,1.55rem);margin:5px 0;text-align:center}
 h1:focus{outline:none}
@@ -488,4 +500,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 @media(orientation:landscape) and (min-height:600px){
  #freePlay:has(#album[data-scene=town]) #stickerPages button{font-size:clamp(.69rem,1.2vw,.85rem)}
+}
+
+/* There is no separate free-mode title row: give the released space to the album. */
+#freePlay .toolbar{justify-content:center}
+@media(orientation:portrait){
+ #freePlay .free-layout,#freePlay.wide-map .free-layout{max-height:none}
 }

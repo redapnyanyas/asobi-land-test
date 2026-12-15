@@ -7,15 +7,25 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=stickers-v273-20261215">
+<link rel="stylesheet" href="stickers.css?test=stickers-v277-20261215">
 <script src="security.js?v=1" defer></script>
 <script src="word-card-art.js?test=sticker-v268-20261215" defer></script>
-<script src="stickers.js?test=stickers-v273-20261215" defer></script>
+<script src="stickers.js?test=stickers-v277-20261215" defer></script>
 </head>
 <body>
 <header>
- <a href="./index.html" id="homeLink">← あそびランド</a>
- <strong>シールあそび <small id="playLabel">こうじちゅう</small></strong>
+ <div class="header-nav">
+  <a href="./index.html" id="homeLink" aria-label="あそびランドへ もどる">
+   <span>← あそびランド</span>
+   <svg class="home-symbol" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
+  </a>
+  <button type="button" id="freeModeBack" class="back" hidden>← モード</button>
+ </div>
+ <div class="header-title">
+  <strong>シールあそび</strong>
+  <small id="playLabel">こうじちゅう</small>
+  <h1 id="freeTitle" hidden>じゆうモード</h1>
+ </div>
  <div class="guide-actions">
   <button type="button" id="stickerHelp" aria-haspopup="dialog">？ あそびかた</button>
   <div id="practiceBar" hidden><button type="button" id="practiceExit">れんしゅうを おわる</button></div>
@@ -31,8 +41,6 @@
  </section>
  <section id="freePlay" hidden aria-labelledby="freeTitle">
   <div class="toolbar">
-   <button type="button" class="back" data-menu>← モード</button>
-   <h1 id="freeTitle">じゆうモード</h1>
    <div class="tabs" aria-label="シールを はる ばしょ">
     <button type="button" id="sceneTable" aria-pressed="true"><span class="scene-symbol" aria-hidden="true">🍽️ </span>しょくたく</button>
     <button type="button" id="sceneZoo" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🌳 </span>どうぶつえん</button>

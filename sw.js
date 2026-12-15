@@ -1,4 +1,4 @@
-const CACHE='asobi-v276-test-puzzle-seams-20261215';
+const CACHE='asobi-v277-test-stickers-header-20261215';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -8,9 +8,9 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp',
- './stickers.html?test=stickers-v273-20261215',
- './stickers.css?test=stickers-v273-20261215',
- './stickers.js?test=stickers-v273-20261215',
+ './stickers.html?test=stickers-v277-20261215',
+ './stickers.css?test=stickers-v277-20261215',
+ './stickers.js?test=stickers-v277-20261215',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',

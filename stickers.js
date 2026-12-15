@@ -327,13 +327,18 @@
  function show(which,focus=true){
   resetPointer();stopStickerName();clearQuizCelebration();mode=which;
   for(const [key,el] of Object.entries(section))el.hidden=key!==which;
+  const free=which==='free';
+  $('freeTitle').hidden=!free;
+  $('freeModeBack').hidden=!free;
+  $('homeLink').closest('header').classList.toggle('is-free',free);
   $('practiceBar').hidden=!tutorial;
   $('stickerHelp').hidden=Boolean(tutorial);
+  $('playLabel').hidden=free;
   $('playLabel').textContent=tutorial?'れんしゅう':'こうじちゅう';
-  if(which==='free'){syncStockCapacity();if(!syncCustomCapacity())renderFree();}
+  if(free){syncStockCapacity();if(!syncCustomCapacity())renderFree();}
   if(which==='quiz')renderQuiz();
   if(focus){
-   const title=section[which].querySelector('h1');title.tabIndex=-1;title.focus({preventScroll:true});
+   const title=free?$('freeTitle'):section[which].querySelector('h1');title.tabIndex=-1;title.focus({preventScroll:true});
   }
  }
  function setFreeStatus(message){
@@ -891,10 +896,13 @@
   const r=b.getBoundingClientRect();
   answer(b,state.quizChoice,keyboard?r.left+r.width/2:e.clientX,keyboard?r.top+r.height/2:e.clientY);
  });
- for(const b of document.querySelectorAll('[data-menu]'))bind(b,()=>{
+ function backToMenu(){
   if(tutorial)endPractice('menu');
   else show('menu');
- });
+ }
+ for(const b of document.querySelectorAll('[data-menu]'))bind(b,backToMenu);
+ // Hide this header button only on click, so touch cannot retarget the click to Home.
+ $('freeModeBack').addEventListener('click',backToMenu);
  bind($('stickerHelp'),()=>help.showModal());
  bind($('closeHelp'),()=>help.close());
  function endPractice(which=tutorial?.origin||'menu'){
