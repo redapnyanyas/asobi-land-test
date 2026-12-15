@@ -73,8 +73,9 @@
  const pictureCrops={
   zoo:{left:{x:0,y:0,w:358,h:400},right:{x:242,y:0,w:358,h:400}},
   aquarium:{
-   shallows:{x:0,y:0,w:300,h:200},deep:{x:300,y:0,w:300,h:200},
-   ice:{x:0,y:200,w:300,h:200},river:{x:300,y:200,w:300,h:200}
+   // Crop around the glass tanks while keeping coordinates on the same full map.
+   shallows:{x:0,y:10,w:300,h:160},deep:{x:300,y:10,w:300,h:160},
+   ice:{x:0,y:139,w:300,h:160},river:{x:300,y:139,w:300,h:160}
   }
  };
  const mapFamily=scene=>scene==='town'||Object.hasOwn(pictureCrops,scene);
