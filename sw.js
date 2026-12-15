@@ -1,10 +1,13 @@
-const CACHE='asobi-v267-test-sticker-dump-size-20261215';
+const CACHE='asobi-v268-test-sticker-transparency-20261215';
 const ASSETS=[
+ './word-card-art.js?test=sticker-v268-20261215',
+ './sticker-art/monkey-clear.png',
+ './sticker-art/excavator-clear.png',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp',
- './stickers.html?test=sticker-v267-20261215',
- './stickers.css?test=sticker-v267-20261215',
- './stickers.js?test=sticker-v267-20261215',
+ './stickers.html?test=sticker-v268-20261215',
+ './stickers.css?test=sticker-v268-20261215',
+ './stickers.js?test=sticker-v268-20261215',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',
@@ -164,7 +167,7 @@ const ASSETS=[
  './style.css?test=home-labels-v260-20261215',
  './security.js?v=1',
  './app.js?test=slide-v259-20261215',
- './extras.js?test=sticker-v252-20261214',
+ './extras.js?test=sticker-v268-20261215',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',

@@ -10,7 +10,7 @@
    {label:'のみもの',items:[{name:'ぎゅうにゅう',asset:'sticker-art/milk-glass.webp'},atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]}
   ],
   zoo:[
-   {label:'その１',items:[atlas('きりん',1,2),atlas('ぞう',9,6),atlas('ぱんだ',10,9),atlas('らいおん',7,2),atlas('とら',3,10),atlas('さる',1,15),atlas('しまうま',2,2),atlas('ぺんぎん',10,15)]},
+   {label:'その１',items:[atlas('きりん',1,2),atlas('ぞう',9,6),atlas('ぱんだ',10,9),atlas('らいおん',7,2),atlas('とら',3,10),{name:'さる',asset:'sticker-art/monkey-clear.png'},atlas('しまうま',2,2),atlas('ぺんぎん',10,15)]},
    {label:'その２',items:[atlas('こあら',1,11),atlas('ごりら',8,14),atlas('ぶた',10,4),atlas('うさぎ',0,6),atlas('しろくま',2,1),atlas('あひる',0,1),atlas('わに',16,4),atlas('つる',3,4)]}
   ],
   aquarium:[
@@ -19,7 +19,7 @@
   ],
   town:[
    {label:'はたらく くるま',items:[atlas('ぱとかー',23,4),atlas('しょうぼうしゃ',17,10),atlas('きゅうきゅうしゃ',11,5),atlas('ばす',10,0),atlas('ごみしゅうしゅうしゃ',22,8),atlas('とらっく',20,2)]},
-   {label:'こうじの くるま',items:[atlas('だんぷかー',22,12),atlas('しょべるかー',23,11),atlas('ぶるどーざー',23,1),atlas('くれーんしゃ',23,9),atlas('ろーどろーらー',24,3),atlas('ふぉーくりふと',24,0)]},
+   {label:'こうじの くるま',items:[atlas('だんぷかー',22,12),{name:'しょべるかー',asset:'sticker-art/excavator-clear.png'},atlas('ぶるどーざー',23,1),atlas('くれーんしゃ',23,9),atlas('ろーどろーらー',24,3),atlas('ふぉーくりふと',24,0)]},
    {label:'のりもの',items:[atlas('くるま',1,5),atlas('ばいく',22,15),atlas('じてんしゃ',9,2)]}
   ],
   field:[{label:'はたけ',items:[atlas('にんじん',3,15),atlas('だいこん',9,7),atlas('とまと',3,9),atlas('なす',3,12),{name:'きゅうり',asset:'sticker-art/cucumber-vine.webp'},atlas('じゃがいも',12,8),atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4)]}],
@@ -260,7 +260,8 @@
   if(item.file||item.asset||item.data){
    const img=document.createElement('img');
    img.className=flipped?'art flipped':'art';img.alt='';img.draggable=false;
-   img.src=item.data||item.asset||'word-art/'+item.file+'.webp';
+   if(item.data)AsobiWordCardArt.transparentBackground(item.data).then(value=>{img.src=value;});
+   else img.src=item.asset||'word-art/'+item.file+'.webp';
    return img;
   }
   const span=document.createElement('span');span.className=flipped?'art atlas flipped':'art atlas';
