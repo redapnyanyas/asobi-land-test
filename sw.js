@@ -1,4 +1,4 @@
-const CACHE='asobi-v279-test-fruit-rail-20261215';
+const CACHE='asobi-v280-test-scratch-paint-20261215';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -184,7 +184,11 @@ const ASSETS=[
  './index.html',
  './style.css?test=style-v276-20261215',
  './security.js?v=1',
- './app.js?test=puzzle-v276-20261215',
+ './app.js?test=scratch-v280-20261215',
+ './scratch-paint.css?test=scratch-v280-20261215',
+ './scratch-paint.js?test=scratch-v280-20261215',
+ './scratch-art/patrol-color.webp',
+ './scratch-art/patrol-lines.webp',
  './extras.js?test=extras-v278-20261215',
  './manifest.webmanifest',
  './icon-192.png',
