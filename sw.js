@@ -1,4 +1,4 @@
-const CACHE='asobi-v284-test-patrol-outlines-20261216';
+const CACHE='asobi-v285-test-shared-outlines-20261216';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -182,14 +182,14 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?test=abc-v283-20261216',
+ './style.css?test=letters-v285-20261216',
  './security.js?v=1',
  './app.js?test=scratch-v280-20261215',
  './scratch-paint.css?test=scratch-v282-20261215',
- './scratch-paint.js?test=scratch-v283-20261216',
+ './scratch-paint.js?test=scratch-v285-20261216',
  './scratch-outline.js?test=scratch-v282-20261215',
- './scratch-art/patrol-generated.webp',
- './scratch-art/patrol-dry.svg',
+ './scratch-art/patrol-coloring.svg',
+ './scratch-art/patrol-coloring-dry.svg',
  './extras.js?test=extras-v278-20261215',
  './manifest.webmanifest',
  './icon-192.png',

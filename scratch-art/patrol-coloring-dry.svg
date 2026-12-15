@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+<defs>
+<linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="#60c7f3"/><stop offset="1" stop-color="#cbeeff"/></linearGradient>
+<linearGradient id="red" x2="0%" y2="100%"><stop stop-color="#ff5346"/><stop offset=".56" stop-color="#f52b26"/><stop offset="1" stop-color="#bd211e"/></linearGradient>
+<linearGradient id="glass" x2="100%" y2="70%"><stop stop-color="#1fa4df"/><stop offset=".51" stop-color="#38b6e9"/><stop offset=".52" stop-color="#83d8f6"/><stop offset=".68" stop-color="#7bcef2"/><stop offset=".69" stop-color="#3aaddc"/><stop offset="1" stop-color="#218fcb"/></linearGradient>
+<linearGradient id="leaf" x2="0%" y2="100%"><stop stop-color="#a4d93b"/><stop offset="1" stop-color="#6eb228"/></linearGradient>
+<path id="carBody" d="M16 805 L29 772 Q26 724 40 691 Q44 678 65 675 L150 664 Q192 640 245 606 Q280 582 331 574 Q370 566 424 562 Q440 558 483 558 L582 558 Q635 558 674 574 Q709 585 752 619 L828 678 Q836 684 855 674 Q964 681 1048 699 Q1130 715 1159 753 Q1174 777 1180 807 L1177 891 Q1190 898 1176 910 Q1148 925 1042 932 Q1006 987 950 987 Q888 988 850 934 L359 934 Q321 986 264 987 Q203 988 173 924 Q106 925 49 908 Q23 901 18 881 Q11 854 16 805 Z"/>
+<clipPath id="bodyClip"><use href="#carBody"/></clipPath>
+</defs>
+<g class="art">
+<rect class="sky" width="1200" height="1200" fill="#fff"/>
+<g fill="#fff" stroke="#090909" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- Sky -->
+<path class="cloud" d="M188 98 C199 75 224 64 242 72 C266 27 312 27 338 65 C367 49 396 67 402 92 C447 94 448 149 412 156 C398 160 389 159 377 154 C361 171 330 179 309 160 C285 180 247 180 222 157 C167 180 125 125 188 98 Z"/>
+<path class="cloud" d="M988 114 C994 97 1017 86 1034 95 C1058 70 1095 76 1106 103 C1141 99 1164 145 1128 160 C1115 166 1104 167 1090 160 C1070 178 1033 178 1010 158 C973 177 924 136 988 114 Z"/>
+<!-- Far walls and the corner of a neighboring house -->
+<path class="roof" d="M1146 477 H1206 V625 H1146 Z M1143 458 L1206 418 V477 H1143 Z"/>
+<path class="wall" d="M169 442 H380 V590 L177 603 Z"/>
+<path class="roof" d="M181 401 L235 373 H325 L413 438 V449 H179 Z"/>
+<path class="glass" d="M261 480 H349 V548 H261 Z"/>
+<path d="M305 481 V546 M241 382 H325 L407 440 H251 M259 383 L288 440 M294 383 L330 440 M242 409 H374" fill="none" stroke-width="5.5"/>
+<!-- Police box -->
+<path class="wall" d="M464 327 H1147 V741 H464 Z"/>
+<path class="roof" d="M433 254 H1177 V337 L1147 361 V340 H464 V361 L433 336 Z"/>
+<path d="M435 275 H1175" fill="none" stroke-width="5.5"/>
+<path class="frame" d="M539 421 H718 V576 H539 Z"/>
+<path d="M632 434 V565 M552 564 V434 H705 V564 Z" fill="none" stroke-width="5.5"/>
+<path class="frame" d="M803 431 H1061 V716 H803 Z"/>
+<path class="sill" d="M768 407 H1098 V433 H768 Z"/>
+<path class="glass" d="M823 473 H926 V585 H823 Z M944 473 H1043 V585 H944 Z"/>
+<path d="M823 713 V606 H926 V708 M944 708 V606 H1043 V716 M934 434 V708" fill="none" stroke-width="5.5"/>
+<circle class="lamp" cx="934" cy="381" r="26"/>
+<path class="gold" d="M934 279 L940 292 L954 289 L949 302 L962 308 L949 315 L951 328 L939 322 L934 334 L928 322 L916 327 L920 315 L907 307 L920 301 L916 290 L928 293 Z" stroke-width="5.5"/>
+<!-- Shrub silhouette and foreground trunk -->
+<path class="bush" d="M-5 553 Q16 528 37 546 Q51 535 66 550 Q79 534 95 548 Q109 533 128 549 Q148 539 164 557 Q182 547 195 559 Q209 543 221 552 Q239 528 264 538 Q289 556 314 551 Q328 533 346 543 Q362 524 388 539 Q408 531 424 549 L441 620 H-5 Z"/>
+<path class="bush" d="M1146 539 Q1171 512 1184 535 Q1191 524 1205 531 V622 H1146 Z"/>
+<path class="trunk" d="M54 623 L57 548 Q43 509 12 474 L27 460 Q46 484 61 512 L63 445 L89 440 L92 522 Q111 493 125 476 L138 489 L93 570 L90 622 Z"/>
+<path class="leaves" d="M-4 256 Q15 233 34 248 Q39 220 70 225 Q76 202 96 223 Q121 206 132 245 Q165 238 156 277 Q170 272 182 284 Q203 270 216 299 Q242 293 230 333 Q264 332 242 366 Q262 379 244 400 Q267 421 232 452 Q233 474 199 481 Q197 504 176 503 Q157 543 132 517 Q106 535 91 493 Q66 494 65 453 Q52 450 40 471 Q25 477 18 462 Q15 479 -4 474 Z"/>
+<path class="road" fill="none" stroke="none" d="M0 924 H1200 V1200 H0 Z"/>
+<path class="stripe" fill="none" stroke="none" d="M0 1048 H381 V1064 H0 Z M1200 1048 H781 V1064 H1200 Z"/>
+<ellipse class="shadow" fill="none" stroke="none" cx="602" cy="979" rx="561" ry="35"/>
+<!-- Walkway and road: curb and lane markings -->
+<path class="walk" d="M-5 622 H464 V799 H1147 V622 H1205 V952 H-5 Z"/>
+<path d="M-5 659 H465 M1147 659 H1205 M1110 341 V715 M506 341 V484 M-5 800 H464 M1147 800 H1205 M-5 924 H1205 M-5 1048 H381 V1064 H-5 M1205 1048 H781 V1064 H1205" fill="none"/>
+<!-- Silhouette, livery fill clipped inside the same stroke -->
+<use class="body" href="#carBody" stroke="none"/>
+<path class="bumper" clip-path="url(#bodyClip)" stroke="none" fill="none" d="M30 766 H187 Q244 751 297 766 H887 Q942 751 1007 766 H1174 L1180 807 L1177 891 Q1190 898 1176 910 Q1148 925 1042 932 Q1006 987 950 987 Q888 988 850 934 H359 Q321 986 264 987 Q203 988 173 924 Q106 925 49 908 Q23 901 18 881 Q11 854 16 805 Z"/>
+<use href="#carBody" fill="none" stroke-width="8"/>
+<!-- Exterior panels and independent tire regions -->
+<path class="tire" d="M172 924 C151 897 158 860 171 833 C193 790 222 784 265 791 C312 794 350 828 360 874 Q367 905 359 934"/>
+<path class="tire" d="M850 934 C833 907 838 863 855 830 C876 795 908 786 949 791 C1004 793 1042 832 1048 873 Q1050 905 1042 932"/>
+<circle cx="264" cy="889" r="67" class="wheel"/><circle cx="950" cy="889" r="67" class="wheel"/>
+<circle cx="264" cy="889" r="15" class="metal" stroke-width="5.5"/><circle cx="950" cy="889" r="15" class="metal" stroke-width="5.5"/>
+<!-- Police livery and simple body seams -->
+<path d="M30 766 H187 Q244 751 297 766 H887 Q942 751 1007 766 H1170 M267 683 Q257 730 287 768 Q352 791 377 866 Q389 901 401 904 H790 Q807 905 812 885 Q827 824 824 758 Q823 721 807 701 M533 691 Q551 757 540 904" fill="none"/>
+<!-- Side windows and their shared pillars. Reserve the mirror silhouette. -->
+<path class="glass" d="M281 682 Q308 636 352 604 Q404 585 508 586 L516 688 Z"/>
+<path d="M354 604 L359 682" fill="none"/>
+<path class="glass" d="M541 585 Q602 588 641 600 Q674 614 709 637 L773 690 L559 692 Z"/>
+<path class="glass" d="M681 585 Q714 600 745 621 L830 681 Q816 687 802 677 Q751 629 681 585 Z" stroke-width="5.5"/>
+<path fill="none" d="M267 684 Q275 643 353 599 Q392 576 524 580 Q638 580 696 615 L807 701 M267 684 L807 701 M533 692 L524 581" stroke-width="5.5"/>
+<!-- Proportionally sized mirror, handles, and lamps -->
+<path class="body" d="M727 657 Q756 652 768 665 Q775 674 775 692 L771 707 Q775 718 760 717 Q746 718 745 705 L727 701 Q708 699 710 681 Q708 667 727 657 Z"/>
+<rect class="metal" x="294" y="714" width="63" height="17" rx="8.5" stroke-width="5.5"/>
+<rect class="metal" x="558" y="720" width="63" height="17" rx="8.5" stroke-width="5.5"/>
+<path class="lamp" d="M34 712 H96 Q117 711 111 723 L78 769 Q73 776 59 776 H25 Z"/>
+<path class="front" d="M1031 740 Q1090 736 1117 750 Q1126 760 1139 796 L1093 790 Q1052 782 1030 751 Q1024 745 1031 740 Z"/>
+<!-- Roof beacon and the broad lamp division -->
+<path class="metal" d="M435 539 L429 563 L491 563 L487 539 Z M575 540 L572 563 L628 568 L619 539 Z"/>
+<path class="lamp" stroke-width="8" d="M436 488 Q506 483 570 488 Q602 489 617 500 Q631 510 640 529 Q647 545 630 545 L427 543 Q407 542 411 522 Q418 492 436 488 Z"/>
+<path d="M508 489 Q527 516 515 541" fill="none" stroke-width="5.5"/>
+<!-- Lens divisions, grille, bumpers and wheel spokes -->
+<g fill="none" stroke-width="5">
+<path d="M31 741 H99 M29 753 H90 M1043 758 L1118 766 M1080 762 L1094 790 M1120 744 L1155 749 M1131 760 L1166 765 M1138 779 L1173 784 M1140 796 L1179 803"/>
+<path d="M16 874 L161 890 M1049 904 L1176 894 M1114 896 L1120 861 H1154 L1150 896"/>
+<path d="M752 701 H773 M469 489 Q486 509 479 540 M600 496 Q621 515 613 544"/>
+<path class="metal" transform="translate(264 889) rotate(0)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(264 889) rotate(45)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(264 889) rotate(90)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(264 889) rotate(135)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(264 889) rotate(180)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(264 889) rotate(225)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(264 889) rotate(270)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(264 889) rotate(315)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(950 889) rotate(0)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(950 889) rotate(45)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(950 889) rotate(90)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(950 889) rotate(135)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(950 889) rotate(180)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(950 889) rotate(225)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(950 889) rotate(270)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+<path class="metal" transform="translate(950 889) rotate(315)" d="M-14 -54 L0 -26 L14 -54 Z"/>
+</g>
+</g>
+</g>
+</svg>

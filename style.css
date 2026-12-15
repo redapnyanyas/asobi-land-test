@@ -665,13 +665,19 @@ main>#game:not(.hidden){
 #home .home-letter-icon span:nth-child(1){--glyph-x:28%;--glyph-y:33%;--glyph-tilt:-8deg;color:#f79681}
 #home .home-letter-icon span:nth-child(2){--glyph-x:71%;--glyph-y:28%;--glyph-tilt:8deg}
 #home .home-letter-icon span:nth-child(3){--glyph-x:53%;--glyph-y:71%;--glyph-tilt:-5deg;color:#86cbe8}
-/* A is still live text. A round join keeps a full contour without an apex spike. */
-#home .abc-icon .abc-round-a{-webkit-text-stroke-width:0}
-#home .abc-round-a svg{display:block;width:1em;height:1em;overflow:visible}
-#home .abc-round-a text{
+/* All six live glyphs use rounded joins, so thickening does not add spikes to the contours. */
+#home .home-letter-icon :is(.abc-round-a,.home-round-glyph){-webkit-text-stroke-width:0}
+#home :is(.abc-round-a,.home-round-glyph) svg{display:block;width:1em;height:1em;overflow:visible}
+#home :is(.abc-round-a,.home-round-glyph) text{
  font-size:100px;fill:currentColor;stroke:#633b25;stroke-width:12px;
  stroke-linejoin:round;paint-order:stroke fill;
 }
+/* Use the original inline glyph's metrics; anchor the outlined copy to its alphabetic baseline. */
+#home .home-round-glyph .glyph-metrics{visibility:hidden;font-style:normal}
+#home .home-round-glyph .glyph-baseline{position:relative;display:inline-block;width:0;height:0;vertical-align:baseline}
+#home .home-round-glyph svg{position:absolute;right:0;bottom:0}
+/* Kana is displayed at .51 of the art slot, ABC .59. Match the visible CSS stroke width. */
+#home .kana-icon .home-round-glyph text{stroke-width:13.88px}
 #home .abc-icon span:nth-child(2){color:#a4dd93}
 #home .kana-icon span:nth-child(2){color:#8ed2df}
 #home .kana-icon span:nth-child(3){color:#d8b8ef}

@@ -36,12 +36,22 @@ const {chromium}=require('playwright');
       const h=Math.max(...rects.map(r=>r.bottom))-Math.min(...rects.map(r=>r.top));
       const centerY=r=>r.top+r.height/2;
       const compact=w/h>.72&&w/h<1.42&&centerY(rects[2])-Math.max(centerY(rects[0]),centerY(rects[1]))>slot.height*.25;
-      return [icon.textContent,icon.querySelector('img,svg')===null,compact,glyphs.every(g=>{
-       const r=g.getBoundingClientRect(),style=getComputedStyle(g);
-       return r.left>=bounds.left&&r.right<=bounds.right&&r.top>=bounds.top&&r.bottom<=bounds.bottom&&parseFloat(style.webkitTextStrokeWidth)>.5;
-      })];
+      const texts=glyphs.map(g=>g.querySelector('svg text'));
+      return {letters:texts.map(t=>t?.textContent).join(''),compact,liveText:!icon.querySelector('img,image,path')&&texts.every(t=>t!==null),
+       fits:rects.every(r=>r.left>=bounds.left&&r.right<=bounds.right&&r.top>=bounds.top&&r.bottom<=bounds.bottom),
+       widths:texts.map((t,i)=>{
+        if(!t)return 0;
+        const style=getComputedStyle(t),em=parseFloat(getComputedStyle(glyphs[i]).fontSize);
+        return style.stroke==='rgb(99, 59, 37)'&&style.strokeLinejoin==='round'
+         ?parseFloat(style.strokeWidth)*em/t.ownerSVGElement.viewBox.baseVal.width:0;
+       })};
      }));
-     assert.deepEqual(letters,[['あいう',true,true,true],['ABC',true,true,true]]);
+     assert.deepEqual(letters.map(({widths,...letter})=>letter),[
+      {letters:'あいう',compact:true,liveText:true,fits:true},
+      {letters:'ABC',compact:true,liveText:true,fits:true}
+     ]);
+     const widths=letters.flatMap(icon=>icon.widths);
+     assert.ok(Math.min(...widths)>.5&&Math.max(...widths)-Math.min(...widths)<.02,JSON.stringify({width,height,inset,widths}));
 
     }
     await style.evaluate(e=>e.remove());
