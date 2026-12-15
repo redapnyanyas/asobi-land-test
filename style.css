@@ -1570,3 +1570,9 @@ main>#game:not(.hidden){
 @media (orientation:landscape) and (max-height:600px) {
  #gallery #tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:max(200px,calc(200cqh - 112px))}
 }
+
+/* Normal puzzle: reveal one continuous picture, rather than scaling each tile. */
+#game:not(.slide-game) .board #ghost{opacity:1}
+#game:not(.slide-game) .board .cell{background-color:#fff8dc}
+#game:not(.slide-game) .board.hinted .cell{background-color:rgba(255,248,220,.75)}
+#game:not(.slide-game) .board .cell.is-placed{background-color:transparent;border-color:transparent}

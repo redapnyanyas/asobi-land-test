@@ -5,10 +5,10 @@ const builtinPuzzles=[
  {id:'builtin-emergency-cars',data:'puzzle-emergency-cars.webp',name:'はたらくくるま'},
  {id:'builtin-construction-cars',data:'puzzle-construction-cars.webp',name:'こうじのくるま'},
  {id:'builtin-trex',data:'puzzle-trex.webp',name:'ティラノサウルス'},
- {id:'builtin-shinkansen',data:'puzzle-shinkansen.webp',name:'しんかんせん'},
+ {id:'builtin-shinkansen',data:'puzzle-shinkansen.webp',name:'しんかんせんと でんしゃ'},
  {id:'builtin-space',data:'puzzle-space.webp',name:'うちゅう'},
  {id:'builtin-ancient-sea',data:'puzzle-ancient-sea.webp',name:'むかしの うみ'},
- {id:'builtin-armored-robot',data:'puzzle-armored-robot.webp',name:'よろいの ロボット'},
+ {id:'builtin-armored-robot',data:'puzzle-armored-robot.webp',name:'パトカーいろの ロボット'},
  {id:'builtin-unicorn-princess',data:'puzzle-unicorn-princess.webp',name:'ユニコーンと おひめさま'}
 ];
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('pictures',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
@@ -398,7 +398,7 @@ function slideMove(index,fromHint=false){
  if(slideSolved()&&!fromHint)finishTimer=setTimeout(()=>{if(screen==='game'&&slideSolved())complete()},420);
  return true;
 }
-function renderBoard(){const root=$('cells');root.replaceChildren();if(puzzleMode==='slide'){renderSlideBoard();return;}root.style.gridTemplateColumns=`repeat(${gridSize},1fr)`;root.style.gridTemplateRows=`repeat(${gridSize},1fr)`;$('board').style.setProperty('--grid-size',gridSize);for(let i=0;i<gridSize*gridSize;i++){const el=document.createElement('div');el.className='cell';el.dataset.index=i;if(placed.has(i)){el.style.backgroundImage=`url(${current.data})`;el.style.backgroundPosition=position(i)}root.append(el)}}
+function renderBoard(){const root=$('cells');root.replaceChildren();if(puzzleMode==='slide'){renderSlideBoard();return;}root.style.gridTemplateColumns=`repeat(${gridSize},1fr)`;root.style.gridTemplateRows=`repeat(${gridSize},1fr)`;$('board').style.setProperty('--grid-size',gridSize);for(let i=0;i<gridSize*gridSize;i++){const el=document.createElement('div');el.className='cell';el.dataset.index=i;if(placed.has(i))el.classList.add('is-placed');root.append(el)}}
 function renderSlideBoard(){
  const root=$('cells'),movable=new Set(slideNeighbours(slideEmpty));
  root.style.gridTemplateColumns=`repeat(${gridSize+1},1fr)`;
@@ -478,8 +478,7 @@ function endDrag(e){
  const overlapY=Math.max(0,Math.min(top+d.size,b.bottom)-Math.max(top,b.top));
  if(overlapX*overlapY/(b.width*b.height)>=.5){
   placed.add(d.id);tone(true);
-  target.style.backgroundImage=d.source.style.backgroundImage;
-  target.style.backgroundPosition=position(d.id);target.classList.add('just-placed');
+  target.classList.add('is-placed','just-placed');
   d.source.remove();
   if(placed.size===gridSize*gridSize)finishTimer=setTimeout(complete,550);
   else celebratePiece(target);
