@@ -20,7 +20,8 @@
   town:[
    {label:'はたらく くるま',items:[atlas('ぱとかー',23,4),atlas('しょうぼうしゃ',17,10),atlas('きゅうきゅうしゃ',11,5),atlas('ばす',10,0),atlas('ごみしゅうしゅうしゃ',22,8),atlas('とらっく',20,2)]},
    {label:'こうじの くるま',items:[atlas('だんぷかー',22,12),{name:'しょべるかー',asset:'sticker-art/excavator-clear.png'},atlas('ぶるどーざー',23,1),atlas('くれーんしゃ',23,9),atlas('ろーどろーらー',24,3),atlas('ふぉーくりふと',24,0)]},
-   {label:'のりもの',items:[atlas('くるま',1,5),atlas('ばいく',22,15),atlas('じてんしゃ',9,2)]}
+   {label:'くるま',items:[atlas('あかい くるま',1,5),...['きいろい','ピンクの','きみどりの','オレンジの','あおい','くろい','しろい'].map((color,cell)=>({name:color+' くるま',atlasAsset:'sticker-art/car-colors.webp',cell}))]},
+   {label:'のりもの',items:[atlas('ばいく',22,15),atlas('じてんしゃ',9,2)]}
   ],
   field:[{label:'はたけ',items:[atlas('にんじん',3,15),atlas('だいこん',9,7),atlas('とまと',3,9),atlas('なす',3,12),{name:'きゅうり',asset:'sticker-art/cucumber-vine.webp'},atlas('じゃがいも',12,8),atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4)]}],
   flowers:[{label:'かだん',items:[{name:'はな',asset:'sticker-art/garden-flowers.webp'},{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp'},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
@@ -265,7 +266,8 @@
    return img;
   }
   const span=document.createElement('span');span.className=flipped?'art atlas flipped':'art atlas';
-  span.style.backgroundImage='url("word-art/words-'+String(item.sheet).padStart(2,'0')+'.webp?v=2")';
+  const sheet=item.atlasAsset||('word-art/words-'+String(item.sheet).padStart(2,'0')+'.webp?v=2');
+  span.style.backgroundImage='url("'+sheet+'")';
   span.style.backgroundPosition=(item.cell%4)*100/3+'% '+Math.floor(item.cell/4)*100/3+'%';
   span.setAttribute('aria-hidden','true');return span;
  }

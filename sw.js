@@ -1,14 +1,15 @@
-const CACHE='asobi-v269-test-sticker-simpler-ui-20261215';
+const CACHE='asobi-v270-test-sticker-car-colors-20261215';
 const ASSETS=[
+ './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
  './word-card-art.js?test=sticker-v268-20261215',
  './sticker-art/monkey-clear.png',
  './sticker-art/excavator-clear.png',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp',
- './stickers.html?test=sticker-v269-20261215',
- './stickers.css?test=sticker-v269-20261215',
- './stickers.js?test=sticker-v269-20261215',
+ './stickers.html?test=sticker-v270-20261215',
+ './stickers.css?test=sticker-v270-20261215',
+ './stickers.js?test=sticker-v270-20261215',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',
