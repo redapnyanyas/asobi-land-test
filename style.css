@@ -493,7 +493,7 @@ main>#game:not(.hidden){
 #game.slide-game #cells{gap:0!important}
 #game.slide-game .slide-cell{border:1px solid #f8f9ff!important;border-radius:3px!important;padding:0!important;min-width:0!important;min-height:0!important;background-repeat:no-repeat;background-size:calc(var(--grid-size,3)*100%) calc(var(--grid-size,3)*100%);touch-action:manipulation;cursor:default;transition:none}
 #game.slide-game .slide-cell.slide-movable{cursor:pointer;box-shadow:inset 0 0 0 1px #fffc}
-#game.slide-game .slide-cell.slide-blank{background:none!important;background-color:#a2c9e3!important;border:2px dashed #d6eafb!important;cursor:default}
+#game.slide-game .slide-cell.slide-blank{background:transparent!important;border-color:transparent!important;box-shadow:none!important;cursor:default}
 
 /* Physical sliding motion: only the neighbor of the blank can move. */
 #game.slide-game .slide-cell{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important}
@@ -526,10 +526,6 @@ main>#game:not(.hidden){
  box-shadow:inset 0 0 0 1px #ffffffaa;
  border-radius:5px!important;
 }
-#game.slide-five .slide-cell.slide-blank{
- background-color:#add3e8!important;
- border:3px dashed #488bc0!important;
-}
 #game.slide-five .slide-unused{pointer-events:none;visibility:hidden;}
 #game.slide-five .slide-info{margin-top:12px!important}
 #game.slide-game #hint{touch-action:manipulation}
@@ -543,12 +539,17 @@ main>#game:not(.hidden){
  background:transparent!important;
  overflow:visible!important;
 }
-#game.slide-game #cells,#game.slide-game.slide-five #cells{
+#game.slide-game #cells,#game.slide-game.slide-five #cells,#game.slide-game #slideSlots{
  position:absolute!important;inset:0!important;display:grid!important;
  grid-template-columns:repeat(var(--slide-cols),minmax(0,1fr))!important;
  grid-template-rows:repeat(var(--slide-rows),minmax(0,1fr))!important;
  width:100%!important;height:100%!important;gap:0!important;
 }
+#slideSlots{display:none;pointer-events:none}
+#game.slide-game #slideSlots>span{
+ margin:1px;border:2px solid #488bc0;border-radius:3px;background:#add3e8;
+}
+#game.slide-five #slideSlots>span{border-radius:5px}
 #game.slide-game .slide-cell,#game.slide-game.slide-five .slide-cell{
  background-size:calc(var(--grid-size) * 100%) calc(var(--grid-size) * 100%)!important;
 }

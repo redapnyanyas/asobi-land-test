@@ -385,6 +385,17 @@ function renderSlideBoard(){
  $('board').style.setProperty('--grid-size',gridSize);
  $('board').style.setProperty('--slide-cols',gridSize+1);
  $('board').style.setProperty('--slide-rows',gridSize);
+ // Keep the same passive slots under the pieces as the blank moves.
+ const slots=$('slideSlots');
+ if(slots.childElementCount!==slideTiles.length){
+  const contents=document.createDocumentFragment();
+  slideTiles.forEach((_,i)=>{
+   const slot=document.createElement('span'),pos=slideCoords(i);
+   slot.style.gridColumn=pos.col+1;slot.style.gridRow=pos.row+1;
+   contents.append(slot);
+  });
+  slots.replaceChildren(contents);
+ }
  slideTiles.forEach((tile,i)=>{
   const btn=document.createElement('button');btn.type='button';
   btn.className='cell slide-cell'+(tile<0?' slide-blank':'');
