@@ -45,7 +45,7 @@ h1:focus{outline:none}
 #album:active{filter:none}
 .scene,#placed{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
 #album:not([data-scene=table]) .table,#album:not([data-scene=zoo]) .zoo,#album:not([data-scene=aquarium]) .aquarium,#album:not([data-scene=town]) .town{display:none}
-.placed-sticker{--size:calc(min(72px,19cqw,26cqh) * var(--sticker-scale,1));--half:calc(var(--size) / 2);width:var(--size);aspect-ratio:1;display:block;position:absolute;
+.placed-sticker{--size:calc(min(72px,var(--width-limit,19cqw),26cqh) * var(--sticker-scale,1));--half:calc(var(--size) / 2);width:var(--size);aspect-ratio:1;display:block;position:absolute;
  left:clamp(var(--half),var(--x),calc(100% - var(--half)));top:clamp(var(--half),var(--y),calc(100% - var(--half)));
  transform:translate(-50%,-50%);pointer-events:none;
  filter:drop-shadow(1px 2px 1px #6443264b)}
@@ -327,7 +327,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #placed.town-placed{container-type:size}
 
 /* Both the SVG and its stickers use one undistorted viewport. */
-#album:is([data-scene=town],[data-scene=zoo],[data-scene=aquarium]),#album:is([data-scene=field],[data-scene=flowers],[data-scene=orchard]){background:transparent;border-color:transparent;box-shadow:none}
+#album:is([data-scene=table],[data-scene=town],[data-scene=zoo],[data-scene=aquarium]),#album:is([data-scene=field],[data-scene=flowers],[data-scene=orchard]){background:transparent;border-color:transparent;box-shadow:none}
 #mapStage{position:absolute;left:50%;top:50%;width:min(100%,calc(100cqh * var(--map-ratio,1)));aspect-ratio:var(--map-ratio,1);transform:translate(-50%,-50%);overflow:hidden;container-type:size;pointer-events:none;border-radius:12px;outline:2px solid #fff;box-shadow:0 2px 9px #9b72422f}
 
 /* Give a wide custom shelf room for tap targets without squeezing the map. */
@@ -351,6 +351,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tray.is-wide-shelf[data-capacity="15"]{--shelf-rows:3;grid-template-columns:repeat(5,minmax(0,1fr))}
 .tray.is-wide-shelf[data-capacity="18"]{--shelf-rows:3}
 .tray.is-wide-shelf[data-capacity="24"]{--shelf-rows:4}
+/* Nine field crops fit in two rows; leave custom and tablet shelves alone. */
+#freePlay:has(#album[data-scene=field]) .tray:not(.is-wide-shelf):not(.is-custom){
+ grid-template-columns:repeat(5,minmax(0,1fr));column-gap:3px;
+}
+@media(orientation:landscape) and (max-width:654px) and (max-height:440px){
+ #freePlay:has(#album[data-scene=field]) .tray:not(.is-wide-shelf):not(.is-custom){
+  grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));row-gap:1px;
+ }
+}
 .sticker-choice{
  display:flex;min-height:0;flex-direction:column;align-items:center;justify-content:center;
  container-type:size;
@@ -432,8 +441,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  #aquariumNav button{padding-inline:4px;min-width:0;font-size:clamp(.62rem,2.9vw,.78rem)}
 }
 
-#zooNav button,#aquariumNav button{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+#tableNav button,#zooNav button,#aquariumNav button{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .scenery-thumb{display:inline-block;width:24px;height:16px;border-radius:3px;flex:none;background-repeat:no-repeat}
+#tableNav .scenery-thumb{background-image:url('sticker-dining-room.webp');width:32px;height:18px;background-size:100% auto;background-position:center 17%}
+#tableNav [data-map-part=plates] .scenery-thumb{background-position:center 52%}
+#tableNav [data-map-part=plain] .scenery-thumb{background-position:center 96%}
 #zooNav .scenery-thumb{background-image:url('sticker-zoo-park.webp');background-size:200% auto}
 #aquariumNav .scenery-thumb{background-image:url('sticker-aquarium-walkway.webp');background-size:200% 250%;background-position:left 4.17%}
 [data-map-part=right] .scenery-thumb{background-position:right top}
@@ -457,3 +469,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes quiz-banner-in{from{opacity:0;transform:translate(-50%,-50%) scale(.82)}70%{transform:translate(-50%,-50%) scale(1.045)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes quiz-confetti-fall{from{opacity:0;transform:translateY(-3rem) rotate(0)}10%{opacity:1}85%{opacity:1}to{opacity:0;transform:translateY(105dvh) rotate(var(--twist))}}
 @media(prefers-reduced-motion:reduce){.quiz-spark,.quiz-grand strong,.quiz-grand span{animation:none}}
+
+/* Let the tablet album grow up to the safe area; the shelf keeps its tap sizes. */
+@media(min-width:750px) and (min-height:600px){
+ #freePlay.wide-map .album-wrap:has(#album[data-scene]){max-height:100%}
+}
+@media(orientation:landscape) and (min-width:1100px) and (min-height:600px){
+ main:has(#freePlay:not([hidden])){width:100%}
+ #freePlay .free-layout{grid-template-columns:minmax(0,1fr) 404px}
+}
+/* Work vehicles: let the two long labels break at the space before くるま. */
+#freePlay:has(#album[data-scene=town]) #stickerPages{
+ display:grid;width:min(100%,510px);grid-template-columns:4fr 4fr 3fr 4fr;gap:3px
+}
+#freePlay:has(#album[data-scene=town]) #stickerPages:has([data-wide-all]){grid-template-columns:3fr 4fr 4fr 3fr 4fr}
+#freePlay:has(#album[data-scene=town]) #stickerPages button{
+ min-width:0;padding-inline:1px;white-space:normal;word-break:keep-all;line-height:1.1
+}
+@media(orientation:landscape) and (min-height:600px){
+ #freePlay:has(#album[data-scene=town]) #stickerPages button{font-size:clamp(.69rem,1.2vw,.85rem)}
+}

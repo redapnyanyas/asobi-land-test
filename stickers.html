@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=stickers-v271-20261215">
+<link rel="stylesheet" href="stickers.css?test=stickers-v272-20261215">
 <script src="security.js?v=1" defer></script>
 <script src="word-card-art.js?test=sticker-v268-20261215" defer></script>
-<script src="stickers.js?test=stickers-v271-20261215" defer></script>
+<script src="stickers.js?test=stickers-v272-20261215" defer></script>
 </head>
 <body>
 <header>
@@ -62,27 +62,16 @@
      <button type="button" data-map-part="ice" aria-pressed="false"><span class="scenery-thumb" aria-hidden="true"></span>こおり</button>
      <button type="button" data-map-part="river" aria-pressed="false"><span class="scenery-thumb" aria-hidden="true"></span>ジャングル</button>
     </div>
+    <div id="tableNav" class="garden-nav" role="group" aria-label="しょくたくを えらぶ" hidden>
+     <button type="button" data-map-part="tea" aria-pressed="false"><span class="scenery-thumb" aria-hidden="true"></span>おちゃ</button>
+     <button type="button" data-map-part="plates" aria-pressed="false"><span class="scenery-thumb" aria-hidden="true"></span>おさら</button>
+     <button type="button" data-map-part="plain" aria-pressed="false"><span class="scenery-thumb" aria-hidden="true"></span>からっぽ</button>
+    </div>
     <button type="button" id="album" aria-label="えの すきな ばしょに シールを はる">
-     <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene table" aria-hidden="true">
-      <defs>
-       <pattern id="checks" width="68" height="68" patternUnits="userSpaceOnUse"><rect width="68" height="68" fill="#fff1df"/><path d="M0 17h68M17 0v68" stroke="#e99d90" stroke-opacity=".35" stroke-width="34"/></pattern>
-       <pattern id="linen" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#e8ae96" opacity=".35"/></pattern>
-      </defs>
-      <rect width="600" height="340" fill="url(#checks)"/><rect width="600" height="340" fill="url(#linen)"/>
-      <rect x="18" y="23" width="564" height="294" rx="35" fill="#e5aa75" stroke="#b17f54" stroke-width="4"/>
-      <path d="M26 88H574M20 167H580M26 248H574" stroke="#c28a5e" stroke-width="2" opacity=".54"/>
-      <g fill="#fffaf2" stroke="#c78f64" stroke-width="3">
-       <ellipse cx="160" cy="173" rx="83" ry="47" data-table-plate="left"/>
-      </g>
-      <g fill="none" stroke="#e6ded4" stroke-width="3">
-       <ellipse cx="160" cy="173" rx="65" ry="32"/>
-      </g>
-      <g stroke="#f9f1df" stroke-width="8" stroke-linecap="round" opacity=".95">
-       <path d="M285 118l-5 111M307 119l-5 110"/>
-      </g>
-      <path d="M283 133l3-31m-9 30 3-31m-8 30 3-31" stroke="#f9f1df" stroke-width="3" stroke-linecap="round"/>
-     </svg>
      <span id="mapStage" hidden>
+     <svg id="tableMap" viewBox="0 0 1024 1320" preserveAspectRatio="xMidYMid meet" class="scene table" aria-hidden="true">
+      <image href="sticker-dining-room.webp" y="-120" width="1024" height="1536"/>
+     </svg>
      <svg id="zooMap" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" class="scene zoo" aria-hidden="true">
       <image href="sticker-zoo-park.webp" width="600" height="400"/>
      </svg>
@@ -199,34 +188,36 @@
        <rect x="60" y="60" width="124" height="32" rx="10" fill="#fff2ce" stroke="#a97654" stroke-width="3"/>
        <text x="122" y="82.5" text-anchor="middle" font-size="23" font-weight="700" fill="#70513c">はたけ</text>
       </g>
-      <!-- Two continuous flower beds, with nothing planted in them. -->
+      <!-- Two flower beds and a grassy clearing for the full cherry-tree sticker. -->
       <path d="M36 459q0-23 25-28l184-21q26-3 29 25l22 197q3 26-25 29L53 674q-28 2-28-27z" fill="#ecc5a7" stroke="#b08469" stroke-width="4"/>
       <path d="M53 468q0-17 18-20l168-19q16-2 18 16l21 180q2 17-18 18L62 657q-19 2-18-17Z" fill="#c28f72"/>
-      <path d="M316 429q-3-25 27-24l168 6q29 1 29 27l-7 186q-1 23-28 24l-156 8q-27 2-29-25Z" fill="#e7b8a5" stroke="#b08469" stroke-width="4"/>
-      <path d="M334 440q-2-17 18-16l152 6q17 1 17 17l-7 170q0 13-17 15l-140 7q-17 1-19-16Z" fill="#c28f72"/>
+      <path d="M320 463q13-38 66-41l93 3q66 6 71 63 6 72-67 79l-100-1q-84-3-63-103Z" fill="#c4e3a1"/>
+      <path d="M329 516l-8-12m8 12 2-15m-2 15 10-9m182-37-6-10m6 10 8-13" fill="none" stroke="#84b76f" stroke-width="4" stroke-linecap="round"/>
+      <path d="M313 597q-3-24 24-24l184 6q24 0 22 23l-8 48q-2 20-25 21l-163 6q-24 2-26-23Z" fill="#e7b8a5" stroke="#b08469" stroke-width="4"/>
+      <path d="M331 601q-2-12 14-12l168 5q15 0 13 13l-7 37q-2 11-15 11l-154 6q-13 0-14-15Z" fill="#c28f72"/>
       <path d="M61 501v-32m100 2v-18" fill="none" stroke="#a77758" stroke-width="5"/>
       <rect x="47" y="446" width="126" height="32" rx="10" fill="#fff0dd" stroke="#a97654" stroke-width="3"/>
       <text x="110" y="468.5" text-anchor="middle" font-size="23" font-weight="700" fill="#70513c">かだん</text>
-      <!-- Four empty fruit-tree crowns, connected to the same path. -->
+      <!-- Three crowns for loose fruit and an open lawn for a whole tree. -->
       <g fill="#8bb779" opacity=".64">
        <ellipse cx="765" cy="346" rx="97" ry="17"/><ellipse cx="1048" cy="326" rx="104" ry="18"/>
-       <ellipse cx="808" cy="654" rx="109" ry="22"/><ellipse cx="1071" cy="647" rx="101" ry="21"/>
+       <ellipse cx="808" cy="654" rx="109" ry="22"/>
       </g>
       <g fill="#ae8b62" stroke="#876c55" stroke-width="4" stroke-linejoin="round">
        <path d="M750 339q8-56 7-111h23q-4 64 1 113-16 11-31-2Z"/>
        <path d="M1035 321q9-53 5-114h22q0 52 5 114-15 12-32 0Z"/>
        <path d="M793 649q9-60 8-118h25q-2 56 6 116-17 13-39 2Z"/>
-       <path d="M1055 640q8-63 6-115h25q-3 53 3 117-19 12-34-2Z"/>
       </g>
       <g stroke="#649a6d" stroke-width="4" stroke-linejoin="round">
        <path d="M674 239q-18-25 2-53-8-37 31-56 9-25 43-23 27-15 54 8 44 4 48 40 28 22 12 63 1 35-40 52-26 26-63 17-34 6-49-22-26 0-38-26Z" fill="#8bbd83"/>
        <path d="M958 200q-13-34 11-55 6-41 48-46 30-19 57 6 40 2 56 25 33 12 28 49 28 32-5 58-4 36-47 38-32 16-54-2-32 7-52-14-33-10-42-59Z" fill="#88b97d"/>
        <path d="M709 541q-21-37 10-65 6-40 47-46 31-22 60-3 41-8 64 26 34 14 30 51 25 29 7 57-17 30-50 29-34 20-61 6-33 12-58-9-36-2-49-46Z" fill="#8bc18a"/>
-       <path d="M982 545q-17-22 1-57 2-32 35-52 25-17 54-8 43-9 62 18 36 2 50 35 22 25 6 54 2 28-26 45-27 22-66 19-30 15-57-4-38-1-59-50Z" fill="#86b981"/>
       </g>
       <g fill="none" stroke="#b3d19c" stroke-width="5" stroke-linecap="round" opacity=".89">
-       <path d="M694 185q9-29 34-34m252 8q12-22 38-27M741 482q13-25 42-31m225 41q11-25 44-33"/>
+       <path d="M694 185q9-29 34-34m252 8q12-22 38-27M741 482q13-25 42-31"/>
       </g>
+      <path d="M958 538q7-82 92-93l44 4q84 8 92 93 8 114-94 125l-51-3q-96-13-83-126Z" fill="#c4e3a1"/>
+      <path d="M983 602l-11-12m11 12 2-16m-2 16 11-8m158-98-6-11m6 11 9-14" fill="none" stroke="#84b76f" stroke-width="4" stroke-linecap="round"/>
       <path d="M934 377v-36m153 30v-36" fill="none" stroke="#a77758" stroke-width="5"/>
       <rect x="920" y="325" width="183" height="33" rx="10" fill="#fff1cd" stroke="#a97654" stroke-width="3"/>
       <text x="1012" y="349" text-anchor="middle" font-size="23" font-weight="700" fill="#70513c">かじゅえん</text>

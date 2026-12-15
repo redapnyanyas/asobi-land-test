@@ -2,6 +2,8 @@
 (() => {
  const $=id=>document.getElementById(id);
  const atlas=(name,sheet,cell)=>({name,sheet,cell});
+ // Keep the harvested picture in the tray until the sticker is placed.
+ const crop=(name,sheet,cell,plant)=>({...atlas(name,sheet,cell),planted:"sticker-art/"+plant+".webp",scale:1.14});
  const pictures={
   table:[
    {label:'ごはん',tabArt:'おにぎり',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),{name:'ぎょうざ',file:'sticker-gyoza-ramen-style'},atlas('たまご',2,14),{name:'かれーらいす',file:'sticker-curry-ramen-style'},{name:'かつどん',file:'sticker-katsudon-ramen-style'}]},
@@ -23,9 +25,13 @@
    {label:'くるま',items:[atlas('あかい くるま',1,5),...['きいろい','ピンクの','きみどりの','オレンジの','あおい','くろい','しろい'].map((color,cell)=>({name:color+' くるま',atlasAsset:'sticker-art/car-colors.webp',cell}))]},
    {label:'のりもの',items:[atlas('ばいく',22,15),atlas('じてんしゃ',9,2)]}
   ],
-  field:[{label:'はたけ',items:[atlas('にんじん',3,15),atlas('だいこん',9,7),atlas('とまと',3,9),atlas('なす',3,12),{name:'きゅうり',asset:'sticker-art/cucumber-vine.webp'},atlas('じゃがいも',12,8),atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4)]}],
-  flowers:[{label:'かだん',items:[{name:'はな',asset:'sticker-art/garden-flowers.webp'},{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp'},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
-  orchard:[{label:'かじゅえん',items:[atlas('りんご',7,5),atlas('みかん',5,13),atlas('なし',3,13),atlas('もも',6,6),atlas('れもん',7,10)]}],
+  field:[{label:'はたけ',items:[
+   crop('にんじん',3,15,'carrot-in-soil'),atlas('だいこん',9,7),crop('とまと',3,9,'tomato-plant'),
+   crop('なす',3,12,'eggplant-plant'),crop('きゅうり',11,4,'cucumber-vine'),atlas('じゃがいも',12,8),
+   atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4),crop('いちご',0,3,'strawberry-plant')
+  ]}],
+  flowers:[{label:'かだん',items:[{name:'はな',asset:'sticker-art/garden-flowers.webp'},{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp',planted:'sticker-art/cherry-tree-planted.webp',scale:1.85},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
+  orchard:[{label:'かじゅえん',items:[atlas('りんご',7,5),{...atlas('みかん',5,13),planted:'sticker-art/mandarin-tree.webp',scale:1.85},atlas('なし',3,13),atlas('もも',6,6),atlas('れもん',7,10)]}],
   quiz:[
    {name:'かがみもち',file:'mochi',category:'newyear'},
    {name:'くりすますつりー',file:'christmas-tree',category:'christmas'},
@@ -39,7 +45,7 @@
  const smallStickers=new Set(['いちご','たまご','ぷりん','かに','えび','ひとで','くまのみ','ちょうちょ','てんとうむし','はち','れもん','みかん']);
  const largeStickers=new Set(['ぱふぇ','ぴざ','ほっとけーき','らーめん','かれーらいす','かつどん','しょくぱん','きりん','ぞう','しろくま','ごりら','いるか','ばす','しょうぼうしゃ','とらっく','しょべるかー','ぶるどーざー','くれーんしゃ']);
  // The dump truck's solid body reads larger than the crane's thin boom.
- const stickerScale=item=>item.data?1:item.name==='だんぷかー'?1.10:smallStickers.has(item.name) ? .72 : largeStickers.has(item.name) ? 1.24 : 1;
+ const stickerScale=item=>item.data?1:item.scale??(item.name==='だんぷかー'?1.10:smallStickers.has(item.name) ? .72 : largeStickers.has(item.name) ? 1.24 : 1);
  const categories={newyear:'おしょうがつ',christmas:'クリスマス'};
  const shuffled=items=>{
   const arr=items.slice();
@@ -72,7 +78,12 @@
  // The road in the middle is visible from both sides, so the crops meet naturally.
  const townCrops={work:{x:0,y:0,w:432,h:340},bus:{x:168,y:0,w:432,h:340}};
  const fullPicture={x:0,y:0,w:600,h:400};
+ // One dining room, trimmed only above the tea stand and below the front chairs.
+ const fullTable={x:0,y:0,w:1024,h:1320};
  const pictureCrops={
+  table:{
+   tea:{x:0,y:0,w:1024,h:473},plates:{x:0,y:473,w:1024,h:401},plain:{x:0,y:874,w:1024,h:446}
+  },
   zoo:{left:{x:0,y:0,w:358,h:400},right:{x:242,y:0,w:358,h:400}},
   aquarium:{
    // Crop around the glass tanks while keeping coordinates on the same full map.
@@ -91,8 +102,8 @@
  }
  const gardenView=()=>wideMap.matches?fullGarden:gardenAreas[state.scene];
  const townView=()=>wideMap.matches?fullTown:townCrops[state.townPart];
- const fullScenery=()=>state.scene==='town'?fullTown:fullPicture;
- const sceneryView=()=>state.scene==='town'?townView():wideMap.matches?fullPicture:pictureCrops[state.scene][state.picturePart[state.scene]];
+ const fullScenery=()=>state.scene==='town'?fullTown:state.scene==='table'?fullTable:fullPicture;
+ const sceneryView=()=>state.scene==='town'?townView():wideMap.matches?fullScenery():pictureCrops[state.scene][state.picturePart[state.scene]];
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  const allStock=Object.fromEntries(sceneKeys.map(key=>[key,pictures[key].flatMap(p=>p.items)]));
@@ -100,7 +111,7 @@
  const stockSlices=new Map();
 
  // Main play state is always retained while optional practice uses its own state.
- const initial=()=>({custom:{active:false,index:null,group:'',page:0,size:shelfCapacity(),cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',picturePart:{zoo:'left',aquarium:'shallows'},flipped:false,albums:perScene(()=>[]),lastCleared:perScene(()=>null),stock:{filter:{},page:{},item:{},size:shelfCapacity()},pages:perScene(()=>0),chosen:perScene(()=>null),...newQuizRound(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
+ const initial=()=>({custom:{active:false,index:null,group:'',page:0,size:shelfCapacity(),cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',picturePart:{table:'tea',zoo:'left',aquarium:'shallows'},flipped:false,albums:perScene(()=>[]),lastCleared:perScene(()=>null),stock:{filter:{},page:{},item:{},size:shelfCapacity()},pages:perScene(()=>0),chosen:perScene(()=>null),...newQuizRound(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
  let state=live,mode='menu',tutorial=null;
  const currentPage=()=>state.pages[state.scene];
@@ -188,6 +199,8 @@
  const sourceSlot=index=>$('quizCard').querySelector('[data-quiz-index="'+index+'"]');
  const usesMap=()=>mapFamily(state.scene)||garden.has(state.scene);
  const artBoard=()=>$(usesMap()?'mapStage':'album');
+ // The dining plates each occupy about 16% of the room width.
+ const widthPercent=()=>state.scene==='table'?15:19;
  function freeSize(item,x,y){
   let layer=artBoard();
   if(mapFamily(state.scene))layer=$('placed');
@@ -196,7 +209,7 @@
    layer=$('gardenPlaced').querySelector('[data-garden-region="'+region+'"]')||layer;
   }
   const {clientWidth:width,clientHeight:height}=layer;
-  const size=Math.min(72,width*.19,height*.26)*stickerScale(item);
+  const size=Math.min(72,width*widthPercent()/100,height*.26)*stickerScale(item);
   return {width:size,height:size};
  }
  function dropTarget(x,y,source){
@@ -289,7 +302,8 @@
  wideMap.addEventListener('change',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity())renderFree();});
  window.visualViewport?.addEventListener('resize',resetPointer);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){resetPointer();stopStickerName();clearQuizCelebration();}});
- function art(item,flipped=false){
+ function art(item,flipped=false,placed=false){
+  if(placed&&item.planted)item={asset:item.planted};
   if(item.file||item.asset||item.data){
    const img=document.createElement('img');
    img.className=flipped?'art flipped':'art';img.alt='';img.draggable=false;
@@ -365,7 +379,13 @@
   sticker.style.setProperty('--sticker-scale',stickerScale(item));
   if(heightScale&&wideMap.matches)sticker.style.setProperty('--size','calc(min(72px,19cqw,'+26*heightScale+'cqh) * var(--sticker-scale))');
   sticker.style.setProperty('--x',x+'%');sticker.style.setProperty('--y',y+'%');
-  sticker.append(art(item,flipped));return sticker;
+  // On phones a table is a discrete page. Don't leave half a sticker on another table.
+  if(state.scene==='table'&&!wideMap.matches){
+   const view=sceneryView(),top=100*view.y/fullTable.h,bottom=100*(view.y+view.h)/fullTable.h;
+   sticker.hidden=y<top||y>=bottom&&bottom<100;
+   sticker.style.top='clamp(calc('+top+'% + var(--half)),var(--y),calc('+bottom+'% - var(--half)))';
+  }
+  sticker.append(art(item,flipped,true));return sticker;
  }
  let lastGardenBox='';const lastSceneryBox={};
  function renderAlbum(){
@@ -382,6 +402,7 @@
    if(lastGardenBox!==box){$('gardenMap').setAttribute('viewBox',box);lastGardenBox=box;}
   }
   const placed=$('placed');
+  placed.style.setProperty('--width-limit',widthPercent()+'cqw');
   const parent=stage.hidden?$('album'):stage;
   if(placed.parentElement!==parent)parent.append(placed);
   placed.classList.toggle('town-placed',inScenery);
