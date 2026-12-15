@@ -36,8 +36,9 @@
  };
  // Three friendly sizes, not a literal scale model. Unlisted and custom art stays medium.
  const smallStickers=new Set(['いちご','たまご','ぷりん','かに','えび','ひとで','くまのみ','ちょうちょ','てんとうむし','はち','れもん','みかん']);
- const largeStickers=new Set(['ぱふぇ','ぴざ','ほっとけーき','らーめん','かれーらいす','かつどん','しょくぱん','きりん','ぞう','しろくま','ごりら','いるか','ばす','しょうぼうしゃ','とらっく','だんぷかー','しょべるかー','ぶるどーざー','くれーんしゃ']);
- const stickerScale=item=>item.data?1:smallStickers.has(item.name) ? .72 : largeStickers.has(item.name) ? 1.24 : 1;
+ const largeStickers=new Set(['ぱふぇ','ぴざ','ほっとけーき','らーめん','かれーらいす','かつどん','しょくぱん','きりん','ぞう','しろくま','ごりら','いるか','ばす','しょうぼうしゃ','とらっく','しょべるかー','ぶるどーざー','くれーんしゃ']);
+ // The dump truck's solid body reads larger than the crane's thin boom.
+ const stickerScale=item=>item.data?1:item.name==='だんぷかー'?1.10:smallStickers.has(item.name) ? .72 : largeStickers.has(item.name) ? 1.24 : 1;
  const categories={newyear:'おしょうがつ',christmas:'クリスマス'};
  const shuffled=items=>{
   const arr=items.slice();
