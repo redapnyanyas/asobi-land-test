@@ -1,4 +1,4 @@
-const CACHE='asobi-v259-test-slide-20261215';
+const CACHE='asobi-v260-test-home-labels-20261215';
 const ASSETS=[
  './stickers.html?test=sticker-v258-20261215',
  './stickers.css?test=sticker-v258-20261215',
@@ -156,7 +156,7 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?test=slide-v259-20261215',
+ './style.css?test=home-labels-v260-20261215',
  './security.js?v=1',
  './app.js?test=slide-v259-20261215',
  './extras.js?test=sticker-v252-20261214',

@@ -1267,7 +1267,6 @@ main>#game:not(.hidden){
 
 #playHelp{display:none;min-width:44px}
 #app:is([data-screen="kana"],[data-screen="coloring"],[data-screen="colorGallery"]) #playHelp{display:block}
-#openColor>span{font-size:clamp(12px,2vw,22px);white-space:nowrap}
 @media(max-width:600px){
  #app>header #playHelp{font-size:16px;line-height:1;padding:2px 4px;min-height:40px}
  #playHelp span{display:block;font-size:10px;line-height:1.25}
@@ -1520,6 +1519,7 @@ main>#game:not(.hidden){
  padding:2px;border-width:clamp(2px,.55cqh,3px);font-size:var(--home-label-size);
 }
 #app #home .home-tile-name{min-height:0;line-height:1.08;word-break:keep-all}
+#app #home .home-label-word{white-space:nowrap}
 #app #home .home-version{margin:0 auto!important;flex:0 0 auto;gap:3px 7px!important;padding:3px 5px!important}
 #app #home .home-version :is(span,small){overflow-wrap:anywhere}
 #app #home .home-version :is(#siteUpdated,#pagesUpdated){flex:0 1 auto!important}
