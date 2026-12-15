@@ -3,7 +3,7 @@
  const reset=$('scratchReset'), done=$('scratchDone');
  if(!page||!gallery||!tiles||!layer||!color)return;
  const pictures=[
-  {name:'パトカー',color:'scratch-art/patrol-generated.webp'}
+  {name:'パトカー',color:'scratch-art/patrol-generated.webp',lines:'scratch-art/patrol-dry.svg'}
  ];
  const size=layer.width, radius=size*.085, grid=30, step=size/grid;
  const AUTO_FINISH_COVERAGE=.90;

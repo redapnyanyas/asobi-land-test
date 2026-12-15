@@ -665,13 +665,12 @@ main>#game:not(.hidden){
 #home .home-letter-icon span:nth-child(1){--glyph-x:28%;--glyph-y:33%;--glyph-tilt:-8deg;color:#f79681}
 #home .home-letter-icon span:nth-child(2){--glyph-x:71%;--glyph-y:28%;--glyph-tilt:8deg}
 #home .home-letter-icon span:nth-child(3){--glyph-x:53%;--glyph-y:71%;--glyph-tilt:-5deg;color:#86cbe8}
-/* A sharp font join can sprout a spike on the A. Outline the glyph without a miter. */
-#home .abc-icon span:first-child{
- --r:clamp(.6px,.045em,1.5px);--d:calc(var(--r)*.707);
- --nr:calc(-1*var(--r));--nd:calc(-1*var(--d));
- -webkit-text-stroke-width:0;
- text-shadow:var(--r) 0 #633b25,var(--nr) 0 #633b25,0 var(--r) #633b25,0 var(--nr) #633b25,
-   var(--d) var(--d) #633b25,var(--nd) var(--nd) #633b25,var(--d) var(--nd) #633b25,var(--nd) var(--d) #633b25;
+/* A is still live text. A round join keeps a full contour without an apex spike. */
+#home .abc-icon .abc-round-a{-webkit-text-stroke-width:0}
+#home .abc-round-a svg{display:block;width:1em;height:1em;overflow:visible}
+#home .abc-round-a text{
+ font-size:100px;fill:currentColor;stroke:#633b25;stroke-width:12px;
+ stroke-linejoin:round;paint-order:stroke fill;
 }
 #home .abc-icon span:nth-child(2){color:#a4dd93}
 #home .kana-icon span:nth-child(2){color:#8ed2df}
