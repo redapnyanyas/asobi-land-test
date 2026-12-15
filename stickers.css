@@ -418,3 +418,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  #aquariumNav button{gap:2px}
  #aquariumNav .scenery-thumb{width:16px;height:11px}
 }
+
+/* Feedback never takes tap focus or changes a tile's position or size. */
+#quizEffects{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.quiz-spark{position:absolute;width:max-content;line-height:1;color:#ad5e00;font-size:clamp(15px,4vmin,24px);transform:translate(-50%,-100%);filter:drop-shadow(0 1px 1px #fff8dc);animation:quiz-star-up .72s ease-out both}
+.quiz-spark span{display:inline-block;margin-inline:2px}
+.quiz-spark span:nth-child(2){transform:translateY(-.35em)}
+.quiz-grand{position:absolute;inset:0;text-align:center}
+.quiz-grand strong{position:absolute;top:40%;left:50%;width:max-content;max-width:calc(100% - 22px);border:2px solid #eaa352;border-radius:23px;padding:.55em .8em;transform:translate(-50%,-50%);background:#fff9df;color:#8b4225;box-shadow:0 5px 22px #6c362642;font-size:clamp(1.05rem,4.5vmin,2.25rem);line-height:1.24;animation:quiz-banner-in .36s ease-out both}
+.quiz-grand span{position:absolute;left:var(--left);top:0;font-size:clamp(15px,3.6vmin,33px);animation:quiz-confetti-fall var(--fall) var(--delay) ease-in both}
+@keyframes quiz-star-up{from{opacity:0;transform:translate(-50%,-70%) scale(.7)}25%{opacity:1;transform:translate(-50%,-110%) scale(1.12)}to{opacity:0;transform:translate(-50%,-180%) scale(.92)}}
+@keyframes quiz-banner-in{from{opacity:0;transform:translate(-50%,-50%) scale(.82)}70%{transform:translate(-50%,-50%) scale(1.045)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes quiz-confetti-fall{from{opacity:0;transform:translateY(-3rem) rotate(0)}10%{opacity:1}85%{opacity:1}to{opacity:0;transform:translateY(105dvh) rotate(var(--twist))}}
+@media(prefers-reduced-motion:reduce){.quiz-spark,.quiz-grand strong,.quiz-grand span{animation:none}}

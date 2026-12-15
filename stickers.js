@@ -253,7 +253,7 @@
  window.addEventListener('resize',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity()&&syncStockCapacity())renderFree();});
  wideMap.addEventListener('change',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity())renderFree();});
  window.visualViewport?.addEventListener('resize',resetPointer);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){resetPointer();stopStickerName();}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){resetPointer();stopStickerName();clearQuizCelebration();}});
  function art(item,flipped=false){
   if(item.file||item.asset||item.data){
    const img=document.createElement('img');
@@ -267,7 +267,7 @@
   span.setAttribute('aria-hidden','true');return span;
  }
  function show(which,focus=true){
-  resetPointer();stopStickerName();mode=which;
+  resetPointer();stopStickerName();clearQuizCelebration();mode=which;
   for(const [key,el] of Object.entries(section))el.hidden=key!==which;
   $('practiceBar').hidden=!tutorial;
   $('stickerHelp').hidden=Boolean(tutorial);
@@ -634,6 +634,64 @@
   targets[0].parentElement.classList.toggle('is-guided',practicing&&state.quizChoice!==null);
   $('restart').textContent=done?'もういちど':'さいしょから';
  }
+ let quizEffectTimer=0,quizAudio=null;
+ const quizChimes=new Set();
+ function clearQuizCelebration(){
+  clearTimeout(quizEffectTimer);
+  $('quizEffects').replaceChildren();
+  for(const note of quizChimes){try{note.stop();}catch{}}
+  quizChimes.clear();
+ }
+ function quizChime(grand){
+  try{
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   quizAudio??=new Audio();
+   if(quizAudio.state==='suspended')quizAudio.resume().catch(()=>{});
+   const now=quizAudio.currentTime;
+   const notes=grand?[[523,0,.18],[659,.11,.18],[784,.22,.22],[1047,.34,.46],[659,.34,.35]]:[[660,0,.10],[880,.075,.15]];
+   for(const [pitch,offset,length] of notes){
+    const osc=quizAudio.createOscillator(),gain=quizAudio.createGain(),at=now+offset;
+    osc.frequency.value=pitch;
+    gain.gain.setValueAtTime(.0001,at);
+    gain.gain.exponentialRampToValueAtTime(grand ? .08 : .05,at+.014);
+    gain.gain.exponentialRampToValueAtTime(.0001,at+length);
+    osc.connect(gain).connect(quizAudio.destination);
+    osc.onended=()=>{osc.disconnect();gain.disconnect();quizChimes.delete(osc);};
+    quizChimes.add(osc);osc.start(at);osc.stop(at+length+.01);
+   }
+  }catch{}
+ }
+ function celebrateQuiz(grand,x,y){
+  clearQuizCelebration();quizChime(grand);
+  const layer=$('quizEffects'),effect=document.createElement('div');
+  effect.className=grand?'quiz-grand':'quiz-spark';
+  const soft=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(grand){
+   const banner=document.createElement('strong');
+   banner.textContent='🎉 すごい！ ぜんぶ できたね！ 🎉';
+   effect.append(banner);
+   if(!soft){
+    const symbols=['⭐','✨','🎊','💛','🩷','🎉'];
+    for(let i=0;i<46;i++){
+     const bit=document.createElement('span');bit.textContent=symbols[i%symbols.length];
+     bit.style.setProperty('--left',(i*67%97+1)+'%');
+     bit.style.setProperty('--delay',(i%10*.058)+'s');
+     bit.style.setProperty('--fall',(1.65+i%7*.14)+'s');
+     bit.style.setProperty('--twist',(i%2?'-':'')+(160+i%5*40)+'deg');
+     effect.append(bit);
+    }
+   }
+  }else{
+   const r=layer.getBoundingClientRect(),edge=Math.min(r.width/2,35);
+   effect.style.left=Math.max(edge,Math.min(r.width-edge,x-r.left))+'px';
+   effect.style.top=Math.max(28,Math.min(r.height-25,y-r.top))+'px';
+   for(const glyph of ['✦','⭐','✦']){
+    const star=document.createElement('span');star.textContent=glyph;effect.append(star);
+   }
+  }
+  layer.append(effect);
+  quizEffectTimer=setTimeout(()=>effect.remove(),grand?3300:740);
+ }
  function answer(target,index,x,y,size=null){
   const category=target.dataset.category;
   const item=index!==null&&state.quiz[index];
@@ -642,6 +700,7 @@
    return;
   }
   if(item.category!==category){
+   clearQuizCelebration();
    state.quizChoice=index;
    state.note='おしい！ もう ひとつの ほうも みてみよう';state.wrong=category;
   }else{
@@ -652,12 +711,16 @@
    state.sorted.set(index,{category,x:(x-layer.left)/layer.width*100,y:(y-layer.top)/layer.height*100,...dimensions});
    state.quizChoice=null;state.wrong=null;
    if(tutorial?.kind==='quiz')tutorial.step=1;
-   state.note=state.sorted.size===state.quiz.length?'ぜんぶ はれたね！':'はれたね！ つぎの シールを えらぼう';
+   const grand=state.sorted.size===state.quiz.length&&!tutorial;
+   state.note=grand?'すごい！ ぜんぶ できたね！':tutorial?.kind==='quiz'?'ぜんぶ はれたね！':'せいかい！ つぎの シールを えらぼう';
+   renderQuiz();
+   celebrateQuiz(grand,x,y);
+   return;
   }
   renderQuiz();
  }
  function restartQuiz(){
-  resetPointer();
+  resetPointer();clearQuizCelebration();
   Object.assign(state,newQuizRound(tutorial?.kind==='quiz'),{sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
   if(tutorial?.kind==='quiz')tutorial.step=0;
   renderQuiz();
