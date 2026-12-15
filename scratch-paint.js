@@ -6,8 +6,9 @@
   {name:'パトカー',color:'scratch-art/patrol-generated.webp'}
  ];
  const size=layer.width, radius=size*.085, grid=30, step=size/grid;
+ const AUTO_FINISH_COVERAGE=.90;
  const pale=layer.getContext('2d'), bright=color.getContext('2d');
- const sourceImages=new Map(), covered=new Uint8Array(grid*grid), weight=new Uint32Array(grid*grid);
+ const sourceImages=new Map(), dryImages=new Map(), covered=new Uint8Array(grid*grid), weight=new Uint32Array(grid*grid);
  let pointer=null,last=null,index=0,version=0,ready=false,celebrated=false,washed=null,total=0,shown=0;
  let returnTile=null,returnScroll=0;
  let keyPoint={x:size/2,y:size/2};
@@ -20,6 +21,26 @@
    sourceImages.set(src,promise);
   }
   return sourceImages.get(src);
+ }
+ function dryImage(picture){
+  if(!dryImages.has(picture)){
+   const promise=Promise.all([getPicture(picture.color),picture.lines?getPicture(picture.lines):null]).then(([image,lines])=>{
+    const scale=size/Math.max(image.naturalWidth,image.naturalHeight);
+    const w=image.naturalWidth*scale,h=image.naturalHeight*scale,x=(size-w)/2,y=(size-h)/2;
+    const paper=document.createElement('canvas');paper.width=paper.height=size;
+    const ctx=paper.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
+    if(lines){
+     if(Math.abs(lines.naturalWidth/lines.naturalHeight-image.naturalWidth/image.naturalHeight)*size>1)
+      throw new Error('scratch picture ratio');
+     ctx.drawImage(lines,x,y,w,h);
+     return {image,paper,x,y,w,h};
+    }
+    ctx.drawImage(image,x,y,w,h);
+    return {image,paper:drawScratchOutline(paper),x,y,w,h};
+   }).catch(error=>{dryImages.delete(picture);throw error});
+   dryImages.set(picture,promise);
+  }
+  return dryImages.get(picture);
  }
  function stop(){
   const id=pointer;pointer=null;last=null;
@@ -44,15 +65,11 @@
   page.setAttribute('aria-busy','true');
   reset.disabled=true;
   try{
-   const [img,lines]=await Promise.all([getPicture(picture.color),picture.lines?getPicture(picture.lines):null]);
+   const {image,paper,x,y,w,h}=await dryImage(picture);
    if(token!==version||page.classList.contains('hidden'))return;
-   const scale=size/Math.max(img.naturalWidth,img.naturalHeight);
-   const w=img.naturalWidth*scale,h=img.naturalHeight*scale,x=(size-w)/2,y=(size-h)/2;
-   if(lines&&Math.abs(lines.naturalWidth/lines.naturalHeight-img.naturalWidth/img.naturalHeight)*size>1)
-    throw new Error('scratch picture ratio');
    bright.fillStyle='#fff';bright.fillRect(0,0,size,size);
-   bright.drawImage(img,x,y,w,h);
-   washed=lines?{image:lines,x,y,w,h}:{image:drawScratchOutline(color),x:0,y:0,w:size,h:size};
+   bright.drawImage(image,x,y,w,h);
+   washed={image:paper,x:0,y:0,w:size,h:size};
    weight.fill(0);total=0;
    for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
     const cx=(col+.5)*step,cy=(row+.5)*step;
@@ -94,7 +111,7 @@
    const t=len?Math.min(1,Math.max(0,(ox*dx+oy*dy)/len)):0;
    if((ox-t*dx)**2+(oy-t*dy)**2<=radius*radius){covered[i]=1;shown+=weight[i]}
   }
-  if(shown/total>=.8){
+  if(shown/total>=AUTO_FINISH_COVERAGE){
    celebrated=true;
    done.textContent='✨ できた！';page.classList.add('scratch-complete');
   }
@@ -131,17 +148,31 @@
    y:Math.max(0,Math.min(size,keyPoint.y+delta[1]*radius))}:keyPoint;
   reveal(keyPoint,to);keyPoint=to;
  });
- // Each local artwork pair gets its own tile; no separate menu or upload path.
+ // Show the same dry picture as gameplay; no finished colors in the gallery.
+ const thumbnails=new Map();
+ const renderThumb=button=>{
+  const {picture,thumb}=thumbnails.get(button);
+  dryImage(picture).then(({paper})=>{
+   thumb.getContext('2d').drawImage(paper,0,0,thumb.width,thumb.height);
+  }).catch(()=>{});
+ };
+ const galleryObserver=typeof IntersectionObserver==='function'
+  ?new IntersectionObserver(list=>{for(const item of list)if(item.isIntersecting){
+   galleryObserver.unobserve(item.target);renderThumb(item.target);
+  }},{root:gallery,rootMargin:'100px 0px'}):null;
+ // Each local artwork gets its own tile; no separate menu or upload path.
  pictures.forEach((picture,i)=>{
-  const button=document.createElement('button'),image=document.createElement('img'),name=document.createElement('span');
+  const button=document.createElement('button'),thumb=document.createElement('canvas');
   button.type='button';button.className='scratch-card';button.setAttribute('aria-controls','scratchPaint');
-  image.loading='lazy';image.decoding='sync';image.alt='';image.src=picture.thumb||picture.color;
-  name.textContent=picture.name;button.append(image,name);
+  button.setAttribute('aria-label',picture.name);
+  thumb.width=thumb.height=280;thumb.setAttribute('aria-hidden','true');
+  button.append(thumb);
   button.addEventListener('click',()=>{
    returnTile=button;returnScroll=gallery.scrollTop;
    index=i;show('scratchPaint');openPicture();
   });
-  tiles.append(button);
+  tiles.append(button);thumbnails.set(button,{picture,thumb});
+  if(galleryObserver)galleryObserver.observe(button);else renderThumb(button);
  });
  let resetTap=null;
  reset.addEventListener('pointerdown',e=>{

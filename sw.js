@@ -1,4 +1,4 @@
-const CACHE='asobi-v281-test-scratch-gallery-20261215';
+const CACHE='asobi-v282-test-scratch-bold-20261215';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -185,9 +185,9 @@ const ASSETS=[
  './style.css?test=style-v276-20261215',
  './security.js?v=1',
  './app.js?test=scratch-v280-20261215',
- './scratch-paint.css?test=scratch-v281-20261215',
- './scratch-paint.js?test=scratch-v281-20261215',
- './scratch-outline.js?test=scratch-v281-20261215',
+ './scratch-paint.css?test=scratch-v282-20261215',
+ './scratch-paint.js?test=scratch-v282-20261215',
+ './scratch-outline.js?test=scratch-v282-20261215',
  './scratch-art/patrol-generated.webp',
  './extras.js?test=extras-v278-20261215',
  './manifest.webmanifest',

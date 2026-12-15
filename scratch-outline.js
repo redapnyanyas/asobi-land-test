@@ -18,7 +18,7 @@ function drawScratchOutline(source){
    (n===0?red:n===1?green:blue)[i]=value;
   }
  }
- const edges=new Float32Array(s*t), swell=new Float32Array(s*t);
+ const edges=new Float32Array(s*t), swell=new Float32Array(s*t), closed=new Float32Array(s*t);
  for(let y=0;y<t;y++)for(let x=0;x<s;x++){
   const i=y*s+x;
   let ink=0;
@@ -29,7 +29,7 @@ function drawScratchOutline(source){
     gx+=u*u;gy+=v*v;
    }
    const strength=Math.sqrt((gx+gy)/3);
-   const a=Math.max(0,Math.min(1,(strength-12)/53));
+   const a=Math.max(0,Math.min(1,(strength-19)/37));
    ink=a*a*(3-2*a);
   }
   edges[i]=ink;
@@ -40,12 +40,21 @@ function drawScratchOutline(source){
   swell[i]=Math.max(edges[i],edges[i-1],edges[i+1],edges[i-s],edges[i+s],
    edges[i-s-1],edges[i-s+1],edges[i+s-1],edges[i+s+1]);
  }
+ for(let y=2;y<t-2;y++)for(let x=2;x<s-2;x++){
+  const i=y*s+x;
+  closed[i]=Math.min(swell[i],swell[i-1],swell[i+1],swell[i-s],swell[i+s],
+   swell[i-s-1],swell[i-s+1],swell[i+s-1],swell[i+s+1]);
+ }
+ // Give real contours a heavier pen weight without bringing the source shading back.
  const out=ctx.createImageData(s,t),d=out.data;
  for(let y=0;y<t;y++)for(let x=0;x<s;x++){
   const i=y*s+x,j=i*4;
-  const ink=x>1&&x<s-2&&y>1&&y<t-2 ? Math.min(swell[i],swell[i-1],swell[i+1],swell[i-s],swell[i+s],
-   swell[i-s-1],swell[i-s+1],swell[i+s-1],swell[i+s+1]) : 0;
-  d[j]=255-195*ink;d[j+1]=253-194*ink;d[j+2]=248-182*ink;d[j+3]=255;
+  let ink=0;
+  if(x>0&&x<s-1&&y>0&&y<t-1){
+   ink=Math.max(closed[i],.68*Math.max(closed[i-1],closed[i+1],closed[i-s],closed[i+s]),
+    .40*Math.max(closed[i-s-1],closed[i-s+1],closed[i+s-1],closed[i+s+1]));
+  }
+  d[j]=d[j+1]=d[j+2]=255-229*ink;d[j+3]=255;
  }
  ctx.putImageData(out,0,0);
  return img;
