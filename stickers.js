@@ -69,6 +69,15 @@
  const fullTown={x:0,y:0,w:600,h:340};
  // The road in the middle is visible from both sides, so the crops meet naturally.
  const townCrops={work:{x:0,y:0,w:432,h:340},bus:{x:168,y:0,w:432,h:340}};
+ const fullPicture={x:0,y:0,w:600,h:400};
+ const pictureCrops={
+  zoo:{left:{x:0,y:0,w:358,h:400},right:{x:242,y:0,w:358,h:400}},
+  aquarium:{
+   shallows:{x:0,y:0,w:300,h:200},deep:{x:300,y:0,w:300,h:200},
+   ice:{x:0,y:200,w:300,h:200},river:{x:300,y:200,w:300,h:200}
+  }
+ };
+ const mapFamily=scene=>scene==='town'||Object.hasOwn(pictureCrops,scene);
  const wideMap=window.matchMedia('(min-width:750px) and (min-height:600px)');
  // Keep the same tap-sized rows; extra space buys more rows, not smaller stickers.
  function shelfCapacity(){
@@ -79,6 +88,8 @@
  }
  const gardenView=()=>wideMap.matches?fullGarden:gardenAreas[state.scene];
  const townView=()=>wideMap.matches?fullTown:townCrops[state.townPart];
+ const fullScenery=()=>state.scene==='town'?fullTown:fullPicture;
+ const sceneryView=()=>state.scene==='town'?townView():wideMap.matches?fullPicture:pictureCrops[state.scene][state.picturePart[state.scene]];
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  const allStock=Object.fromEntries(sceneKeys.map(key=>[key,pictures[key].flatMap(p=>p.items)]));
@@ -86,7 +97,7 @@
  const stockSlices=new Map();
 
  // Main play state is always retained while optional practice uses its own state.
- const initial=()=>({custom:{active:false,index:null,group:'',page:0,size:shelfCapacity(),cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',flipped:false,albums:perScene(()=>[]),lastCleared:perScene(()=>null),stock:{filter:{},page:{},item:{},size:shelfCapacity()},pages:perScene(()=>0),chosen:perScene(()=>null),...newQuizRound(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
+ const initial=()=>({custom:{active:false,index:null,group:'',page:0,size:shelfCapacity(),cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',picturePart:{zoo:'left',aquarium:'shallows'},flipped:false,albums:perScene(()=>[]),lastCleared:perScene(()=>null),stock:{filter:{},page:{},item:{},size:shelfCapacity()},pages:perScene(()=>0),chosen:perScene(()=>null),...newQuizRound(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
  let state=live,mode='menu',tutorial=null;
  const currentPage=()=>state.pages[state.scene];
@@ -171,11 +182,11 @@
   return {width,height};
  };
  const sourceSlot=index=>$('quizCard').querySelector('[data-quiz-index="'+index+'"]');
- const usesMap=()=>state.scene==='town'||garden.has(state.scene);
+ const usesMap=()=>mapFamily(state.scene)||garden.has(state.scene);
  const artBoard=()=>$(usesMap()?'mapStage':'album');
  function freeSize(item,x,y){
   let layer=artBoard();
-  if(state.scene==='town')layer=$('placed');
+  if(mapFamily(state.scene))layer=$('placed');
   else if(garden.has(state.scene)&&wideMap.matches){
    const region=albumPoint(x,y)?.scene||state.scene;
    layer=$('gardenPlaced').querySelector('[data-garden-region="'+region+'"]')||layer;
@@ -281,6 +292,11 @@
   $('gardenShelf').hidden=!inGarden||!wideMap.matches||state.custom.active;
   $('townNav').hidden=state.scene!=='town'||wideMap.matches;
   for(const button of $('townNav').children)button.setAttribute('aria-pressed',String(button.dataset.townPart===state.townPart));
+  for(const scene of Object.keys(pictureCrops)){
+   const nav=$(scene+'Nav');
+   nav.hidden=state.scene!==scene||wideMap.matches;
+   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.mapPart===state.picturePart[scene]));
+  }
   for(const button of $('gardenNav').children)button.setAttribute('aria-pressed',String(button.dataset.garden===state.scene));
   for(const button of $('gardenShelf').children)button.setAttribute('aria-pressed',String(button.hasAttribute('data-wide-all')?allShowing():!allShowing()&&button.dataset.gardenShelf===state.scene));
   $('flipSticker').setAttribute('aria-pressed',String(state.flipped));
@@ -311,14 +327,14 @@
   sticker.style.setProperty('--x',x+'%');sticker.style.setProperty('--y',y+'%');
   sticker.append(art(item,flipped));return sticker;
  }
- let lastGardenBox='',lastTownBox='';
+ let lastGardenBox='';const lastSceneryBox={};
  function renderAlbum(){
-  const inGarden=garden.has(state.scene),inTown=state.scene==='town',big=inGarden&&wideMap.matches;
-  $('freePlay').classList.toggle('wide-map',(inGarden||inTown)&&wideMap.matches);
+  const inGarden=garden.has(state.scene),inScenery=mapFamily(state.scene),big=inGarden&&wideMap.matches;
+  $('freePlay').classList.toggle('wide-map',(inGarden||inScenery)&&wideMap.matches);
   const stage=$('mapStage');
-  stage.hidden=!inGarden&&!inTown;
+  stage.hidden=!inGarden&&!inScenery;
   if(!stage.hidden){
-   const {w,h}=inTown?townView():gardenView();
+   const {w,h}=inScenery?sceneryView():gardenView();
    stage.style.setProperty('--map-ratio',w/h);
   }
   if(inGarden){
@@ -328,13 +344,14 @@
   const placed=$('placed');
   const parent=stage.hidden?$('album'):stage;
   if(placed.parentElement!==parent)parent.append(placed);
-  placed.classList.toggle('town-placed',inTown);
-  if(inTown){
-   const {x,y,w,h}=townView(),box=x+' '+y+' '+w+' '+h;
-   if(lastTownBox!==box){$('townMap').setAttribute('viewBox',box);lastTownBox=box;}
-   placed.style.left=(-x/w*100)+'%';placed.style.width=(fullTown.w/w*100)+'%';
+  placed.classList.toggle('town-placed',inScenery);
+  if(inScenery){
+   const {x,y,w,h}=sceneryView(),full=fullScenery(),box=x+' '+y+' '+w+' '+h;
+   if(lastSceneryBox[state.scene]!==box){$(state.scene+'Map').setAttribute('viewBox',box);lastSceneryBox[state.scene]=box;}
+   placed.style.left=(-x/w*100)+'%';placed.style.width=(full.w/w*100)+'%';
+   placed.style.top=(-y/h*100)+'%';placed.style.height=(full.h/h*100)+'%';
   }else{
-   placed.style.removeProperty('left');placed.style.removeProperty('width');
+   for(const prop of ['left','width','top','height'])placed.style.removeProperty(prop);
   }
   placed.hidden=big;$('gardenPlaced').hidden=!big;
   if(!big){
@@ -398,9 +415,9 @@
   if(!r.width||!r.height)return null;
   const nx=(x-r.left)/r.width,ny=(y-r.top)/r.height;
   if(usesMap()&&(nx<0||nx>1||ny<0||ny>1))return null;
-  if(state.scene==='town'){
-   const view=townView();
-   return {scene:'town',x:(view.x+nx*view.w)/fullTown.w,y:(view.y+ny*view.h)/fullTown.h};
+  if(mapFamily(state.scene)){
+   const view=sceneryView(),full=fullScenery();
+   return {scene:state.scene,x:(view.x+nx*view.w)/full.w,y:(view.y+ny*view.h)/full.h};
   }
   return gardenPoint(nx,ny);
  }
@@ -697,6 +714,10 @@
  for(const b of $('townNav').children)bind(b,()=>{
   if(!Object.hasOwn(townCrops,b.dataset.townPart)||state.scene!=='town'||wideMap.matches)return;
   resetPointer();state.townPart=b.dataset.townPart;refreshFree();
+ });
+ for(const scene of Object.keys(pictureCrops))for(const b of $(scene+'Nav').children)bind(b,()=>{
+  if(state.scene!==scene||wideMap.matches||!Object.hasOwn(pictureCrops[scene],b.dataset.mapPart))return;
+  resetPointer();state.picturePart[scene]=b.dataset.mapPart;refreshFree();
  });
  bind($('sceneGarden'),()=>changeScene(state.gardenLast));
  for(const b of $('gardenNav').children)bind(b,()=>changeScene(b.dataset.garden));

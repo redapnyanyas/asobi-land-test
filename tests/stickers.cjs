@@ -53,7 +53,7 @@ const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']
   assert.equal(await loc('#album .scene:visible').count(),1);assert.equal(await loc('#album .aquarium').isVisible(),true);
   assert.equal(await loc('#tray button').count(),wide?11:6);assert.equal(await placed(),0);
   await loc('#tray img').first().evaluate(im=>im.decode());
-  const album=loc('#album'),ab=await album.boundingBox();
+  const album=loc('#album'),ab=await loc('#mapStage').boundingBox();
   await drag(loc('#tray button').first(),{x:ab.x+14,y:ab.y+14});
   assert.equal(await placed(),1,'one drag, one sticker');
   await drag(loc('#tray button').nth(1),{x:width/2,y:12});

@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=sticker-v262-20261215">
+<link rel="stylesheet" href="stickers.css?test=sticker-v263-20261215">
 <script src="security.js?v=1" defer></script>
-<script src="stickers.js?test=sticker-v262-20261215" defer></script>
+<script src="stickers.js?test=sticker-v263-20261215" defer></script>
 </head>
 <body>
 <header>
@@ -51,6 +51,16 @@
      <button type="button" data-town-part="work" aria-pressed="false">🚧 こうじげんば がわ</button>
      <button type="button" data-town-part="bus" aria-pressed="false">🚌 ばすてい がわ</button>
     </div>
+    <div id="zooNav" class="garden-nav" role="group" aria-label="どうぶつえんの みる ばしょ" hidden>
+     <button type="button" data-map-part="left" aria-pressed="false"><span class="scenery-thumb" aria-hidden="true"></span>ひだり</button>
+     <button type="button" data-map-part="right" aria-pressed="false"><span class="scenery-thumb" aria-hidden="true"></span>みぎ</button>
+    </div>
+    <div id="aquariumNav" class="garden-nav" role="group" aria-label="すいぞくかんの すいそう" hidden>
+     <button type="button" data-map-part="shallows" aria-pressed="false"><span class="scenery-thumb" aria-hidden="true"></span>あさせ</button>
+     <button type="button" data-map-part="deep" aria-pressed="false"><span class="scenery-thumb" aria-hidden="true"></span>しんかい</button>
+     <button type="button" data-map-part="ice" aria-pressed="false"><span class="scenery-thumb" aria-hidden="true"></span>こおり</button>
+     <button type="button" data-map-part="river" aria-pressed="false"><span class="scenery-thumb" aria-hidden="true"></span>ジャングル</button>
+    </div>
     <button type="button" id="album" aria-label="えの すきな ばしょに シールを はる">
      <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene table" aria-hidden="true">
       <defs>
@@ -71,48 +81,13 @@
       </g>
       <path d="M283 133l3-31m-9 30 3-31m-8 30 3-31" stroke="#f9f1df" stroke-width="3" stroke-linecap="round"/>
      </svg>
-     <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene zoo" aria-hidden="true">
-      <rect width="600" height="340" fill="#baebfb"/>
-      <path d="M0 169Q125 51 285 156Q443 57 600 158V340H0Z" fill="#8ed49f"/>
-      <path d="M0 188Q61 169 114 179Q220 214 325 165Q438 130 600 173V340H0Z" fill="#a8da79"/>
-      <path d="M226 340Q207 273 300 237Q352 217 334 178L359 174Q393 222 360 259Q320 294 389 340Z" fill="#ffe5a7"/>
-      <path d="M24 229Q143 214 244 235V295Q140 274 24 294Z" fill="#b9e7a0" stroke="#c49256" stroke-width="3"/>
-      <path d="M398 229Q505 205 578 222V283Q502 271 398 293Z" fill="#b9e7a0" stroke="#c49256" stroke-width="3"/>
-      <g fill="#fff6df" stroke="#bd8653" stroke-width="2">
-       <path d="M24 264Q115 251 244 266V278Q120 263 24 275Z"/><path d="M398 263Q490 241 578 250V262Q503 254 398 276Z"/>
-       <rect x="29" y="245" width="9" height="46" rx="3"/><rect x="91" y="239" width="9" height="42" rx="3"/><rect x="153" y="240" width="9" height="42" rx="3"/><rect x="229" y="246" width="9" height="44" rx="3"/>
-       <rect x="400" y="251" width="9" height="42" rx="3"/><rect x="459" y="236" width="9" height="43" rx="3"/><rect x="517" y="232" width="9" height="41" rx="3"/><rect x="566" y="233" width="9" height="43" rx="3"/>
-      </g>
-      <g fill="#fbffff" opacity=".9"><path d="M62 53a18 18 0 0 1 33-9a23 23 0 0 1 41 9a10 10 0 0 1 6 19H56a11 11 0 1 1 6-19Z"/><path d="M407 53a17 17 0 0 1 31-4a23 23 0 0 1 42 8a11 11 0 0 1-4 21h-69a13 13 0 0 1 0-25Z"/></g>
-      <path d="M56 192v-43m486 43v-58" stroke="#94654c" stroke-width="11" stroke-linecap="round"/>
-      <g fill="#61ad79" stroke="#559667" stroke-width="3"><ellipse cx="56" cy="124" rx="35" ry="39"/><ellipse cx="542" cy="100" rx="36" ry="48"/></g>
-      <path d="M270 169v-54m72 54v-54" stroke="#9e6744" stroke-width="8"/><rect x="254" y="93" width="104" height="38" rx="10" fill="#fff0c9" stroke="#9e6744" stroke-width="4"/><text x="306" y="116" fill="#7e5942" text-anchor="middle" font-size="14" font-weight="bold">どうぶつえん</text>
-     </svg>
-     <svg viewBox="0 0 600 340" preserveAspectRatio="none" class="scene aquarium" aria-hidden="true">
-      <defs>
-       <linearGradient id="tankWater" x2="0" y2="1">
-        <stop offset="0" stop-color="#d7f7ff"/><stop offset=".5" stop-color="#a5e0ed"/><stop offset="1" stop-color="#82cbdc"/>
-       </linearGradient>
-      </defs>
-      <rect width="600" height="340" fill="url(#tankWater)"/>
-      <path d="M0 0h130L66 228H0zm189 0h79l-67 220-47 14z" fill="#fff" opacity=".19"/>
-      <path d="M0 35Q60 23 119 37T241 36t121 0t119 0t119 0V0H0Z" fill="#fff" opacity=".38"/>
-      <path d="M0 294q76-27 158-13t144 10t134-9t164 6v52H0z" fill="#f8e6b9"/>
-      <path d="M0 319q81-26 172-13t155 7t137-4t136 2" fill="none" stroke="#e6cd99" stroke-width="3" opacity=".72"/>
-      <g fill="none" stroke="#f9ffff" stroke-width="3" opacity=".72">
-       <circle cx="88" cy="137" r="13"/><circle cx="67" cy="104" r="8"/><circle cx="94" cy="81" r="5"/>
-       <circle cx="522" cy="125" r="15"/><circle cx="539" cy="84" r="9"/><circle cx="514" cy="57" r="5"/>
-      </g>
-      <g fill="none" stroke-linecap="round">
-       <path d="M44 293q24-38 3-70q-8-13-4-34m18 104q-3-33 18-54q8-9 8-22m-49 75q-5-29-24-43" stroke="#59b88c" stroke-width="10"/>
-       <path d="M541 290q-22-41-3-64q8-11 5-26m12 89q8-37 30-53m-57 55q-2-25-24-39" stroke="#64b879" stroke-width="10"/>
-      </g>
-      <g fill="#a7b7ba" stroke="#859caa" stroke-width="2">
-       <path d="M17 302q7-16 23-15t26 14z"/><path d="M59 305q6-11 16-10q10 2 13 10z"/>
-       <path d="M522 301q5-15 18-16t22 16z"/><path d="M559 305q9-18 22-14q9 2 14 14z"/>
-      </g>
-     </svg>
      <span id="mapStage" hidden>
+     <svg id="zooMap" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" class="scene zoo" aria-hidden="true">
+      <image href="sticker-zoo-park.webp" width="600" height="400"/>
+     </svg>
+     <svg id="aquariumMap" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" class="scene aquarium" aria-hidden="true">
+      <image href="sticker-aquarium-gallery.webp" width="600" height="400"/>
+     </svg>
      <svg id="townMap" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid meet" class="scene town" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <rect width="600" height="340" fill="#b7dba2"/>
       <path d="M0 136h257V0h76v136h267v78H333v126h-76V214H0Z" fill="#f8e7c5"/>

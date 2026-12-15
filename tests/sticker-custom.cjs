@@ -57,10 +57,10 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    if(capacity===24){
     const selected=await tray.first().getAttribute('aria-label');
     await p.setViewportSize({width:393,height:852});
-    await p.waitForFunction(name=>document.querySelector('#tray [aria-pressed="true"]')?.getAttribute('aria-label')===name,selected);
+    await p.waitForFunction(name=>document.querySelectorAll('#tray button').length===5&&document.querySelector('#tray [aria-pressed="true"]')?.getAttribute('aria-label')===name,selected);
     assert.equal(await tray.count(),5);assert.equal(await n(),2);await fixed();
     await p.setViewportSize({width,height});
-    await p.waitForFunction(name=>document.querySelector('#tray [aria-pressed="true"]')?.getAttribute('aria-label')===name,selected);
+    await p.waitForFunction(name=>document.querySelectorAll('#tray button').length===5&&document.querySelector('#tray [aria-pressed="true"]')?.getAttribute('aria-label')===name,selected);
     assert.equal(await tray.count(),5);assert.equal(await n(),2);
    }
    await p.tap('[data-custom-group="か"]');await p.waitForFunction(()=>document.querySelector('#tray button')?.getAttribute('aria-label')==='カサ');

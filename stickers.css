@@ -323,7 +323,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #placed.town-placed{container-type:size}
 
 /* Both the SVG and its stickers use one undistorted viewport. */
-#album[data-scene=town],#album:is([data-scene=field],[data-scene=flowers],[data-scene=orchard]){background:transparent;border-color:transparent;box-shadow:none}
+#album:is([data-scene=town],[data-scene=zoo],[data-scene=aquarium]),#album:is([data-scene=field],[data-scene=flowers],[data-scene=orchard]){background:transparent;border-color:transparent;box-shadow:none}
 #mapStage{position:absolute;left:50%;top:50%;width:min(100%,calc(100cqh * var(--map-ratio,1)));aspect-ratio:var(--map-ratio,1);transform:translate(-50%,-50%);overflow:hidden;container-type:size;pointer-events:none;border-radius:12px;outline:2px solid #fff;box-shadow:0 2px 9px #9b72422f}
 
 /* Give a wide custom shelf room for tap targets without squeezing the map. */
@@ -400,4 +400,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:749px),(orientation:landscape) and (max-height:599px){
  #customPages button{min-height:30px}
  #customPages button:last-child{font-size:.66rem}
+}
+
+@media(max-width:420px),(orientation:landscape) and (max-height:440px){
+ #aquariumNav{gap:3px}
+ #aquariumNav button{padding-inline:4px;min-width:0;font-size:clamp(.62rem,2.9vw,.78rem)}
+}
+
+#zooNav button,#aquariumNav button{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.scenery-thumb{display:inline-block;width:24px;height:16px;border-radius:3px;flex:none;background-repeat:no-repeat}
+#zooNav .scenery-thumb{background-image:url('sticker-zoo-park.webp');background-size:200% auto}
+#aquariumNav .scenery-thumb{background-image:url('sticker-aquarium-gallery.webp');background-size:200% 200%}
+[data-map-part=right] .scenery-thumb,[data-map-part=deep] .scenery-thumb{background-position:right top}
+[data-map-part=ice] .scenery-thumb{background-position:left bottom}
+[data-map-part=river] .scenery-thumb{background-position:right bottom}
+@media(max-width:360px){
+ #aquariumNav button{gap:2px}
+ #aquariumNav .scenery-thumb{width:16px;height:11px}
 }
