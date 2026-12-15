@@ -122,6 +122,34 @@
  // touch commits on pointerup rather than depending on synthesized post-drag clicks.
  const input=new WeakMap();
  let pointer=null;
+ const stickerSpeech=window.speechSynthesis;
+ stickerSpeech?.getVoices();
+ let speaking=null,speechTimer=0;
+ function stopStickerName(){
+  clearTimeout(speechTimer);speechTimer=0;
+  if(!speaking)return;
+  speaking=null;
+  stickerSpeech.cancel();
+ }
+ function speakStickerName(name){
+  if(!stickerSpeech||!window.SpeechSynthesisUtterance)return;
+  try{
+   stopStickerName();
+   const lang=/^[A-Za-z]/.test(name)?'en':'ja';
+   // Only on-device voices, including for names from custom picture cards.
+   const voice=stickerSpeech.getVoices().find(v=>v.localService&&v.lang.toLowerCase().split(/[-_]/)[0]===lang);
+   if(!voice)return;
+   const utterance=new SpeechSynthesisUtterance(name);
+   utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.92;
+   speechTimer=setTimeout(()=>{
+    speaking=utterance;
+    utterance.onend=utterance.onerror=()=>{if(speaking===utterance)speaking=null;};
+    try{stickerSpeech.speak(utterance);}catch{speaking=null;}
+
+   },60);
+  }catch{}
+ }
+
  function bind(button,action,source=null){
   button.dataset.stickerInput='';
   input.set(button,{action,source});
@@ -202,7 +230,7 @@
   }
   if(!target||!source)return;
   if(source.kind==='free'&&mode==='free'&&state.scene===source.scene&&sceneItems()===source.list){
-   setChoice(source.index);place(source.index,x,y,p.flip);
+   setChoice(source.index);if(place(source.index,x,y,p.flip))speakStickerName(source.item.name);
   }
   if(source.kind==='quiz'&&mode==='quiz')answer(target,source.index,x,y,p.size);
  });
@@ -210,11 +238,11 @@
   if(pointer?.id===e.pointerId)resetPointer();
  });
  window.addEventListener('blur',resetPointer);
- window.addEventListener('pagehide',resetPointer);
+ window.addEventListener('pagehide',()=>{resetPointer();stopStickerName();});
  window.addEventListener('resize',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity()&&syncStockCapacity())renderFree();});
  wideMap.addEventListener('change',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity())renderFree();});
  window.visualViewport?.addEventListener('resize',resetPointer);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)resetPointer();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){resetPointer();stopStickerName();}});
  function art(item,flipped=false){
   if(item.file||item.asset||item.data){
    const img=document.createElement('img');
@@ -228,7 +256,7 @@
   span.setAttribute('aria-hidden','true');return span;
  }
  function show(which,focus=true){
-  resetPointer();mode=which;
+  resetPointer();stopStickerName();mode=which;
   for(const [key,el] of Object.entries(section))el.hidden=key!==which;
   $('practiceBar').hidden=!tutorial;
   $('stickerHelp').hidden=Boolean(tutorial);
@@ -269,8 +297,7 @@
    custom.active&&custom.loading?'えカードを よみこみちゅう…':
    custom.active&&custom.error?'えカードを よみこめなかったよ':
    custom.active&&!sceneItems().length?'とうろくした えカードが ないよ':
-   selected===null?'シールを えらんで、えに はろう':sceneItems()[selected].name+'を はろう';
-  $('freeStatus').classList.toggle('full-sticker-name',selected!==null&&sceneItems()[selected]?.name.length>=10&&!canRestore&&!tutorial);
+   selected===null?'シールを えらんで、えに はろう':'すきな ところに はろう';
   $('selectTip').hidden=!practiceStep('free',0);
   $('freeStatus').hidden=practiceStep('free',0);
   $('placeTip').hidden=!practiceStep('free',1);
@@ -343,20 +370,20 @@
   const list=sceneItems();
   $('tray').replaceChildren(...list.map((item,n)=>{
    const b=document.createElement('button');b.type='button';b.className='sticker-choice';
-   b.classList.toggle('has-mid-name',item.name.length>=6);
-   b.classList.toggle('has-long-name',item.name.length>=9);
    b.dataset.sticker=n;
-   const label=document.createElement('span');label.className='sticker-label';label.textContent=item.name;b.title=item.name;
+   b.setAttribute('aria-label',item.name);
    const picture=art(item);
-   if(item.file==='curry-rice-bold'){b.classList.add('has-curry-preview');picture.classList.add('curry-preview');}
-   b.append(picture,label);
+   if(item.file==='curry-rice-bold')picture.classList.add('curry-preview');
+   b.append(picture);
    bind(b,()=>choose(n),{kind:'free',item,index:n,scene:state.scene,list});
    return b;
   }));
   refreshFree();
  }
  function choose(n){
-  setChoice(getChoice()===n&&!tutorial?null:n);
+  const next=getChoice()===n&&!tutorial?null:n;
+  setChoice(next);
+  if(next!==null)speakStickerName(sceneItems()[next].name);else stopStickerName();
   if(practiceStep('free',0))tutorial.step=1;
   refreshFree();
  }
@@ -509,7 +536,7 @@
   loadCustomPage(state);
  }
  function changeScene(scene){
-  resetPointer();if(garden.has(scene))state.gardenLast=scene;state.scene=scene;renderFree();
+  resetPointer();stopStickerName();if(garden.has(scene))state.gardenLast=scene;state.scene=scene;renderFree();
  }
  function syncStockCapacity(){
   const size=shelfCapacity(),stock=state.stock;

@@ -33,7 +33,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await p.tap('#back');
   await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await p.tap('#freeMode');
   await p.locator('#stickerPages button').filter({hasText:'のみもの'}).tap();
-  const milk=p.locator('#tray button').filter({hasText:'ぎゅうにゅう'}).locator('img');
+  const milk=p.locator('#tray').getByRole('button',{name:'ぎゅうにゅう',exact:true}).locator('img');
   await check(milk,'sticker-art/milk-glass.webp');
   const [glass,liquid]=await milk.evaluate(el=>{
    const c=document.createElement('canvas');c.width=c.height=256;
@@ -41,7 +41,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   });
   assert.ok(glass<160&&liquid>240,JSON.stringify({glass,liquid}));
   await p.tap('#sceneGarden');
-  const tray=n=>p.locator('#tray button').filter({hasText:n}),screen=p.locator('#mapStage');
+  const tray=n=>p.locator('#tray').getByRole('button',{name:n,exact:true}),screen=p.locator('#mapStage');
   const lay=async(n,file,x,y)=>{
    const tile=tray(n);await check(tile.locator('img'),file);await tile.tap();
    const r=await screen.boundingBox();await p.touchscreen.tap(r.x+r.width*x,r.y+r.height*y);

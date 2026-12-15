@@ -21,13 +21,10 @@ const names=['あお','あいうえおか','あいうえおかき','あおいし
    await p.tap('#openStickers');await p.tap('#freeMode');
    const verify=async()=>assert.deepEqual(await p.evaluate(()=>{
     const bad=[];const rect=e=>e.getBoundingClientRect();
-    for(const label of document.querySelectorAll('#tray button span:last-child:not(.art)')){
-     const tile=rect(label.parentElement),r=rect(label);
-     const compact=document.querySelector('#tray').classList.contains('is-custom')&&label.textContent.length>=10;
-     if(r.right>tile.right+.8||r.left<tile.left-.8||r.bottom>tile.bottom+.8||r.top<tile.top-.8||(!compact&&(label.scrollHeight>label.clientHeight+1||label.scrollWidth>label.clientWidth+1)))bad.push(label.textContent);
+    for(const tile of document.querySelectorAll('#tray button')){
+     const box=rect(tile),art=rect(tile.querySelector('.art'));
+     if(tile.textContent.trim()||!tile.getAttribute('aria-label')||art.left<box.left-.5||art.right>box.right+.5||art.top<box.top-.5||art.bottom>box.bottom+.5)bad.push(tile.getAttribute('aria-label'));
     }
-    const full=document.querySelector('#freeStatus.full-sticker-name');
-    if(full&&(full.scrollHeight>full.clientHeight+1||full.scrollWidth>full.clientWidth+1))bad.push('full name clipped');
     for(const e of document.querySelectorAll('#freePlay button,#freePlay select')){
      if(!e.checkVisibility({visibilityProperty:true}))continue;
      const r=rect(e),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
@@ -41,11 +38,11 @@ const names=['あお','あいうえおか','あいうえおかき','あおいし
    await verify();
    const box=()=>p.locator('#album').boundingBox();
    for(const name of names.slice(0,8)){
-    const tile=p.locator('#tray button').filter({hasText:new RegExp('^'+name+'$')});
-    assert.equal(await tile.getAttribute('title'),name);
+    const tile=p.locator('#tray').getByRole('button',{name,exact:true});
+    assert.equal(await tile.getAttribute('aria-label'),name);
     await tile.tap();
-    assert.equal(await p.locator('#freeStatus').innerText(),name+'を はろう');
-    await verify();assert.ok((await box()).height>=90,'full name must leave a playable board');
+    assert.equal(await p.locator('#freeStatus').innerText(),'すきな ところに はろう');
+    await verify();assert.ok((await box()).height>=90,'selection must leave a playable board');
     await p.tap('#album');assert.equal(await p.locator('#placed .placed-sticker').count(),1);
     await p.tap('#undo');
    }

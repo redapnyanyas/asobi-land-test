@@ -41,11 +41,11 @@ const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']
   assert.deepEqual(await loc('#stickerPages button').allTextContents(),[...(wide?['ぜんぶ']:[]),'ごはん','ぱん','デザート','のみもの']);
   await loc('#stickerPages button').getByText('ぱん',{exact:true}).tap();
   assert.equal(await loc('#tray button').count(),7);
-  assert.match(await loc('#tray button').last().innerText(),/ろーるぱん/);assert.equal(await placed(),1);await fixed();
+  assert.match(await loc('#tray button').last().getAttribute('aria-label'),/ろーるぱん/);assert.equal(await placed(),1);await fixed();
   await loc('#stickerPages button').getByText('デザート').tap();
-  assert.match(await loc('#tray button').first().innerText(),/いちご/);assert.equal(await placed(),1);
+  assert.match(await loc('#tray button').first().getAttribute('aria-label'),/いちご/);assert.equal(await placed(),1);
   await loc('#stickerPages button').getByText('のみもの').tap();
-  assert.match(await loc('#tray button').first().innerText(),/ぎゅうにゅう/);assert.equal(await placed(),1);await fixed();
+  assert.match(await loc('#tray button').first().getAttribute('aria-label'),/ぎゅうにゅう/);assert.equal(await placed(),1);await fixed();
   assert.deepEqual(await loc('#album').boundingBox(),tableBox,'page change keeps the board fixed');
   await loc('#stickerPages button').getByText('ごはん').tap();
   await page.tap('#sceneAquarium');await fixed();
@@ -62,7 +62,7 @@ const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']
   assert.equal(await placed(),1,'cancellation changes nothing');
   assert.equal(await loc('.drag-ghost').count(),0);
   await loc('#stickerPages button').last().tap();
-  assert.match(await loc('#tray button').first().innerText(),/たこ/);assert.equal(await placed(),1);
+  assert.match(await loc('#tray button').first().getAttribute('aria-label'),/たこ/);assert.equal(await placed(),1);
   await loc('#stickerPages button').getByText('その１',{exact:true}).tap();
   if(width===393){
    await page.setViewportSize({width:568,height:320});await fixed();
@@ -79,14 +79,14 @@ const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']
   await page.tap('#sceneTown');await fixed();assert.equal(await album.getAttribute('data-scene'),'town');
   assert.equal(await loc('#album .town').isVisible(),true);
   assert.equal(await loc('#album .scene:visible').count(),1);
-  assert.match(await loc('#tray button').first().innerText(),/ぱとかー/);
+  assert.match(await loc('#tray button').first().getAttribute('aria-label'),/ぱとかー/);
   await drag(loc('#tray button').first(),await center(album));assert.equal(await placed(),1);
   await loc('#stickerPages button').getByText('こうじの くるま').tap();await fixed();
-  assert.match(await loc('#tray button').first().innerText(),/だんぷかー/);
+  assert.match(await loc('#tray button').first().getAttribute('aria-label'),/だんぷかー/);
   assert.equal(await placed(),1);
   await page.tap('#sceneTable');assert.equal(await placed(),1);
   await page.tap('#sceneTown');assert.equal(await placed(),1);
-  assert.match(await loc('#tray button').first().innerText(),/だんぷかー/);
+  assert.match(await loc('#tray button').first().getAttribute('aria-label'),/だんぷかー/);
   await page.tap('#sceneGarden');await fixed();assert.equal(await album.getAttribute('data-scene'),'field');
   await page.tap('#tray [data-sticker="0"]');
   const gardenBounds=await loc('#mapStage').boundingBox();

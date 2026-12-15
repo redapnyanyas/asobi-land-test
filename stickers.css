@@ -52,11 +52,6 @@ h1:focus{outline:none}
 .instruction{font-size:clamp(.78rem,3.5vw,1.06rem);margin:4px 0 8px;text-align:center;min-height:1.45em}
 .tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(3px,1.3vw,8px)}
 .sticker-choice{padding:3px 1px;background:#fff;border-color:#ead3b5;display:grid;justify-items:center;align-content:center;gap:2px;min-width:0}
-.sticker-choice .sticker-label{
- width:100%;min-width:0;flex:none;font-size:clamp(.65rem,2.65vw,.95rem);line-height:1.22;
- overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
- max-height:2.44em;
-}
 .sticker-choice[aria-pressed=true]{background:#fff0ca}
 .art{display:block;width:100%;height:100%;object-fit:contain;aspect-ratio:1;pointer-events:none}
 .atlas{background-size:400% 400%;background-repeat:no-repeat}
@@ -168,21 +163,23 @@ dialog{overscroll-behavior:contain;overflow:auto;touch-action:pan-y}
 /* The hand stays in place as stickers move into the two sorting areas. */
 #quizCard{width:100%;max-width:510px;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(3px,1vw,9px);align-items:stretch}
 .quiz-card{width:100%;min-width:0;padding:3px 1px;align-content:start;gap:1px}
-.quiz-card .art{width:clamp(29px,10.8vw,74px);max-width:100%;height:auto}
+.quiz-card .art{width:clamp(46px,20vw,104px);max-width:100%;height:auto}
 .quiz-card>span:not(.art){font-size:clamp(.61rem,2.55vw,.91rem);line-height:1.12;overflow-wrap:anywhere}
 .quiz-card[aria-pressed=true]{border-color:#bc5e41;background:#fff0ca;box-shadow:inset 0 0 0 1px #bc5e41}
 .quiz-card.spent{visibility:hidden}
-#quizCard .quiz-card:only-child{grid-column:2 / span 2;justify-self:center;width:min(76px,100%)}
+#quizCard .quiz-card:only-child{grid-column:2 / span 2;justify-self:center;width:min(115px,100%)}
 @media(orientation:landscape) and (max-height:540px){
  #quizCard{grid-template-columns:repeat(2,minmax(0,1fr));max-width:230px}
- .quiz-card .art{width:clamp(29px,10.5dvh,55px)}
+ .quiz-card .art{width:clamp(42px,14dvh,72px)}
  #quizCard .quiz-card:only-child{grid-column:1 / span 2}
+}
+@media(orientation:landscape) and (max-height:360px){
+ .quiz-card .art{width:clamp(33px,12dvh,44px)}
 }
 /* Prevent WebKit text inflation from growing compact controls after rotation. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(orientation:landscape) and (max-height:440px){
  .free-layout{grid-template-columns:minmax(0,1.46fr) minmax(0,1fr)}
- .sticker-choice .sticker-label{font-size:clamp(.64rem,2.15dvh,.75rem);line-height:1.12}
  .tray-wrap .instruction{font-size:clamp(.71rem,2.65dvh,.86rem);min-height:1.25em}
  .tray-wrap .actions{flex-wrap:nowrap}
  .tray-wrap .actions button{white-space:nowrap;padding-inline:.4rem;font-size:clamp(.68rem,2.4dvh,.8rem)}
@@ -226,7 +223,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .toolbar .tabs button{padding-inline:4px;font-size:clamp(.62rem,2.25dvh,.72rem)}
  .sticker-choice{padding:2px 1px;gap:1px}
  .sticker-choice .art{width:clamp(23px,8dvh,34px)}
- .sticker-choice .sticker-label{white-space:normal;overflow-wrap:anywhere;font-size:clamp(.59rem,2dvh,.72rem);line-height:1.1}
  .shelf-pages button{min-height:30px}
 }
 @media(orientation:portrait) and (max-width:370px){
@@ -240,7 +236,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .tray{flex:1 1 0;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
  .sticker-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;container-type:size}
  .sticker-choice .art{width:clamp(14px,min(29px,100cqw,calc(100cqh - 24px)),29px);height:auto;flex:none}
- .sticker-choice .sticker-label{max-height:2.2em;overflow:hidden}
 }
 @media not all and (orientation:landscape) and (max-height:440px){
  .tray{grid-template-rows:repeat(2,clamp(53px,9.3dvh,82px))}
@@ -340,18 +335,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .tray.is-wide-shelf[data-capacity="12"]{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
-/* Keep ordinary names readable. Only very long custom labels are compacted,
-   and selecting one shows the complete name above the shelf. */
-.tray .sticker-choice .sticker-label{display:block;max-height:none;overflow:visible}
-.tray.is-custom .sticker-choice.has-long-name .sticker-label{
- display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
- overflow:hidden;max-height:2.44em;
-}
-.shelf-head:has(>.full-sticker-name){display:grid;grid-template-columns:minmax(0,1fr) auto auto;row-gap:2px}
-.shelf-head .full-sticker-name{
- grid-column:1/-1;display:block;max-height:none;overflow:visible;text-align:left;min-height:0;
-}
-.shelf-head:has(>.full-sticker-name) #flipSticker{grid-column:2}
 /* Same grid rows, tap areas and tool strip for basic and custom stickers. */
 .shelf-navigation{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;min-height:36px;margin:0 0 5px}
 .shelf-navigation:has(#gardenShelf[hidden]):has(#stickerPages[hidden]):has(#customPages[hidden]):has(#shelfPager[hidden]){display:none}
@@ -366,12 +349,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tray.is-wide-shelf[data-capacity="24"]{--shelf-rows:4}
 .sticker-choice{
  display:flex;min-height:0;flex-direction:column;align-items:center;justify-content:center;
- container-type:size;--name-space:18px;
+ container-type:size;
 }
-.sticker-choice.has-mid-name{--name-space:34px}
-.sticker-choice.has-long-name{--name-space:38px}
 .tray .sticker-choice .art{
- width:clamp(10px,min(clamp(27px,10vw,57px),100cqw,calc(100cqh - var(--name-space) - 2px)),57px);
+ width:min(clamp(27px,11vw,60px),calc(100cqw / var(--preview-zoom,1)),calc(100cqh / var(--preview-zoom,1)));
  height:auto;flex:none;
 }
 @media(orientation:portrait) and (min-width:750px) and (min-height:1000px){
@@ -383,17 +364,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(orientation:landscape) and (max-height:440px){
  .free-layout{position:relative}
  .shelf-navigation{min-height:30px;margin-bottom:3px}
- .shelf-head:has(>.full-sticker-name){display:flex;justify-content:flex-end}
- .shelf-head .full-sticker-name{
-  position:absolute;left:5px;right:42%;bottom:5px;z-index:3;
-  pointer-events:none;background:#fffaf2ed;border-radius:7px;padding:3px 6px;
- }
  .tray{grid-template-rows:repeat(2,minmax(0,1fr))}
  .tray .sticker-choice .art{
-  width:clamp(9px,min(29px,100cqw,calc(100cqh - var(--name-space) - 1px)),29px);
+  width:min(38px,calc(100cqw / var(--preview-zoom,1)),calc(100cqh / var(--preview-zoom,1)));
  }
- .sticker-choice.has-mid-name{--name-space:25px}
- .sticker-choice.has-long-name{--name-space:33px}
 }
 
 @media(orientation:landscape) and (min-width:750px) and (max-width:1020px) and (min-height:600px){
@@ -401,24 +375,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .shelf-navigation .shelf-pages{gap:3px}
  .shelf-navigation .shelf-pages button{min-width:35px;padding-inline:4px;font-size:.69rem}
 }
- .tray .sticker-choice.has-mid-name .sticker-label{font-size:clamp(9.25px,calc(100cqw / 4.12),.875rem)}
-/* Fit at least five kana per line where the tap target has room. */
-.tray .sticker-choice.has-long-name .sticker-label{
- font-size:clamp(9.25px,calc(100cqw / 5.12),.875rem);
-}
-@media(orientation:landscape) and (max-height:440px){
- .tray .sticker-choice:is(.has-mid-name,.has-long-name) .sticker-label{font-size:clamp(.59rem,2dvh,.72rem)}
-}
 
-/* The oval curry plate has more transparent padding than its shelf neighbors. */
-#tray .has-curry-preview{--name-space:17px}
-#tray .has-curry-preview .sticker-label{font-size:clamp(.59rem,calc(100cqw / 6.2),.875rem)}
-#tray .curry-preview{transform:scale(1.24)}
-@media(orientation:landscape) and (max-height:440px){
- #tray .has-curry-preview{--name-space:24px}
-}
+/* Compensate for transparent padding on the curry illustration, within its tile. */
+#tray .curry-preview{--preview-zoom:1.24;transform:scale(1.24)}
 #tray .curry-preview.flipped{transform:scale(-1.24,1.24)}
-@media(orientation:landscape) and (max-height:360px){
- #tray .curry-preview{transform:scale(1.6)}
- #tray .curry-preview.flipped{transform:scale(-1.6,1.6)}
-}
