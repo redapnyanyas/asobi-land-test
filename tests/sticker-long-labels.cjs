@@ -46,7 +46,7 @@ const names=['あお','あいうえおか','あいうえおかき','あおいし
     await p.tap('#album');assert.equal(await p.locator('#placed .placed-sticker').count(),1);
     await p.tap('#undo');
    }
-   await p.selectOption('#customGroup','ABC');await p.waitForFunction(()=>document.querySelectorAll('#tray button').length===1);await p.locator('#tray button').tap();await verify();
+   await p.tap('[data-custom-group="ABC"]');await p.waitForFunction(()=>document.querySelectorAll('#tray button').length===1);await p.locator('#tray button').tap();await verify();
    if(process.env.SCREENSHOTS&&width===375)await p.screenshot({path:'/tmp/name253-mobile.png'});
    console.log('PASS standard, 6–60 char custom names, selected status and placing',width,height);await p.context().close();
   }

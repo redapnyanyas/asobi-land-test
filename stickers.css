@@ -352,7 +352,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  container-type:size;
 }
 .tray .sticker-choice .art{
- width:min(clamp(27px,11vw,60px),calc(100cqw / var(--preview-zoom,1)),calc(100cqh / var(--preview-zoom,1)));
+ width:min(clamp(27px,11vw,60px),100cqw,100cqh);
  height:auto;flex:none;
 }
 @media(orientation:portrait) and (min-width:750px) and (min-height:1000px){
@@ -366,7 +366,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .shelf-navigation{min-height:30px;margin-bottom:3px}
  .tray{grid-template-rows:repeat(2,minmax(0,1fr))}
  .tray .sticker-choice .art{
-  width:min(38px,calc(100cqw / var(--preview-zoom,1)),calc(100cqh / var(--preview-zoom,1)));
+  width:min(38px,100cqw,100cqh);
  }
 }
 
@@ -376,6 +376,28 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .shelf-navigation .shelf-pages button{min-width:35px;padding-inline:4px;font-size:.69rem}
 }
 
-/* Compensate for transparent padding on the curry illustration, within its tile. */
-#tray .curry-preview{--preview-zoom:1.24;transform:scale(1.24)}
-#tray .curry-preview.flipped{transform:scale(-1.24,1.24)}
+/* Kana filters share the shelf navigation without changing the board width. */
+#customPages{
+ display:grid;grid-template-columns:repeat(11,minmax(0,1fr));width:100%;gap:3px;
+}
+#customPages[hidden]{display:none}
+#customPages button{
+ min-width:0;min-height:32px;padding:2px 0;line-height:1;
+}
+#customPages button:last-child{font-size:.75rem}
+@media(max-width:749px),(orientation:landscape) and (max-height:599px){
+ #customPages{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:360px){
+ #customPages button{min-height:26px}
+}
+
+/* Place the pager beside kana filters when the shelf would otherwise grow a third row. */
+.shelf-navigation:has(#customPages:not([hidden])):has(#shelfPager:not([hidden])){flex-wrap:nowrap}
+.shelf-navigation:has(#customPages:not([hidden])) #customPages{flex:1;min-width:0}
+.shelf-navigation:has(#customPages:not([hidden])) #shelfPager{gap:2px}
+.shelf-navigation:has(#customPages:not([hidden])) #shelfPager button{min-width:27px;padding-inline:2px}
+@media(max-width:749px),(orientation:landscape) and (max-height:599px){
+ #customPages button{min-height:30px}
+ #customPages button:last-child{font-size:.66rem}
+}

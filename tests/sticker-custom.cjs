@@ -63,7 +63,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
     await p.waitForFunction(name=>document.querySelector('#tray [aria-pressed="true"]')?.getAttribute('aria-label')===name,selected);
     assert.equal(await tray.count(),5);assert.equal(await n(),2);
    }
-   await p.selectOption('#customGroup','か');await p.waitForFunction(()=>document.querySelector('#tray button')?.getAttribute('aria-label')==='カサ');
+   await p.tap('[data-custom-group="か"]');await p.waitForFunction(()=>document.querySelector('#tray button')?.getAttribute('aria-label')==='カサ');
    assert.equal(await tray.count(),1,'unsafe saved image excluded');assert.equal(await n(),2);
    const src=await tray.first().boundingBox();const target=await p.locator('#album').boundingBox();
    const from={x:src.x+src.width/2,y:src.y+src.height/2},to={x:target.x+target.width/2,y:target.y+target.height/2};
@@ -76,7 +76,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    await p.tap('#stickerHelp');await p.tap('#practice');
    assert.equal(await n(),0);assert.ok(!await p.locator('#customToggle').isVisible());
    await p.tap('#practiceExit');assert.equal(await n(),3);assert.equal(await tray.first().getAttribute('aria-label'),'カサ');await fixed();
-   await p.selectOption('#customGroup','ABC');await p.waitForFunction(()=>document.querySelector('#tray button')?.getAttribute('aria-label')==='bus');
+   await p.tap('[data-custom-group="ABC"]');await p.waitForFunction(()=>document.querySelector('#tray button')?.getAttribute('aria-label')==='bus');
    const keys=await p.evaluate(()=>new Promise((ok,no)=>{
     const r=indexedDB.open('asobi-custom-word-cards');r.onsuccess=()=>{
      const db=r.result,q=db.transaction('cards','readonly').objectStore('cards').getAllKeys();

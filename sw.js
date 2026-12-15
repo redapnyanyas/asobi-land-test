@@ -1,8 +1,8 @@
-const CACHE='asobi-v261-test-sticker-art-20261215';
+const CACHE='asobi-v262-test-sticker-shelf-20261215';
 const ASSETS=[
- './stickers.html?test=sticker-v261-20261215',
- './stickers.css?test=sticker-v261-20261215',
- './stickers.js?test=sticker-v261-20261215',
+ './stickers.html?test=sticker-v262-20261215',
+ './stickers.css?test=sticker-v262-20261215',
+ './stickers.js?test=sticker-v262-20261215',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',
@@ -29,6 +29,9 @@ const ASSETS=[
  './word-art/cream-bun.webp',
  './word-art/bread-roll.webp',
  './word-art/katsudon.webp',
+ './word-art/sticker-gyoza-ramen-style.webp',
+ './word-art/sticker-curry-ramen-style.webp',
+ './word-art/sticker-katsudon-ramen-style.webp',
  './word-art/curry-rice-bold.webp',
  './sticker-art/drinking-water.webp',
  './sticker-art/milk-glass.webp',

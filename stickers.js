@@ -4,7 +4,7 @@
  const atlas=(name,sheet,cell)=>({name,sheet,cell});
  const pictures={
   table:[
-   {label:'ごはん',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),atlas('ぎょうざ',22,3),atlas('たまご',2,14),{name:'かれーらいす',file:'curry-rice-bold'},{name:'かつどん',file:'katsudon'}]},
+   {label:'ごはん',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),{name:'ぎょうざ',file:'sticker-gyoza-ramen-style'},atlas('たまご',2,14),{name:'かれーらいす',file:'sticker-curry-ramen-style'},{name:'かつどん',file:'sticker-katsudon-ramen-style'}]},
    {label:'ぱん',items:[atlas('ぱん',8,5),atlas('しょくぱん',11,10),{name:'あんぱん',file:'anpan'},{name:'かれーぱん',file:'curry-bread'},{name:'めろんぱん',file:'melon-bread'},{name:'くりーむぱん',file:'cream-bun'},{name:'ろーるぱん',file:'bread-roll'}]},
    {label:'デザート',items:[atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),atlas('どーなつ',9,13),atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9)]},
    {label:'のみもの',items:[{name:'ぎゅうにゅう',asset:'sticker-art/milk-glass.webp'},atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]}
@@ -68,7 +68,7 @@
  const fullGarden={x:0,y:0,w:1200,h:720};
  const fullTown={x:0,y:0,w:600,h:340};
  // The road in the middle is visible from both sides, so the crops meet naturally.
- const townCrops={work:{x:0,y:0,w:330,h:340},bus:{x:270,y:0,w:330,h:340}};
+ const townCrops={work:{x:0,y:0,w:432,h:340},bus:{x:168,y:0,w:432,h:340}};
  const wideMap=window.matchMedia('(min-width:750px) and (min-height:600px)');
  // Keep the same tap-sized rows; extra space buys more rows, not smaller stickers.
  function shelfCapacity(){
@@ -373,7 +373,6 @@
    b.dataset.sticker=n;
    b.setAttribute('aria-label',item.name);
    const picture=art(item);
-   if(item.file==='curry-rice-bold')picture.classList.add('curry-preview');
    b.append(picture);
    bind(b,()=>choose(n),{kind:'free',item,index:n,scene:state.scene,list});
    return b;
@@ -517,14 +516,11 @@
   $('shelfNext').disabled=loading||page+1>=pages;
   $('shelfCount').textContent=pages?(page+1)+' / '+pages:'';
   if(!custom.active)return;
-  const select=$('customGroup'), groups=lineNames.filter(n=>custom.index?.get(n)?.length);
-  const options=groups.length?groups:[''];
-  if(select.options.length!==options.length||options.some((n,i)=>select.options[i]?.value!==n)){
-   select.replaceChildren(...options.map(n=>{
-    const label=document.createElement('option');label.value=n;label.textContent=n==='ABC'?'ABC':n?n+'ぎょう':'えカード なし';return label;
-   }));
+  for(const b of $('customPages').children){
+   const group=b.dataset.customGroup;
+   b.disabled=!custom.index?.get(group)?.length;
+   b.setAttribute('aria-pressed',String(group===custom.group));
   }
-  select.value=custom.group;select.disabled=loading||!groups.length;
  }
  function toggleCustom(){
   if(tutorial)return;
@@ -682,11 +678,18 @@
  const pageShelf=offset=>state.custom.active?changeCustomPage(offset):turnStockPage(offset);
  bind($('shelfPrev'),()=>pageShelf(-1));
  bind($('shelfNext'),()=>pageShelf(1));
- $('customGroup').addEventListener('change',e=>{
-  const custom=state.custom,group=e.currentTarget.value;
-  if(!custom.active||custom.loading||group===custom.group||!custom.index?.get(group)?.length)return;
-  resetPointer();custom.group=group;custom.page=0;loadCustomPage(state);
- });
+ for(const group of lineNames){
+  const b=document.createElement('button');b.type='button';b.textContent=group;
+  b.dataset.customGroup=group;b.disabled=true;
+  b.setAttribute('aria-label',group==='ABC'?group:group+'ぎょう');
+  b.setAttribute('aria-pressed','false');
+  bind(b,()=>{
+   const custom=state.custom;
+   if(!custom.active||group===custom.group||!custom.index?.get(group)?.length)return;
+   resetPointer();stopStickerName();custom.group=group;custom.page=0;loadCustomPage(state);
+  });
+  $('customPages').append(b);
+ }
  bind($('sceneTable'),()=>changeScene('table'));
  bind($('sceneZoo'),()=>changeScene('zoo'));
  bind($('sceneAquarium'),()=>changeScene('aquarium'));
