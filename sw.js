@@ -1,4 +1,4 @@
-const CACHE='asobi-v273-test-sticker-plant-drag-20261215';
+const CACHE='asobi-v273-test-sticker-plant-drag-20261215-r2';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
