@@ -61,8 +61,20 @@ function renderManage(){const root=$('manage');root.replaceChildren();images.for
 function shuffled(){const count=gridSize*gridSize;const arr=Array.from({length:count},(_,i)=>i);for(let i=count-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 function position(i){return `${(i%gridSize)*100/(gridSize-1)}% ${Math.floor(i/gridSize)*100/(gridSize-1)}%`}
 document.querySelectorAll('.difficulty-btn').forEach(btn=>btn.addEventListener('click',()=>{gridSize=Number(btn.dataset.size);puzzleMode=btn.dataset.mode==='slide'?'slide':'normal';if(selectedImage)startGame(selectedImage)}));
-let slideTimer,finishTimer;
+let slideTimer,finishTimer,pieceSparkTimer;
+function clearPieceSpark(){
+ clearTimeout(pieceSparkTimer);
+ $('cells').querySelector('.piece-spark')?.remove();
+}
+function celebratePiece(target){
+ // The existing success tone already plays the same two notes as the sticker quiz.
+ const spark=document.createElement('span');
+ spark.className='piece-spark';spark.setAttribute('aria-hidden','true');
+ spark.textContent='⭐';target.append(spark);
+ pieceSparkTimer=setTimeout(()=>spark.remove(),740);
+}
 function cancelPuzzleInput(){
+ clearPieceSpark();
  clearTimeout(slideTimer);clearTimeout(finishTimer);clearTimeout(hintTimer);clearTimeout(hintHelpTimer);
  hintPointer=null;hintHeld=false;$('hintHelp').classList.add('hidden');
  if(slideGesture){
@@ -446,6 +458,7 @@ function endDrag(e){
  const d=drag;drag=null;
  $('dragPiece').classList.add('hidden');d.source.style.opacity='1';puzzleClick('release');
  if(screen!=='game'||puzzleMode==='slide')return;
+ clearPieceSpark();
  const {clientX:x,clientY:y}=e,{bounds}=d;
  if(!Number.isFinite(x)||!Number.isFinite(y)||x<bounds.left||x>=bounds.right||y<bounds.top||y>=bounds.bottom)return;
  const target=$('cells').querySelector(`[data-index="${d.id}"]`);
@@ -458,7 +471,9 @@ function endDrag(e){
   placed.add(d.id);tone(true);
   target.style.backgroundImage=d.source.style.backgroundImage;
   target.style.backgroundPosition=position(d.id);target.classList.add('just-placed');
-  d.source.remove();if(placed.size===gridSize*gridSize)finishTimer=setTimeout(complete,550);
+  d.source.remove();
+  if(placed.size===gridSize*gridSize)finishTimer=setTimeout(complete,550);
+  else celebratePiece(target);
  }else tone(false);
 }
 window.addEventListener('pointermove',moveDrag);window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',e=>{if(drag&&drag.pointer===e.pointerId){drag.source.style.opacity='1';puzzleClick('release');drag=null;$('dragPiece').classList.add('hidden')}});

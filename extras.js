@@ -1008,6 +1008,7 @@ document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
 });
 let traceReference=null,tracePointer=null,traceMark=null,traceToken=0,traceFrame=0;
 const traceCar=$('traceCar');
+if(traceOnPhone)traceCar.classList.add('phone-car');
 let traceCarFrom=null,traceCarAngle=0,traceCarRight=false;
 function traceMessage(text){if($('traceStatus').textContent!==text)$('traceStatus').textContent=text}
 function traceStop(){tracePointer=null;traceActive=false;tracePrev=null;traceCarFrom=null}

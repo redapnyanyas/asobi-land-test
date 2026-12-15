@@ -665,6 +665,14 @@ main>#game:not(.hidden){
 #home .home-letter-icon span:nth-child(1){--glyph-x:28%;--glyph-y:33%;--glyph-tilt:-8deg;color:#f79681}
 #home .home-letter-icon span:nth-child(2){--glyph-x:71%;--glyph-y:28%;--glyph-tilt:8deg}
 #home .home-letter-icon span:nth-child(3){--glyph-x:53%;--glyph-y:71%;--glyph-tilt:-5deg;color:#86cbe8}
+/* A sharp font join can sprout a spike on the A. Outline the glyph without a miter. */
+#home .abc-icon span:first-child{
+ --r:clamp(.6px,.045em,1.5px);--d:calc(var(--r)*.707);
+ --nr:calc(-1*var(--r));--nd:calc(-1*var(--d));
+ -webkit-text-stroke-width:0;
+ text-shadow:var(--r) 0 #633b25,var(--nr) 0 #633b25,0 var(--r) #633b25,0 var(--nr) #633b25,
+   var(--d) var(--d) #633b25,var(--nd) var(--nd) #633b25,var(--d) var(--nd) #633b25,var(--nd) var(--d) #633b25;
+}
 #home .abc-icon span:nth-child(2){color:#a4dd93}
 #home .kana-icon span:nth-child(2){color:#8ed2df}
 #home .kana-icon span:nth-child(3){color:#d8b8ef}
@@ -991,8 +999,23 @@ main>#game:not(.hidden){
 #app :is(.tile,.difficulty-btn,.trace-levels button){transition:transform .12s ease}
 #app :is(.tile,.difficulty-btn,.trace-levels button):active{transform:scale(.97)}
 #app .tile img{image-rendering:auto}
-#app #game .cell.just-placed{animation:placed .28s ease-out}
+#app #game .cell.just-placed{position:relative;animation:placed .28s ease-out}
 @keyframes placed{from{box-shadow:inset 0 0 0 5px #fff6b6}to{box-shadow:inset 0 0 0 0 transparent}}
+#game .piece-spark{
+ position:absolute;top:50%;left:50%;pointer-events:none;user-select:none;
+ width:max-content;line-height:1;color:#ad5e00;filter:drop-shadow(0 1px 1px #fff8dc);
+ font-size:min(24px,calc(var(--puzzle-board-size) / var(--grid-size) * .27));
+ transform:translate(-50%,-50%);animation:piece-spark-up .72s ease-out both;
+}
+#game .piece-spark::before,#game .piece-spark::after{
+ content:'✦';display:inline-block;margin-inline:.08em;transform:translateY(.22em);font-size:.8em;
+}
+@keyframes piece-spark-up{
+ from{opacity:0;transform:translate(-50%,-25%) scale(.7)}
+ 25%{opacity:1;transform:translate(-50%,-55%) scale(1.12)}
+ to{opacity:0;transform:translate(-50%,-115%) scale(.92)}
+}
+@media(prefers-reduced-motion:reduce){#game .piece-spark{animation:none}}
 #app main>#traceMenu:not(.hidden){display:block!important;overflow:auto!important;text-align:center}
 #app #traceMenu .trace-levels{gap:clamp(7px,1.8vw,18px);grid-template-columns:repeat(3,minmax(0,1fr))}
 #traceMenu .trace-levels button{min-height:clamp(72px,17dvh,142px);border-radius:20px;box-shadow:0 4px #c28d43;line-height:1.35}
@@ -1005,6 +1028,7 @@ main>#game:not(.hidden){
 #tracing .trace-toolbar button{padding:8px 10px;min-height:39px;font-size:clamp(13px,1.8vw,19px)}
 #tracing #traceStatus{margin:2px auto;flex:none;font-size:clamp(12px,1.75vw,17px)}
 #traceCar{font-size:clamp(23px,5.2vmin,39px)!important}
+#traceCar.phone-car{font-size:32px!important}
 @media(max-width:580px){
  #app #traceMenu .trace-levels{grid-template-columns:repeat(2,minmax(0,1fr))}
  #traceMenu .trace-levels button{font-size:16px;padding:8px}

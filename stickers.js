@@ -4,10 +4,10 @@
  const atlas=(name,sheet,cell)=>({name,sheet,cell});
  const pictures={
   table:[
-   {label:'ごはん',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),{name:'ぎょうざ',file:'sticker-gyoza-ramen-style'},atlas('たまご',2,14),{name:'かれーらいす',file:'sticker-curry-ramen-style'},{name:'かつどん',file:'sticker-katsudon-ramen-style'}]},
-   {label:'ぱん',items:[atlas('ぱん',8,5),atlas('しょくぱん',11,10),{name:'あんぱん',file:'anpan'},{name:'かれーぱん',file:'curry-bread'},{name:'めろんぱん',file:'melon-bread'},{name:'くりーむぱん',file:'cream-bun'},{name:'ろーるぱん',file:'bread-roll'}]},
-   {label:'デザート',items:[atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),{name:'どーなつ',asset:'word-art/donut-clear.png'},atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9)]},
-   {label:'のみもの',items:[{name:'ぎゅうにゅう',asset:'sticker-art/milk-glass.webp'},atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]}
+   {label:'ごはん',tabArt:'おにぎり',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),{name:'ぎょうざ',file:'sticker-gyoza-ramen-style'},atlas('たまご',2,14),{name:'かれーらいす',file:'sticker-curry-ramen-style'},{name:'かつどん',file:'sticker-katsudon-ramen-style'}]},
+   {label:'ぱん',tabArt:'しょくぱん',items:[atlas('ぱん',8,5),atlas('しょくぱん',11,10),{name:'あんぱん',file:'anpan'},{name:'かれーぱん',file:'curry-bread'},{name:'めろんぱん',file:'melon-bread'},{name:'くりーむぱん',file:'cream-bun'},{name:'ろーるぱん',file:'bread-roll'}]},
+   {label:'デザート',tabArt:'ぷりん',items:[atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),{name:'どーなつ',asset:'word-art/donut-clear.png'},atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9)]},
+   {label:'のみもの',tabArt:'みず',items:[{name:'ぎゅうにゅう',asset:'sticker-art/milk-glass.webp'},atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]}
   ],
   zoo:[
    {label:'その１',items:[atlas('きりん',1,2),atlas('ぞう',9,6),atlas('ぱんだ',10,9),atlas('らいおん',7,2),atlas('とら',3,10),{name:'さる',asset:'sticker-art/monkey-clear.png'},atlas('しまうま',2,2),atlas('ぺんぎん',10,15)]},
@@ -176,6 +176,7 @@
  function resetPointer(){
   const old=pointer;if(!old)return;
   pointer=null;old.preview?.remove();
+  if(old.grab)old.grab.node.style.visibility='';
   old.button.classList.remove('dragging');
   if(old.button.hasPointerCapture?.(old.id))old.button.releasePointerCapture(old.id);
  }
@@ -202,6 +203,21 @@
   const hit=under(x,y);
   return source.kind==='free'?(hit?.closest('#album')&&albumPoint(x,y)?$('album'):null):hit?.closest('.sort-target:not(:disabled)');
  }
+ // The layers are click-through. Pick the topmost visible sticker just once,
+ // recording the actual point held (including any CSS edge clamping).
+ function grabSticker(x,y){
+  if(!albumPoint(x,y))return null;
+  const stickers=$('album').querySelectorAll('.placed-sticker');
+  for(let i=stickers.length-1;i>=0;i--){
+   const node=stickers[i],r=node.getBoundingClientRect();
+   if(!r.width||x<r.left||x>r.right||y<r.top||y>r.bottom)continue;
+   const scene=node.parentElement.dataset.gardenRegion||state.scene;
+   const index=[...node.parentElement.children].indexOf(node);
+   return {node,scene,index,record:state.albums[scene][index],width:r.width,height:r.height,
+    dx:r.left+r.width/2-x,dy:r.top+r.height/2-y};
+  }
+  return null;
+ }
  document.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0||pointer)return;
   const button=e.target.closest('[data-sticker-input]');
@@ -209,28 +225,34 @@
   if(!control)return;
   const source=control.source;
   const size=source?.kind==='quiz'?artSize(button):null;
-  pointer={id:e.pointerId,startX:e.clientX,startY:e.clientY,button,control,size,flip:source?.kind==='free'&&state.flipped,moved:false,preview:null};
+  const grab=button===$('album')?grabSticker(e.clientX,e.clientY):null;
+  pointer={id:e.pointerId,startX:e.clientX,startY:e.clientY,button,control,size,grab,flip:source?.kind==='free'&&state.flipped,moved:false,preview:null};
  });
  document.addEventListener('pointermove',e=>{
   const p=pointer;
   if(!p||p.id!==e.pointerId)return;
   if(Math.hypot(e.clientX-p.startX,e.clientY-p.startY)>=9)p.moved=true;
-  if(!p.moved||!p.control.source)return;
+  const {source}=p.control,grab=p.grab;
+  if(!p.moved||(!source&&!grab))return;
+  const quiz=source?.kind==='quiz';
   if(!p.preview){
-   p.preview=document.createElement('span');p.preview.className=p.control.source.kind==='quiz'?'drag-ghost is-quiz':'drag-ghost';
-   p.preview.setAttribute('aria-hidden','true');p.preview.append(art(p.control.source.item,p.flip));
+   p.preview=document.createElement('span');p.preview.className=quiz?'drag-ghost is-quiz':'drag-ghost';
+   p.preview.setAttribute('aria-hidden','true');
+   if(grab){
+    p.preview.append(grab.node.firstElementChild.cloneNode(true));
+    grab.node.style.visibility='hidden';
+   }else p.preview.append(art(source.item,p.flip));
    document.body.append(p.preview);p.button.classList.add('dragging');
    if(e.pointerType==='mouse')p.button.setPointerCapture?.(e.pointerId);
   }
-  const {clientX:x,clientY:y}=e;
+  const x=e.clientX+(grab?.dx||0),y=e.clientY+(grab?.dy||0);
   const {clientWidth:width,clientHeight:height}=document.documentElement;
-  // Quiz placement uses the actual pointer center even at the extreme screen edge.
-  const quiz=p.control.source.kind==='quiz';
-  const size=quiz?p.size:freeSize(p.control.source.item,x,y);
+  // Quiz placement and existing stickers track the exact center.
+  const size=grab||(quiz?p.size:freeSize(source.item,x,y));
   p.preview.style.width=size.width+'px';p.preview.style.height=size.height+'px';
   const halfX=size.width/2,halfY=size.height/2;
-  p.preview.style.left=(quiz?x:Math.max(halfX,Math.min(width-halfX,x)))+'px';
-  p.preview.style.top=(quiz?y:Math.max(halfY,Math.min(height-halfY,y)))+'px';
+  p.preview.style.left=(quiz||grab?x:Math.max(halfX,Math.min(width-halfX,x)))+'px';
+  p.preview.style.top=(quiz||grab?y:Math.max(halfY,Math.min(height-halfY,y)))+'px';
  });
  document.addEventListener('pointerup',e=>{
   const p=pointer;if(!p||p.id!==e.pointerId)return;
@@ -238,6 +260,16 @@
   const moved=p.moved||Math.hypot(x-p.startX,y-p.startY)>=9;
   const target=moved&&source?dropTarget(x,y,source):under(x,y);
   resetPointer();
+  if(p.grab){
+   if(moved){
+    if(p.button.contains(target)&&albumPoint(x,y))moveSticker(p.grab,x+p.grab.dx,y+p.grab.dy);
+    return;
+   }
+   // A tap on the last stamp should not silently duplicate it. Other
+   // deliberately selected stickers can still be layered by tapping.
+   const selected=sceneItems()[getChoice()],{item,flipped}=p.grab.record;
+   if(!selected||(selected===item&&flipped===state.flipped))return;
+  }
   if(!moved){
    if(p.button.contains(target)&&!p.button.disabled)p.control.action(e,false);
    return;
@@ -328,9 +360,10 @@
   $('album').classList.toggle('is-guided',practiceStep('free',1));
   renderAlbum();
  }
- function drawPlacement({item,x,y,flipped}){
+ function drawPlacement({item,x,y,flipped,heightScale}){
   const sticker=document.createElement('span');sticker.className='placed-sticker';
   sticker.style.setProperty('--sticker-scale',stickerScale(item));
+  if(heightScale&&wideMap.matches)sticker.style.setProperty('--size','calc(min(72px,19cqw,'+26*heightScale+'cqh) * var(--sticker-scale))');
   sticker.style.setProperty('--x',x+'%');sticker.style.setProperty('--y',y+'%');
   sticker.append(art(item,flipped));return sticker;
  }
@@ -383,8 +416,11 @@
   const scenePages=pictures[state.scene],nav=$('stickerPages'),withAll=wideStock()&&!garden.has(state.scene);
   if(renderedPages!==scenePages||renderedWideStock!==withAll){
    renderedPages=scenePages;renderedWideStock=withAll;
-   nav.replaceChildren(...[...(withAll?[{label:'ぜんぶ',all:true}]:[]),...scenePages].map(({label,all},i)=>{
+   nav.classList.toggle('table-tabs',scenePages===pictures.table);
+   nav.replaceChildren(...[...(withAll?[{label:'ぜんぶ',all:true}]:[]),...scenePages].map(({label,all,tabArt,items},i)=>{
     const b=document.createElement('button');b.type='button';b.textContent=label;
+    const icon=tabArt&&items.find(item=>item.name===tabArt);
+    if(icon)b.prepend(art(icon));
     if(all)b.dataset.wideAll='';else b.dataset.stockIndex=i-Number(withAll);
     bind(b,all?showAllStock:()=>changePage(Number(b.dataset.stockIndex)));return b;
    }));
@@ -427,6 +463,23 @@
    return {scene:state.scene,x:(view.x+nx*view.w)/full.w,y:(view.y+ny*view.h)/full.h};
   }
   return gardenPoint(nx,ny);
+ }
+ // A move replaces the original, not a second sticker. The new top layer
+ // holds one reversible step, including its old stacking order and region.
+ const moveOrigins=new WeakMap();
+ function moveSticker({node,record,scene,index},x,y){
+  const from=state.albums[scene],point=albumPoint(x,y);
+  if(!point||!node.isConnected||from[index]!==record)return;
+  const to=state.albums[point.scene];
+  if(to!==from&&to.length>=150){setFreeStatus('シールで いっぱい！');return;}
+  const layer=to===from?node.parentElement:$('gardenPlaced').querySelector('[data-garden-region="'+point.scene+'"]');
+  const r=layer.getBoundingClientRect();
+  const next={...record,x:100*(x-r.left)/r.width,y:100*(y-r.top)/r.height};
+  // Garden regions on the same wide map have equal width but different heights.
+  if(to!==from)next.heightScale=(record.heightScale||1)*gardenAreas[scene].h/gardenAreas[point.scene].h;
+  moveOrigins.set(next,{record,scene,index});
+  from.splice(index,1);to.push(next);
+  if(point.scene!==state.scene)changeScene(point.scene);else refreshFree();
  }
  function place(n,x,y,flipped=state.flipped){
   const point=albumPoint(x,y),item=sceneItems()[n];
@@ -747,8 +800,17 @@
  });
  bind($('undo'),()=>{
   const scene=state.scene;
-  if(placements().length)placements().pop();
-  else if(state.lastCleared[scene]){
+  if(placements().length){
+   const previous=moveOrigins.get(placements().at(-1));
+   if(previous&&previous.scene!==scene&&state.albums[previous.scene].length>=150){
+    setFreeStatus('もとの ばしょが いっぱい！');return;
+   }
+   placements().pop();
+   if(previous){
+    state.albums[previous.scene].splice(previous.index,0,previous.record);
+    if(previous.scene!==scene){changeScene(previous.scene);return;}
+   }
+  }else if(state.lastCleared[scene]){
    state.albums[scene]=state.lastCleared[scene];state.lastCleared[scene]=null;
   }
   refreshFree();

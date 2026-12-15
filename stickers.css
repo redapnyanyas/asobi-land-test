@@ -380,6 +380,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .shelf-navigation .shelf-pages button{min-width:35px;padding-inline:4px;font-size:.69rem}
 }
 
+/* Keep category names and tap targets in a single row, even beside a wide album. */
+.shelf-navigation:has(.table-tabs:not([hidden])){container-type:inline-size}
+#stickerPages.table-tabs{width:min(100%,470px)}
+#stickerPages.table-tabs button{
+ display:flex;align-items:center;justify-content:center;flex:1 1 auto;
+ min-width:min(44px,25cqw - 3px);padding:0 3px;gap:2px;line-height:1;font-size:clamp(.69rem,3.8cqw,.9rem)
+}
+#stickerPages.table-tabs .art{width:clamp(21px,7.5cqw,28px);height:auto;flex:none}
+@container (max-width:425px){
+ #stickerPages.table-tabs:has([data-wide-all]) button{padding-inline:1px;font-size:clamp(.69rem,3.55cqw,.9rem)}
+ #stickerPages.table-tabs:has([data-wide-all]) .art{width:clamp(20px,5.8cqw,25px)}
+}
+@container (max-width:312px){
+ #stickerPages.table-tabs:has([data-wide-all]) button{flex-direction:column;gap:0}
+ #stickerPages.table-tabs:has([data-wide-all]) .art{width:20px}
+}
+@container (max-width:284px){
+ #stickerPages.table-tabs button{flex-direction:column;gap:0;padding-inline:1px;font-size:.65rem}
+ #stickerPages.table-tabs .art{width:17px}
+}
+
 /* Kana filters share the shelf navigation without changing the board width. */
 #customPages{
  display:grid;grid-template-columns:repeat(11,minmax(0,1fr));width:100%;gap:3px;
