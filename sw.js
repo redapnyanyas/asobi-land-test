@@ -1,4 +1,4 @@
-const CACHE='asobi-v273-test-sticker-plant-drag-20261215-r2';
+const CACHE='asobi-v274-test-puzzle-six-20261215';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -177,9 +177,9 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?test=style-v271-20261215',
+ './style.css?test=style-v274-20261215',
  './security.js?v=1',
- './app.js?test=puzzle-v271-20261215',
+ './app.js?test=puzzle-v274-20261215',
  './extras.js?test=extras-v271-20261215',
  './manifest.webmanifest',
  './icon-192.png',
@@ -306,6 +306,12 @@ const ASSETS=[
  './scene-market-clear.svg',
  './sea-continental-shelf.webp',
  './puzzle-construction-cars.webp',
+ './puzzle-trex.webp',
+ './puzzle-shinkansen.webp',
+ './puzzle-space.webp',
+ './puzzle-ancient-sea.webp',
+ './puzzle-armored-robot.webp',
+ './puzzle-unicorn-princess.webp',
  './word-art/aurora.webp',
  './word-art/beef.webp',
  './word-art/cow.webp',

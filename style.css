@@ -1559,3 +1559,14 @@ main>#game:not(.hidden){
  #app #home:not(.hidden){--banner:min(24vw,16dvh,115px);--space:4px}
  #app #home .home-choices .home-tile{border-width:2px;border-radius:13px}
 }
+
+/* Phone puzzle picker: keep all eight presets in view; extra saved pictures scroll. */
+@media (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:600px) {
+ #gallery{container-type:size}
+ #gallery>h2{font-size:18px;line-height:24px;margin:0 0 6px}
+ #gallery>.helper{font-size:12px;line-height:16px;margin:8px 0 0}
+ #gallery #tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:max(150px,calc(100cqh - 58px))}
+}
+@media (orientation:landscape) and (max-height:600px) {
+ #gallery #tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:max(200px,calc(200cqh - 112px))}
+}
