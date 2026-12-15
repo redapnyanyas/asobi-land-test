@@ -1,4 +1,4 @@
-const CACHE='asobi-v272-test-sticker-world-20261215';
+const CACHE='asobi-v273-test-sticker-plant-drag-20261215';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -8,9 +8,9 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp',
- './stickers.html?test=stickers-v272-20261215',
- './stickers.css?test=stickers-v272-20261215',
- './stickers.js?test=stickers-v272-20261215',
+ './stickers.html?test=stickers-v273-20261215',
+ './stickers.css?test=stickers-v273-20261215',
+ './stickers.js?test=stickers-v273-20261215',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',
@@ -45,6 +45,10 @@ const ASSETS=[
  './sticker-art/milk-glass.webp',
  './sticker-art/cucumber-vine.webp',
  './sticker-art/carrot-in-soil.webp',
+ './sticker-art/daikon-in-soil.webp',
+ './sticker-art/potato-in-soil.webp',
+ './sticker-art/sweet-potato-harvested.webp',
+ './sticker-art/sweet-potato-in-soil.webp',
  './sticker-art/tomato-plant.webp',
  './sticker-art/eggplant-plant.webp',
  './sticker-art/strawberry-plant.webp',

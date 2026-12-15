@@ -2,7 +2,7 @@
 (() => {
  const $=id=>document.getElementById(id);
  const atlas=(name,sheet,cell)=>({name,sheet,cell});
- // Keep the harvested picture in the tray until the sticker is placed.
+ // Keep the harvested picture in the tray; show the planted art from drag onward.
  const crop=(name,sheet,cell,plant)=>({...atlas(name,sheet,cell),planted:"sticker-art/"+plant+".webp",scale:1.14});
  const pictures={
   table:[
@@ -26,11 +26,12 @@
    {label:'のりもの',items:[atlas('ばいく',22,15),atlas('じてんしゃ',9,2)]}
   ],
   field:[{label:'はたけ',items:[
-   crop('にんじん',3,15,'carrot-in-soil'),atlas('だいこん',9,7),crop('とまと',3,9,'tomato-plant'),
-   crop('なす',3,12,'eggplant-plant'),crop('きゅうり',11,4,'cucumber-vine'),atlas('じゃがいも',12,8),
-   atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4),crop('いちご',0,3,'strawberry-plant')
+   crop('にんじん',3,15,'carrot-in-soil'),crop('だいこん',9,7,'daikon-in-soil'),crop('とまと',3,9,'tomato-plant'),
+   crop('なす',3,12,'eggplant-plant'),crop('きゅうり',11,4,'cucumber-vine'),crop('じゃがいも',12,8,'potato-in-soil'),
+   atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4),crop('いちご',0,3,'strawberry-plant'),
+   {name:'さつまいも',asset:'sticker-art/sweet-potato-harvested.webp',planted:'sticker-art/sweet-potato-in-soil.webp',scale:1.14}
   ]}],
-  flowers:[{label:'かだん',items:[{name:'はな',asset:'sticker-art/garden-flowers.webp'},{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp',planted:'sticker-art/cherry-tree-planted.webp',scale:1.85},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
+  flowers:[{label:'かだん',items:[{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp',planted:'sticker-art/cherry-tree-planted.webp',scale:1.85},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
   orchard:[{label:'かじゅえん',items:[atlas('りんご',7,5),{...atlas('みかん',5,13),planted:'sticker-art/mandarin-tree.webp',scale:1.85},atlas('なし',3,13),atlas('もも',6,6),atlas('れもん',7,10)]}],
   quiz:[
    {name:'かがみもち',file:'mochi',category:'newyear'},
@@ -201,16 +202,22 @@
  const artBoard=()=>$(usesMap()?'mapStage':'album');
  // The dining plates each occupy about 16% of the room width.
  const widthPercent=()=>state.scene==='table'?15:19;
- function freeSize(item,x,y){
+ function freePreview(item,x,y){
+  const point=item.planted?albumPoint(x,y):null;
   let layer=artBoard();
   if(mapFamily(state.scene))layer=$('placed');
   else if(garden.has(state.scene)&&wideMap.matches){
-   const region=albumPoint(x,y)?.scene||state.scene;
+   const region=(point||albumPoint(x,y))?.scene||state.scene;
    layer=$('gardenPlaced').querySelector('[data-garden-region="'+region+'"]')||layer;
   }
-  const {clientWidth:width,clientHeight:height}=layer;
+  // A planted preview uses the same garden region, scale and inset as
+  // .placed-sticker. This shows where the whole plant fits before release.
+  const bounds=point?layer.getBoundingClientRect():null;
+  const width=bounds?.width??layer.clientWidth,height=bounds?.height??layer.clientHeight;
   const size=Math.min(72,width*widthPercent()/100,height*.26)*stickerScale(item);
-  return {width:size,height:size};
+  const half=size/2;
+  const center=(value,start,length)=>Math.max(start+half,Math.min(start+length-half,value));
+  return {width:size,height:size,x:bounds?center(x,bounds.left,width):null,y:bounds?center(y,bounds.top,height):null};
  }
  function dropTarget(x,y,source){
   const hit=under(x,y);
@@ -254,18 +261,18 @@
    if(grab){
     p.preview.append(grab.node.firstElementChild.cloneNode(true));
     grab.node.style.visibility='hidden';
-   }else p.preview.append(art(source.item,p.flip));
+   }else p.preview.append(art(source.item,p.flip,source.kind==='free'));
    document.body.append(p.preview);p.button.classList.add('dragging');
    if(e.pointerType==='mouse')p.button.setPointerCapture?.(e.pointerId);
   }
   const x=e.clientX+(grab?.dx||0),y=e.clientY+(grab?.dy||0);
   const {clientWidth:width,clientHeight:height}=document.documentElement;
   // Quiz placement and existing stickers track the exact center.
-  const size=grab||(quiz?p.size:freeSize(source.item,x,y));
+  const size=grab||(quiz?p.size:freePreview(source.item,x,y));
   p.preview.style.width=size.width+'px';p.preview.style.height=size.height+'px';
   const halfX=size.width/2,halfY=size.height/2;
-  p.preview.style.left=(quiz||grab?x:Math.max(halfX,Math.min(width-halfX,x)))+'px';
-  p.preview.style.top=(quiz||grab?y:Math.max(halfY,Math.min(height-halfY,y)))+'px';
+  p.preview.style.left=(quiz||grab?x:size.x??Math.max(halfX,Math.min(width-halfX,x)))+'px';
+  p.preview.style.top=(quiz||grab?y:size.y??Math.max(halfY,Math.min(height-halfY,y)))+'px';
  });
  document.addEventListener('pointerup',e=>{
   const p=pointer;if(!p||p.id!==e.pointerId)return;
