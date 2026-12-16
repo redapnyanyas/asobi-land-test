@@ -547,7 +547,7 @@ for(const [category,names] of [
 ])for(const name of names.split(' '))wordDescriptions[name]??=category;
 Object.assign(wordDescriptions,{'ひまわり':'なつに さく はな','ぎゅうにく':'うしの にく','ひよこ':'にわとりの ひな','なす':'やさいの なかま','たこ':'うみに すむ あしが 8ほんの いきもの','たこ（凧）':'いとを つけて そらに あげる おもちゃ','はな':'しょくぶつに さく はな','はな（鼻）':'においを かぐ ところ'});
 for(const [j,e,file] of [
- ['ぱんじー','Pansy','pansy'],['ばら','Rose','rose'],
+ ['ぱんじー','Pansy','pansy-flat'],['ばら','Rose','rose-flat'],
  ['しーる','Sticker','sticker'],['ぱずる','Puzzle','puzzle-fit'],['かきごおり','Shaved ice','shaved-ice-fluffy'],
  ['かどまつ','Kadomatsu','kadomatsu-card'],['くりすますりーす','Christmas wreath','christmas-wreath-card'],
  ['くりすますつりー','Christmas tree','christmas-tree'],['さんすいしゃ','Water sprinkler truck','sprinkler-truck'],['こううんき','Cultivator','cultivator'],['たらっぷしゃ','Passenger stairs truck','stairs-truck'],['さんたさん','Santa Claus','santa'],['かがみもち','Kagami mochi','mochi'],['ひつじ','Sheep','sheep'],['おせちりょうり','Osechi','osechi']
