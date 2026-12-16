@@ -1,4 +1,4 @@
-const CACHE='asobi-v290-test-garden-crops-20261216';
+const CACHE='asobi-v291-test-root-vegetables-20261216';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -8,7 +8,7 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp',
- './stickers.html?test=stickers-v290-20261216',
+ './stickers.html?test=stickers-v291-20261216',
  './stickers.css?test=stickers-v290-20261216',
  './stickers.js?test=stickers-v290-20261216',
  './word-art/kadomatsu-card.webp',
