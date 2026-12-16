@@ -509,8 +509,10 @@ revisedPresetImages["うんち"]=revisedPresetImages["Poop"]="word-art/poop.webp
 revisedPresetImages["うえ"]=revisedPresetImages["Up"]="word-art/up.webp";
 revisedPresetImages["ゆきだるま"]=revisedPresetImages["Snowman"]="word-art/snowman.webp";
 Object.assign(wordDescriptions,{'ゆにこーん':'つのが いっぽん ある そうぞうの うま','ぼーと':'みずの うえを すすむ ちいさな ふね','とりのす':'とりが たまごを うんで ひなを そだてる ばしょ'});
-// Seasonal and working-vehicle vocabulary, shared between both boards.
+// Additional vocabulary shared between both boards.
 for(const [k,j,e,emoji,d] of [
+ ['ぱ','ぱんじー','Pansy','🌼','はなびらが ごまいの すみれの なかま'],
+ ['ば','ばら','Rose','🌹','えだに とげの ある ものが おおい はな'],
  ['く','くりすますつりー','Christmas tree','🎄','くりすますに かざる き'],
  ['さ','さんすいしゃ','Water sprinkler truck','🚛','みちに みずを まく くるま'],
  ['く','くれーんしゃ','Crane truck','🏗️','おもい ものを つりあげる くるま'],
@@ -545,6 +547,7 @@ for(const [category,names] of [
 ])for(const name of names.split(' '))wordDescriptions[name]??=category;
 Object.assign(wordDescriptions,{'ひまわり':'なつに さく はな','ぎゅうにく':'うしの にく','ひよこ':'にわとりの ひな','なす':'やさいの なかま','たこ':'うみに すむ あしが 8ほんの いきもの','たこ（凧）':'いとを つけて そらに あげる おもちゃ','はな':'しょくぶつに さく はな','はな（鼻）':'においを かぐ ところ'});
 for(const [j,e,file] of [
+ ['ぱんじー','Pansy','pansy'],['ばら','Rose','rose'],
  ['しーる','Sticker','sticker'],['ぱずる','Puzzle','puzzle-fit'],['かきごおり','Shaved ice','shaved-ice-fluffy'],
  ['かどまつ','Kadomatsu','kadomatsu-card'],['くりすますりーす','Christmas wreath','christmas-wreath-card'],
  ['くりすますつりー','Christmas tree','christmas-tree'],['さんすいしゃ','Water sprinkler truck','sprinkler-truck'],['こううんき','Cultivator','cultivator'],['たらっぷしゃ','Passenger stairs truck','stairs-truck'],['さんたさん','Santa Claus','santa'],['かがみもち','Kagami mochi','mochi'],['ひつじ','Sheep','sheep'],['おせちりょうり','Osechi','osechi']

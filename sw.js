@@ -1,4 +1,4 @@
-const CACHE='asobi-v295-test-pumpkin-20261216';
+const CACHE='asobi-v296-test-flowers-20261216';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -8,9 +8,9 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp?v=293',
- './stickers.html?test=stickers-v295-20261216',
+ './stickers.html?test=stickers-v296-20261216',
  './stickers.css?test=stickers-v293-20261216',
- './stickers.js?test=stickers-v295-20261216',
+ './stickers.js?test=stickers-v296-20261216',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',
@@ -51,6 +51,10 @@ const ASSETS=[
  './sticker-art/sweet-potato-in-soil.webp',
  './sticker-art/watermelon-vine.webp',
  './sticker-art/pumpkin-vine-card.webp',
+ './word-art/pansy.webp',
+ './word-art/rose.webp',
+ './sticker-art/pansy-planted.webp',
+ './sticker-art/rose-planted.webp',
  './sticker-art/corn-harvested.webp',
  './sticker-art/corn-plant.webp',
  './sticker-art/onion-harvested.webp',
@@ -196,7 +200,7 @@ const ASSETS=[
  './scratch-outline.js?test=scratch-v282-20261215',
  './scratch-art/patrol-coloring.svg',
  './scratch-art/patrol-coloring-dry.svg',
- './extras.js?test=extras-v293-20261216',
+ './extras.js?test=extras-v296-20261216',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',

@@ -35,7 +35,10 @@
    {name:'とうもろこし',asset:'sticker-art/corn-harvested.webp',planted:'sticker-art/corn-plant.webp',scale:1.32},
    {name:'たまねぎ',asset:'sticker-art/onion-harvested.webp',planted:'sticker-art/onion-in-soil.webp',scale:1.14}
   ]}],
-  flowers:[{label:'はなのにわ',items:[{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp',planted:'sticker-art/cherry-tree-planted.webp',scale:1.85},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
+  flowers:[{label:'はなのにわ',items:[{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp',planted:'sticker-art/cherry-tree-planted.webp',scale:1.85},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13),
+   {name:'ぱんじー',file:'pansy',planted:'sticker-art/pansy-planted.webp',scale:1.14},
+   {name:'ばら',file:'rose',planted:'sticker-art/rose-planted.webp',scale:1.14}
+  ]}],
   orchard:[{label:'かじゅえん',items:[
    fruitTree('りんご',7,5,'apple-tree'),fruitTree('みかん',5,13,'mandarin-tree'),fruitTree('なし',3,13,'pear-tree'),
    fruitTree('もも',6,6,'peach-tree'),fruitTree('れもん',7,10,'lemon-tree')
