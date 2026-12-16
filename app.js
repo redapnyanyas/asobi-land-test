@@ -2,13 +2,13 @@
 const $=id=>document.getElementById(id);const screens=['home','gallery','difficulty','game','parent','colorGallery','scratchPaint','coloring','colorParent','kana','abc','traceMenu','traceGallery','tracing','traceParent'];let screen='home',images=[],current=null,placed=new Set(),order=[],hint=false,db=null,audio=null,drag=null,gridSize=3,selectedImage=null,puzzleMode='normal',slideTiles=[],slideEmpty=-1,slideMoves=0,slideTrail=[];
 const DB='asobi-land-v1';
 const builtinPuzzles=[
- {id:'builtin-emergency-cars',data:'puzzle-emergency-cars.webp',name:'はたらくくるま'},
- {id:'builtin-construction-cars',data:'puzzle-construction-cars.webp',name:'こうじのくるま'},
- {id:'builtin-trex',data:'puzzle-trex.webp',name:'ティラノサウルス'},
- {id:'builtin-shinkansen',data:'puzzle-shinkansen.webp',name:'しんかんせんと でんしゃ'},
- {id:'builtin-space',data:'puzzle-space.webp',name:'うちゅう'},
- {id:'builtin-ancient-sea',data:'puzzle-ancient-sea.webp',name:'むかしの うみ'},
- {id:'builtin-armored-robot',data:'puzzle-armored-robot.webp',name:'パトカーいろの ロボット'},
+ {id:'builtin-emergency-cars',data:'puzzle-emergency-cars.webp?v=294',name:'はたらくくるま'},
+ {id:'builtin-construction-cars',data:'puzzle-construction-cars.webp?v=294',name:'こうじのくるま'},
+ {id:'builtin-trex',data:'puzzle-trex.webp?v=294',name:'ティラノサウルス'},
+ {id:'builtin-shinkansen',data:'puzzle-shinkansen.webp?v=294',name:'しんかんせんと でんしゃ'},
+ {id:'builtin-space',data:'puzzle-space.webp?v=294',name:'うちゅう'},
+ {id:'builtin-ancient-sea',data:'puzzle-ancient-sea.webp?v=294',name:'むかしの うみ'},
+ {id:'builtin-armored-robot',data:'puzzle-armored-robot.webp?v=294',name:'パトカーいろの ロボット'},
  {id:'builtin-unicorn-princess',data:'puzzle-unicorn-princess.webp',name:'ユニコーンと おひめさま'}
 ];
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('pictures',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
