@@ -30,7 +30,10 @@
    crop('にんじん',3,15,'carrot-in-soil'),crop('だいこん',9,7,'daikon-in-soil'),crop('とまと',3,9,'tomato-plant'),
    crop('なす',3,12,'eggplant-plant'),crop('きゅうり',11,4,'cucumber-vine'),crop('じゃがいも',12,8,'potato-in-soil'),
    atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4),crop('いちご',0,3,'strawberry-plant'),
-   {name:'さつまいも',asset:'sticker-art/sweet-potato-harvested.webp',planted:'sticker-art/sweet-potato-in-soil.webp',scale:1.14}
+   {name:'さつまいも',asset:'sticker-art/sweet-potato-harvested.webp',planted:'sticker-art/sweet-potato-in-soil.webp',scale:1.14},
+   crop('すいか',2,4,'watermelon-vine'),
+   {name:'とうもろこし',asset:'sticker-art/corn-harvested.webp',planted:'sticker-art/corn-plant.webp',scale:1.32},
+   {name:'たまねぎ',asset:'sticker-art/onion-harvested.webp',planted:'sticker-art/onion-in-soil.webp',scale:1.14}
   ]}],
   flowers:[{label:'はなのにわ',items:[{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp',planted:'sticker-art/cherry-tree-planted.webp',scale:1.85},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13)]}],
   orchard:[{label:'かじゅえん',items:[
@@ -130,7 +133,17 @@
   if(!stockSlices.has(cacheKey))stockSlices.set(cacheKey,allStock[key].slice(size*page,size*(page+1)));
   return stockSlices.get(cacheKey);
  }
- const sceneItems=()=>state.custom.active?state.custom.cards:allShowing()?fullShelf():pictures[state.scene][currentPage()].items;
+ // Keep the phone's two rows and paginate the field itself, not the whole garden.
+ const compactField=window.matchMedia('(orientation:landscape) and (max-width:654px) and (max-height:440px)');
+ const fieldShelfSize=()=>compactField.matches?8:Math.max(10,state.stock.size);
+ const fieldPages=()=>Math.ceil(allStock.field.length/fieldShelfSize());
+ const fieldPage=()=>Math.min(currentPage(),fieldPages()-1);
+ function fieldShelf(){
+  const size=fieldShelfSize(),page=fieldPage(),key='field-only:'+size+':'+page;
+  if(!stockSlices.has(key))stockSlices.set(key,allStock.field.slice(size*page,size*(page+1)));
+  return stockSlices.get(key);
+ }
+ const sceneItems=()=>state.custom.active?state.custom.cards:allShowing()?fullShelf():state.scene==='field'?fieldShelf():pictures[state.scene][currentPage()].items;
  const placements=()=>state.albums[state.scene];
  function getChoice(){
   if(state.custom.active)return state.custom.choice;
@@ -311,6 +324,10 @@
  window.addEventListener('pagehide',()=>{resetPointer();stopStickerName();});
  window.addEventListener('resize',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity()&&syncStockCapacity())renderFree();});
  wideMap.addEventListener('change',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity())renderFree();});
+ compactField.addEventListener('change',()=>{
+  resetPointer();state.chosen.field=null;
+  if(mode==='free'&&state.scene==='field'&&!state.custom.active)renderFree();
+ });
  window.visualViewport?.addEventListener('resize',resetPointer);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){resetPointer();stopStickerName();clearQuizCelebration();}});
  function art(item,flipped=false,placed=false){
@@ -623,8 +640,9 @@
   toggle.hidden=Boolean(tutorial);
   toggle.textContent=custom.active?'きほんのシール':'カスタムシール';
   toggle.setAttribute('aria-pressed',String(custom.active));
-  const pages=custom.active?Math.ceil((custom.index?.get(custom.group)?.length||0)/size):all?stockPages():0;
-  const page=custom.active?custom.page:stockPage(),loading=custom.active&&custom.loading;
+  const field=!all&&state.scene==='field';
+  const pages=custom.active?Math.ceil((custom.index?.get(custom.group)?.length||0)/size):all?stockPages():field?fieldPages():0;
+  const page=custom.active?custom.page:field?fieldPage():stockPage(),loading=custom.active&&custom.loading;
   $('shelfPager').hidden=pages<2;
   $('shelfPrev').disabled=loading||page<=0;
   $('shelfNext').disabled=loading||page+1>=pages;
@@ -656,6 +674,10 @@
    const first=current>=0?current:(stock.page[key]||0)*stock.size;
    stock.page[key]=Math.min(Math.max(0,Math.ceil(items.length/size)-1),Math.floor(first/size));
   }
+  if(Math.max(10,stock.size)!==Math.max(10,size)){
+   state.pages.field=Math.min(state.pages.field,Math.ceil(allStock.field.length/Math.max(10,size))-1);
+   state.chosen.field=null;
+  }
   stock.size=size;return true;
  }
  function showAllStock(){
@@ -663,7 +685,13 @@
   resetPointer();state.stock.filter[stockKey()]=false;renderFree();
  }
  function turnStockPage(offset){
-  if(!allShowing())return;
+  if(!allShowing()){
+   if(state.scene!=='field')return;
+   const next=fieldPage()+offset;
+   if(next<0||next>=fieldPages())return;
+   resetPointer();state.pages.field=next;state.chosen.field=null;renderFree();
+   return;
+  }
   const next=stockPage()+offset;
   if(next<0||next>=stockPages())return;
   resetPointer();state.stock.page[stockKey()]=next;state.stock.item[stockKey()]=null;renderFree();

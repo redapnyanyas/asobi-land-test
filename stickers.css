@@ -369,7 +369,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 @media(orientation:landscape) and (max-width:654px) and (max-height:440px){
  #freePlay:has(#album[data-scene=field]) .tray:not(.is-wide-shelf):not(.is-custom){
-  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));row-gap:1px;
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));row-gap:3px;
  }
 }
 .sticker-choice{
