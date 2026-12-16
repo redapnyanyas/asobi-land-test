@@ -29,7 +29,7 @@
   field:[{label:'はたけ',items:[
    crop('にんじん',3,15,'carrot-in-soil'),crop('だいこん',9,7,'daikon-in-soil'),crop('とまと',3,9,'tomato-plant'),
    crop('なす',3,12,'eggplant-plant'),crop('きゅうり',11,4,'cucumber-vine'),crop('じゃがいも',12,8,'potato-in-soil'),
-   atlas('きゃべつ',11,2),crop('かぼちゃ',20,4,'pumpkin-vine'),crop('いちご',0,3,'strawberry-plant'),
+   atlas('きゃべつ',11,2),crop('かぼちゃ',20,4,'pumpkin-vine-card'),crop('いちご',0,3,'strawberry-plant'),
    {name:'さつまいも',asset:'sticker-art/sweet-potato-harvested.webp',planted:'sticker-art/sweet-potato-in-soil.webp',scale:1.14},
    crop('すいか',2,4,'watermelon-vine'),
    {name:'とうもろこし',asset:'sticker-art/corn-harvested.webp',planted:'sticker-art/corn-plant.webp',scale:1.32},
