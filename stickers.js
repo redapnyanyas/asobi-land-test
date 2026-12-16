@@ -29,7 +29,7 @@
   field:[{label:'はたけ',items:[
    crop('にんじん',3,15,'carrot-in-soil'),crop('だいこん',9,7,'daikon-in-soil'),crop('とまと',3,9,'tomato-plant'),
    crop('なす',3,12,'eggplant-plant'),crop('きゅうり',11,4,'cucumber-vine'),crop('じゃがいも',12,8,'potato-in-soil'),
-   atlas('きゃべつ',11,2),atlas('かぼちゃ',20,4),crop('いちご',0,3,'strawberry-plant'),
+   atlas('きゃべつ',11,2),crop('かぼちゃ',20,4,'pumpkin-vine'),crop('いちご',0,3,'strawberry-plant'),
    {name:'さつまいも',asset:'sticker-art/sweet-potato-harvested.webp',planted:'sticker-art/sweet-potato-in-soil.webp',scale:1.14},
    crop('すいか',2,4,'watermelon-vine'),
    {name:'とうもろこし',asset:'sticker-art/corn-harvested.webp',planted:'sticker-art/corn-plant.webp',scale:1.32},
@@ -94,9 +94,9 @@
   },
   zoo:{left:{x:0,y:0,w:358,h:400},right:{x:242,y:0,w:358,h:400}},
   aquarium:{
-   // Crop around the glass tanks while keeping coordinates on the same full map.
-   shallows:{x:0,y:10,w:300,h:160},deep:{x:300,y:10,w:300,h:160},
-   ice:{x:0,y:139,w:300,h:160},river:{x:300,y:139,w:300,h:160}
+   // Split at the walkway between the two rows; keep the same full-map coordinates.
+   shallows:{x:0,y:24,w:300,h:168},deep:{x:300,y:24,w:300,h:168},
+   ice:{x:0,y:192,w:300,h:168},river:{x:300,y:192,w:300,h:168}
   }
  };
  const mapFamily=scene=>scene==='town'||Object.hasOwn(pictureCrops,scene);

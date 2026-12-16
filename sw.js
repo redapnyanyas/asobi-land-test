@@ -1,4 +1,4 @@
-const CACHE='asobi-v291-test-root-vegetables-20261216';
+const CACHE='asobi-v292-test-sticker-puzzle-art-20261216';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -8,9 +8,9 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp',
- './stickers.html?test=stickers-v291-20261216',
- './stickers.css?test=stickers-v290-20261216',
- './stickers.js?test=stickers-v290-20261216',
+ './stickers.html?test=stickers-v292-20261216',
+ './stickers.css?test=stickers-v292-20261216',
+ './stickers.js?test=stickers-v292-20261216',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',
@@ -50,6 +50,7 @@ const ASSETS=[
  './sticker-art/sweet-potato-harvested.webp',
  './sticker-art/sweet-potato-in-soil.webp',
  './sticker-art/watermelon-vine.webp',
+ './sticker-art/pumpkin-vine.webp',
  './sticker-art/corn-harvested.webp',
  './sticker-art/corn-plant.webp',
  './sticker-art/onion-harvested.webp',
