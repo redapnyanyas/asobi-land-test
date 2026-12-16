@@ -34,7 +34,7 @@ const newyear=/^(かがみもち|かどまつ|おせちりょうり)$/;
    assert.equal(await replay.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),true);
    assert.match(await status.textContent(),/ぜんぶ できたね/);assert.equal(await replay.textContent(),'もういちど');
    if(process.env.SCREENSHOTS&&(width===393||width===568))await p.screenshot({path:'/tmp/v264-celebration-'+width+'.png'});
-   await reset();await answer(0);await p.locator('#quizPlay [data-menu]').tap();
+   await reset();await answer(0);await p.locator('#freeModeBack').tap();
    assert.equal(await fx.locator(':scope > div').count(),0);await p.tap('#quizMode');
    assert.equal(await placement(),1);assert.equal(await fx.locator(':scope > div').count(),0);
    await p.tap('#stickerHelp');await p.tap('#practiceQuiz');await answer(0);

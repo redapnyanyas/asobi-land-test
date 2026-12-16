@@ -79,15 +79,15 @@
  const quizHint='シールを えらんで、あう ほうに はろう';
  let renderedHand=null;
  const gardenAreas={
-  field:{x:0,y:0,w:600,h:360},
-  flowers:{x:0,y:360,w:600,h:360},
-  orchard:{x:600,y:0,w:600,h:720}
+  field:{x:0,y:0,w:600,h:480},
+  flowers:{x:0,y:480,w:600,h:480},
+  orchard:{x:600,y:0,w:720,h:960}
  };
  const garden=new Set(Object.keys(gardenAreas));
- const fullGarden={x:0,y:0,w:1200,h:720};
- const fullTown={x:0,y:0,w:600,h:340};
+ const fullGarden={x:0,y:0,w:1320,h:960};
+ const fullTown={x:0,y:0,w:600,h:436};
  // The road in the middle is visible from both sides, so the crops meet naturally.
- const townCrops={work:{x:0,y:0,w:432,h:340},bus:{x:168,y:0,w:432,h:340}};
+ const townCrops={work:{x:0,y:0,w:432,h:436},bus:{x:168,y:0,w:432,h:436}};
  const fullPicture={x:0,y:0,w:600,h:400};
  // One dining room, trimmed only above the tea stand and below the front chairs.
  const fullTable={x:0,y:0,w:1024,h:1320};
@@ -97,9 +97,10 @@
   },
   zoo:{left:{x:0,y:0,w:358,h:400},right:{x:242,y:0,w:358,h:400}},
   aquarium:{
-   // Split at the walkway between the two rows; keep the same full-map coordinates.
-   shallows:{x:0,y:24,w:300,h:168},deep:{x:300,y:24,w:300,h:168},
-   ice:{x:0,y:192,w:300,h:168},river:{x:300,y:192,w:300,h:168}
+   // Split at the walkway. Include the outer rim so top/bottom edge placements
+   // remain in the corresponding tank when turning the phone sideways.
+   shallows:{x:0,y:0,w:300,h:192},deep:{x:300,y:0,w:300,h:192},
+   ice:{x:0,y:192,w:300,h:208},river:{x:300,y:192,w:300,h:208}
   }
  };
  const mapFamily=scene=>scene==='town'||Object.hasOwn(pictureCrops,scene);
@@ -111,10 +112,21 @@
   if(w<=h)return h>=1000?24:h>=900?18:12;
   return w>=1050&&h>=720?24:w>=980&&h>=650?18:w>=850&&h>=650?15:12;
  }
- const gardenView=()=>wideMap.matches?fullGarden:gardenAreas[state.scene];
- const townView=()=>wideMap.matches?fullTown:townCrops[state.townPart];
+ // A wide phone can show the whole park too, without switching to a tablet-sized shelf.
+ const panorama=window.matchMedia('(min-width:750px) and (min-height:600px), (orientation:landscape) and (min-aspect-ratio:3/2)');
+ const gardenView=()=>panorama.matches?fullGarden:gardenAreas[state.scene];
  const fullScenery=()=>state.scene==='town'?fullTown:state.scene==='table'?fullTable:fullPicture;
- const sceneryView=()=>state.scene==='town'?townView():wideMap.matches?fullScenery():pictureCrops[state.scene][state.picturePart[state.scene]];
+ let sceneryView;
+ function fitScenery(ratio){
+  const full=fullScenery();
+  if(!ratio)return full;
+  const focus=state.scene==='town'?townCrops[state.townPart]:pictureCrops[state.scene][state.picturePart[state.scene]];
+  const w=Math.min(full.w,Math.max(focus.w,focus.h*ratio));
+  const h=Math.min(full.h,Math.max(focus.h,focus.w/ratio));
+  const x=Math.max(0,Math.min(full.w-w,focus.x+(focus.w-w)/2));
+  const y=Math.max(0,Math.min(full.h-h,focus.y+(focus.h-h)/2));
+  return {x,y,w,h};
+ }
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  const allStock=Object.fromEntries(sceneKeys.map(key=>[key,pictures[key].flatMap(p=>p.items)]));
@@ -226,7 +238,7 @@
   const point=item.planted?albumPoint(x,y):null;
   let layer=artBoard();
   if(mapFamily(state.scene))layer=$('placed');
-  else if(garden.has(state.scene)&&wideMap.matches){
+  else if(garden.has(state.scene)&&panorama.matches){
    const region=(point||albumPoint(x,y))?.scene||state.scene;
    layer=$('gardenPlaced').querySelector('[data-garden-region="'+region+'"]')||layer;
   }
@@ -326,6 +338,7 @@
  window.addEventListener('blur',resetPointer);
  window.addEventListener('pagehide',()=>{resetPointer();stopStickerName();});
  window.addEventListener('resize',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity()&&syncStockCapacity())renderFree();});
+ panorama.addEventListener('change',()=>{resetPointer();if(mode==='free')renderFree();});
  wideMap.addEventListener('change',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity())renderFree();});
  compactField.addEventListener('change',()=>{
   resetPointer();state.chosen.field=null;
@@ -351,18 +364,22 @@
  function show(which,focus=true){
   resetPointer();stopStickerName();clearQuizCelebration();mode=which;
   for(const [key,el] of Object.entries(section))el.hidden=key!==which;
-  const free=which==='free';
+  const free=which==='free',menu=which==='menu';
   $('freeTitle').hidden=!free;
-  $('freeModeBack').hidden=!free;
-  $('homeLink').closest('header').classList.toggle('is-free',free);
+  $('quizTitle').hidden=which!=='quiz';
+  $('freeModeBack').hidden=menu;
+  // Back steps up one level. Keep the direct home link a separate, labelled target.
+  $('homeLink').textContent=menu?'← あそびランド':'トップ';
+  $('homeLink').setAttribute('aria-label',menu?'あそびランドへ もどる':'トップ（あそびランド）');
+  $('homeLink').hidden=Boolean(tutorial);
+  $('homeLink').closest('header').classList.toggle('is-playing',!menu);
   $('practiceBar').hidden=!tutorial;
   $('stickerHelp').hidden=Boolean(tutorial);
-  $('playLabel').hidden=free;
-  $('playLabel').textContent=tutorial?'れんしゅう':'こうじちゅう';
+  $('playLabel').hidden=!menu;
   if(free){syncStockCapacity();if(!syncCustomCapacity())renderFree();}
   if(which==='quiz')renderQuiz();
   if(focus){
-   const title=free?$('freeTitle'):section[which].querySelector('h1');title.tabIndex=-1;title.focus({preventScroll:true});
+   const title=$(menu?'menuTitle':free?'freeTitle':'quizTitle');title.tabIndex=-1;title.focus({preventScroll:true});
   }
  }
  function setFreeStatus(message){
@@ -381,11 +398,11 @@
   const inGarden=garden.has(state.scene);
   $('gardenNav').hidden=!inGarden||wideMap.matches;
   $('gardenShelf').hidden=!inGarden||!wideMap.matches||state.custom.active;
-  $('townNav').hidden=state.scene!=='town'||wideMap.matches;
+  $('townNav').hidden=state.scene!=='town'||panorama.matches;
   for(const button of $('townNav').children)button.setAttribute('aria-pressed',String(button.dataset.townPart===state.townPart));
   for(const scene of Object.keys(pictureCrops)){
    const nav=$(scene+'Nav');
-   nav.hidden=state.scene!==scene||wideMap.matches;
+   nav.hidden=state.scene!==scene||wideMap.matches||(scene==='zoo'&&panorama.matches);
    for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.mapPart===state.picturePart[scene]));
   }
   for(const button of $('gardenNav').children)button.setAttribute('aria-pressed',String(button.dataset.garden===state.scene));
@@ -398,7 +415,8 @@
   const empty=!placements().length,canRestore=empty&&!!state.lastCleared[state.scene];
   $('clearScene').disabled=empty;
   $('undo').disabled=empty&&!canRestore;
-  $('undo').textContent=canRestore?'↶ ぜんぶ もどす':'↶ ひとつ もどす';
+  $('undo').textContent=canRestore?'↶ ぜんぶ もどす':'↶ もどす';
+  $('undo').setAttribute('aria-label',canRestore?'ぜんぶ もどす':'ひとつ もどす');
   const custom=state.custom;
   setFreeStatus(practiceStep('free',0)?'':canRestore?'ぜんぶ はがしたよ。もどせるよ':practiceStep('free',2)?'はれたね！':
    custom.active&&custom.loading?'えカードを よみこみちゅう…':
@@ -410,46 +428,67 @@
   $('album').classList.toggle('is-guided',practiceStep('free',1));
   renderAlbum();
  }
- function drawPlacement({item,x,y,flipped,heightScale}){
+ function drawPlacement({item,x,y,flipped,heightScale,widthScale}){
   const sticker=document.createElement('span');sticker.className='placed-sticker';
   sticker.style.setProperty('--sticker-scale',stickerScale(item));
-  if(heightScale&&wideMap.matches)sticker.style.setProperty('--size','calc(min(72px,19cqw,'+26*heightScale+'cqh) * var(--sticker-scale))');
+  if(heightScale&&panorama.matches)sticker.style.setProperty('--size','calc(min(72px,'+19*widthScale+'cqw,'+26*heightScale+'cqh) * var(--sticker-scale))');
   sticker.style.setProperty('--x',x+'%');sticker.style.setProperty('--y',y+'%');
-  // On phones a table is a discrete page. Don't leave half a sticker on another table.
-  if(state.scene==='table'&&!wideMap.matches){
-   const view=sceneryView(),top=100*view.y/fullTable.h,bottom=100*(view.y+view.h)/fullTable.h;
-   sticker.hidden=y<top||y>=bottom&&bottom<100;
-   sticker.style.top='clamp(calc('+top+'% + var(--half)),var(--y),calc('+bottom+'% - var(--half)))';
-  }
+  if(mapFamily(state.scene))keepOnPage(sticker);
   sticker.append(art(item,flipped,true));return sticker;
  }
- let lastGardenBox='';const lastSceneryBox={};
+ // Keep visible stickers whole near the edge after a rotation. Their saved
+ // coordinates stay in the full landscape, and off-page stickers never snap in.
+ function keepOnPage(sticker){
+  const view=sceneryView,full=fullScenery();
+  const x=parseFloat(sticker.style.getPropertyValue('--x'))*full.w/100;
+  const y=parseFloat(sticker.style.getPropertyValue('--y'))*full.h/100;
+  sticker.classList.toggle('in-frame',x>=view.x&&x<=view.x+view.w&&y>=view.y&&y<=view.y+view.h);
+ }
+ // A single camera drives the SVG, the projected sticker layer and tap coordinates.
+ // During rotation or Safari toolbar changes only the projection changes, never the artwork or records.
+ function fitAlbum(){
+  const stage=$('mapStage'),album=$('album');
+  if(mode!=='free'||stage.hidden||!album.clientHeight||!album.clientWidth)return;
+  const inScenery=mapFamily(state.scene);
+  if(inScenery){
+   // Measure the parent (which includes any chooser), not the board whose own
+   // height changes when a redundant chooser disappears in a short browser.
+   const full=fullScenery(),height=album.parentElement.clientHeight-4;
+   const fullHeight=album.clientWidth*full.h/full.w;
+   const sides=state.scene==='town'||state.scene==='zoo';
+   const overview=wideMap.matches||(state.scene==='table'&&fullHeight<=height)
+    ||(sides&&(panorama.matches||fullHeight>=height-$('sceneTable').offsetHeight));
+   $(state.scene+'Nav').hidden=overview;
+   sceneryView=overview?full:fitScenery(album.clientWidth/album.clientHeight);
+  }
+  const {x,y,w,h}=inScenery?sceneryView:gardenView();
+  stage.style.setProperty('--map-ratio',w/h);
+  const map=$(inScenery?state.scene+'Map':'gardenMap');
+  const box=x+' '+y+' '+w+' '+h;
+  if(map.getAttribute('viewBox')!==box)map.setAttribute('viewBox',box);
+  if(inScenery){
+   const full=fullScenery(),placed=$('placed');
+   placed.style.left=(-x/w*100)+'%';placed.style.width=(full.w/w*100)+'%';
+   placed.style.top=(-y/h*100)+'%';placed.style.height=(full.h/h*100)+'%';
+   placed.style.setProperty('--view-left',x/full.w*100+'%');
+   placed.style.setProperty('--view-right',(x+w)/full.w*100+'%');
+   placed.style.setProperty('--view-top',y/full.h*100+'%');
+   placed.style.setProperty('--view-bottom',(y+h)/full.h*100+'%');
+   for(const sticker of placed.children)keepOnPage(sticker);
+  }
+ }
+ new ResizeObserver(fitAlbum).observe($('album'));
  function renderAlbum(){
-  const inGarden=garden.has(state.scene),inScenery=mapFamily(state.scene),big=inGarden&&wideMap.matches;
-  $('freePlay').classList.toggle('wide-map',(inGarden||inScenery)&&wideMap.matches);
+  const inGarden=garden.has(state.scene),inScenery=mapFamily(state.scene),big=inGarden&&panorama.matches;
   const stage=$('mapStage');
   stage.hidden=!inGarden&&!inScenery;
-  if(!stage.hidden){
-   const {w,h}=inScenery?sceneryView():gardenView();
-   stage.style.setProperty('--map-ratio',w/h);
-  }
-  if(inGarden){
-   const {x,y,w,h}=gardenView(),box=x+' '+y+' '+w+' '+h;
-   if(lastGardenBox!==box){$('gardenMap').setAttribute('viewBox',box);lastGardenBox=box;}
-  }
   const placed=$('placed');
   placed.style.setProperty('--width-limit',widthPercent()+'cqw');
   const parent=stage.hidden?$('album'):stage;
   if(placed.parentElement!==parent)parent.append(placed);
   placed.classList.toggle('town-placed',inScenery);
-  if(inScenery){
-   const {x,y,w,h}=sceneryView(),full=fullScenery(),box=x+' '+y+' '+w+' '+h;
-   if(lastSceneryBox[state.scene]!==box){$(state.scene+'Map').setAttribute('viewBox',box);lastSceneryBox[state.scene]=box;}
-   placed.style.left=(-x/w*100)+'%';placed.style.width=(full.w/w*100)+'%';
-   placed.style.top=(-y/h*100)+'%';placed.style.height=(full.h/h*100)+'%';
-  }else{
-   for(const prop of ['left','width','top','height'])placed.style.removeProperty(prop);
-  }
+  if(!inScenery)for(const prop of ['left','width','top','height'])placed.style.removeProperty(prop);
+  fitAlbum();
   placed.hidden=big;$('gardenPlaced').hidden=!big;
   if(!big){
    $('placed').replaceChildren(...placements().map(drawPlacement));
@@ -504,7 +543,7 @@
   refreshFree();
  }
  function gardenPoint(x,y){
-  if(!garden.has(state.scene)||!wideMap.matches)return {scene:state.scene,x,y};
+  if(!garden.has(state.scene)||!panorama.matches)return {scene:state.scene,x,y};
   const gx=x*fullGarden.w,gy=y*fullGarden.h;
   const scene=gx>=gardenAreas.orchard.x?'orchard':gy>=gardenAreas.flowers.y?'flowers':'field';
   const area=gardenAreas[scene];
@@ -516,7 +555,7 @@
   const nx=(x-r.left)/r.width,ny=(y-r.top)/r.height;
   if(usesMap()&&(nx<0||nx>1||ny<0||ny>1))return null;
   if(mapFamily(state.scene)){
-   const view=sceneryView(),full=fullScenery();
+   const view=sceneryView,full=fullScenery();
    return {scene:state.scene,x:(view.x+nx*view.w)/full.w,y:(view.y+ny*view.h)/full.h};
   }
   return gardenPoint(nx,ny);
@@ -532,8 +571,11 @@
   const layer=to===from?node.parentElement:$('gardenPlaced').querySelector('[data-garden-region="'+point.scene+'"]');
   const r=layer.getBoundingClientRect();
   const next={...record,x:100*(x-r.left)/r.width,y:100*(y-r.top)/r.height};
-  // Garden regions on the same wide map have equal width but different heights.
-  if(to!==from)next.heightScale=(record.heightScale||1)*gardenAreas[scene].h/gardenAreas[point.scene].h;
+  // Preserve the original size when moving between different garden regions.
+  if(to!==from){
+   next.widthScale=(record.widthScale||1)*gardenAreas[scene].w/gardenAreas[point.scene].w;
+   next.heightScale=(record.heightScale||1)*gardenAreas[scene].h/gardenAreas[point.scene].h;
+  }
   moveOrigins.set(next,{record,scene,index});
   from.splice(index,1);to.push(next);
   if(point.scene!==state.scene)changeScene(point.scene);else refreshFree();
@@ -641,7 +683,8 @@
   tray.dataset.capacity=String(size);
   const toggle=$('customToggle');
   toggle.hidden=Boolean(tutorial);
-  toggle.textContent=custom.active?'きほんのシール':'カスタムシール';
+  toggle.textContent=custom.active?'きほん':'カスタム';
+  toggle.setAttribute('aria-label',custom.active?'きほんのシール':'カスタムシール');
   toggle.setAttribute('aria-pressed',String(custom.active));
   const field=!all&&state.scene==='field';
   const pages=custom.active?Math.ceil((custom.index?.get(custom.group)?.length||0)/size):all?stockPages():field?fieldPages():0;
@@ -855,7 +898,7 @@
  }
  bind($('album'),(e,keyboard)=>{
   const r=artBoard().getBoundingClientRect();
-  const area=garden.has(state.scene)&&wideMap.matches?gardenAreas[state.scene]:fullGarden;
+  const area=garden.has(state.scene)&&panorama.matches?gardenAreas[state.scene]:fullGarden;
   const x=keyboard?r.left+r.width*(area.x+area.w/2)/fullGarden.w:e.clientX;
   const y=keyboard?r.top+r.height*(area.y+area.h/2)/fullGarden.h:e.clientY;
   const n=getChoice();
@@ -911,7 +954,7 @@
  bind($('sceneAquarium'),()=>changeScene('aquarium'));
  bind($('sceneTown'),()=>changeScene('town'));
  for(const b of $('townNav').children)bind(b,()=>{
-  if(!Object.hasOwn(townCrops,b.dataset.townPart)||state.scene!=='town'||wideMap.matches)return;
+  if(!Object.hasOwn(townCrops,b.dataset.townPart)||state.scene!=='town'||panorama.matches)return;
   resetPointer();state.townPart=b.dataset.townPart;refreshFree();
  });
  for(const scene of Object.keys(pictureCrops))for(const b of $(scene+'Nav').children)bind(b,()=>{
@@ -932,10 +975,9 @@
   answer(b,state.quizChoice,keyboard?r.left+r.width/2:e.clientX,keyboard?r.top+r.height/2:e.clientY);
  });
  function backToMenu(){
-  if(tutorial)endPractice('menu');
+  if(tutorial)endPractice();
   else show('menu');
  }
- for(const b of document.querySelectorAll('[data-menu]'))bind(b,backToMenu);
  // Hide this header button only on click, so touch cannot retarget the click to Home.
  $('freeModeBack').addEventListener('click',backToMenu);
  bind($('stickerHelp'),()=>help.showModal());

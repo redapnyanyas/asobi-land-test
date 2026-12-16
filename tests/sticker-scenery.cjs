@@ -13,12 +13,13 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    await c.setOffline(true);await p.reload();
    await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await p.tap('#freeMode');
    for(const [scene,first,second,box2,asset] of [
-     ['Zoo','left','right','242 0 358 400','sticker-zoo-park.webp'],
-     ['Aquarium','shallows','river','300 200 300 200','sticker-aquarium-gallery.webp']]){
+     ['Zoo','left','right',[242,0,358,400],'sticker-zoo-park.webp'],
+     ['Aquarium','shallows','river',[300,192,300,168],'sticker-aquarium-walkway.webp?v=293']]){
     const key=scene.toLowerCase();await p.tap('#scene'+scene);
     const map=p.locator('#'+key+'Map'),nav=p.locator('#'+key+'Nav'),stage=p.locator('#mapStage');
-    assert.equal(await nav.isVisible(),!wide);
-    await p.evaluate(async asset=>{const i=new Image();i.src=asset;await i.decode();if(i.naturalWidth!==1050)throw Error(i.naturalWidth);},asset);
+    const zoom=!wide&&!(scene==='Zoo'&&width/height>=1.5);
+    assert.equal(await nav.isVisible(),zoom);
+    await p.evaluate(async asset=>{const i=new Image();i.src=asset;await i.decode();if(i.naturalWidth!==(asset.includes("aquarium")?1536:1050))throw Error(i.naturalWidth);},asset);
     const check=async()=>{
      const xy=await map.evaluate(m=>{const t=m.getScreenCTM();return [t.a,t.d];});assert.ok(Math.abs(xy[0]-xy[1])<.001);
      const bad=await p.evaluate(()=>[...document.querySelectorAll('header button,#freePlay button')].filter(e=>e.checkVisibility()).filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+.5||r.bottom>innerHeight+.5||r.x<0||r.y<0||!e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}).map(e=>e.id||e.textContent));
@@ -33,9 +34,11 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
      const box=await placed.last().boundingBox();assert.ok(Math.abs(box.x+box.width/2-z.x)<2&&Math.abs(box.y+box.height/2-z.y)<2,JSON.stringify({z,box,width,height}));
     };
     await deposit();assert.equal(await placed.count(),1);
-    if(!wide){
+    if(zoom){
      await nav.locator('[data-map-part="'+second+'"]').tap();
-     assert.equal(await map.getAttribute('viewBox'),box2);
+     // The adaptive camera must include all of its chosen scene. It can also reveal its surroundings.
+     const [x,y,w,h]=(await map.getAttribute('viewBox')).split(' ').map(Number);
+     assert.ok(x<=box2[0]&&y<=box2[1]&&x+w>=box2[0]+box2[2]-.001&&y+h>=box2[1]+box2[3]-.001);
      await check();await deposit();assert.equal(await placed.count(),2);
      await nav.locator('[data-map-part="'+first+'"]').tap();
      assert.equal(await placed.count(),2);

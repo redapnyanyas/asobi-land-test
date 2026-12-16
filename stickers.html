@@ -7,29 +7,23 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=stickers-v293-20261216">
+<link rel="stylesheet" href="stickers.css?test=stickers-v298-20261217">
 <script src="security.js?v=1" defer></script>
 <script src="word-card-art.js?test=sticker-v268-20261215" defer></script>
-<script src="stickers.js?test=stickers-v297-20261216" defer></script>
+<script src="stickers.js?test=stickers-v298-20261217" defer></script>
 </head>
 <body>
 <header>
- <div class="header-nav">
-  <a href="./index.html" id="homeLink" aria-label="あそびランドへ もどる">
-   <span>← あそびランド</span>
-   <svg class="home-symbol" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
-  </a>
-  <button type="button" id="freeModeBack" class="back" hidden>← モード</button>
- </div>
+ <a href="./index.html" id="homeLink" aria-label="あそびランドへ もどる">← あそびランド</a>
+ <button type="button" id="freeModeBack" hidden>← もどる</button>
  <div class="header-title">
   <strong>シールあそび</strong>
   <small id="playLabel">こうじちゅう</small>
   <h1 id="freeTitle" hidden>じゆうモード</h1>
+  <h1 id="quizTitle" hidden>クイズモード</h1>
  </div>
- <div class="guide-actions">
-  <button type="button" id="stickerHelp" aria-haspopup="dialog">？ あそびかた</button>
-  <div id="practiceBar" hidden><button type="button" id="practiceExit">れんしゅうを おわる</button></div>
- </div>
+ <button type="button" id="stickerHelp" aria-haspopup="dialog">？<span> あそびかた</span></button>
+ <div id="practiceBar" hidden><button type="button" id="practiceExit">れんしゅうを おわる</button></div>
 </header>
 <main>
  <section id="modeMenu" aria-labelledby="menuTitle">
@@ -86,8 +80,8 @@
      <svg id="aquariumMap" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" class="scene aquarium" aria-hidden="true">
       <image href="sticker-aquarium-walkway.webp?v=293" width="600" height="400"/>
      </svg>
-     <svg id="townMap" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid meet" class="scene town" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <rect width="600" height="340" fill="#b7dba2"/>
+     <svg id="townMap" viewBox="0 0 600 436" preserveAspectRatio="xMidYMid meet" class="scene town" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <rect width="600" height="436" fill="#b7dba2"/>
       <path d="M0 136h257V0h76v136h267v78H333v126h-76V214H0Z" fill="#f8e7c5"/>
       <path d="M0 142h263V0h64v142h273v66H327v132h-64V208H0Z" fill="#929fa9"/>
       <path d="M0 175h239m110 0h251M295 0v119m0 111v110" stroke="#f9f2dd" stroke-width="3.3" stroke-dasharray="13 10"/>
@@ -170,26 +164,32 @@
        <text x="467" y="281.5" font-size="10">ちゅうしゃじょう</text>
        <text x="571" y="267" fill="#fff" font-size="17">P</text>
       </g>
+      <!-- A second road connects to the north-south drive. Keep space for horizontal vehicles. -->
+      <path d="M257 340v8H0v78h600v-78H333v-8Z" fill="#f8e7c5"/>
+      <path d="M263 340v14H0v66h600v-66H327v-14Z" fill="#929fa9"/>
+      <path d="M0 387h239m110 0h251" stroke="#f9f2dd" stroke-width="3.3" stroke-dasharray="13 10"/>
+      <path d="M252 360v54m86-54v54" fill="none" stroke="#f9f2dd" stroke-width="8" stroke-dasharray="5 4"/>
      </svg>
-     <svg id="gardenMap" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet" class="scene garden-map" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <rect width="1200" height="720" fill="#b4d995"/>
-      <path d="M0 0h1200v105C1090 68 1010 110 906 94S706 55 616 80 439 106 357 83 181 62 0 102Z" fill="#d1eff7"/>
+     <svg id="gardenMap" viewBox="0 0 600 480" preserveAspectRatio="xMidYMid meet" class="scene garden-map" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1320" height="960" fill="#b4d995"/>
+      <path d="M0 0h1320v105C1130 68 1010 110 906 94S706 55 616 80 439 106 357 83 181 62 0 102Z" fill="#d1eff7"/>
       <g fill="#f7ffff" opacity=".86">
        <path d="M60 62q-10-19 16-22 9-21 34-15 17 2 22 17 17 2 14 20Z"/>
        <path d="M980 52q-8-16 16-20 12-20 35-12 15 4 20 16 15 1 14 16Z"/>
       </g>
-      <path d="M0 97q118-28 211 5 75-39 163-17 57 13 106 13 103-37 217-8 120 30 214 7 155-31 289-1v25H0Z" fill="#a3cc8b"/>
-      <path d="M0 650q243-43 356-10 155 46 306 12 184-42 538-3v71H0Z" fill="#a7cf87"/>
+      <path d="M0 97q118-28 211 5 75-39 163-17 57 13 106 13 103-37 217-8 120 30 214 7 155-31 409-1v25H0Z" fill="#a3cc8b"/>
+      <path d="M0 890q243-43 356-10 155 46 306 12 184-42 658-3v71H0Z" fill="#a7cf87"/>
       <!-- A continuous gravel path runs through the same garden from field to orchard. -->
-      <path d="M0 352C138 343 267 348 378 367c104 18 181 34 279 23 190-22 347-43 543-2M544 720c51-116 46-231 63-344 13-86 39-204 94-297" fill="none" stroke="#bca675" stroke-width="49"/>
-      <path d="M0 352C138 343 267 348 378 367c104 18 181 34 279 23 190-22 347-43 543-2M544 720c51-116 46-231 63-344 13-86 39-204 94-297" fill="none" stroke="#ecdbad" stroke-width="42"/>
+      <path d="M0 472C138 463 267 468 378 487c104 18 181 34 279 23 190-22 467-43 663-2M544 960c51-116 46-351 63-464 13-86 39-324 94-417" fill="none" stroke="#bca675" stroke-width="49"/>
+      <path d="M0 472C138 463 267 468 378 487c104 18 181 34 279 23 190-22 467-43 663-2M544 960c51-116 46-351 63-464 13-86 39-324 94-417" fill="none" stroke="#ecdbad" stroke-width="42"/>
       <!-- Plowed field and its little sign. The rows are intentionally empty. -->
-      <path d="M42 125q5-26 30-26h442q23 0 28 29l25 190H25Z" fill="#d9ac7c" stroke="#ac7e60" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M42 125q5-26 30-26h442q23 0 28 29l25 310H25Z" fill="#d9ac7c" stroke="#ac7e60" stroke-width="4" stroke-linejoin="round"/>
       <g fill="#b78967" stroke="#a5765c" stroke-width="3">
-       <path d="M61 121h463l7 59H51Z"/><path d="M49 191h484l8 50H41Z"/><path d="M38 252h506l7 51H30Z"/>
+       <path d="M61 121h463l4 51H56Z"/><path d="M55 183h475l5 51H50Z"/><path d="M49 245h488l5 51H44Z"/>
+       <path d="M43 307h501l5 51H38Z"/><path d="M37 369h514l4 51H33Z"/>
       </g>
       <g fill="none" stroke="#e5bb8b" stroke-width="2.6" stroke-linecap="round" opacity=".83">
-       <path d="M72 141q176-9 439-1M65 211q212-12 450 0M53 270q214-15 478 0"/>
+       <path d="M72 141q176-9 439-1M68 203q212-12 450 0M62 265q214-15 464 0M56 327q205-12 478 0M50 389q211-11 490 0"/>
       </g>
       <g stroke-linecap="round">
        <path d="M74 99V77m96 22V77" stroke="#a77758" stroke-width="5"/>
@@ -197,35 +197,39 @@
        <text x="122" y="82.5" text-anchor="middle" font-size="23" font-weight="700" fill="#70513c">はたけ</text>
       </g>
       <!-- Two flower beds and a grassy clearing for the full cherry-tree sticker. -->
-      <path d="M36 459q0-23 25-28l184-21q26-3 29 25l22 197q3 26-25 29L53 674q-28 2-28-27z" fill="#ecc5a7" stroke="#b08469" stroke-width="4"/>
-      <path d="M53 468q0-17 18-20l168-19q16-2 18 16l21 180q2 17-18 18L62 657q-19 2-18-17Z" fill="#c28f72"/>
+      <g transform="translate(0,120)">
+      <path d="M36 459q0-23 25-28l184-21q26-3 29 25l22 297q3 26-25 29L53 774q-28 2-28-27z" fill="#ecc5a7" stroke="#b08469" stroke-width="4"/>
+      <path d="M53 468q0-17 18-20l168-19q16-2 18 16l21 280q2 17-18 18L62 757q-19 2-18-17Z" fill="#c28f72"/>
       <path d="M306 465q12-40 66-44l107 3q69 5 76 67 5 70-68 77l-110-1q-88-4-71-102Z" fill="#c4e3a1"/>
       <path d="M328 532l-8-12m8 12 2-15m-2 15 10-9m192-47-6-10m6 10 8-13" fill="none" stroke="#84b76f" stroke-width="4" stroke-linecap="round"/>
-      <path d="M313 597q-3-24 24-24l184 6q24 0 22 23l-8 48q-2 20-25 21l-163 6q-24 2-26-23Z" fill="#e7b8a5" stroke="#b08469" stroke-width="4"/>
-      <path d="M331 601q-2-12 14-12l168 5q15 0 13 13l-7 37q-2 11-15 11l-154 6q-13 0-14-15Z" fill="#c28f72"/>
+      <path d="M313 670q-3-24 24-24l184 6q24 0 22 23l-8 79q-2 20-25 21l-163 6q-24 2-26-23Z" fill="#e7b8a5" stroke="#b08469" stroke-width="4"/>
+      <path d="M331 674q-2-12 14-12l168 5q15 0 13 13l-7 68q-2 11-15 11l-154 6q-13 0-14-15Z" fill="#c28f72"/>
       <path d="M61 501v-32m100 2v-18" fill="none" stroke="#a77758" stroke-width="5"/>
       <rect x="47" y="446" width="126" height="32" rx="10" fill="#fff0dd" stroke="#a97654" stroke-width="3"/>
       <text x="110" y="468" text-anchor="middle" font-size="20" font-weight="700" fill="#70513c">はなのにわ</text>
+      </g>
       <!-- Open lawn for full fruit-tree stickers. -->
-      <path d="M958 538q7-82 92-93l44 4q84 8 92 93 8 114-94 125l-51-3q-96-13-83-126Z" fill="#c4e3a1"/>
-      <path d="M983 602l-11-12m11 12 2-16m-2 16 11-8m158-98-6-11m6 11 9-14" fill="none" stroke="#84b76f" stroke-width="4" stroke-linecap="round"/>
+      <g transform="translate(70,120)">
+      <path d="M958 631q7-82 92-93l44 4q84 8 92 93 8 114-94 125l-51-3q-96-13-83-126Z" fill="#c4e3a1"/>
+      <path d="M983 695l-11-12m11 12 2-16m-2 16 11-8m158-98-6-11m6 11 9-14" fill="none" stroke="#84b76f" stroke-width="4" stroke-linecap="round"/>
       <path d="M934 377v-36m153 30v-36" fill="none" stroke="#a77758" stroke-width="5"/>
       <rect x="920" y="325" width="183" height="33" rx="10" fill="#fff1cd" stroke="#a97654" stroke-width="3"/>
       <text x="1012" y="349" text-anchor="middle" font-size="23" font-weight="700" fill="#70513c">かじゅえん</text>
+      </g>
      </svg>
       <span id="gardenPlaced" aria-hidden="true" hidden></span>
      </span>
      <span id="placed" aria-hidden="true"></span>
     </button>
+    <p id="freeStatus" class="instruction" role="status" hidden></p>
+    <p id="selectTip" class="lesson-tip" role="status" hidden>ひとつ シールを えらぼう</p>
     <p id="placeTip" class="lesson-tip" hidden>すきな ところを おして はろう</p>
    </div>
    <div class="tray-wrap">
     <div class="shelf-head">
-     <p id="freeStatus" class="instruction" role="status" hidden></p>
-     <button id="flipSticker" type="button" aria-pressed="false">↔ むきを かえる</button>
-     <button id="customToggle" type="button" aria-pressed="false">カスタムシール</button>
+      <button id="flipSticker" type="button" aria-pressed="false">↔ はんてん</button>
+     <button id="customToggle" type="button" aria-pressed="false">カスタム</button>
     </div>
-    <p id="selectTip" class="lesson-tip" role="status" hidden>ひとつ シールを えらぼう</p>
     <div class="shelf-navigation">
     <div id="gardenShelf" class="shelf-pages" role="group" aria-label="おにわの シールの しゅるい" hidden>
      <button type="button" data-wide-all aria-pressed="false">ぜんぶ</button>
@@ -250,10 +254,6 @@
   </div>
  </section>
  <section id="quizPlay" hidden aria-labelledby="quizTitle">
-  <div class="toolbar">
-   <button type="button" class="back" data-menu>← モード</button>
-   <h1 id="quizTitle">クイズモード</h1>
-  </div>
   <div class="quiz-layout">
    <div id="prompt">
     <p id="quizStatus" class="instruction" role="status">シールを えらんで、あう ほうに はろう</p>
@@ -267,7 +267,7 @@
      <button type="button" class="sort-target xmas" data-category="christmas" aria-label="クリスマス"><span class="quiz-example" aria-hidden="true"></span><span class="sorted" aria-hidden="true"></span></button>
     </div>
    </div>
-   <button type="button" id="restart">さいしょから</button>
+   <button type="button" id="restart">↻ やりなおし</button>
   </div>
   <div id="quizEffects" aria-hidden="true"></div>
  </section>

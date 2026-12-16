@@ -63,15 +63,15 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await p.tap('#undo');assert.equal(await p.locator('#placed .placed-sticker').count(),0);
   await p.locator('#stickerPages button').getByText('ぱん',{exact:true}).tap();
   await tray.locator('img').first().evaluate(el=>el.decode());
-  await p.tap('#sceneGarden');assert.equal(await p.locator('#gardenMap').getAttribute('viewBox'),'0 0 600 360');
-  await p.tap('[data-garden="orchard"]');assert.equal(await p.locator('#gardenMap').getAttribute('viewBox'),'600 0 600 720');
+  await p.tap('#sceneGarden');assert.equal(await p.locator('#gardenMap').getAttribute('viewBox'),'0 0 600 480');
+  await p.tap('[data-garden="orchard"]');assert.equal(await p.locator('#gardenMap').getAttribute('viewBox'),'600 0 720 960');
   await tray.first().tap();
   const garden=await p.locator('#mapStage').boundingBox();
   await p.touchscreen.tap(garden.x+garden.width/2,garden.y+garden.height/2);
   assert.equal(await p.locator('#placed .placed-sticker').count(),1);
   await p.tap('[data-garden="flowers"]');assert.equal(await p.locator('#placed .placed-sticker').count(),0);
   await p.tap('[data-garden="orchard"]');assert.equal(await p.locator('#placed .placed-sticker').count(),1);
-  await p.locator('#freePlay [data-menu]').tap();await p.tap('#quizMode');
+  await p.locator('#freeModeBack').tap();await p.tap('#quizMode');
   const target=k=>p.locator('.sort-target[data-category='+k+']');
   for(const file of ['kadomatsu-card','christmas-wreath-card']){
    const picture=p.locator('#quizPlay img[src="word-art/'+file+'.webp"]');
