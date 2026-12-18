@@ -436,6 +436,29 @@ async function refreshStamps(){
  stampImages=new Map();await Promise.all(stampItems.map(it=>new Promise(resolve=>{const im=new Image();im.onload=()=>{if(im.naturalWidth<=512&&im.naturalHeight<=512)stampImages.set(it.id,im);resolve()};im.onerror=resolve;im.src=it.data})));
  const root=$('stampManage');root.replaceChildren();for(const it of stampItems)if(stampImages.has(it.id))makeTile(root,it.data,()=>{},async()=>{await exOp('stamp','readwrite',s=>s.delete(it.id));await refreshStamps()});updateStampUI();
 }
+$('stampExport').onclick=async()=>{
+ const button=$('stampExport'),status=$('stampExportStatus');
+ button.disabled=true;
+ try{
+  const items=stampItems.filter(t=>stampImages.has(t.id)&&AsobiSecurity.storedImage(t.data));
+  if(!items.length){status.textContent='登録したスタンプがありません。';return}
+  const shrink=items.reduce((n,t)=>n+t.data.length,0)>64*1024*1024-8192;
+  const records=items.map((it,i)=>{
+   let value=it.data;
+   if(shrink){
+    const im=stampImages.get(it.id),c=document.createElement('canvas'),k=Math.min(1,256/Math.max(im.width,im.height));
+    c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);value=c.toDataURL('image/png');
+   }
+   return {name:'Stamp '+String(i+1).padStart(3,'0'),value};
+  });
+  const url=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:'application/json'}));
+  const link=document.createElement('a');link.download='custom-stamps.json';link.href=url;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  status.textContent=records.length+'枚を書き出しました。'+(shrink?'保存用に画像を縮小しました。':'');
+ }catch{status.textContent='書き出せませんでした。もう一度お試しください。'}
+ finally{button.disabled=false}
+};
 $('stampFile').onchange=async e=>{const files=Array.from(e.target.files);e.target.value='';try{if(!exdb||stampItems.length+files.length>100)throw Error('limit');for(const file of files){const data=await AsobiSecurity.resize(file,512);await exOp('stamp','readwrite',s=>s.put({id:exId(),data}))}await refreshStamps()}catch(e){await refreshStamps().catch(()=>{});alert('スタンプを登録できませんでした（最大100個）')}};
 
 loadBuiltinStamps();
@@ -674,6 +697,11 @@ async function wordManagerRun(fn){
 }
 function openWordManager(){resetWordForm();wordManagerStatus('');$('wordManager').showModal();wordManagerRun(refreshCustomWords)}
 function initWordManager(){
+ $('wordCopy').onclick=async()=>{
+  const text=$('wordPrompt');
+  try{await navigator.clipboard.writeText(text.value);$('wordCopied').textContent='コピーしました'}
+  catch{text.focus();text.select();$('wordCopied').textContent='依頼文を選択しました。長押ししてコピーしてください。'}
+ };
  for(const id of ['kanaWordManage','abcWordManage']){
   const b=$(id);
   b.textContent='⚙ えカード（ながおし）';
@@ -695,7 +723,7 @@ function initWordManager(){
  });
  $('wordImport').onchange=()=>wordManagerRun(async()=>{
   const file=$('wordImport').files[0];$('wordImport').value='';if(!file)return;
-  if(file.size>64*1024*1024)throw Error('JSONは64MB以下にしてください');
+  if(file.size>64*1024*1024)throw Error('JSONの上限は約67MBです');
   const records=JSON.parse(await file.text());if(!Array.isArray(records)||!records.length||records.length>2000)throw Error('name と value の配列（1〜2000件）を指定してください');
   const staged=new Map();for(let i=0;i<records.length;i++){
    const r=records[i];if(!r||typeof r!=='object'||Array.isArray(r))throw Error((i+1)+'件目の形式が違います');

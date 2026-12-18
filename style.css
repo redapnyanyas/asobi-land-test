@@ -1581,3 +1581,9 @@ main>#game:not(.hidden){
 #game:not(.slide-game) .board .cell{background-color:#fff8dc}
 #game:not(.slide-game) .board.hinted .cell{background-color:rgba(255,248,220,.75)}
 #game:not(.slide-game) .board .cell.is-placed{background-color:transparent;border-color:transparent}
+
+.word-json{background:#fff9eb;border-radius:12px;padding:6px 10px;margin:8px 0;font-size:14px;line-height:1.55}
+.word-json summary{cursor:pointer;font-weight:bold;padding:11px 0}
+#wordPrompt{display:block;box-sizing:border-box;width:100%;min-height:120px;font-size:16px;border:1px solid #e6b77d;border-radius:8px;padding:8px;user-select:text;-webkit-user-select:text;margin:8px 0}
+#wordCopy,#stampExport{min-height:44px}
+#wordCopied,#stampExportStatus{font-size:14px}

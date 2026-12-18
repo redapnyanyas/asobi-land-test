@@ -1,4 +1,4 @@
-const CACHE='asobi-v298-test-sticker-layout-20261217';
+const CACHE='asobi-v299-test-custom-json-20261218';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -192,15 +192,15 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?test=letters-v285-20261216',
+ './style.css?test=json-v299-20261218',
  './security.js?v=1',
- './app.js?test=puzzles-v294-20261216',
+ './app.js?test=json-v299-20261218',
  './scratch-paint.css?test=scratch-v287-20261216',
  './scratch-paint.js?test=scratch-v287-20261216',
  './scratch-outline.js?test=scratch-v282-20261215',
  './scratch-art/patrol-coloring.svg',
  './scratch-art/patrol-coloring-dry.svg',
- './extras.js?test=extras-v297-20261216',
+ './extras.js?test=json-v299-20261218',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
