@@ -221,5 +221,26 @@
   });
  });
  window.addEventListener('blur',stop);
+ // Only resize the presentation layer. Keep the bitmap and progress intact.
+ let fitFrame,settled;
+ function fitScratch(){
+  if(page.classList.contains('hidden'))return;
+  const top=page.getBoundingClientRect().top;
+  const v=window.visualViewport;
+  const bottom=v&&v.scale===1?v.height+v.offsetTop:innerHeight;
+  page.style.setProperty('--available',Math.max(0,Math.floor(bottom-top))+'px');
+ }
+ function scheduleFit(){
+  stop();
+  cancelAnimationFrame(fitFrame);
+  fitFrame=requestAnimationFrame(fitScratch);
+  clearTimeout(settled);
+  settled=setTimeout(fitScratch,320);
+ }
+ window.addEventListener('resize',scheduleFit);
+ window.addEventListener('orientationchange',scheduleFit);
+ window.visualViewport?.addEventListener('resize',scheduleFit);
+ new ResizeObserver(fitScratch).observe(page.parentElement);
+ new MutationObserver(scheduleFit).observe(page,{attributes:true,attributeFilter:['class']});
  window.addEventListener('pagehide',()=>{stop();clearCelebration()});
 })();

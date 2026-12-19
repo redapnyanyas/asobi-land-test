@@ -1,4 +1,4 @@
-const CACHE='asobi-v299-test-custom-json-20261218';
+const CACHE='asobi-v300-test-fit-20261219';
 const ASSETS=[
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
@@ -9,8 +9,8 @@ const ASSETS=[
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp?v=293',
  './stickers.html?test=stickers-v298-20261217',
- './stickers.css?test=stickers-v298-20261217',
- './stickers.js?test=stickers-v298-20261217',
+ './stickers.css?test=fit-v300-20261219',
+ './stickers.js?test=fit-v300-20261219',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',
@@ -195,12 +195,12 @@ const ASSETS=[
  './style.css?test=json-v299-20261218',
  './security.js?v=1',
  './app.js?test=json-v299-20261218',
- './scratch-paint.css?test=scratch-v287-20261216',
- './scratch-paint.js?test=scratch-v287-20261216',
+ './scratch-paint.css?test=fit-v300-20261219',
+ './scratch-paint.js?test=fit-v300-20261219',
  './scratch-outline.js?test=scratch-v282-20261215',
  './scratch-art/patrol-coloring.svg',
  './scratch-art/patrol-coloring-dry.svg',
- './extras.js?test=json-v299-20261218',
+ './extras.js?test=fit-v300-20261219',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',

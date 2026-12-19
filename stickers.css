@@ -347,3 +347,16 @@ dialog .actions button{font-size:.81rem}
 @keyframes quiz-banner-in{from{opacity:0;transform:translate(-50%,-50%) scale(.82)}70%{transform:translate(-50%,-50%) scale(1.045)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes quiz-confetti-fall{from{opacity:0;transform:translateY(-3rem) rotate(0)}10%{opacity:1}85%{opacity:1}to{opacity:0;transform:translateY(105dvh) rotate(var(--twist))}}
 @media(prefers-reduced-motion:reduce){.quiz-spark,.quiz-grand strong,.quiz-grand span{animation:none}}
+/* Leave extra room between rows instead of stretching the stickers. */
+#freePlay .tray{
+ container-type:size;
+ grid-template-rows:repeat(var(--rows),minmax(0,1fr));
+}
+#freePlay .tray .sticker-choice{
+ place-self:center;
+ width:min(100%,calc((100cqh - (var(--rows) - 1)*var(--gap))/var(--rows)));
+ height:auto;aspect-ratio:1;max-height:100%;max-width:100%;
+}
+@media(orientation:portrait) and (min-width:571px){
+ #freePlay .tray{height:calc(var(--rows)*var(--height) + (var(--rows) - 1)*var(--gap))}
+}

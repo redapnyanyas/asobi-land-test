@@ -343,7 +343,32 @@ const builtinStamps=[['builtin:police','パトカー','stamp-police.png'],['buil
 const builtinStampImages=new Map();
 const dinosaurMasks=new Map(),tintedStampMasks=new Map(),dinosaurIds=['triceratops','longneck','trex','cat','rabbit','bow','plane'];
 let stampPage=0;
-function stampImage(id){return builtinStampImages.get(id)||stampImages.get(id);}
+function trimmedStamp(image){
+  const w=image.naturalWidth,h=image.naturalHeight;
+  if(!w||!h)return image;
+  const c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(image,0,0);
+  const data=ctx.getImageData(0,0,w,h).data;
+  let l=w,r=-1,t=h,b=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    if(data[(y*w+x)*4+3]<18)continue;
+    l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+  }
+  if(r<l)return image;
+  const pad=Math.ceil(Math.max(r-l,b-t)*.02)+1;
+  c.width=r-l+1+2*pad;c.height=b-t+1+2*pad;
+  ctx.drawImage(image,pad-l,pad-t);
+  return c;
+}
+const stampViews=new WeakMap();
+function stampImage(id){
+ const im=stampImages.get(id);
+ if(!im||builtinStampImages.has(id))return builtinStampImages.get(id);
+ if(!stampViews.has(im))stampViews.set(im,trimmedStamp(im));
+ return stampViews.get(im);
+}
 function loadBuiltinStamps(){for(const [id,name,src] of builtinStamps){const im=new Image();im.onload=()=>{builtinStampImages.set(id,im);if(paintTool==='stamp'&&stampMode==='custom')renderStampChoices();};im.src=src;}}
 function shapeStamp(c,id){
  if(dinosaurIds.includes(id)){const im=dinosaurMasks.get(id);if(im){let cached=tintedStampMasks.get(id);if(!cached||cached.color!==c.fillStyle){const mask=cached?.mask||document.createElement('canvas');mask.width=mask.height=512;const mc=mask.getContext('2d');mc.drawImage(im,0,0,512,512);mc.globalCompositeOperation='source-in';mc.fillStyle=c.fillStyle;mc.fillRect(0,0,512,512);cached={color:c.fillStyle,mask};tintedStampMasks.set(id,cached);}c.drawImage(cached.mask,-50,-50,100,100);}return;}
