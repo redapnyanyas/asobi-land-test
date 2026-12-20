@@ -7,10 +7,14 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=fit-v300-20261219">
+<link rel="stylesheet" href="stickers.css?test=stickers-v301">
 <script src="security.js?v=1" defer></script>
 <script src="word-card-art.js?test=sticker-v268-20261215" defer></script>
-<script src="stickers.js?test=fit-v300-20261219" defer></script>
+<link rel="stylesheet" href="quiz-play.css?test=stickers-v301">
+<script src="sticker-art-catalog.js?test=stickers-v301" defer></script>
+<script src="quiz-library.js?test=stickers-v301" defer></script>
+<script src="quiz-play.js?test=stickers-v301" defer></script>
+<script src="stickers.js?test=stickers-v301" defer></script>
 </head>
 <body>
 <header>
@@ -18,7 +22,7 @@
  <button type="button" id="freeModeBack" hidden>← もどる</button>
  <div class="header-title">
   <strong>シールあそび</strong>
-  <small id="playLabel">こうじちゅう</small>
+  <small id="playLabel"></small>
   <h1 id="freeTitle" hidden>じゆうモード</h1>
   <h1 id="quizTitle" hidden>クイズモード</h1>
  </div>
@@ -26,11 +30,13 @@
  <div id="practiceBar" hidden><button type="button" id="practiceExit">れんしゅうを おわる</button></div>
 </header>
 <main>
+ <section id="qNew" hidden></section>
  <section id="modeMenu" aria-labelledby="menuTitle">
   <h1 id="menuTitle">どうやって あそぶ？</h1>
   <div class="mode-grid">
    <button type="button" id="freeMode"><span aria-hidden="true">🍽️</span><b>じゆうモード</b><small>すきな ところに はろう</small></button>
-   <button type="button" id="quizMode"><span aria-hidden="true">🎄</span><b>クイズモード</b><small>あう ほうに はろう</small></button>
+   <button type="button" id="quizMode"><span aria-hidden="true">🎄</span><b>クイズモード</b><small>なかまを はろう</small></button>
+   <button type="button" id="hideMode"><img src="hide-park.webp" alt=""><b>かくれんぼ</b><small>こすって さがそう</small></button>
   </div>
  </section>
  <section id="freePlay" hidden aria-labelledby="freeTitle">
@@ -156,7 +162,7 @@
       <rect x="559" y="247" width="24" height="27" rx="4" fill="#6b9cc5" stroke="#466d99" stroke-width="1.5"/>
       <rect x="421.5" y="271" width="91" height="13" rx="4" fill="#fdf6e7"/>
       <g fill="#644d40" font-size="13" font-weight="700" text-anchor="middle">
-       <text x="124" y="27">こうじちゅう</text>
+       <text x="124" y="27"></text>
        <text x="402" y="48">こうばん</text>
        <text x="531" y="31">しょうぼうしょ</text>
        <text x="71" y="323">びょういん</text>
@@ -269,17 +275,20 @@
    </div>
    <button type="button" id="restart">↻ やりなおし</button>
   </div>
-  <div id="quizEffects" aria-hidden="true"></div>
  </section>
 </main>
+<div id="quizEffects" aria-hidden="true"></div>
 <dialog id="helpDialog" aria-labelledby="helpTitle">
  <h2 id="helpTitle">あそびかた</h2>
  <p><b>じゆうモード</b><br>シールを えらんで、えの すきな ところを おして はります。</p>
- <p><b>クイズモード</b><br>シールを えらんで、「おしょうがつ」か「クリスマス」の あう ほうに はります。</p>
+ <p><b>クイズモード</b><br>おてほんの なかまを はろう。おてほんを おすと、もういちど みられるよ。</p>
+ <p>「えらぶ」から すきな もんだいを えらべるよ。ふたつに わける あそびは「きせつ・ぎょうじ」に あるよ。</p>
+ <p><b>かくれんぼ</b><br>ちらっと みえたら こすってみよう。</p>
  <p>シールを ゆびで うごかして はることも できます。</p>
  <div class="actions">
   <button type="button" id="practice" data-practice="free">じゆうモードを やってみよう</button>
-  <button type="button" id="practiceQuiz" data-practice="quiz">クイズモードを やってみよう</button>
+  <button type="button" data-practice="new">なかまを はってみよう</button>
+  <button type="button" id="practiceQuiz" data-practice="quiz">ふたつに わけてみよう</button>
   <button type="button" id="closeHelp">とじる</button>
  </div>
 </dialog>

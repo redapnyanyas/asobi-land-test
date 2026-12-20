@@ -129,6 +129,9 @@
  }
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
+ const library=stickerLibrary(pictures);
+ const seasons=Object.values(StickerArt);
+ for(let i=0;i<seasons.length;i+=8)pictures.table.push({label:'ぎょうじ '+(i/8+1),tabArt:seasons[i].name,items:seasons.slice(i,i+8)});
  const allStock=Object.fromEntries(sceneKeys.map(key=>[key,pictures[key].flatMap(p=>p.items)]));
  allStock.garden=[...garden].flatMap(key=>allStock[key]);
  const stockSlices=new Map();
@@ -173,7 +176,7 @@
  }
  let renderedPages=null,renderedWideStock=null;
  const practiceStep=(kind,step)=>tutorial?.kind===kind&&tutorial.step===step;
- const section={menu:$('modeMenu'),free:$('freePlay'),quiz:$('quizPlay')};
+ const section={new:$('qNew'),menu:$('modeMenu'),free:$('freePlay'),quiz:$('quizPlay')};
  const targets=[...document.querySelectorAll('.sort-target')];
  const help=$('helpDialog');
  // One pointer sequence owns one action. Keyboard and AT keep native click;
@@ -366,7 +369,7 @@
   for(const [key,el] of Object.entries(section))el.hidden=key!==which;
   const free=which==='free',menu=which==='menu';
   $('freeTitle').hidden=!free;
-  $('quizTitle').hidden=which!=='quiz';
+  $('quizTitle').hidden=which!=='quiz'&&which!=='new';
   $('freeModeBack').hidden=menu;
   // Back steps up one level. Keep the direct home link a separate, labelled target.
   $('homeLink').textContent=menu?'← あそびランド':'トップ';
@@ -968,7 +971,10 @@
   state.stock.filter.garden=true;changeScene(b.dataset.gardenShelf);
  });
  bind($('freeMode'),()=>show('free'));
- bind($('quizMode'),()=>show('quiz'));
+ const quizzes=StickerQuizzes({root:$('qNew'),library,art,shuffle:shuffled,speak:speakStickerName,
+  stop:stopStickerName,celebrate:celebrateQuiz,clearEffects:clearQuizCelebration,classic:()=>show('quiz'),practiceExit:()=>endPractice()});
+ $('quizMode').addEventListener('click',()=>{show('new');quizzes.home(true);});
+ $('hideMode').addEventListener('click',()=>{location.href='./hide-find.html?test=hide-v301';});
  bind($('restart'),restartQuiz);
  for(const b of targets)bind(b,(e,keyboard)=>{
   const r=b.getBoundingClientRect();
@@ -976,7 +982,7 @@
  });
  function backToMenu(){
   if(tutorial)endPractice();
-  else show('menu');
+  else if(mode!=='new'||!quizzes.back()){quizzes.stopAll();show('menu');}
  }
  // Hide this header button only on click, so touch cannot retarget the click to Home.
  $('freeModeBack').addEventListener('click',backToMenu);
@@ -984,15 +990,16 @@
  bind($('closeHelp'),()=>help.close());
  function endPractice(which=tutorial?.origin||'menu'){
   if(!tutorial)return;
+  if(tutorial.kind==='new')quizzes.practiceEnd();
   tutorial=null;state=live;show(which);
   $('stickerHelp').focus({preventScroll:true});
  }
- for(const b of document.querySelectorAll('[data-practice]'))bind(b,()=>{
+ for(const b of document.querySelectorAll('[data-practice]'))b.addEventListener('click',()=>{
   const kind=b.dataset.practice,origin=tutorial?.origin||mode;
   help.close();tutorial={kind,origin,step:0};state=initial();
   if(kind==='quiz')restartQuiz();
-  show(kind);
+  show(kind);if(kind==='new')quizzes.practiceStart();
  });
- bind($('practiceExit'),()=>endPractice());
+ $('practiceExit').addEventListener('click',()=>endPractice());
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();

@@ -3,8 +3,11 @@
  const reset=$('scratchReset'), done=$('scratchDone');
  if(!page||!gallery||!tiles||!layer||!color)return;
  const pictures=[
-  {name:'パトカー',color:'scratch-art/patrol-coloring.svg',lines:'scratch-art/patrol-coloring-dry.svg'}
+  {name:'パトカー',color:'scratch-art/patrol-coloring.svg',lines:'scratch-art/patrol-coloring-dry.svg'},
+  ...[['きゅうきゅうしゃ','rescue'],['しょうぼうしゃ','firetruck'],['ほうせき','gems'],['はなび','fireworks']]
+   .map(([name,file])=>({name,color:'scratch-art/'+file+'.webp',lines:'scratch-art/'+file+'-dry.webp'}))
  ];
+ const builtins=pictures.length;
  const size=layer.width, radius=size*.085, grid=30, step=size/grid;
  const AUTO_FINISH_COVERAGE=.95;
  const pale=layer.getContext('2d'), bright=color.getContext('2d');
@@ -19,6 +22,7 @@
    const promise=new Promise((resolve,reject)=>{
     image.onload=()=>resolve(image);image.onerror=reject;image.src=src;
    }).catch(error=>{sourceImages.delete(src);throw error});
+   if(sourceImages.size>=8)sourceImages.delete(sourceImages.keys().next().value);
    sourceImages.set(src,promise);
   }
   return sourceImages.get(src);
@@ -39,6 +43,7 @@
     ctx.drawImage(image,x,y,w,h);
     return {image,paper:drawScratchOutline(paper),x,y,w,h};
    }).catch(error=>{dryImages.delete(picture);throw error});
+   if(dryImages.size>=4)dryImages.delete(dryImages.keys().next().value);
    dryImages.set(picture,promise);
   }
   return dryImages.get(picture);
@@ -79,6 +84,7 @@
    pale.drawImage(washed.image,washed.x,washed.y,washed.w,washed.h);
   }
   keyPoint={x:size/2,y:size/2};
+  if(practice)guide.hidden=false;
  }
  async function openPicture(){
   const token=++version;
@@ -92,6 +98,9 @@
    if(token!==version||page.classList.contains('hidden'))return;
    bright.fillStyle='#fff';bright.fillRect(0,0,size,size);
    bright.drawImage(image,x,y,w,h);
+   if(picture.custom&&picture.lines){
+    bright.save();bright.globalCompositeOperation='multiply';bright.drawImage(paper,0,0,size,size);bright.restore();
+   }
    washed={image:paper,x:0,y:0,w:size,h:size};
    weight.fill(0);total=0;
    for(let row=0;row<grid;row++)for(let col=0;col<grid;col++){
@@ -108,6 +117,7 @@
  }
  function reveal(a,b){
   if(celebrated)return;
+  if(practice)guide.hidden=true;
   pale.save();
   pale.globalCompositeOperation='destination-out';
   pale.lineCap='round';
@@ -174,6 +184,7 @@
  // Show the same dry picture as gameplay; no finished colors in the gallery.
  const thumbnails=new Map();
  const renderThumb=button=>{
+  if(!thumbnails.has(button))return;
   const {picture,thumb}=thumbnails.get(button);
   dryImage(picture).then(({paper})=>{
    thumb.getContext('2d').drawImage(paper,0,0,thumb.width,thumb.height);
@@ -183,8 +194,7 @@
   ?new IntersectionObserver(list=>{for(const item of list)if(item.isIntersecting){
    galleryObserver.unobserve(item.target);renderThumb(item.target);
   }},{root:gallery,rootMargin:'100px 0px'}):null;
- // Each local artwork gets its own tile; no separate menu or upload path.
- pictures.forEach((picture,i)=>{
+ function addPicture(picture,i){
   const button=document.createElement('button'),thumb=document.createElement('canvas');
   button.type='button';button.className='scratch-card';button.setAttribute('aria-controls','scratchPaint');
   button.setAttribute('aria-label',picture.name);
@@ -196,7 +206,45 @@
   });
   tiles.append(button);thumbnails.set(button,{picture,thumb});
   if(galleryObserver)galleryObserver.observe(button);else renderThumb(button);
- });
+ }
+ pictures.forEach(addPicture);
+ function customGallery(records){
+  for(const [button,{picture}] of thumbnails)if(picture.custom){
+   galleryObserver?.unobserve(button);thumbnails.delete(button);button.remove();
+   dryImages.delete(picture);sourceImages.delete(picture.color);sourceImages.delete(picture.lines);
+  }
+  pictures.length=builtins;
+  for(const entry of records){
+   const picture={name:entry.name,color:entry.color,lines:entry.lines,custom:true};
+   addPicture(picture,pictures.push(picture)-1);
+  }
+ }
+ window.initScratchLibrary?.(customGallery);
+
+ // Optional practice uses the real reveal path. Restore the exact in-progress layer when it ends.
+ let practice=null;
+ const help=document.createElement('button'), guide=document.createElement('p');
+ help.type='button';help.textContent='？';help.setAttribute('aria-label','すくらっちの あそびかた');
+ guide.className='scratch-demo';guide.hidden=true;guide.setAttribute('role','status');
+ guide.textContent='ゆびで こすってみよう';
+ const hand=document.createElement('span');hand.className='scratch-hand';hand.textContent='☝';hand.setAttribute('aria-hidden','true');
+ guide.append(hand);page.querySelector('.scratch-picture').append(guide);
+ reset.after(help);
+ function endPractice(){
+  if(!practice)return;
+  stop();clearCelebration();pale.putImageData(practice.pixels,0,0);
+  covered.set(practice.covered);shown=practice.shown;keyPoint=practice.keyPoint;
+  celebrated=practice.celebrated;done.textContent=practice.message;
+  page.classList.toggle('scratch-complete',celebrated);practice=null;
+  guide.hidden=true;help.textContent='？';help.setAttribute('aria-label','すくらっちの あそびかた');
+ }
+ help.onclick=()=>{
+  if(practice){endPractice();return}
+  if(!ready||!washed)return;
+  practice={pixels:pale.getImageData(0,0,size,size),covered:covered.slice(),shown,keyPoint,celebrated,message:done.textContent};
+  clear();help.textContent='おわる';help.setAttribute('aria-label','れんしゅうを おわる');
+  guide.hidden=false;
+ };
  let resetTap=null;
  reset.addEventListener('pointerdown',e=>{
   if(e.isPrimary&&e.pointerType!=='mouse')resetTap={id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -209,7 +257,7 @@
  reset.addEventListener('click',clear);
  document.addEventListener('asobi-leave',e=>{
   if(e.detail!=='scratchPaint')return;
-  version++;ready=false;stop();clearCelebration();page.removeAttribute('aria-busy');
+  endPractice();version++;ready=false;stop();clearCelebration();page.removeAttribute('aria-busy');
   const previous=returnTile,top=returnScroll;returnTile=null;
   requestAnimationFrame(()=>{
    if(!previous?.isConnected||gallery.classList.contains('hidden'))return;

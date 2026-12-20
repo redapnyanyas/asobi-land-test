@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ee503c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
+<title>かくれんぼ｜シールあそび</title>
+<link rel="stylesheet" href="hide-find.css?test=hide-v301">
+<script src="security.js?v=1" defer></script>
+<script src="word-card-art.js?test=sticker-v268-20261215" defer></script>
+<script src="hide-find.js?test=hide-v301" defer></script>
+</head>
+<body>
+<header>
+ <a id="back" href="stickers.html?test=stickers-v301">← もどる</a>
+ <h1>かくれんぼ</h1>
+ <button id="help" aria-label="あそびかた" aria-haspopup="dialog">？<span> あそびかた</span></button>
+ <a href="./index.html">トップ</a>
+</header>
+<main id="menu">
+ <h2>どこで さがす？</h2>
+ <div id="places"></div>
+ <button id="list" aria-haspopup="dialog">さがすこを えらぶ <small>１びょう ながおし</small></button>
+ <p id="status" role="status"></p>
+</main>
+<main id="game" hidden>
+ <section id="mission" aria-label="さがすこ">
+  <h2 id="hint" role="status">どこかな？</h2>
+  <div id="targets"></div>
+ </section>
+ <div id="stage"><div id="scene"></div></div>
+ <div id="foot">
+  <button id="choose">ばしょを かえる</button>
+  <button id="again">もういっかい</button>
+  <button id="end" hidden>れんしゅうを おわる</button>
+ </div>
+</main>
+<dialog id="guide" aria-labelledby="info">
+ <h2 id="info">かくれんぼの あそびかた</h2>
+ <p>おてほんの こを さがそう。<br>ちらっと みえている ところを ゆびで こすると、でてくるよ。</p>
+ <p>ぜんぶ みつけたら、ほかの こも でてくるよ！</p>
+ <button id="try" class="primary">いっしょに やってみよう</button>
+ <details>
+  <summary>保護者の方へ</summary>
+  <p>場所を選ぶ画面で「さがすこを えらぶ」を1秒長押しすると、登録済みの絵カードやスタンプを選べます。選んだ中から毎回最大3枚を探します。設定はすべての場所で共通です。</p>
+  <p>選択がなければ、背景に合う動物や乗り物などを探します。シールをこすっても背景の絵は消えません。</p>
+ </details>
+ <button id="closeGuide">とじる</button>
+</dialog>
+<dialog id="parent" aria-labelledby="parentTitle">
+ <h2 id="parentTitle">探す絵を選ぶ</h2>
+ <p>選んだ中から最大3枚が登場。0枚なら場所に合わせて自動で選びます。</p>
+ <div id="sources">
+  <button id="cards" aria-pressed="true">絵カード</button>
+  <button id="stamps" aria-pressed="false">スタンプ</button>
+ </div>
+ <div id="library" aria-label="登録した絵"></div>
+ <div id="nav">
+  <button id="prev" aria-label="前のページ">‹</button>
+  <span id="count" role="status"></span>
+  <button id="next" aria-label="次のページ">›</button>
+ </div>
+ <div class="actions">
+  <button id="cancel">やめる</button>
+  <button id="save" class="primary">保存</button>
+ </div>
+</dialog>
+</body>
+</html>

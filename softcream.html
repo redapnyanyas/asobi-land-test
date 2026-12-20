@@ -164,7 +164,7 @@ button:disabled{opacity:.6}button:active:not(:disabled){filter:brightness(.94)}
  .menu .choice{font-size:11px}.menu .tiny{font-size:11px}
  #choices.decor-grid .choice img{max-height:38px!important}
 }
-</style>
+</style><link rel="stylesheet" href="custom-media.css?v=301">
 <link rel="stylesheet" href="soft-studio.css?test=cone-nav-v231-20261213">
 <header><a href="./index.html" style="color:#633d2a;text-decoration:none;font-weight:bold">← あそびランド</a><h1>🍦 ちいさなソフトクリームやさん</h1><button id="decorMenuToggle" type="button" hidden aria-controls="decorMenu" aria-expanded="true">↗ メニューをかくす</button><button id="sceneOpen" aria-haspopup="dialog">🏞️ はいけい</button></header>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="photoTone" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0.018 0.245 0.49 0.735 0.975"/><feFuncG type="table" tableValues="0.018 0.245 0.49 0.735 0.975"/><feFuncB type="table" tableValues="0.018 0.245 0.49 0.735 0.975"/></feComponentTransfer></filter></defs></svg><main class="layout"><section class="preview" id="preview"><svg id="coneBaseSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-hidden="true"><g id="coneBack"></g></svg><svg id="mainIceSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-label="ソフトクリームのプレビュー">
@@ -204,7 +204,7 @@ button:disabled{opacity:.6}button:active:not(:disabled){filter:brightness(.94)}
  <img id="savePreview" alt="ほぞんする え" hidden>
 </dialog>
 <dialog id="photoDialog" aria-label="アイスと記念写真"><p id="photoStatus" role="status"></p><div id="photoStage"><canvas id="photoCanvas" aria-label="アイスとカメラの映像"></canvas></div><div class="photoControls"><button id="photoClose">もどる</button><label>おおきさ <input id="photoScale" type="range" min="20" max="85" value="55"></label><button id="photoReset">いちを もどす</button><button id="photoSnap" disabled>📸 とる</button><button id="photoRetake" hidden>もういちど</button><button id="photoSave" hidden>きょうゆう</button><a id="photoDirect" hidden>ダウンロード</a></div></dialog>
-<script src="sprinkle-grains.js?v=sugar6"></script><script src="security.js?v=1"></script><script>
+<script src="sprinkle-grains.js?v=sugar6"></script><script src="security.js?v=1"></script><script src="custom-media.js?v=301"></script><script>
 const steps=['コーン','まき','あじ','かける','かざる'];let step=0, page=0, decors=[],serial=0;
 const cones=[['ワッフル','🧇','#d4a36d'],['チョコワッフル','🍫','#78432c'],['カラフル','🌈','#efaf67'],['フラワー','🌼','#e3b77c'],['ビッグ','🍦','#d5a067'],['ワッフルカップ','🧇','#d7a46b']];
 const shapes=[['まるまる','☁️'],['ぐるぐる','🍦'],['クレミアふう','🧵']];
@@ -915,24 +915,28 @@ function randomize(){
  sleeveColor=Math.floor(Math.random()*paperColors.length);
  activeToppingId=null;page=0;render();beep(700);speak('ランダム！');
 }
-function manageCustom(){let area=document.getElementById('customManage');area.innerHTML='';customs.forEach((c,i)=>{let b=document.createElement('button');b.textContent='× '+c.name;b.title=c.name+'を削除';b.onclick=()=>{if(confirm(c.name+'を削除する？')){if(!saveCustoms(customs.filter((_,idx)=>idx!==i)))return;page=0;render()}};area.append(b)})}
+function manageCustom(){let area=document.getElementById('customManage');area.innerHTML='';customs.forEach((c,i)=>{let b=document.createElement('button');b.textContent='× '+c.name;b.title=c.name+'を削除';b.onclick=async()=>{if(await AsobiMedia.confirmRemove(c,'この飾りを使った保存済みの配置は再生できなくなります。')){if(!saveCustoms(customs.filter((_,idx)=>idx!==i)))return;page=0;render()}};area.append(b)})}
 async function resizeData(file){return AsobiSecurity.resize(file,240)}
 function saveCustoms(next){
  try{localStorage.setItem('soft_customs',JSON.stringify(next))}
  catch{alert('かざりを ほぞんできませんでした。あきようりょうを かくにんしてください。');return false}
  customs=next;customRevision++;renderSavedPresets();return true;
 }
+AsobiMedia.install(document.getElementById('customManage'),'soft',()=>customs,async changes=>{
+ const next=changes.ordered||customs.filter(x=>!changes.remove.includes(x));
+ if(saveCustoms(next)){page=0;render()}
+});
 document.getElementById('upload').onchange=async e=>{
- const files=Array.from(e.target.files),added=[];e.target.value='';
- for(const file of files){
-  const name=prompt('かざりの なまえを いれてね','')?.trim();
-  if(!name)continue;
-  try{added.push({name:Array.from(name).slice(0,24).join(''),data:await resizeData(file)})}
-  catch{alert('がぞうを とうろくできませんでした')}
- }
- if(!added.length||!saveCustoms(customs.concat(added)))return;
- if(step===4)page=Math.max(0,Math.ceil(currentOptions().length/choicePageSize())-1);
- render();
+ const input=e.target,files=Array.from(input.files);input.value='';if(!files.length)return;
+ input.disabled=true;
+ try{
+  const batch=await AsobiMedia.prepare(files,async file=>({name:'',data:await resizeData(file)}));
+  const added=await AsobiMedia.preview(batch,customs,{named:true,validateName:name=>Array.from(name).slice(0,24).join(''),caption:'飾りの名前を付けてください。'});
+  if(!added.length||!saveCustoms(customs.concat(added)))return;
+  if(step===4)page=Math.max(0,Math.ceil(currentOptions().length/choicePageSize())-1);
+  render();
+ }catch(err){alert(err.message||'画像を登録できませんでした。')}
+ finally{input.disabled=false}
 };
 async function renderIcePhoto(transparent){
  const background=sceneFiles[sceneIndex],motif=sceneMotif(),color=sceneColor;

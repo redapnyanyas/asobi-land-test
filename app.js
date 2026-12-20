@@ -13,7 +13,7 @@ const builtinPuzzles=[
 ];
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('pictures',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 function transact(mode,callback){return new Promise((resolve,reject)=>{const t=db.transaction('pictures',mode);const store=t.objectStore('pictures');let req=callback(store);t.oncomplete=()=>resolve(req.result);t.onabort=()=>reject(t.error||req.error);req.onerror=()=>reject(req.error)})}
-async function refresh(){images=(await transact('readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));images.sort((a,b)=>a.created-b.created);renderGallery();renderManage()}
+async function refresh(){images=(await transact('readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));AsobiMedia.sorted(images.sort((a,b)=>a.created-b.created));renderGallery();renderManage()}
 // One hold owns a single pointer. Cancel on travel, backgrounding or navigation.
 const pendingHolds=new Set();
 function cancelHolds(){for(const cancel of pendingHolds)cancel()}
@@ -66,7 +66,7 @@ function show(name){
  screens.forEach(s=>$(s).classList.toggle('hidden',s!==name));$('back').classList.toggle('hidden',name==='home');$('reset').classList.toggle('hidden',name!=='game');$('hint').classList.toggle('hidden',name!=='game');$('hintToggle').classList.toggle('hidden',name!=='game'||!$('hintCheck').checked);if(name!=='game')$('hintHelp').classList.add('hidden');$('lock').classList.toggle('hidden',!['gallery','colorGallery','traceGallery'].includes(name));$('title').textContent=({home:'あそびランド',gallery:'パズルを えらぼう',difficulty:'むずかしさを えらぼう',game:puzzleMode==='slide'?`${gridSize}×${gridSize} スライドパズル`:`${gridSize*gridSize}ピース パズル`,parent:'おうちのひと',colorGallery:'ぬりえ・おえかき',scratchPaint:'すくらっちぬりえ',coloring:'ぬりえ・おえかき',colorParent:'ぬりえの とうろく',kana:'あいうえお',abc:'ABC',traceMenu:'なぞりがき',traceGallery:'なぞりがき',tracing:'なぞりがき',traceParent:'じゆうなぞりの とうろく'})[name];if(name!=='game')clearHint()}
 function goBack(){if(screen==='game')show('difficulty');else if(screen==='difficulty'||screen==='parent')show('gallery');else if(screen==='gallery'||screen==='colorGallery'||screen==='traceMenu')show('home');else if(screen==='coloring'||screen==='scratchPaint')show('colorGallery');else if(screen==='colorParent')show('colorGallery');else if(screen==='kana'||screen==='abc')show('home');else if(screen==='traceGallery')show('traceMenu');else if(screen==='tracing')show('traceGallery');else if(screen==='traceParent')show('traceGallery')}
 function renderGallery(){const root=$('tiles');root.replaceChildren();const gallery=[...builtinPuzzles,...images];$('empty').classList.toggle('hidden',gallery.length>0);gallery.forEach(im=>{const b=document.createElement('button');b.className='tile';const img=document.createElement('img');img.loading='lazy';img.decoding=builtinPuzzles.includes(im)?'sync':'async';img.src=im.data;img.alt=im.name||'パズル';b.append(img);b.onclick=()=>{selectedImage=im;show('difficulty')};root.append(b)})}
-function renderManage(){const root=$('manage');root.replaceChildren();images.forEach(im=>{const tile=document.createElement('div');tile.className='tile';const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=im.data;const del=document.createElement('button');del.className='delete';del.textContent='×';del.setAttribute('aria-label','画像を削除');del.onclick=async()=>{if(confirm('このパズルを けしてもいい？')){await transact('readwrite',s=>s.delete(im.id));await refresh()}};tile.append(img,del);root.append(tile)})}
+function renderManage(){const root=$('manage');root.replaceChildren();images.forEach(im=>{const tile=document.createElement('div');tile.className='tile';const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=im.data;const del=document.createElement('button');del.className='delete';del.textContent='×';del.setAttribute('aria-label','画像を削除');del.onclick=async()=>{if(await AsobiMedia.confirmRemove(im)){await transact('readwrite',s=>s.delete(im.id));await refresh()}};tile.append(img,del);root.append(tile)})}
 function shuffled(){const count=gridSize*gridSize;const arr=Array.from({length:count},(_,i)=>i);for(let i=count-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 function position(i){return `${(i%gridSize)*100/(gridSize-1)}% ${Math.floor(i/gridSize)*100/(gridSize-1)}%`}
 document.querySelectorAll('.difficulty-btn').forEach(btn=>btn.addEventListener('click',()=>{gridSize=Number(btn.dataset.size);puzzleMode=btn.dataset.mode==='slide'?'slide':'normal';if(selectedImage)startGame(selectedImage)}));
@@ -557,21 +557,55 @@ window.addEventListener('pagehide',cancelInteractions);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelInteractions()});
 let cropImage=null,cropScale=1,cropX=0,cropY=0,cropPointers=new Map(),lastPinch=0,lastPoint=null;const canvas=$('cropCanvas'),ctx=canvas.getContext('2d');
 function cropDraw(){if(!cropImage)return;const s=420;ctx.clearRect(0,0,s,s);const base=Math.max(s/cropImage.width,s/cropImage.height);const w=cropImage.width*base*cropScale,h=cropImage.height*base*cropScale;cropX=Math.min(Math.max(cropX,s-w),0);cropY=Math.min(Math.max(cropY,s-h),0);ctx.drawImage(cropImage,cropX,cropY,w,h);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(1,1,418,418)}
-$('file').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;try{const img=await AsobiSecurity.load(f);cropImage=img;cropScale=1;const base=Math.max(420/img.width,420/img.height);cropX=(420-img.width*base)/2;cropY=(420-img.height*base)/2;$('zoom').value='1';$('cropModal').classList.remove('hidden');cropDraw()}catch(err){alert('画像を読み込めませんでした')}};
-$('zoom').oninput=e=>{const old=cropScale;cropScale=Number(e.target.value);cropX=210-(210-cropX)*cropScale/old;cropY=210-(210-cropY)*cropScale/old;cropDraw()};
-function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*420/r.width,y:(e.clientY-r.top)*420/r.height}}
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);cropPointers.set(e.pointerId,point(e));lastPoint=point(e);lastPinch=0});canvas.addEventListener('pointermove',e=>{if(!cropPointers.has(e.pointerId))return;const p=point(e);cropPointers.set(e.pointerId,p);const pts=[...cropPointers.values()];if(pts.length===1&&lastPoint){cropX+=p.x-lastPoint.x;cropY+=p.y-lastPoint.y;lastPoint=p}else if(pts.length===2){const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(lastPinch){const old=cropScale;cropScale=Math.min(3,Math.max(1,cropScale*dist/lastPinch));cropX=210-(210-cropX)*cropScale/old;cropY=210-(210-cropY)*cropScale/old;$('zoom').value=cropScale}lastPinch=dist}cropDraw()});['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,e=>{cropPointers.delete(e.pointerId);lastPoint=cropPointers.values().next().value||null;lastPinch=0}));
-$('cropCancel').onclick=()=>{$('cropModal').classList.add('hidden');cropImage=null};$('cropSave').onclick=async()=>{if(!cropImage)return;try{const output=document.createElement('canvas');const sourceSize=Math.min(cropImage.naturalWidth,cropImage.naturalHeight)/cropScale;
+$('file').multiple=true;
+AsobiMedia.install($('manage'),'puzzle',()=>images,async changes=>{
+ await AsobiMedia.commit(db,'pictures',changes);await refresh();
+});
+function encodePuzzle(image,x,y,sourceSize){
+ const output=document.createElement('canvas');
  const size=Math.max(1,Math.min(2048,Math.floor(sourceSize)));
  output.width=output.height=size;
  const out=output.getContext('2d');out.imageSmoothingQuality='high';
- // The 420px preview is only a coordinate system. Sample the original once.
- out.drawImage(cropImage,-cropX*sourceSize/420,-cropY*sourceSize/420,sourceSize,sourceSize,0,0,size,size);
+ out.drawImage(image,x,y,sourceSize,sourceSize,0,0,size,size);
  let data;
  try{data=output.toDataURL('image/webp',.95)}catch{}
  if(!data?.startsWith('data:image/webp;'))data=output.toDataURL('image/jpeg',.95);
- if(!AsobiSecurity.storedImage(data))throw Error('encode');
- await transact('readwrite',s=>s.put({id:crypto.randomUUID?.()||String(Date.now())+Math.random(),created:Date.now(),data}));$('cropModal').classList.add('hidden');cropImage=null;await refresh()}catch(err){alert('保存できませんでした。ストレージの空き容量を確認してください。')}};
+ output.width=output.height=1;
+ if(!AsobiSecurity.storedImage(data))throw Error('画像を保存できませんでした。');
+ return {id:crypto.randomUUID?.()||String(Date.now())+Math.random(),created:Date.now(),data};
+}
+$('file').onchange=async e=>{
+ const files=Array.from(e.target.files);e.target.value='';if(!files.length)return;
+ try{
+  if(files.length===1){
+   const img=await AsobiSecurity.load(files[0]);cropImage=img;cropScale=1;
+   const base=Math.max(420/img.width,420/img.height);
+   cropX=(420-img.width*base)/2;cropY=(420-img.height*base)/2;
+   $('zoom').value='1';$('cropModal').classList.remove('hidden');cropDraw();return;
+  }
+  const batch=await AsobiMedia.prepare(files,async file=>{
+   const img=await AsobiSecurity.load(file),size=Math.min(img.width,img.height);
+   return encodePuzzle(img,(img.width-size)/2,(img.height-size)/2,size);
+  });
+  const add=await AsobiMedia.preview(batch,images,{caption:'複数枚は中央で切り抜きます。範囲を変えるときは1枚ずつ選んでください。'});
+  if(add.length){await AsobiMedia.commit(db,'pictures',{add});await refresh()}
+ }catch(err){alert(err.message||'画像を読み込めませんでした。')}
+};
+$('zoom').oninput=e=>{const old=cropScale;cropScale=Number(e.target.value);cropX=210-(210-cropX)*cropScale/old;cropY=210-(210-cropY)*cropScale/old;cropDraw()};
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*420/r.width,y:(e.clientY-r.top)*420/r.height}}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);cropPointers.set(e.pointerId,point(e));lastPoint=point(e);lastPinch=0});canvas.addEventListener('pointermove',e=>{if(!cropPointers.has(e.pointerId))return;const p=point(e);cropPointers.set(e.pointerId,p);const pts=[...cropPointers.values()];if(pts.length===1&&lastPoint){cropX+=p.x-lastPoint.x;cropY+=p.y-lastPoint.y;lastPoint=p}else if(pts.length===2){const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(lastPinch){const old=cropScale;cropScale=Math.min(3,Math.max(1,cropScale*dist/lastPinch));cropX=210-(210-cropX)*cropScale/old;cropY=210-(210-cropY)*cropScale/old;$('zoom').value=cropScale}lastPinch=dist}cropDraw()});['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,e=>{cropPointers.delete(e.pointerId);lastPoint=cropPointers.values().next().value||null;lastPinch=0}));
+$('cropCancel').onclick=()=>{$('cropModal').classList.add('hidden');cropImage=null};$('cropSave').onclick=async()=>{
+ if(!cropImage||$('cropSave').disabled)return;
+ $('cropSave').disabled=true;
+ try{
+  const size=Math.min(cropImage.naturalWidth,cropImage.naturalHeight)/cropScale;
+  const row=encodePuzzle(cropImage,-cropX*size/420,-cropY*size/420,size);
+  if(images.some(im=>im.data===row.data)){alert('重複 1枚を除外しました。');return}
+  await AsobiMedia.commit(db,'pictures',{add:[row]});
+  $('cropModal').classList.add('hidden');cropImage=null;await refresh();
+ }catch(err){alert('保存できませんでした。ストレージの空き容量を確認してください。')}
+ finally{$('cropSave').disabled=false}
+};
 show('home');renderGallery();(async()=>{try{db=await openDB();await refresh()}catch(e){alert('画像保存を利用できません。Safariの通常モードで開いてください。')}})();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 // Prevent native browser dragging/selection without interfering with custom Pointer Events.
