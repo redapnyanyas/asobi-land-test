@@ -1,4 +1,4 @@
-const CACHE='asobi-v301-test-family-20261220';
+const CACHE='asobi-v302-test-picture-cards-20261220';
 const ASSETS=[
  './custom-media.css?v=301',
  './custom-media.js?v=301',
