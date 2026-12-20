@@ -60,7 +60,8 @@ main{flex:1;min-height:0;text-align:center;padding:8px max(10px,env(safe-area-in
 #scene>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #scene button{position:absolute;display:block;padding:0;border:0;touch-action:none;background:transparent;min-height:0;border-radius:35%;overflow:visible}
 #scene button canvas{width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 1px 1px #3d280e50)}
-#scene button:disabled{opacity:1}
+#scene button .cover{position:absolute;inset:0;filter:none}
+#scene button:disabled{opacity:1;pointer-events:none}
 #scene button.found{animation:pop .48s ease-out;z-index:1}
 #scene.complete button canvas{animation:hooray .52s ease-in-out 2 alternate}
 #scene button.found::after{content:"✦";color:#ffdb3e;text-shadow:0 0 3px white,0 0 8px white;position:absolute;top:0;right:0;font-size:7cqw;pointer-events:none;opacity:0;animation:shine .85s ease-out}

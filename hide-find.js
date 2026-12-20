@@ -3,13 +3,7 @@
  const $=id=>document.getElementById(id);
  const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
  const image=src=>{const img=new Image();img.alt='';img.draggable=false;img.src=src;return img};
- const scenes={
-  park:['こうえん',[[11,31],[34,33],[76,36],[19,72],[70,62],[51,75],[89,81]],['いぬ','うさぎ','すずめ','ねこ','ぱんだ','きつね']],
-  market:['スーパー',[[12,35],[49,23],[80,31],[31,47],[15,76],[45,77],[81,74]],['ねずみ','ねこ','いぬ','うさぎ','ひよこ','ぱんだ']],
-  sea:['すいぞくかん',[[14,25],[36,22],[76,23],[23,49],[68,48],[12,79],[46,72],[82,77]],['さかな','たこ','らっこ','まんぼう','ぺんぎん','かめ']],
-  halloween:['ハロウィン',[[20,23],[48,26],[21,49],[73,46],[17,76],[50,75],[83,73]],['おばけ','こうもり','くろねこ','がいこつ','かぼちゃ','みいら']],
-  build:['こうじげんば',[[21,40],[48,32],[80,21],[76,50],[15,73],[47,73],[80,73]],['だんぷかー','ぶるどーざー','くれーんしゃ','ろーどろーらー','いぬ','ねこ']]
- };
+ const scenes=HidePlaces;
  const stock={いぬ:[0,4],うさぎ:[0,6],すずめ:[2,5],ねこ:[4,5],ぱんだ:[10,9],きつね:[1,3],ねずみ:[4,6],ひよこ:[4,15],さかな:[1,14],たこ:[16,1],らっこ:[13,0],まんぼう:[5,10],ぺんぎん:[10,15],かめ:[1,0],だんぷかー:[22,12],ぶるどーざー:[23,1],くれーんしゃ:[23,9],ろーどろーらー:[24,3],おばけ:['01',0],こうもり:['01',1],くろねこ:['04',1],がいこつ:['04',2],かぼちゃ:['04',0],みいら:['01',2]};
  function mix(list){
   const a=[...list];for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
@@ -85,20 +79,68 @@
    const k=232/Math.max(img.naturalWidth,img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;
    ctx.drawImage(img,(240-w)/2,(240-h)/2,w,h);
   }
-  // Measure the visible area so transparent margins do not hide a small picture entirely.
+  // Normalize transparent padding, keeping the full picture (including ears and tails).
   const pixels=ctx.getImageData(0,0,240,240).data;
-  let sum=0,line=0,rows=[];
-  for(let y=0;y<240;y++){for(let x=0;x<240;x++)sum+=pixels[(y*240+x)*4+3];rows.push(sum)}
-  if(!sum)throw Error('empty');
-  while(rows[line]<sum*.25)line++;
-  return {c,line,name:typeof v==='string'?v:v.name};
+  let l=240,t=240,r=-1,b=-1;
+  for(let y=0;y<240;y++)for(let x=0;x<240;x++){
+   if(pixels[(y*240+x)*4+3]<10)continue;
+   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+  }
+  if(r<0)throw Error('empty');
+  const flat=sheet(),w=r-l+1,h=b-t+1,k=218/Math.max(w,h);
+  flat.getContext('2d').drawImage(c,l,t,w,h,(240-w*k)/2,(240-h*k)/2,w*k,h*k);
+  return {c:flat,name:typeof v==='string'?v:v.name};
  }
  function at(n,x,y){n.style.left=x+'%';n.style.top=y+'%'}
- function spawn(round,pic,[x,y],target){
-  const b=el('button'),c=sheet(),ctx=c.getContext('2d'),size=round.lesson?26:20;
-  at(b,x-size/2,y-size/2);b.style.width=b.style.height=size+'%';b.append(c);
-  b.setAttribute('aria-label','ここを こする');$('scene').append(b);
-  ctx.drawImage(pic.c,0,0);ctx.clearRect(0,pic.line+1,240,240);
+ // Use the same foreground shape for fitting and for drawing. Sample only the
+ // sticker's ink so thin or irregular pictures still give a useful clue.
+ const mask=el('canvas');mask.width=mask.height=600;
+ const maskCtx=mask.getContext('2d',{willReadFrequently:true});
+ function tuck(actor,spot,edge){
+  const {size,angle}=spot,a=angle*Math.PI/180;
+  maskCtx.clearRect(0,0,600,600);maskCtx.fill(edge,'evenodd');
+  const cover=maskCtx.getImageData(0,0,600,600).data;
+  const sample=el('canvas');sample.width=sample.height=48;
+  const ctx=sample.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(actor,0,0,48,48);
+  const ink=ctx.getImageData(0,0,48,48).data,weights=[];
+  let total=0;
+  for(let y=0;y<48;y++)for(let x=0;x<48;x++){
+   const alpha=ink[(y*48+x)*4+3];
+   if(!alpha)continue;
+   const offset=Math.floor((y+.5)*size/48)*600+Math.floor((x+.5)*size/48);
+   weights.push([offset,alpha]);total+=alpha;
+  }
+  const clamp=n=>Math.max(2,Math.min(598-size,Math.round(n-size/2)));
+  let best,loss=Infinity;
+  for(let d=-size*.25;d<=size*.61;d+=2){
+   const x=clamp(spot.x+Math.sin(a)*d),y=clamp(spot.y+Math.cos(a)*d);
+   const base=y*600+x;
+   let hidden=0;
+   for(const [offset,weight] of weights)hidden+=cover[(base+offset)*4+3]*weight;
+   const error=Math.abs(hidden/255-total*.73);
+   if(error<loss){best={x,y};loss=error}
+   // Use the near edge, even if the opposite side would be an equally good fit.
+   if(hidden>=255*total*.73)break;
+  }
+  return best;
+ }
+ function spawn(round,pic,spot,target){
+  const b=el('button'),actor=sheet(),front=sheet(),size=spot.size;
+  const art=actor.getContext('2d'),ctx=front.getContext('2d');
+  // Lean around the side of an object. Keep rotated corners inside the canvas.
+  const lean=-spot.angle*Math.PI/1080;
+  const k=Math.min(1,1.08/(Math.abs(Math.sin(lean))+Math.cos(lean)));
+  art.translate(120,120);art.rotate(lean);art.scale(k,k);art.drawImage(pic.c,-120,-120);
+  const edge=new Path2D(spot.edge),{x,y}=tuck(actor,spot,edge);
+  at(b,x/6,y/6);b.style.width=b.style.height=size/6+'%';
+  b.setAttribute('aria-label','ここを こする');b.append(actor,front);$('scene').append(b);
+  // Paint a matching cutout from the actual scene above the sticker. Rubbing
+  // removes only this local copy, leaving the original scenery untouched.
+  front.className='cover';
+  ctx.save();ctx.scale(240/size,240/size);ctx.translate(-x,-y);
+  ctx.clip(edge,'evenodd');ctx.drawImage(round.background,0,0,600,600);ctx.restore();
+  ctx.globalCompositeOperation='destination-out';
   let marker;
   if(target){
    marker=el('div');marker.setAttribute('aria-label',pic.name);
@@ -106,7 +148,8 @@
   }
   function reveal(){
    if(b.disabled)return;
-   ctx.clearRect(0,0,240,240);ctx.drawImage(pic.c,0,0);b.className='found';b.disabled=true;b.setAttribute('aria-label',pic.name);
+   front.remove();art.resetTransform();art.clearRect(0,0,240,240);art.drawImage(pic.c,0,0);
+   b.className='found';b.disabled=true;b.setAttribute('aria-label',pic.name);
    if(marker){marker.className='found';round.left--}
    if(round.left||round.done)return;
    round.done=true;
@@ -123,7 +166,7 @@
    if(b.disabled)return;
    const r=b.getBoundingClientRect(),px=(e.clientX-r.left)*240/r.width,py=(e.clientY-r.top)*240/r.height;
    if(px<0||px>240||py<0||py>240){last=null;return}
-   ctx.save();ctx.beginPath();ctx.arc(px,py,67,0,2*Math.PI);ctx.clip();ctx.clearRect(0,0,240,240);ctx.drawImage(pic.c,0,0);ctx.restore();
+   ctx.beginPath();ctx.arc(px,py,67,0,2*Math.PI);ctx.fill();
    if(last)travel+=Math.hypot(px-last.x,py-last.y);
    last={x:px,y:py};if(travel>=108)reveal();
   }
@@ -138,12 +181,14 @@
   $('hint').textContent=current?.done?'みつけたね！':saved?'こすってみよう':'どこかな？';
  }
  async function play(key,lesson=false){
-  const ticket=++turn,places=scenes[key],pool=mix(places[2]);
+  const ticket=++turn,places=scenes[key],pool=mix(places.pool);
   const prev=current?.key===key?current.first:null;
-  const spots=lesson?[[50,50]]:mix(places[1]);if(spots[0]===prev)spots.push(spots.shift());
-  const round={key,all:[],lesson,first:spots[0]};
-  current=round;screen();$('scene').className='';$('scene').replaceChildren(image('hide-'+key+'.webp'));$('targets').replaceChildren();
+  const spots=lesson?[places.spots[0]]:mix(places.spots);if(spots[0]===prev)spots.push(spots.shift());
+  const background=image('hide-'+key+'.webp');
+  const round={key,all:[],background,first:spots[0]};
+  current=round;screen();$('scene').className='';$('scene').replaceChildren(background);$('targets').replaceChildren();
   try{
+   await background.decode();
    let targets=[];
    if(ids.length&&!lesson){
     await load();
@@ -158,7 +203,7 @@
    round.left=targets.length;
    [...targets,...extra].forEach((pic,i)=>spawn(round,pic,spots[i],i<targets.length));
    if(lesson){
-    const n=el('span','ここを こすろう');n.className='clue';at(n,50,31);$('scene').append(n);
+    const n=el('span','ここを こすろう');n.className='clue';at(n,spots[0].x/6,(spots[0].y-spots[0].size*.6)/6);$('scene').append(n);
    }
   }catch{if(ticket===turn){$('hint').textContent='もういちど ためしてね';round.failed=true}}
  }
@@ -170,7 +215,7 @@
    const grid=el('span');for(const k of keys.slice(0,4))grid.append(image('hide-'+k+'.webp'));
    b.className='mix';b.append(grid,el('strong','？'));
   }else b.append(image('hide-'+key+'.webp'));
-  b.append(el('b',scenes[key]?.[0]||'おまかせ'));
+  b.append(el('b',scenes[key]?.name||'おまかせ'));
   b.onclick=()=>play(key==='mix'?mix(keys)[0]:key);$('places').append(b);
  }
  $('choose').onclick=menu;$('again').onclick=()=>play(current.key);

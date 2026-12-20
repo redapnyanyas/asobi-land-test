@@ -166,20 +166,16 @@ h1:focus{outline:none}
 #stickerPages.table-tabs{width:min(100%,470px)}
 #stickerPages.table-tabs button{
  display:flex;align-items:center;justify-content:center;flex:1 1 auto;
- min-width:min(44px,25cqw - 3px);padding:0 3px;gap:2px;line-height:1;font-size:clamp(.69rem,3.8cqw,.9rem)
+ min-width:min(44px,20cqw - 3px);padding:0 1px;gap:2px;line-height:1;font-size:clamp(.7rem,3.5cqw,.89rem)
 }
-#stickerPages.table-tabs .art{width:clamp(21px,7.5cqw,28px);height:auto;flex:none}
+#stickerPages.table-tabs .art{width:clamp(19px,5.5cqw,24px);height:auto;flex:none}
+@container (max-width:350px){
+ #stickerPages.table-tabs button{flex-direction:column;gap:1px;font-size:clamp(.6rem,4cqw,.78rem)}
+ #stickerPages.table-tabs .art{width:clamp(17px,7cqw,21px)}
+}
 @container (max-width:425px){
- #stickerPages.table-tabs:has([data-wide-all]) button{padding-inline:1px;font-size:clamp(.69rem,3.55cqw,.9rem)}
- #stickerPages.table-tabs:has([data-wide-all]) .art{width:clamp(20px,5.8cqw,25px)}
-}
-@container (max-width:312px){
- #stickerPages.table-tabs:has([data-wide-all]) button{flex-direction:column;gap:0}
+ #stickerPages.table-tabs:has([data-wide-all]) button{min-width:min(44px,16.66cqw - 3px);flex-direction:column;gap:1px;font-size:clamp(.6rem,3.6cqw,.8rem)}
  #stickerPages.table-tabs:has([data-wide-all]) .art{width:20px}
-}
-@container (max-width:284px){
- #stickerPages.table-tabs button{flex-direction:column;gap:0;padding-inline:1px;font-size:.65rem}
- #stickerPages.table-tabs .art{width:17px}
 }
 
 /* Work vehicles: let the two long labels break at the space before くるま. */

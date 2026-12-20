@@ -2,8 +2,6 @@
 #hideMode{grid-column:1/-1;min-height:0;display:flex;align-items:center;gap:3%;background:linear-gradient(#f5ffda,#d1efa9)}
 #hideMode img{width:clamp(45px,9vmin,86px);aspect-ratio:1;border-radius:26%}
 #quizMode{background:linear-gradient(#e6f5fd,#afdff1)}
-#stickerPages.table-tabs{overflow-x:auto;justify-content:flex-start;flex-wrap:nowrap;touch-action:pan-x}
-#stickerPages.table-tabs button{flex:none;min-width:68px}
 #qNew{overflow:auto;max-width:1160px;margin:auto;width:100%}
 .sq-controls,.sq-tabs,.sq-top,.sq-footer,.sq-pips{display:flex;align-items:center;justify-content:center;gap:5px}
 .sq-controls{position:sticky;top:0;z-index:2;flex-wrap:wrap;gap:6px;padding:4px;background:#fff1d6;border-radius:15px}

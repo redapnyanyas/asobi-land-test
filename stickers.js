@@ -7,10 +7,11 @@
  const fruitTree=(name,sheet,cell,plant)=>({...atlas(name,sheet,cell),planted:"sticker-art/"+plant+".webp",scale:1.85});
  const pictures={
   table:[
-   {label:'ごはん',tabArt:'おにぎり',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),{name:'ぎょうざ',file:'sticker-gyoza-ramen-style'},atlas('たまご',2,14),{name:'かれーらいす',file:'sticker-curry-ramen-style'},{name:'かつどん',file:'sticker-katsudon-ramen-style'}]},
+   {label:'ごはん',tabArt:'おにぎり',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),{name:'ぎょうざ',file:'sticker-gyoza-ramen-style'},atlas('たまご',2,14),{name:'かれーらいす',file:'sticker-curry-ramen-style'},{name:'かつどん',file:'sticker-katsudon-ramen-style'},StickerArt['えほうまき']]},
    {label:'ぱん',tabArt:'しょくぱん',items:[atlas('ぱん',8,5),atlas('しょくぱん',11,10),{name:'あんぱん',file:'anpan'},{name:'かれーぱん',file:'curry-bread'},{name:'めろんぱん',file:'melon-bread'},{name:'くりーむぱん',file:'cream-bun'},{name:'ろーるぱん',file:'bread-roll'}]},
    {label:'デザート',tabArt:'ぷりん',items:[atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),{name:'どーなつ',asset:'word-art/donut-clear.png'},atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9)]},
-   {label:'のみもの',tabArt:'みず',items:[{name:'ぎゅうにゅう',asset:'sticker-art/milk-glass.webp'},atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]}
+   {label:'のみもの',tabArt:'みず',items:[{name:'ぎゅうにゅう',asset:'sticker-art/milk-glass.webp'},atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]},
+   {label:'おやつ',tabArt:'かしわもち',items:['かしわもち','ちまき','ひしもち','ふくまめ','りんごあめ','おたんじょうびけーき'].map(name=>StickerArt[name])}
   ],
   zoo:[
    {label:'その１',items:[atlas('きりん',1,2),atlas('ぞう',9,6),atlas('ぱんだ',10,9),atlas('らいおん',7,2),atlas('とら',3,10),{name:'さる',asset:'sticker-art/monkey-clear.png'},atlas('しまうま',2,2),atlas('ぺんぎん',10,15)]},
@@ -37,7 +38,7 @@
   ]}],
   flowers:[{label:'はなのにわ',items:[{name:'ひまわり',file:'sunflower-clear'},atlas('ちゅーりっぷ',3,2),{name:'さくら',asset:'sticker-art/cherry-tree.webp',planted:'sticker-art/cherry-tree-planted.webp',scale:1.85},atlas('ちょうちょ',3,0),atlas('てんとうむし',3,7),atlas('はち',4,13),
    {name:'ぱんじー',file:'pansy-flat',planted:'sticker-art/pansy-planted-flat.webp',scale:1.14},
-   {name:'ばら',file:'rose-flat',planted:'sticker-art/rose-planted-flat.webp',scale:1.14}
+   {name:'ばら',file:'rose-flat',planted:'sticker-art/rose-planted-flat.webp',scale:1.62}
   ]}],
   orchard:[{label:'かじゅえん',items:[
    fruitTree('りんご',7,5,'apple-tree'),fruitTree('みかん',5,13,'mandarin-tree'),fruitTree('なし',3,13,'pear-tree'),
@@ -130,8 +131,6 @@
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  const library=stickerLibrary(pictures);
- const seasons=Object.values(StickerArt);
- for(let i=0;i<seasons.length;i+=8)pictures.table.push({label:'ぎょうじ '+(i/8+1),tabArt:seasons[i].name,items:seasons.slice(i,i+8)});
  const allStock=Object.fromEntries(sceneKeys.map(key=>[key,pictures[key].flatMap(p=>p.items)]));
  allStock.garden=[...garden].flatMap(key=>allStock[key]);
  const stockSlices=new Map();
@@ -974,7 +973,7 @@
  const quizzes=StickerQuizzes({root:$('qNew'),library,art,shuffle:shuffled,speak:speakStickerName,
   stop:stopStickerName,celebrate:celebrateQuiz,clearEffects:clearQuizCelebration,classic:()=>show('quiz'),practiceExit:()=>endPractice()});
  $('quizMode').addEventListener('click',()=>{show('new');quizzes.home(true);});
- $('hideMode').addEventListener('click',()=>{location.href='./hide-find.html?test=hide-v301';});
+ $('hideMode').addEventListener('click',()=>{location.href='./hide-find.html?test=hide-v303';});
  bind($('restart'),restartQuiz);
  for(const b of targets)bind(b,(e,keyboard)=>{
   const r=b.getBoundingClientRect();
