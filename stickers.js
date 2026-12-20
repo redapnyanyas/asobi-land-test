@@ -9,9 +9,11 @@
   table:[
    {label:'ごはん',tabArt:'おにぎり',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),{name:'ぎょうざ',file:'sticker-gyoza-ramen-style'},atlas('たまご',2,14),{name:'かれーらいす',file:'sticker-curry-ramen-style'},{name:'かつどん',file:'sticker-katsudon-ramen-style'},StickerArt['えほうまき']]},
    {label:'ぱん',tabArt:'しょくぱん',items:[atlas('ぱん',8,5),atlas('しょくぱん',11,10),{name:'あんぱん',file:'anpan'},{name:'かれーぱん',file:'curry-bread'},{name:'めろんぱん',file:'melon-bread'},{name:'くりーむぱん',file:'cream-bun'},{name:'ろーるぱん',file:'bread-roll'}]},
-   {label:'デザート',tabArt:'ぷりん',items:[atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),{name:'どーなつ',asset:'word-art/donut-clear.png'},atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9)]},
-   {label:'のみもの',tabArt:'みず',items:[{name:'ぎゅうにゅう',asset:'sticker-art/milk-glass.webp'},atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]},
-   {label:'おやつ',tabArt:'かしわもち',items:['かしわもち','ちまき','ひしもち','ふくまめ','りんごあめ','おたんじょうびけーき'].map(name=>StickerArt[name])}
+   {label:'おやつ',tabArt:'ぷりん',shelfKey:'snacks',items:[
+    atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),{name:'どーなつ',asset:'word-art/donut-clear.png'},atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9),
+    ...['かしわもち','ちまき','ひしもち','ふくまめ','りんごあめ','おたんじょうびけーき'].map(name=>StickerArt[name])
+   ]},
+   {label:'のみもの',tabArt:'みず',items:[{name:'ぎゅうにゅう',asset:'sticker-art/milk-glass.webp'},atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]}
   ],
   zoo:[
    {label:'その１',items:[atlas('きりん',1,2),atlas('ぞう',9,6),atlas('ぱんだ',10,9),atlas('らいおん',7,2),atlas('とら',3,10),{name:'さる',asset:'sticker-art/monkey-clear.png'},atlas('しまうま',2,2),atlas('ぺんぎん',10,15)]},
@@ -133,6 +135,7 @@
  const library=stickerLibrary(pictures);
  const allStock=Object.fromEntries(sceneKeys.map(key=>[key,pictures[key].flatMap(p=>p.items)]));
  allStock.garden=[...garden].flatMap(key=>allStock[key]);
+ for(const tab of pictures.table)if(tab.shelfKey)allStock[tab.shelfKey]=tab.items;
  const stockSlices=new Map();
 
  // Main play state is always retained while optional practice uses its own state.
@@ -143,10 +146,12 @@
  const stockKey=()=>garden.has(state.scene)?'garden':state.scene;
  const wideStock=()=>wideMap.matches&&!tutorial&&!state.custom.active;
  const allShowing=()=>wideStock()&&!state.stock.filter[stockKey()];
- const stockPages=()=>Math.ceil(allStock[stockKey()].length/state.stock.size);
- const stockPage=()=>state.stock.page[stockKey()]||0;
+ // Keep a category's page and selection independent of the tablet's ぜんぶ view.
+ const pagedKey=()=>allShowing()?stockKey():pictures[state.scene][currentPage()]?.shelfKey;
+ const stockPages=()=>Math.ceil(allStock[pagedKey()].length/state.stock.size);
+ const stockPage=()=>state.stock.page[pagedKey()]||0;
  function fullShelf(){
-  const key=stockKey(),size=state.stock.size,page=stockPage(),cacheKey=key+':'+size+':'+page;
+  const key=pagedKey(),size=state.stock.size,page=stockPage(),cacheKey=key+':'+size+':'+page;
   if(!stockSlices.has(cacheKey))stockSlices.set(cacheKey,allStock[key].slice(size*page,size*(page+1)));
   return stockSlices.get(cacheKey);
  }
@@ -160,17 +165,19 @@
   if(!stockSlices.has(key))stockSlices.set(key,allStock.field.slice(size*page,size*(page+1)));
   return stockSlices.get(key);
  }
- const sceneItems=()=>state.custom.active?state.custom.cards:allShowing()?fullShelf():state.scene==='field'?fieldShelf():pictures[state.scene][currentPage()].items;
+ const sceneItems=()=>state.custom.active?state.custom.cards:pagedKey()?fullShelf():state.scene==='field'?fieldShelf():pictures[state.scene][currentPage()].items;
  const placements=()=>state.albums[state.scene];
  function getChoice(){
   if(state.custom.active)return state.custom.choice;
-  if(!allShowing())return state.chosen[state.scene];
-  const n=fullShelf().indexOf(state.stock.item[stockKey()]);
+  const key=pagedKey();
+  if(!key)return state.chosen[state.scene];
+  const n=fullShelf().indexOf(state.stock.item[key]);
   return n<0?null:n;
  }
  function setChoice(value){
-  if(state.custom.active)state.custom.choice=value;
-  else if(allShowing())state.stock.item[stockKey()]=fullShelf()[value]||null;
+  if(state.custom.active){state.custom.choice=value;return;}
+  const key=pagedKey();
+  if(key)state.stock.item[key]=fullShelf()[value]||null;
   else state.chosen[state.scene]=value;
  }
  let renderedPages=null,renderedWideStock=null;
@@ -677,7 +684,7 @@
   resetPointer();custom.page=next;loadCustomPage(state);
  }
  function showShelfControls(){
-  const custom=state.custom,all=allShowing(),size=shelfCapacity(),tray=$('tray');
+  const custom=state.custom,paged=pagedKey(),size=shelfCapacity(),tray=$('tray');
   $('stickerPages').hidden=custom.active||garden.has(state.scene);
   $('customPages').hidden=!custom.active;
   tray.classList.toggle('is-wide-shelf',wideMap.matches);
@@ -688,9 +695,9 @@
   toggle.textContent=custom.active?'きほん':'カスタム';
   toggle.setAttribute('aria-label',custom.active?'きほんのシール':'カスタムシール');
   toggle.setAttribute('aria-pressed',String(custom.active));
-  const field=!all&&state.scene==='field';
-  const pages=custom.active?Math.ceil((custom.index?.get(custom.group)?.length||0)/size):all?stockPages():field?fieldPages():0;
-  const page=custom.active?custom.page:field?fieldPage():stockPage(),loading=custom.active&&custom.loading;
+  const field=!paged&&state.scene==='field';
+  const pages=custom.active?Math.ceil((custom.index?.get(custom.group)?.length||0)/size):paged?stockPages():field?fieldPages():0;
+  const page=custom.active?custom.page:field?fieldPage():paged?stockPage():0,loading=custom.active&&custom.loading;
   $('shelfPager').hidden=pages<2;
   $('shelfPrev').disabled=loading||page<=0;
   $('shelfNext').disabled=loading||page+1>=pages;
@@ -733,7 +740,8 @@
   resetPointer();state.stock.filter[stockKey()]=false;renderFree();
  }
  function turnStockPage(offset){
-  if(!allShowing()){
+  const key=pagedKey();
+  if(!key){
    if(state.scene!=='field')return;
    const next=fieldPage()+offset;
    if(next<0||next>=fieldPages())return;
@@ -742,11 +750,14 @@
   }
   const next=stockPage()+offset;
   if(next<0||next>=stockPages())return;
-  resetPointer();state.stock.page[stockKey()]=next;state.stock.item[stockKey()]=null;renderFree();
+  resetPointer();state.stock.page[key]=next;state.stock.item[key]=null;renderFree();
  }
  function changePage(i){
   if((i===currentPage()&&!allShowing())||!pictures[state.scene][i])return;
-  resetPointer();if(wideStock())state.stock.filter[stockKey()]=true;
+  resetPointer();
+  const key=pictures[state.scene][i].shelfKey;
+  if(wideStock()||key)state.stock.filter[stockKey()]=true;
+  if(key){state.stock.page[key]=0;state.stock.item[key]=null;}
   state.pages[state.scene]=i;state.chosen[state.scene]=null;renderFree();
  }
  function selectQuiz(n){

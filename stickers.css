@@ -174,8 +174,14 @@ h1:focus{outline:none}
  #stickerPages.table-tabs .art{width:clamp(17px,7cqw,21px)}
 }
 @container (max-width:425px){
- #stickerPages.table-tabs:has([data-wide-all]) button{min-width:min(44px,16.66cqw - 3px);flex-direction:column;gap:1px;font-size:clamp(.6rem,3.6cqw,.8rem)}
- #stickerPages.table-tabs:has([data-wide-all]) .art{width:20px}
+ #stickerPages.table-tabs:has([data-wide-all],~#shelfPager:not([hidden])) button{min-width:min(44px,16.66cqw - 3px);flex-direction:column;gap:1px;font-size:clamp(.6rem,3.6cqw,.8rem)}
+ #stickerPages.table-tabs:has([data-wide-all],~#shelfPager:not([hidden])) .art{width:20px}
+}
+@container (min-width:296px) and (max-width:330px){
+ #stickerPages.table-tabs:not([hidden])~#shelfPager button{min-width:12cqw}
+}
+@container (max-width:295px){
+ .shelf-navigation:has(.table-tabs:not([hidden])):has(#shelfPager:not([hidden])){flex-wrap:wrap}
 }
 
 /* Work vehicles: let the two long labels break at the space before くるま. */

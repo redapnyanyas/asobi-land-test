@@ -1,4 +1,4 @@
-const CACHE='asobi-v303-test-hide-20261220';
+const CACHE='asobi-v304-test-snacks-20261220';
 const ASSETS=[
  './custom-media.css?v=301',
  './custom-media.js?v=301',
@@ -37,8 +37,8 @@ const ASSETS=[
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp?v=293',
  './stickers.html?test=stickers-v301',
- './stickers.css?test=stickers-v303',
- './stickers.js?test=stickers-v303',
+ './stickers.css?test=stickers-v304',
+ './stickers.js?test=stickers-v304',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',
