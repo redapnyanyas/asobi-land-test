@@ -40,7 +40,7 @@ function refreshScenePattern(){
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
  refreshScenePattern();
  // Safe-area padding can settle after the orientation resize event.
- if(step===4&&compactStudio.matches)alignPreviewDecorations();
+ if(compactStudio.matches&&decors.length)alignPreviewDecorations();
 }).observe(studio('preview'));
 else window.addEventListener('resize',refreshScenePattern,{passive:true});
 function setScene(i){
@@ -69,33 +69,33 @@ function setSceneColor(i){
 wallPalette.forEach((color,i)=>addColor(studio('sceneColors'),paletteNames[i],color,()=>setSceneColor(i)));
 setSceneColor(0);setScene(0);
 studio('sceneOpen').onclick=()=>studio('sceneDialog').showModal();
-function sleeveCard(color,i){
+// Use the fitted artwork itself for the swatches. Each SVG needs its own filter ID.
+paperColors.forEach((color,i)=>{
  const button=keyButton(paperNames[i],()=>{sleeveColor=i;render()});
  button.className='sleeve-choice';
- const ns='http://www.w3.org/2000/svg';
- const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 38 29');svg.setAttribute('aria-hidden','true');
- function path(d,fill,stroke='',opacity='1',kind=''){
-  const node=document.createElementNS(ns,'path');node.setAttribute('d',d);node.setAttribute('fill',fill);
-  if(stroke)node.setAttribute('stroke',stroke);node.setAttribute('opacity',opacity);if(kind)node.setAttribute('class',kind);svg.append(node);
- }
- const cone='M5 3 Q19 9 33 3 C28 12 22 22 19 27 Q18 29 17 26 C13 21 8 10 5 3 Z';
- const tray='M3 7 L18 11 L35 7 L30 20 L18 24 L8 20 Z';
- if(color){
-  button.style.setProperty('--sleeve-card-color',tint(color,.64));
-  path(cone,color,tint(color,-.38),'1','paper-card-cone');
-  path('M23 6 Q29 5 33 3 L19 27 Q18 29 17 26Z',tint(color,-.14),'','1','paper-card-cone');
-  path('M7 5 Q19 10 30 5','none','#fff2e7','.66','paper-card-cone');
-  path(tray,color,tint(color,-.35),'1','paper-card-tray');
-  path('M3 7 L18 11 L18 24 L8 20Z',tint(color,.35),'','1','paper-card-tray');
- }else{
-  path(cone,'none','#aa856f','.82','paper-card-cone');
-  path('M8 24 L30 5','none','#875d42','1','paper-card-cone');
-  path(tray,'none','#aa856f','.82','paper-card-tray');
-  path('M8 24 L30 5','none','#875d42','1','paper-card-tray');
- }
- button.prepend(svg);return button;
+ if(color)button.style.setProperty('--sleeve-card-color',tint(color,.66));
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('aria-hidden','true');
+ button.prepend(svg);
+ studio('sleeveRail').append(button);
+});
+function coneThumbnail(i){
+ const view=i===5?'47 209 156 115':i===4?'46 139 158 273':'57 177 136 231';
+ return '<svg class="cone-thumb" aria-hidden="true" viewBox="'+view+'">'+coneSvg(i)+'</svg>';
 }
-paperColors.forEach((color,i)=>studio('sleeveRail').append(sleeveCard(color,i)));
+function syncSleeveCards(rail,cone){
+ if(rail.dataset.cone===String(cone))return;
+ const {x,y,w,h}=paperFrame(cone),[left,ly,,,,,right,ry]=paperTopArcs[cone];
+ const top=Math.min(ly,ry),bottom=[1422,1411,1387,1412,1434,1169][cone];
+ const box=[x+w*left/1086-1,y+h*top/1448-1,w*(right-left)/1086+2,h*(bottom-top)/1448+2];
+ rail.querySelectorAll('svg').forEach((svg,i)=>{
+  svg.setAttribute('viewBox',box.join(' '));
+  const [x,y,w,h]=box;
+  const slash='<path d="M'+x+' '+(y+h*.85)+' l'+w+' '+(-h*.7)+'" stroke="#936c56" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>';
+  svg.innerHTML=paperSleeve(cone,paperColors[i]||'#cdb69e','paperSample'+i)+(i?'':slash);
+ });
+ rail.dataset.cone=String(cone);
+}
 
 // The top arcs of the six paper PNGs, left to right, in source pixels.
 const paperTopArcs=[
@@ -118,21 +118,29 @@ function coneAbovePaper(cone,foreground){
  const id=foreground?'paperRimNear':'paperRimFar';
  // Keep a few source pixels under the paper so the two antialiased edges
  // overlap. Trim both cone layers; leave the ice and the artwork untouched.
- const top=`M0 0 H1086 V${ry} H${rx} C${c} ${d} ${a} ${b} ${lx} ${ly} H0 Z`;
+ const arc=`M${rx} ${ry} C${c} ${d} ${a} ${b} ${lx} ${ly}`;
+ const top=`${arc} H0 V0 H1086 V${ry} Z`;
+ // A narrow contact shadow on the wafer follows the actual cut of the paper.
+ const contact=foreground?`<g transform="translate(${x} ${y}) scale(${w/1086} ${h/1448})" fill="none" stroke="#4b220f">
+  <path d="${arc}" stroke-width="22" opacity=".13"/><path d="${arc}" stroke-width="9" opacity=".26"/>
+ </g>`:'';
  return `<defs><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><path d="${top}" transform="translate(${x} ${y}) scale(${w/1086} ${h/1448}) translate(0 4)"/></clipPath></defs>
- <g clip-path="url(#${id})">${original}</g>`;
+ <g clip-path="url(#${id})">${original}${contact}</g>`;
 }
 // Each transparent PNG is aligned to the cone's original 1086×1448 frame.
 // Red stores the paper lighting and grain; green stores ink coverage.
-function paperSleeve(cone){
- if(!sleeveColor)return '';
- const color=paperColors[sleeveColor],{x,y,w,h}=paperFrame(cone);
- const values=[.924,.886,.823].map((paper,i)=>{
-  const ink=parseInt(color.slice(1+i*2,3+i*2),16)/255*.86+.11;
-  return `0.55 ${(ink-paper).toFixed(4)} 0 0 ${(paper-.55*.54).toFixed(4)}`;
+function paperSleeve(cone,color=paperColors[sleeveColor],id='sleeveTone'){
+ if(!color)return '';
+ const {x,y,w,h}=paperFrame(cone);
+ // Let the photographed light wrap around the dyed paper and its unprinted rim.
+ // Preserve the midtone and amplify the natural left highlight and right falloff.
+ const values=[.97,.936,.873].map((paper,i)=>{
+  const ink=parseInt(color.slice(1+i*2,3+i*2),16)/255*.9+.07;
+  const light=1.18;
+  return `${light} ${(ink-paper).toFixed(4)} 0 0 ${(paper-light*.54).toFixed(4)}`;
  }).join(' ');
- return `<defs><filter id="sleeveTone" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${values} 0 0 0 1 0"/></filter></defs>
- <image href="sleeve-print-${cone}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" filter="url(#sleeveTone)"/>`;
+ return `<defs><filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${values} 0 0 0 1 0"/></filter></defs>
+ <image href="sleeve-print-${cone}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" filter="url(#${id})"/>`;
 }
 function swirlViewBox(shape){
  const p=approvedIceBounds(shape);
@@ -182,7 +190,7 @@ function syncStudio(){
  if(decorMenuToggle.hidden&&document.body.classList.contains('decor-expanded'))setDecorExpanded(false);
  const rail=studio('sleeveRail'),title=studio('sleeveTitle');
  const label=state.cone===5?'カップの かみの いろを えらぼう':'コーンの かみの いろを えらぼう';
- rail.classList.toggle('waffle-holder',state.cone===5);
+ if(step===0)syncSleeveCards(rail,state.cone);
  if(title.textContent!==label)title.textContent=label;
  const slot=compactStudio.matches?studio('preview'):document.querySelector('.step-row');
  if(phoneTools.parentNode!==slot)slot.append(phoneTools);

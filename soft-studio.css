@@ -43,7 +43,9 @@ body[data-step="0"] .menu .actions{margin-top:auto}
  padding:3px 1px;border:2px solid #0000;border-radius:13px;gap:0;background:var(--sleeve-card-color,#fff0d9);
  color:#603927;font-size:clamp(10px,1.55vw,14px);line-height:1.1;white-space:nowrap
 }
-#sleeveRail .sleeve-choice svg{width:clamp(25px,4.05vw,42px);height:clamp(24px,3.3vh,32px)}
+#sleeveRail .sleeve-choice svg{
+ width:min(72%,52px);height:clamp(24px,3.3vh,32px);pointer-events:none;overflow:hidden
+}
 #sleeveRail .sleeve-choice[aria-pressed=true]{border-color:#a93624;box-shadow:0 0 0 1px inset #fff8ea}
 #sleeveRail .sleeve-choice[aria-pressed=true]::after{
  content:'✓';position:absolute;top:1px;right:2px;color:white;background:#a93624;border-radius:50%;
@@ -229,4 +231,15 @@ body[data-step="4"] #actionHint{display:none}
  body[data-step="0"] .menu #choices{grid-auto-rows:minmax(52px,40%);}
 }
 
-#sleeveRail:not(.waffle-holder) .paper-card-tray,#sleeveRail.waffle-holder .paper-card-cone{display:none}
+#choices .cone-thumb{display:block;width:54px;height:clamp(33px,5.8dvh,42px);max-width:100%;min-height:0}
+/* On short landscape phones, show all six cones above their paper colors. */
+@media (orientation:landscape) and (max-height:374px) and (min-width:540px){
+ body[data-step="0"] .menu #choices:not(.mix-grid,.sauce-groups,.decor-grid,.flavor-grid){
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:minmax(44px,1fr);
+ }
+ body[data-step="0"] .menu #choices .choice{font-size:10px;padding:1px}
+ body[data-step="0"] .choice-name{white-space:normal;word-break:keep-all;line-height:1}
+ body[data-step="0"] .choice.selected::after{width:12px;height:12px;line-height:12px;font-size:9px}
+ #choices .cone-thumb{height:clamp(18px,100dvh - 302px,30px);width:32px;flex:none}
+ #sleeveRail{margin:3px 0 1px}
+}

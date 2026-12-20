@@ -165,7 +165,7 @@ button:disabled{opacity:.6}button:active:not(:disabled){filter:brightness(.94)}
  #choices.decor-grid .choice img{max-height:38px!important}
 }
 </style><link rel="stylesheet" href="custom-media.css?v=301">
-<link rel="stylesheet" href="soft-studio.css?test=cone-nav-v231-20261213">
+<link rel="stylesheet" href="soft-studio.css?test=studio-v305">
 <header><a href="./index.html" style="color:#633d2a;text-decoration:none;font-weight:bold">← あそびランド</a><h1>🍦 ちいさなソフトクリームやさん</h1><button id="decorMenuToggle" type="button" hidden aria-controls="decorMenu" aria-expanded="true">↗ メニューをかくす</button><button id="sceneOpen" aria-haspopup="dialog">🏞️ はいけい</button></header>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="photoTone" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0.018 0.245 0.49 0.735 0.975"/><feFuncG type="table" tableValues="0.018 0.245 0.49 0.735 0.975"/><feFuncB type="table" tableValues="0.018 0.245 0.49 0.735 0.975"/></feComponentTransfer></filter></defs></svg><main class="layout"><section class="preview" id="preview"><svg id="coneBaseSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-hidden="true"><g id="coneBack"></g></svg><svg id="mainIceSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 430" aria-label="ソフトクリームのプレビュー">
 <g id="legacyStand" style="display:none"></g>
@@ -642,19 +642,13 @@ function fitPhonePreview(){
  const svgs=document.querySelectorAll('.preview > svg');
  const portrait=window.matchMedia('(max-width:700px) and (orientation:portrait)').matches;
  const expanded=document.body.classList.contains('decor-expanded');
- const box=expanded?'0 34 250 378':portrait?'0 34 250 370':'0 0 250 430';
+ // Leave room for the tip of the longest cone (y=407) on portrait phones.
+ const box=portrait||expanded?'0 34 250 382':'0 0 250 430';
  svgs.forEach(svg=>svg.setAttribute('viewBox',box));
- decorZoom=1;
- if(expanded){
-  // The hidden menu still occupies its original grid track. Measure that
-  // layout so toppings magnify with the ice, without changing saved scales.
-  const stage=document.getElementById('preview').getBoundingClientRect();
-  const menu=document.getElementById('decorMenu').getBoundingClientRect();
-  const normal=portrait?Math.min(stage.width/250,(menu.top-stage.top)/370):
-   Math.min((menu.left-stage.left)/250,stage.height/430);
-  const matrix=document.getElementById('mainIceSvg').getScreenCTM();
-  if(normal>0&&matrix)decorZoom=matrix.a/normal;
- }
+ // Match the swirl in screen space, including rotation and the expanded menu.
+ // The stored scale is always the child's pinch multiplier.
+ const matrix=document.getElementById('mainIceSvg').getScreenCTM();
+ decorZoom=compactStudio.matches&&matrix?approvedIceBounds().w*matrix.a*.26/52:1;
 }
 function alignPreviewDecorations(){
  fitPhonePreview();
@@ -796,10 +790,15 @@ function render(){
  if(key!==menuKey){
   choicePointer=null;lastChoiceTouch=null;
   choiceArea.innerHTML=step===2&&state.mix?renderMixChoices():step===3?renderSauceGroups():opts.slice(page*(choicePageSize()),(page+1)*(choicePageSize())).map((o,j)=>{let i=j+page*(choicePageSize());
-   let sel=isSelected(i);let bg=step===2?o[2]:'#fff0d6';let decorArt=step===4?(i<toppingArtKinds.length?toppingArt(toppingArtKinds[i],0):null):null;let previewArt=step===0?compressedAsset(coneAsset(i)):null;let previewSvg=step===1?'<svg class="scoop-thumb" xmlns="http://www.w3.org/2000/svg" viewBox="'+swirlViewBox(i)+'">'+oneScoop(0,i,true)+'</svg>':step===0&&i===5?'<svg class="scoop-thumb" xmlns="http://www.w3.org/2000/svg" viewBox="58 202 134 130">'+coneSvg(5)+'</svg>':null;return `<button type="button" class="choice ${sel?'selected':''}" data-choice-index="${i}" style="background:${bg}">${o[2]&&step===4?'<img alt="">':(decorArt||previewArt)?`<img src="${decorArt||previewArt}" alt="" style="width:62px;height:62px;object-fit:contain">`:previewSvg?previewSvg:`<span class="emoji">${o[1]}</span>`}<span class="choice-name"></span></button>`}).join('');
+   let sel=isSelected(i);let bg=step===2?o[2]:'#fff0d6';let decorArt=step===4?(i<toppingArtKinds.length?toppingArt(toppingArtKinds[i],0):null):null;let previewSvg=step===1?'<svg class="scoop-thumb" xmlns="http://www.w3.org/2000/svg" viewBox="'+swirlViewBox(i)+'">'+oneScoop(0,i,true)+'</svg>':step===0?coneThumbnail(i):null;
+   return `<button type="button" class="choice ${sel?'selected':''}" data-choice-index="${i}" style="background:${bg}">${o[2]&&step===4?'<img alt="">':decorArt?`<img src="${decorArt}" alt="" style="width:62px;height:62px;object-fit:contain">`:previewSvg?previewSvg:`<span class="emoji">${o[1]}</span>`}<span class="choice-name"></span></button>`}).join('');
   for(const label of choiceArea.querySelectorAll('.choice-name')){
    const button=label.parentElement,option=opts[Number(button.dataset.choiceIndex)];
    label.textContent=option[0];
+   if(step===0&&option[0].length>4){
+    const split=option[0].startsWith('チョコ')?3:4;
+    label.replaceChildren(option[0].slice(0,split),document.createElement('wbr'),option[0].slice(split));
+   }
    if(step===4&&option[2])button.querySelector('img').src=option[2];
   }
   if(step===3&&compactStudio.matches){
@@ -869,6 +868,18 @@ function decorTransform(d){
  return 'translate(-50%,-50%) rotate('+(d.rotation||0)+'deg) scale('+scale+')';
 }
 const toppingPreview=document.getElementById('preview');
+// Only expand a near miss on empty space. Direct touches on another decoration
+// or a control still take priority even in a crowded arrangement.
+toppingPreview.addEventListener('pointerdown',e=>{
+ if(!compactStudio.matches||e.pointerType!=='touch'||!e.isPrimary||
+    e.target.closest('button,.decor,#trashZone,#toppingPalette,#toppingLayerControls'))return;
+ let closest=null,distance=22;
+ for(const el of document.querySelectorAll('#decorLayer [data-decor-id]')){
+  const r=el.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);
+  if(d<distance){closest=el;distance=d}
+ }
+ if(closest)closest.onpointerdown(e);
+});
 document.getElementById('trashZone').addEventListener('click',()=>{if(activeToppingId!=null)deleteTopping(activeToppingId);});
 toppingPreview.addEventListener('touchstart',e=>{
  if(e.touches.length<2)return;
@@ -945,7 +956,7 @@ async function renderIcePhoto(transparent){
  const ratio=rect.width/rect.height;
  // Snapshot geometry and markup together, even if the next tap changes the preview.
  const layers=['coneBaseSvg','mainIceSvg','coneLipSvg'].map(id=>document.getElementById(id).cloneNode(true));
- const toppings=decors.map(d=>({...d,point:decorStagePoint(d)}));
+ const toppings=decors.map(d=>({...d,scale:d.scale*decorZoom,point:decorStagePoint(d)}));
  const sources=new Map(),images=new Map();
  function asDataUrl(href){
   if(!sources.has(href))sources.set(href,fetch(href).then(async response=>{
@@ -1071,5 +1082,5 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])photoCanva
 photoSnap.onclick=()=>{if(photoSnap.disabled||photoFrozen)return;photoFrozen=true;photoDrag=null;releasePhotoCamera();photoSnap.hidden=true;photoScale.disabled=true;document.getElementById('photoReset').disabled=true;photoRetake.hidden=false;photoStatus.textContent='とれたよ！';const token=photoToken;photoCanvas.toBlob(blob=>{if(token!==photoToken||!photoFrozen)return;if(!blob){photoStatus.textContent='もういちど とってね';return}photoBlob=blob;photoOutput.prepare(blob,'ice-portrait.jpg');},'image/jpeg',.92);};
 photoRetake.onclick=()=>openPhoto(true);
 </script>
-<script src="sauce-resample.js?test=edges-v211-20261213"></script><script src="soft-studio.js?test=sleeve-edge-v233-20261213"></script>
+<script src="sauce-resample.js?test=edges-v211-20261213"></script><script src="soft-studio.js?test=studio-v305"></script>
 </html>

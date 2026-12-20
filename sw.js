@@ -1,4 +1,4 @@
-const CACHE='asobi-v304-test-snacks-20261220';
+const CACHE='asobi-v305-test-studio-20261221';
 const ASSETS=[
  './custom-media.css?v=301',
  './custom-media.js?v=301',
@@ -54,8 +54,8 @@ const ASSETS=[
  './sauce-resample.js?test=edges-v211-20261213',
  './play-guide.js?test=bubble-v215-20261213',
  './kana-guide.js?test=kana-v216-20261213',
- './soft-studio.css?test=cone-nav-v231-20261213',
- './soft-studio.js?test=sleeve-edge-v233-20261213',
+ './soft-studio.css?test=studio-v305',
+ './soft-studio.js?test=studio-v305',
  './soft-bg-pasture.webp',
  './soft-bg-cafe.webp',
  './soft-bg-bench.webp',
