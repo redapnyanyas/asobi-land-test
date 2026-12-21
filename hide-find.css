@@ -106,3 +106,24 @@ dialog summary{display:flex;align-items:center;color:#774326;text-decoration:und
 #nav{margin-bottom:4px;font-size:14px}
 #nav button{font-size:25px;padding:1px 15px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.sparkle{display:none}}
+
+#amount{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 auto 12px}
+#amount button{min-width:48px;font-size:19px}
+#amount button[aria-pressed=true]{background:#c94230;color:white;border-color:#a93422;box-shadow:inset 0 -3px #a93422}
+#game.wide{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;gap:6px}
+.wide #scene{aspect-ratio:3/2;width:min(100cqw,150cqh);border-radius:3%}
+.wide #foot,.wide #mission,.wide #targets{flex-direction:row}
+.wide #foot button{max-width:none;padding-inline:16px}
+.wide #mission{gap:8px}
+.wide #targets{gap:6px;flex-wrap:wrap;max-width:calc(100% - 108px)}
+.wide #targets div{width:clamp(44px,6vw,72px);padding:2px}
+.wide #hint{font-size:clamp(15px,2vw,20px);max-width:5em}
+@media(orientation:portrait){
+ .wide #mission{flex-direction:column}
+ .wide #targets{max-width:100%}
+ .wide #targets div{width:min(10vw,86px)}
+ .wide #hint{max-width:none}
+}
+@media(orientation:landscape) and (max-height:720px){
+ .wide #targets div{width:clamp(34px,calc((100vw - 240px)/15),54px)}
+}

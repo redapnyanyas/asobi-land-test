@@ -1,4 +1,4 @@
-const CACHE='asobi-v305-test-studio-20261221';
+const CACHE='asobi-v306-test-studio-20261221';
 const ASSETS=[
  './custom-media.css?v=301',
  './custom-media.js?v=301',
@@ -8,9 +8,9 @@ const ASSETS=[
  './quiz-play.css?test=stickers-v303',
  './sticker-art-catalog.js?test=stickers-v301',
  './hide-find.html?test=hide-v303',
- './hide-places.js?test=hide-v303',
- './hide-find.js?test=hide-v303',
- './hide-find.css?test=hide-v303',
+ './hide-places.js?test=hide-v306',
+ './hide-find.js?test=hide-v306',
+ './hide-find.css?test=hide-v306',
  './scratch-art/firetruck-dry.webp',
  './scratch-art/firetruck.webp',
  './scratch-art/fireworks-dry.webp',
@@ -28,6 +28,11 @@ const ASSETS=[
  './hide-build.webp',
  './hide-halloween.webp',
  './hide-market.webp',
+ './wide-park.webp',
+ './wide-market.webp',
+ './wide-sea.webp',
+ './wide-build.webp',
+ './wide-halloween.webp',
  './sticker-art/car-colors.webp',
  './word-art/donut-clear.png',
  './word-card-art.js?test=sticker-v268-20261215',

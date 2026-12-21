@@ -7,11 +7,11 @@
 <meta name="theme-color" content="#ee503c">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>かくれんぼ｜シールあそび</title>
-<link rel="stylesheet" href="hide-find.css?test=hide-v303">
+<link rel="stylesheet" href="hide-find.css?test=hide-v306">
 <script src="security.js?v=1" defer></script>
 <script src="word-card-art.js?test=sticker-v268-20261215" defer></script>
-<script src="hide-places.js?test=hide-v303" defer></script>
-<script src="hide-find.js?test=hide-v303" defer></script>
+<script src="hide-places.js?test=hide-v306" defer></script>
+<script src="hide-find.js?test=hide-v306" defer></script>
 </head>
 <body>
 <header>
@@ -22,6 +22,7 @@
 </header>
 <main id="menu">
  <h2>どこで さがす？</h2>
+ <div id="amount" role="group" aria-label="さがす かず" hidden><span>さがす かず</span></div>
  <div id="places"></div>
  <button id="list" aria-haspopup="dialog">さがすこを えらぶ <small>１びょう ながおし</small></button>
  <p id="status" role="status"></p>
@@ -45,14 +46,14 @@
  <button id="try" class="primary">いっしょに やってみよう</button>
  <details>
   <summary>保護者の方へ</summary>
-  <p>場所を選ぶ画面で「さがすこを えらぶ」を1秒長押しすると、登録済みの絵カードやスタンプを選べます。選んだ中から毎回最大3枚を探します。設定はすべての場所で共通です。</p>
+  <p>場所を選ぶ画面で「さがすこを えらぶ」を1秒長押しすると、登録済みの絵カードやスタンプを選べます。スマホは最大3枚。大きな画面では3・5・8・10・15枚から選べます。選んだ絵が足りないときは大きな画面だけ、おまかせの絵を加えます。設定はすべての場所で共通です。</p>
   <p>選択がなければ、背景に合う動物や乗り物などを探します。シールをこすっても背景の絵は消えません。</p>
  </details>
  <button id="closeGuide">とじる</button>
 </dialog>
 <dialog id="parent" aria-labelledby="parentTitle">
  <h2 id="parentTitle">探す絵を選ぶ</h2>
- <p>選んだ中から最大3枚が登場。0枚なら場所に合わせて自動で選びます。</p>
+ <p>選んだ絵が優先で登場。0枚なら場所に合わせて自動で選びます。</p>
  <div id="sources">
   <button id="cards" aria-pressed="true">絵カード</button>
   <button id="stamps" aria-pressed="false">スタンプ</button>

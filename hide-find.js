@@ -5,8 +5,36 @@
  const image=src=>{const img=new Image();img.alt='';img.draggable=false;img.src=src;return img};
  const scenes=HidePlaces;
  const stock={いぬ:[0,4],うさぎ:[0,6],すずめ:[2,5],ねこ:[4,5],ぱんだ:[10,9],きつね:[1,3],ねずみ:[4,6],ひよこ:[4,15],さかな:[1,14],たこ:[16,1],らっこ:[13,0],まんぼう:[5,10],ぺんぎん:[10,15],かめ:[1,0],だんぷかー:[22,12],ぶるどーざー:[23,1],くれーんしゃ:[23,9],ろーどろーらー:[24,3],おばけ:['01',0],こうもり:['01',1],くろねこ:['04',1],がいこつ:['04',2],かぼちゃ:['04',0],みいら:['01',2]};
+ Object.assign(stock,{
+  ぱとかー:[23,4],しょうぼうしゃ:[17,10],きゅうきゅうしゃ:[11,5],ばす:[10,0],ごみしゅうしゅうしゃ:[22,8],とらっく:[20,2],ふぉーくりふと:[24,0],くるま:[1,5],ばいく:[22,15],じてんしゃ:[9,2],
+  いちご:[0,3],りんご:[7,5],ばなな:[9,15],ぷりん:[10,12],けーき:[1,8],にんじん:[3,15],なす:[3,12],だいこん:[9,7],すいか:[2,4],ぱん:[8,5],とまと:[3,9],
+  かに:[16,0],えび:[0,9],ちょうちんあんこう:[18,0],しろくま:[2,1],あひる:[0,1],わに:[16,4],つる:[3,4],
+  きりん:[1,2],ぞう:[9,6],らいおん:[7,2],とら:[3,10],こあら:[1,11],ごりら:[8,14],ぶた:[10,4]
+ });
+ const friends='いぬ うさぎ すずめ ねこ ぱんだ きつね ねずみ ひよこ あひる つる ぞう きりん らいおん とら こあら ごりら ぶた かめ';
+ const neighbours={
+  park:friends,market:'いちご りんご ばなな ぷりん けーき にんじん なす だいこん すいか ぱん とまと あひる',
+  sea:'かに えび ちょうちんあんこう しろくま あひる わに つる いるか くらげ ひとで くまのみ ひよこ',
+  halloween:'ねずみ きつね うさぎ いぬ ぱんだ すずめ ひよこ ぶた けーき ぷりん りんご かめ',
+  build:'ぱとかー しょうぼうしゃ きゅうきゅうしゃ ばす ごみしゅうしゅうしゃ とらっく ふぉーくりふと くるま ばいく じてんしゃ しょべるかー うさぎ'
+ };
+ const single={いるか:'dolphin-bold.webp',くらげ:'jellyfish-bold.webp',ひとで:'starfish-bold.webp',くまのみ:'clownfish-bold.webp',しょべるかー:'excavator-clear.png'};
+ const large=matchMedia('(min-width:750px) and (min-height:600px), (min-height:750px) and (min-width:600px)');
+ const counts=[3,5,8,10,15],countKey='asobi:hide:wide-count';
+ let count=3;
+ try{const n=Number(localStorage.getItem(countKey));if(counts.includes(n))count=n}catch{}
+ function options(){
+  $('amount').hidden=!large.matches;
+  for(const b of $('amount').querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.value)===count));
+ }
+ for(const n of counts){
+  const b=el('button',String(n));b.value=n;
+  b.onclick=()=>{count=n;options();try{localStorage.setItem(countKey,String(n))}catch{}};
+  $('amount').append(b);
+ }
+ options();large.addEventListener('change',options);
  function mix(list){
-  const a=[...list];for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+  const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
  }
  const preference='asobi:hide:selection';
  let ids=[],custom=[],tab='cards',draft,page,turn=0,current=null,saved=null;
@@ -70,7 +98,11 @@
  const sheet=()=>{const c=el('canvas');c.width=c.height=240;return c};
  async function render(v){
   const c=sheet(),ctx=c.getContext('2d',{willReadFrequently:true});
-  if(typeof v==='string'){
+  if(typeof v==='string'&&Object.hasOwn(single,v)){
+   const img=image('sticker-art/'+single[v]);await img.decode();
+   const scale=240/Math.max(img.naturalWidth,img.naturalHeight);
+   ctx.drawImage(img,0,0,img.naturalWidth*scale,img.naturalHeight*scale);
+  }else if(typeof v==='string'){
    const [n,k]=stock[v],img=image(typeof n==='string'?'sticker-art-'+n+'.webp':'word-art/words-'+String(n).padStart(2,'0')+'.webp?v=2');
    await img.decode();const w=img.naturalWidth/4,h=img.naturalHeight/4;
    ctx.drawImage(img,k%4*w,Math.floor(k/4)*h,w,h,0,0,240,240);
@@ -96,10 +128,13 @@
  // sticker's ink so thin or irregular pictures still give a useful clue.
  const mask=el('canvas');mask.width=mask.height=600;
  const maskCtx=mask.getContext('2d',{willReadFrequently:true});
- function tuck(actor,spot,edge){
+ function tuck(actor,spot,edge,width,height){
   const {size,angle}=spot,a=angle*Math.PI/180;
-  maskCtx.clearRect(0,0,600,600);maskCtx.fill(edge,'evenodd');
-  const cover=maskCtx.getImageData(0,0,600,600).data;
+  maskCtx.clearRect(0,0,width,height);maskCtx.fill(edge,'evenodd');
+  // Only read the local window reached by the search, not the entire map per actor.
+  const x0=Math.max(0,Math.floor(spot.x-size*1.25)),y0=Math.max(0,Math.floor(spot.y-size*1.25));
+  const stride=Math.ceil(size*2.5);
+  const cover=maskCtx.getImageData(x0,y0,stride,stride).data;
   const sample=el('canvas');sample.width=sample.height=48;
   const ctx=sample.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(actor,0,0,48,48);
@@ -108,14 +143,14 @@
   for(let y=0;y<48;y++)for(let x=0;x<48;x++){
    const alpha=ink[(y*48+x)*4+3];
    if(!alpha)continue;
-   const offset=Math.floor((y+.5)*size/48)*600+Math.floor((x+.5)*size/48);
+   const offset=Math.floor((y+.5)*size/48)*stride+Math.floor((x+.5)*size/48);
    weights.push([offset,alpha]);total+=alpha;
   }
-  const clamp=n=>Math.max(2,Math.min(598-size,Math.round(n-size/2)));
+  const clamp=(n,limit)=>Math.max(2,Math.min(limit-2-size,Math.round(n-size/2)));
   let best,loss=Infinity;
   for(let d=-size*.25;d<=size*.61;d+=2){
-   const x=clamp(spot.x+Math.sin(a)*d),y=clamp(spot.y+Math.cos(a)*d);
-   const base=y*600+x;
+   const x=clamp(spot.x+Math.sin(a)*d,width),y=clamp(spot.y+Math.cos(a)*d,height);
+   const base=(y-y0)*stride+x-x0;
    let hidden=0;
    for(const [offset,weight] of weights)hidden+=cover[(base+offset)*4+3]*weight;
    const error=Math.abs(hidden/255-total*.73);
@@ -132,14 +167,16 @@
   const lean=-spot.angle*Math.PI/1080;
   const k=Math.min(1,1.08/(Math.abs(Math.sin(lean))+Math.cos(lean)));
   art.translate(120,120);art.rotate(lean);art.scale(k,k);art.drawImage(pic.c,-120,-120);
-  const edge=new Path2D(spot.edge),{x,y}=tuck(actor,spot,edge);
-  at(b,x/6,y/6);b.style.width=b.style.height=size/6+'%';
+  const {width,height}=round;
+  const edge=new Path2D(spot.edge),{x,y}=tuck(actor,spot,edge,width,height);
+  at(b,x*100/width,y*100/height);
+  b.style.width=size*100/width+'%';b.style.height=size*100/height+'%';
   b.setAttribute('aria-label','ここを こする');b.append(actor,front);$('scene').append(b);
   // Paint a matching cutout from the actual scene above the sticker. Rubbing
   // removes only this local copy, leaving the original scenery untouched.
   front.className='cover';
   ctx.save();ctx.scale(240/size,240/size);ctx.translate(-x,-y);
-  ctx.clip(edge,'evenodd');ctx.drawImage(round.background,0,0,600,600);ctx.restore();
+  ctx.clip(edge,'evenodd');ctx.drawImage(round.background,0,0,width,height);ctx.restore();
   ctx.globalCompositeOperation='destination-out';
   let marker;
   if(target){
@@ -175,31 +212,57 @@
   b.onclick=e=>{if(!e.detail)reveal()};
  }
  function screen(){
+  $('game').classList.toggle('wide',!!current?.wide);
   $('menu').hidden=!!current;$('game').hidden=!current;
   $('end').hidden=!saved;$('again').hidden=$('choose').hidden=!!saved;
   $('hint').className=current?.done?'win':'';
   $('hint').textContent=current?.done?'みつけたね！':saved?'こすってみよう':'どこかな？';
  }
+ // Sample different hiding places every round. Prefer those with free space
+ // around the expected centre of the tucked sticker, not just its visible tip.
+ function spread(list,n){
+  const choices=mix(list).map(spot=>{
+   const a=spot.angle*Math.PI/180;
+   return {spot,x:spot.x+Math.sin(a)*16,y:spot.y+Math.cos(a)*16};
+  });
+  const selected=[];
+  while(selected.length<n&&choices.length){
+   let best=0,score=-1;
+   for(const [i,p] of choices.entries()){
+    const dist=Math.min(96,...selected.map(q=>Math.max(Math.abs(q.x-p.x),Math.abs(q.y-p.y))));
+    if(dist>score){best=i;score=dist}
+   }
+   selected.push(choices.splice(best,1)[0]);
+  }
+  return selected.map(p=>p.spot);
+ }
  async function play(key,lesson=false){
-  const ticket=++turn,places=scenes[key],pool=mix(places.pool);
+  const ticket=++turn,places=scenes[key],wide=large.matches&&!lesson;
+  const goal=lesson?1:wide?count:3;
+  const pool=mix(wide?new Set([...places.pool,...neighbours[key].split(' ')]):places.pool);
   const prev=current?.key===key?current.first:null;
-  const spots=lesson?[places.spots[0]]:mix(places.spots);if(spots[0]===prev)spots.push(spots.shift());
-  const background=image('hide-'+key+'.webp');
-  const round={key,all:[],background,first:spots[0]};
+  const spots=lesson?[places.spots[0]]:wide?spread(WidePlaces[key],18):mix(places.spots);
+  if(spots[0]===prev)spots.push(spots.shift());
+  const background=image((wide?'wide-':'hide-')+key+'.webp');
+  const round={key,all:[],background,first:spots[0],wide,width:wide?768:600,height:wide?512:600};
   current=round;screen();$('scene').className='';$('scene').replaceChildren(background);$('targets').replaceChildren();
   try{
    await background.decode();
+   if(ticket!==turn)return;
    let targets=[];
    if(ids.length&&!lesson){
     await load();
+    if(ticket!==turn)return;
     for(const pic of mix(custom.filter(v=>ids.includes(v.id)))){
      try{targets.push(await render(pic))}catch{}
-     if(targets.length===3)break;
+     if(ticket!==turn)return;
+     if(targets.length===goal)break;
     }
    }
-   if(!targets.length)targets=await Promise.all(pool.splice(0,lesson?1:3).map(render));
-   const extra=await Promise.all(pool.slice(0,lesson?0:3).map(render));
+   if(wide||!targets.length)targets.push(...await Promise.all(pool.splice(0,goal-targets.length).map(render)));
+   const extra=await Promise.all(pool.slice(0,lesson?0:wide?Math.max(3,15-goal):3).map(render));
    if(ticket!==turn)return;
+   mask.width=round.width;mask.height=round.height;
    round.left=targets.length;
    [...targets,...extra].forEach((pic,i)=>spawn(round,pic,spots[i],i<targets.length));
    if(lesson){
