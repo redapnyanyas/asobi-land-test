@@ -126,9 +126,10 @@
  function at(n,x,y){n.style.left=x+'%';n.style.top=y+'%'}
  // Use the same foreground shape for fitting and for drawing. Sample only the
  // sticker's ink so thin or irregular pictures still give a useful clue.
+ const depth=.30;
  const mask=el('canvas');mask.width=mask.height=600;
  const maskCtx=mask.getContext('2d',{willReadFrequently:true});
- function tuck(actor,spot,edge,width,height){
+ function tuck(actor,spot,edge,{width,height,wide}){
   const {size,angle}=spot,a=angle*Math.PI/180;
   maskCtx.clearRect(0,0,width,height);maskCtx.fill(edge,'evenodd');
   // Only read the local window reached by the search, not the entire map per actor.
@@ -148,7 +149,8 @@
   }
   const clamp=(n,limit)=>Math.max(2,Math.min(limit-2-size,Math.round(n-size/2)));
   let best,loss=Infinity;
-  for(let d=-size*.25;d<=size*.61;d+=2){
+  const first=wide?0:-size*.25,last=size*(wide?depth:.38);
+  for(let d=first;d<=last;d++){
    const x=clamp(spot.x+Math.sin(a)*d,width),y=clamp(spot.y+Math.cos(a)*d,height);
    const base=(y-y0)*stride+x-x0;
    let hidden=0;
@@ -168,7 +170,7 @@
   const k=Math.min(1,1.08/(Math.abs(Math.sin(lean))+Math.cos(lean)));
   art.translate(120,120);art.rotate(lean);art.scale(k,k);art.drawImage(pic.c,-120,-120);
   const {width,height}=round;
-  const edge=new Path2D(spot.edge),{x,y}=tuck(actor,spot,edge,width,height);
+  const edge=new Path2D(spot.edge),{x,y}=tuck(actor,spot,edge,round);
   at(b,x*100/width,y*100/height);
   b.style.width=size*100/width+'%';b.style.height=size*100/height+'%';
   b.setAttribute('aria-label','ここを こする');b.append(actor,front);$('scene').append(b);
@@ -218,33 +220,41 @@
   $('hint').className=current?.done?'win':'';
   $('hint').textContent=current?.done?'みつけたね！':saved?'こすってみよう':'どこかな？';
  }
- // Sample different hiding places every round. Prefer those with free space
- // around the expected centre of the tucked sticker, not just its visible tip.
+ // Reserve the full button wherever the sticker can slide behind its edge.
+ // Group alternate views of the same prop so it never hides two stickers.
  function spread(list,n){
-  const choices=mix(list).map(spot=>{
-   const a=spot.angle*Math.PI/180;
-   return {spot,x:spot.x+Math.sin(a)*16,y:spot.y+Math.cos(a)*16};
-  });
-  const selected=[];
-  while(selected.length<n&&choices.length){
-   let best=0,score=-1;
-   for(const [i,p] of choices.entries()){
-    const dist=Math.min(96,...selected.map(q=>Math.max(Math.abs(q.x-p.x),Math.abs(q.y-p.y))));
-    if(dist>score){best=i;score=dist}
-   }
-   selected.push(choices.splice(best,1)[0]);
+  const groups=new Map();
+  for(const spot of mix(list)){
+   const {x,y,size,angle,name}=spot,a=angle*Math.PI/180;
+   const dx=Math.sin(a)*size*depth/2,dy=Math.cos(a)*size*depth/2;
+   if(!groups.has(name))groups.set(name,[]);
+   groups.get(name).push({spot,x:x+dx,y:y+dy,w:size/2+Math.abs(dx),h:size/2+Math.abs(dy)});
   }
-  return selected.map(p=>p.spot);
+  const props=[...groups.values()],chosen=[];
+  const free=p=>chosen.every(q=>Math.abs(p.x-q.x)>=p.w+q.w+2||Math.abs(p.y-q.y)>=p.h+q.h+2);
+  // Try another side (or another prop) if an early choice blocks a later one.
+  function pick(start){
+   if(chosen.length===n)return true;
+   for(let i=start;i<=props.length-(n-chosen.length);i++){
+    for(const p of props[i]){
+     if(!free(p))continue;
+     chosen.push(p);
+     if(pick(i+1))return true;
+     chosen.pop();
+    }
+   }
+   return false;
+  }
+  if(!pick(0))throw Error('Not enough separate hiding places');
+  return mix(chosen.map(p=>p.spot));
  }
  async function play(key,lesson=false){
   const ticket=++turn,places=scenes[key],wide=large.matches&&!lesson;
   const goal=lesson?1:wide?count:3;
   const pool=mix(wide?new Set([...places.pool,...neighbours[key].split(' ')]):places.pool);
   const prev=current?.key===key?current.first:null;
-  const spots=lesson?[places.spots[0]]:wide?spread(WidePlaces[key],18):mix(places.spots);
-  if(spots[0]===prev)spots.push(spots.shift());
   const background=image((wide?'wide-':'hide-')+key+'.webp');
-  const round={key,all:[],background,first:spots[0],wide,width:wide?768:600,height:wide?512:600};
+  const round={key,all:[],background,wide,width:wide?768:600,height:wide?512:600};
   current=round;screen();$('scene').className='';$('scene').replaceChildren(background);$('targets').replaceChildren();
   try{
    await background.decode();
@@ -262,6 +272,9 @@
    if(wide||!targets.length)targets.push(...await Promise.all(pool.splice(0,goal-targets.length).map(render)));
    const extra=await Promise.all(pool.slice(0,lesson?0:wide?Math.max(3,15-goal):3).map(render));
    if(ticket!==turn)return;
+   const spots=lesson?[places.spots[0]]:wide?spread(WidePlaces[key],targets.length+extra.length):mix(places.spots);
+   if(spots[0]===prev)spots.push(spots.shift());
+   round.first=spots[0];
    mask.width=round.width;mask.height=round.height;
    round.left=targets.length;
    [...targets,...extra].forEach((pic,i)=>spawn(round,pic,spots[i],i<targets.length));
