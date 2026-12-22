@@ -545,7 +545,7 @@ wordTables.abc.W.push(['Wasabi','📖'],['Waffle','📖']);
 revisedPresetImages['るーびっくきゅーぶ']=revisedPresetImages["Rubik's Cube"]="word-art/rubiks-cube.webp";
 revisedPresetImages['わさび']=revisedPresetImages.Wasabi="word-art/wasabi.webp";
 revisedPresetImages['わっふる']=revisedPresetImages.Waffle="word-art/waffle.webp";
-Object.assign(wordDescriptions,{"るーれっと":"まわして あたりを きめる","るーびっくきゅーぶ":"いろを そろえる ぱずる","るびー":"あかい ほうせき","こいのぼり":"こどものひに かざる","たぬき":"めの まわりと あしが くろっぽい どうぶつ","ぬの":"ふくなどを つくる もの","ざぶとん":"すわる ときに つかう","ずきん":"あたまに かぶる もの","びーだま":"がらすで できた たま","べると":"ずぼんを とめる もの","ぱふぇ":"あいすや くだものの おかし","ふぇりー":"ひとや くるまを はこぶ ふね","よっと":"かぜの ちからで すすむ ふね","ろうそく":"ひを つけて あかるくする","わさび":"つーんと からい やさい","わっふる":"あみめの かたちの おかし"});
+Object.assign(wordDescriptions,{"るーれっと":"まわして あたりを きめる","るーびっくきゅーぶ":"いろを そろえる ぱずる","るびー":"あかい ほうせき","こいのぼり":"こどものひに そらを およぐ こいの かざり","たぬき":"めの まわりと あしが くろっぽい どうぶつ","ぬの":"ふくなどを つくる もの","ざぶとん":"すわる ときに つかう","ずきん":"あたまに かぶる もの","びーだま":"がらすで できた たま","べると":"ずぼんを とめる もの","ぱふぇ":"あいすや くだものの おかし","ふぇりー":"ひとや くるまを はこぶ ふね","よっと":"かぜの ちからで すすむ ふね","ろうそく":"ひを つけて あかるくする","わさび":"つーんと からい やさい","わっふる":"あみめの かたちの おかし"});
 revisedPresetImages['はな']=revisedPresetImages.Flower="word-art/flower.webp";
 revisedPresetImages['ひまわり']=revisedPresetImages.Sunflower="word-art/sunflower-clear.webp";
 /* Bilingual preset aliases: reuse existing artwork without duplicating image files. */
@@ -646,13 +646,69 @@ for(const [k,j,e,file,desc] of [
  else if(wordAtlas[j])wordAtlas[e]=wordAtlas[j];
  wordDescriptions[j]=desc;
 }
-// Keep existing word cards and their illustrations, then append new seasonal words.
+// Only named concepts with a short definition belong in the kana table.
+// All variants remain available in StickerArt for the sticker games.
 const seasonalArt=new Map();
-for(const [name,item] of Object.entries(window.StickerArt||{})){
+for(const [name,description] of Object.entries({
+ 'おばけ':'おはなしに でてくる ふしぎな もの',
+ 'こうもり':'つばさで そらを とぶ ほにゅうるい',
+ 'みいら':'しんだあと かわいて かたちが のこった からだ',
+ 'となかい':'さむい ところに すむ しかの なかま',
+ 'くりすますのくつした':'ぷれぜんとを いれてもらう くつした',
+ 'べる':'ゆらすと おとが なる すず',
+ 'はごいた':'はねつきで はねを うつ いた',
+ 'だるま':'たおしても おきあがる にんぎょう',
+ 'こま':'くるくる まわして あそぶ おもちゃ',
+ 'しめかざり':'おしょうがつに かみさまを むかえる かざり',
+ 'さんかくぼうし':'さきが とがった ぼうし',
+ 'くらっかー':'ひもを ひくと ぱんと なる おいわいの どうぐ',
+ 'ふくまめ':'せつぶんの まめまきに つかう だいず',
+ 'えほうまき':'せつぶんに たべる まきずし',
+ 'おに':'むかしばなしに でてくる つのの ある ばけもの',
+ 'ひいらぎいわし':'おにを よける ひいらぎと いわしの あたま',
+ 'おだいりさま':'ひなだんの いちばん うえに ならぶ ふたり',
+ 'おひなさま':'ひなまつりに かざる にんぎょう',
+ 'ぼんぼり':'かみや ぬので おおった あかり',
+ 'ひしもち':'ひしがたに きった ひなまつりの おもち',
+ 'かぶと':'むかしの ぶしが あたまを まもる どうぐ',
+ 'かしわもち':'かしわの はで つつんだ おもち',
+ 'ちまき':'もちごめなどを ささの はで つつんだ たべもの',
+ 'きんたろう':'むかしばなしに でてくる ちからもちの おとこのこ',
+ 'ささかざり':'たんざくなどを つけた たなばたの ささ',
+ 'たんざく':'たなばたに ねがいごとを かく ほそながい かみ',
+ 'おりひめ':'たなばたの おはなしで ぬのを おる ひと',
+ 'ひこぼし':'たなばたの おはなしで うしの せわを する ひと',
+ 'ちょうちん':'たけなどの ほねに かみを はった あかり',
+ 'きんぎょすくい':'ぽいで きんぎょを すくう あそび',
+ 'りんごあめ':'りんごを あめで つつんだ おかし',
+ 'うきわ':'みずに うかぶ わの かたちの どうぐ',
+ 'ぱらそる':'ひざしを よける かさ',
+ 'びーちぼーる':'くうきを いれて あそぶ かるい ぼーる',
+ 'しゅのーける':'みずに かおを つけて いきを する くだ',
+ 'すきー':'ながい いたを はいて ゆきの うえを すべる すぽーつ',
+ 'ゆきかきすこっぷ':'ゆきを すくって どける どうぐ',
+ 'かまくら':'ゆきを かためて つくる ちいさな いえ',
+ 'すのーぶーつ':'ゆきの うえを あるく あたたかい くつ',
+ 'もみじ':'あきに はが あかく なる かえでの なかま',
+ 'いちょう':'おうぎの かたちの はを つける き',
+ 'かしわのは':'かしわもちを つつむ きの は',
+ 'かぼちゃらんたん':'かぼちゃに かおを ほって つくる あかり',
+ 'わかざり':'かみの わを つないだ かざり',
+ 'ふきながし':'ほそながい かみや ぬのが かぜに なびく かざり',
+ 'やたい':'おまつりなどに ならぶ ちいさな おみせ',
+ 'うちわ':'あおいで かぜを おこす どうぐ',
+ 'げた':'はなおに ゆびを はさんで はく きの はきもの',
+ 'はっぴ':'おまつりなどで はおる みじかい うわぎ'
+})){
  const initial=/^[ぁ-ゖ][ゃゅょ]/.test(name)?name.slice(0,2):name[0];
  const group=wordTables.kana[initial];
- if(!group||wordAtlas[name]||revisedPresetImages[name]||Object.values(wordTables.kana).some(g=>g.some(row=>row[0]===name)))continue;
- group.push([name,'']);wordAtlas[name]=[0,item.cell];seasonalArt.set(name,item.atlasAsset);
+ if(!group||Object.values(wordTables.kana).some(g=>g.some(row=>row[0]===name)))continue;
+ if(!wordAtlas[name]&&!revisedPresetImages[name]){
+  const item=window.StickerArt?.[name];
+  if(!item)continue;
+  wordAtlas[name]=[0,item.cell];seasonalArt.set(name,item.atlasAsset);
+ }
+ group.push([name,'']);wordDescriptions[name]=description;
 }
 function sheetURL(word,tile){
  return seasonalArt.get(word)||'./word-art/words-'+String(tile[0]).padStart(2,'0')+'.webp?v=2';

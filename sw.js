@@ -1,4 +1,4 @@
-const CACHE='asobi-v308-test-studio-20261222';
+const CACHE='asobi-v309-test-studio-20261222';
 const ASSETS=[
  './custom-media.css?v=301',
  './custom-media.js?v=301',
@@ -233,7 +233,7 @@ const ASSETS=[
  './scratch-outline.js?test=scratch-v282-20261215',
  './scratch-art/patrol-coloring.svg',
  './scratch-art/patrol-coloring-dry.svg',
- './extras.js?test=family-v301',
+ './extras.js?test=family-v309',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
