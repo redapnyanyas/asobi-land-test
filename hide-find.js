@@ -164,23 +164,29 @@
   return best;
  }
  function spawn(round,pic,spot,target){
-  const b=el('button'),actor=sheet(),front=sheet(),size=spot.size;
-  const art=actor.getContext('2d'),ctx=front.getContext('2d');
+  const b=el('button'),actor=sheet(),size=spot.size;
+  const art=actor.getContext('2d');
   // Lean around the side of an object. Keep rotated corners inside the canvas.
   const lean=-spot.angle*Math.PI/1080;
   const k=Math.min(1,1.08/(Math.abs(Math.sin(lean))+Math.cos(lean)));
-  art.translate(120,120);art.rotate(lean);art.scale(k,k);art.drawImage(pic.c,-120,-120);
+  function paint(){
+   art.save();
+   art.translate(120,120);art.rotate(lean);art.scale(k,k);art.drawImage(pic.c,-120,-120);
+   art.restore();
+  }
+  paint();
   const {width,height}=round;
   const edge=new Path2D(spot.edge),{x,y}=tuck(actor,spot,edge,round);
+  // The scene image is the only background. Knock the foreground out of the
+  // sticker so fractional CSS scaling cannot resample patches of the scene.
+  art.save();
+  art.scale(240/size,240/size);art.translate(-x,-y);
+  art.clip(edge,'evenodd');
+  art.resetTransform();art.clearRect(0,0,240,240);
+  art.restore();
   at(b,x*100/width,y*100/height);
   b.style.width=size*100/width+'%';b.style.height=size*100/height+'%';
-  b.setAttribute('aria-label','ここを こする');b.append(actor,front);$('scene').append(b);
-  // Paint a matching cutout from the actual scene above the sticker. Rubbing
-  // removes only this local copy, leaving the original scenery untouched.
-  front.className='cover';
-  ctx.save();ctx.scale(240/size,240/size);ctx.translate(-x,-y);
-  ctx.clip(edge,'evenodd');ctx.drawImage(round.background,0,0,width,height);ctx.restore();
-  ctx.globalCompositeOperation='destination-out';
+  b.setAttribute('aria-label','ここを こする');b.append(actor);$('scene').append(b);
   let marker;
   if(target){
    marker=el('div');marker.setAttribute('aria-label',pic.name);
@@ -188,7 +194,7 @@
   }
   function reveal(){
    if(b.disabled)return;
-   front.remove();art.resetTransform();art.clearRect(0,0,240,240);art.drawImage(pic.c,0,0);
+   art.clearRect(0,0,240,240);art.drawImage(pic.c,0,0);
    b.className='found';b.disabled=true;b.setAttribute('aria-label',pic.name);
    if(marker){marker.className='found';round.left--}
    if(round.left||round.done)return;
@@ -206,7 +212,9 @@
    if(b.disabled)return;
    const r=b.getBoundingClientRect(),px=(e.clientX-r.left)*240/r.width,py=(e.clientY-r.top)*240/r.height;
    if(px<0||px>240||py<0||py>240){last=null;return}
-   ctx.beginPath();ctx.arc(px,py,67,0,2*Math.PI);ctx.fill();
+   // Restore only the rubbed circle, without accumulating translucent ink.
+   art.save();art.beginPath();art.arc(px,py,67,0,2*Math.PI);art.clip();
+   art.clearRect(0,0,240,240);paint();art.restore();
    if(last)travel+=Math.hypot(px-last.x,py-last.y);
    last={x:px,y:py};if(travel>=108)reveal();
   }
@@ -299,11 +307,17 @@
   const goal=lesson?1:wide?count:3;
   const pool=mix(wide?new Set([...places.pool,...neighbours[key].split(' ')]):places.pool);
   const list=wide?WidePlaces[key]:places.spots,history=recent.get(list)||[];
-  const background=image((wide?'wide-':'hide-')+key+'.webp');
+  const scene=$('scene');
+  const replay=!lesson&&current?.key===key&&current.wide===wide&&!current.failed;
+  const background=replay?current.background:image((wide?'wide-':'hide-')+key+'.webp');
   const round={key,all:[],background,wide,width:wide?768:600,height:wide?512:600};
-  current=round;screen();$('scene').className='';$('scene').replaceChildren(background);$('targets').replaceChildren();
+  // Keep the previous board and mission at their final size during async loads.
+  // On replay, even the decoded background node stays in place.
+  if(!replay){
+   current=round;screen();scene.className='';scene.replaceChildren(background);$('targets').replaceChildren();
+  }
   try{
-   await background.decode();
+   if(!replay||current.left===undefined)await background.decode();
    if(ticket!==turn)return;
    let targets=[];
    if(ids.length&&!lesson){
@@ -316,11 +330,17 @@
     }
    }
    if(wide||!targets.length)targets.push(...await Promise.all(pool.splice(0,goal-targets.length).map(render)));
+   if(ticket!==turn)return;
    const extra=await Promise.all(pool.slice(0,lesson?0:wide?Math.max(3,15-goal):3).map(render));
    if(ticket!==turn)return;
    const spots=lesson?[places.spots[0]]:spread(list,targets.length+extra.length,round,history);
    // Prefer a new view for the actual targets, even on a crowded board.
    if(history.length)spots.sort((a,b)=>Number(history[0].has(a))-Number(history[0].has(b)));
+   if(replay){
+    current=round;screen();scene.className='';
+    for(const child of [...scene.children])if(child!==background)child.remove();
+    $('targets').replaceChildren();
+   }
    mask.width=round.width;mask.height=round.height;
    round.left=targets.length;
    [...targets,...extra].forEach((pic,i)=>spawn(round,pic,spots[i],i<targets.length));
@@ -328,7 +348,7 @@
    if(lesson){
     const n=el('span','ここを こすろう');n.className='clue';at(n,spots[0].x/6,(spots[0].y-spots[0].size*.6)/6);$('scene').append(n);
    }
-  }catch{if(ticket===turn){$('hint').textContent='もういちど ためしてね';round.failed=true}}
+  }catch{if(ticket===turn){$('hint').textContent='もういちど ためしてね';current.failed=true}}
  }
  function menu(){turn++;current=null;screen();$('scene').replaceChildren();$('targets').replaceChildren()}
  const keys=Object.keys(scenes);
