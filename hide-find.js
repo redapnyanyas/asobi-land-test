@@ -141,25 +141,29 @@
   const ctx=sample.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(actor,0,0,48,48);
   const ink=ctx.getImageData(0,0,48,48).data,weights=[];
-  let total=0;
+  let total=0,bottom=24;
   for(let y=0;y<48;y++)for(let x=0;x<48;x++){
    const alpha=ink[(y*48+x)*4+3];
    if(!alpha)continue;
+   if(alpha>8&&y>=bottom)bottom=y+1;
    const offset=Math.floor((y+.5)*size/48)*stride+Math.floor((x+.5)*size/48);
    weights.push([offset,alpha]);total+=alpha;
   }
   const clamp=(n,limit)=>clampStart(n,size,limit);
+  // Stand the visible ink on the floor even for short or tilted stickers.
+  const floorY=spot.floor==null?null:clamp(spot.floor-size*(bottom/48-.5),height);
+  const target=total*spot.coverage;
   let best,loss=Infinity;
   const [first,last]=travelRange(spot);
   for(let d=first;d<=last;d++){
-   const x=clamp(spot.x+Math.sin(a)*d,width),y=clamp(spot.y+Math.cos(a)*d,height);
+   const x=clamp(spot.x+Math.sin(a)*d,width),y=floorY??clamp(spot.y+Math.cos(a)*d,height);
    const base=(y-y0)*stride+x-x0;
    let hidden=0;
    for(const [offset,weight] of weights)hidden+=cover[(base+offset)*4+3]*weight;
-   const error=Math.abs(hidden/255-total*.73);
+   const error=Math.abs(hidden/255-target);
    if(error<loss){best={x,y};loss=error}
    // Use the near edge, even if the opposite side would be an equally good fit.
-   if(!spot.inside&&hidden>=255*total*.73)break;
+   if(!spot.inside&&hidden>=255*target)break;
   }
   return best;
  }
@@ -249,7 +253,8 @@
    return [lo,hi+size];
   }
   const [l,r]=axis(x,Math.sin(a),width),[t,b]=axis(y,Math.cos(a),height);
-  return {spot,l,r,t,b};
+  // For shelves the ink can end anywhere from the center to the bottom.
+  return {spot,l,r,t,b:spot.floor==null?b:clampStart(spot.floor,size,height)+size};
  }
  function separate(p,q,gap){
   return p.r+gap<=q.l||q.r+gap<=p.l||p.b+gap<=q.t||q.b+gap<=p.t;

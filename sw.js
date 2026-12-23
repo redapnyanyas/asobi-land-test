@@ -1,4 +1,4 @@
-const CACHE='asobi-v312-test-studio-20261223';
+const CACHE='asobi-v313-test-studio-20261223';
 const ASSETS=[
  './custom-media.css?v=301',
  './custom-media.js?v=301',
@@ -8,8 +8,8 @@ const ASSETS=[
  './quiz-play.css?test=stickers-v303',
  './sticker-art-catalog.js?test=stickers-v301',
  './hide-find.html?test=hide-v303',
- './hide-places.js?test=hide-v312',
- './hide-find.js?test=hide-v312',
+ './hide-places.js?test=hide-v313',
+ './hide-find.js?test=hide-v313',
  './hide-find.css?test=hide-v312',
  './scratch-art/firetruck-dry.webp',
  './scratch-art/firetruck.webp',
