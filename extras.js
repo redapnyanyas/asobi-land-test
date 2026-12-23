@@ -1498,13 +1498,23 @@ initWordManager();
   mark();
  }
  let celebrationTimer=null;
- function clearCelebration(){clearTimeout(celebrationTimer);document.querySelectorAll('.practice-celebration').forEach(el=>el.remove());}
+ function clearCelebration(){
+  clearTimeout(celebrationTimer);
+  document.removeEventListener('click',clearCelebration,true);
+  document.querySelectorAll('.practice-celebration').forEach(el=>el.remove());
+ }
  function celebrate(id){
   clearCelebration();const layer=make('div','practice-celebration');layer.setAttribute('aria-hidden','true');
   const banner=make('div','practice-celebration-banner','🎉 すごい！ できたね！ 🎉');layer.append(banner);
   for(let i=0;i<55;i++){const bit=make('span','confetti',['⭐','✨','🎉','💛','❤️'][i%5]);bit.style.left=Math.random()*100+'%';bit.style.animationDelay=Math.random()*.7+'s';layer.append(bit)}
   $(id).append(layer);if(speakEnabled){tone(true);setTimeout(()=>{if(layer.isConnected)tone(true)},180);}
-  celebrationTimer=setTimeout(()=>layer.remove(),3200);
+  if(id==='kana'){
+   // The finishing click has already passed document capture. The next tap
+   // can still use visible controls, but cannot hit a key behind the banner.
+   banner.style.pointerEvents='auto';
+   document.addEventListener('click',clearCelebration,true);
+  }
+  celebrationTimer=setTimeout(clearCelebration,3200);
  }
  function pick(i){
   clearCelebration();
