@@ -126,10 +126,11 @@
  function at(n,x,y){n.style.left=x+'%';n.style.top=y+'%'}
  // Use the same foreground shape for fitting and for drawing. Sample only the
  // sticker's ink so thin or irregular pictures still give a useful clue.
- const depth=.30;
+ const travelRange=spot=>spot.inside?[-.27*spot.size,.27*spot.size]:[0,.30*spot.size];
+ const clampStart=(center,size,limit)=>Math.max(2,Math.min(limit-2-size,Math.round(center-size/2)));
  const mask=el('canvas');mask.width=mask.height=600;
  const maskCtx=mask.getContext('2d',{willReadFrequently:true});
- function tuck(actor,spot,edge,{width,height,wide}){
+ function tuck(actor,spot,edge,{width,height}){
   const {size,angle}=spot,a=angle*Math.PI/180;
   maskCtx.clearRect(0,0,width,height);maskCtx.fill(edge,'evenodd');
   // Only read the local window reached by the search, not the entire map per actor.
@@ -147,9 +148,9 @@
    const offset=Math.floor((y+.5)*size/48)*stride+Math.floor((x+.5)*size/48);
    weights.push([offset,alpha]);total+=alpha;
   }
-  const clamp=(n,limit)=>Math.max(2,Math.min(limit-2-size,Math.round(n-size/2)));
+  const clamp=(n,limit)=>clampStart(n,size,limit);
   let best,loss=Infinity;
-  const first=wide?0:-size*.25,last=size*(wide?depth:.38);
+  const [first,last]=travelRange(spot);
   for(let d=first;d<=last;d++){
    const x=clamp(spot.x+Math.sin(a)*d,width),y=clamp(spot.y+Math.cos(a)*d,height);
    const base=(y-y0)*stride+x-x0;
@@ -158,7 +159,7 @@
    const error=Math.abs(hidden/255-total*.73);
    if(error<loss){best={x,y};loss=error}
    // Use the near edge, even if the opposite side would be an equally good fit.
-   if(hidden>=255*total*.73)break;
+   if(!spot.inside&&hidden>=255*total*.73)break;
   }
   return best;
  }
@@ -220,39 +221,84 @@
   $('hint').className=current?.done?'win':'';
   $('hint').textContent=current?.done?'みつけたね！':saved?'こすってみよう':'どこかな？';
  }
- // Reserve the full button wherever the sticker can slide behind its edge.
- // Group alternate views of the same prop so it never hides two stickers.
- function spread(list,n){
-  const groups=new Map();
-  for(const spot of mix(list)){
-   const {x,y,size,angle,name}=spot,a=angle*Math.PI/180;
-   const dx=Math.sin(a)*size*depth/2,dy=Math.cos(a)*size*depth/2;
-   if(!groups.has(name))groups.set(name,[]);
-   groups.get(name).push({spot,x:x+dx,y:y+dy,w:size/2+Math.abs(dx),h:size/2+Math.abs(dy)});
+ // Keep the recent views per board, including when returning from the menu.
+ // The tutorial uses neither the draw nor the history.
+ const recent=new Map();
+ const shareable={
+  park:['playhouse','kiosk','sandbox'],
+  market:['bread table','checkout','fruit'],
+  sea:['ship','cave','left reef','rock pile'],
+  build:['earth','boards','pipes','bricks'],
+  halloween:['witch house','pumpkin house','bush','straw']
+ };
+ // Bound the entire touch rectangle, including all possible adjustments in tuck.
+ function bounds(spot,width,height){
+  const {size,x,y,angle}=spot,a=angle*Math.PI/180;
+  const [start,end]=travelRange(spot);
+  function axis(c,d,limit){
+   const lo=clampStart(c+Math.min(d*start,d*end),size,limit);
+   const hi=clampStart(c+Math.max(d*start,d*end),size,limit);
+   return [lo,hi+size];
   }
-  const props=[...groups.values()],chosen=[];
-  const free=p=>chosen.every(q=>Math.abs(p.x-q.x)>=p.w+q.w+2||Math.abs(p.y-q.y)>=p.h+q.h+2);
-  // Try another side (or another prop) if an early choice blocks a later one.
-  function pick(start){
-   if(chosen.length===n)return true;
-   for(let i=start;i<=props.length-(n-chosen.length);i++){
-    for(const p of props[i]){
-     if(!free(p))continue;
-     chosen.push(p);
-     if(pick(i+1))return true;
+  const [l,r]=axis(x,Math.sin(a),width),[t,b]=axis(y,Math.cos(a),height);
+  return {spot,l,r,t,b};
+ }
+ function separate(p,q,gap){
+  return p.r+gap<=q.l||q.r+gap<=p.l||p.b+gap<=q.t||q.b+gap<=p.t;
+ }
+ function spread(list,n,{key,width,height},history){
+  const groups=new Map(),pairs=[];
+  const ranked=[];
+  for(const spot of list){
+   const p=bounds(spot,width,height);
+   const age=history.findIndex(round=>round.has(spot));
+   p.cost=Math.random()+(age<0?0:2/(age+1));
+   ranked.push(p);
+   if(!groups.has(spot.name))groups.set(spot.name,[]);
+   const group=groups.get(spot.name);
+   if(shareable[key].includes(spot.name)){
+    for(const q of group)if(separate(p,q,Math.ceil(Math.min(spot.size,q.spot.size)*.19)))pairs.push([p,q]);
+   }
+   group.push(p);
+  }
+  for(const group of groups.values())group.sort((a,b)=>a.cost-b.cost);
+  // At most one shared prop per round. Try it first so dense scenes can
+  // accommodate both views, then fall back to a single occupant per prop.
+  const starts=Math.random()<.25?pairs.sort(([a,b],[c,d])=>a.cost+b.cost-c.cost-d.cost).slice(0,4):[];
+  // Reserve a fresh view before solving the crowded board. Otherwise the
+  // same few easy-to-place props can exclude a valid alternative forever.
+  ranked.sort((a,b)=>a.cost-b.cost);
+  for(const view of ranked.slice(0,3))starts.push([view]);
+  starts.push([]);
+  for(const initial of starts){
+   const chosen=initial.slice();
+   const props=mix([...groups.values()].filter(g=>g[0].spot.name!==initial[0]?.spot.name))
+    .map(g=>g.filter(p=>initial.every(q=>separate(p,q,2)))).filter(g=>g.length);
+   // When almost every prop is needed, resolve the most constrained one
+   // first. Only test each remaining view against the newest rectangle.
+   function pick(remaining){
+    const need=n-chosen.length;
+    if(!need)return true;
+    if(remaining.length<need)return false;
+    if(remaining.length-need<=2)remaining.sort((a,b)=>a.length-b.length);
+    const [group,...rest]=remaining;
+    for(const view of group){
+     chosen.push(view);
+     const next=rest.map(g=>g.filter(p=>separate(p,view,2))).filter(g=>g.length);
+     if(pick(next))return true;
      chosen.pop();
     }
+    return remaining.length>need&&pick(rest);
    }
-   return false;
+   if(pick(props))return mix(chosen.map(p=>p.spot));
   }
-  if(!pick(0))throw Error('Not enough separate hiding places');
-  return mix(chosen.map(p=>p.spot));
+  throw Error('Not enough separate hiding places');
  }
  async function play(key,lesson=false){
   const ticket=++turn,places=scenes[key],wide=large.matches&&!lesson;
   const goal=lesson?1:wide?count:3;
   const pool=mix(wide?new Set([...places.pool,...neighbours[key].split(' ')]):places.pool);
-  const prev=current?.key===key?current.first:null;
+  const list=wide?WidePlaces[key]:places.spots,history=recent.get(list)||[];
   const background=image((wide?'wide-':'hide-')+key+'.webp');
   const round={key,all:[],background,wide,width:wide?768:600,height:wide?512:600};
   current=round;screen();$('scene').className='';$('scene').replaceChildren(background);$('targets').replaceChildren();
@@ -272,12 +318,13 @@
    if(wide||!targets.length)targets.push(...await Promise.all(pool.splice(0,goal-targets.length).map(render)));
    const extra=await Promise.all(pool.slice(0,lesson?0:wide?Math.max(3,15-goal):3).map(render));
    if(ticket!==turn)return;
-   const spots=lesson?[places.spots[0]]:wide?spread(WidePlaces[key],targets.length+extra.length):mix(places.spots);
-   if(spots[0]===prev)spots.push(spots.shift());
-   round.first=spots[0];
+   const spots=lesson?[places.spots[0]]:spread(list,targets.length+extra.length,round,history);
+   // Prefer a new view for the actual targets, even on a crowded board.
+   if(history.length)spots.sort((a,b)=>Number(history[0].has(a))-Number(history[0].has(b)));
    mask.width=round.width;mask.height=round.height;
    round.left=targets.length;
    [...targets,...extra].forEach((pic,i)=>spawn(round,pic,spots[i],i<targets.length));
+   if(!lesson)recent.set(list,[new Set(spots),...history.slice(0,7)]);
    if(lesson){
     const n=el('span','ここを こすろう');n.className='clue';at(n,spots[0].x/6,(spots[0].y-spots[0].size*.6)/6);$('scene').append(n);
    }
