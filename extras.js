@@ -1448,8 +1448,7 @@ $('abcDictationOpen').onclick=()=>{const field=$('abcDictation');$('abcDictation
 $('abcDictationAdd').onclick=()=>{const field=$('abcDictation');const letters=field.value.normalize('NFKC').replace(/[^a-zA-Z]/g,'');if(!letters){abcInputMessage='ABCの もじを いれてね';abcRefresh();return}abcUnits.push(...Array.from(letters).slice(0,40-abcUnits.length));abcInputMessage='';field.value='';$('abcDictationWrap').hidden=true;abcRefresh()};
 $('abcDictation').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('abcDictationAdd').click()}});
 
-$('kanaWordToggle').onclick=()=>setWordMode('kana',!wordMode.kana);
-$('abcWordToggle').onclick=()=>setWordMode('abc',!wordMode.abc);
+for(const id of ['kana','abc'])$(id+'WordToggle').onclick=()=>setWordMode(id,!wordMode[id]);
 
 initWordManager();
 
@@ -1497,24 +1496,29 @@ initWordManager();
   if(autoTab&&id==='kana'&&state.hint&&!state.done){const ch=state.units[state.pos],tab=combos.includes(ch)?'combo':'ぁぃぅぇぉゃゅょっ'.includes(ch)?'small':'ぱぴぷぺぽ'.includes(ch)?'semi':voicedRows.join('').includes(ch)?'voiced':'basic';if(kanaTab!==tab){kanaTab=tab;renderKana()}}
   mark();
  }
- let celebrationTimer=null;
+ let celebration=null;
  function clearCelebration(){
-  clearTimeout(celebrationTimer);
+  if(!celebration)return;
+  clearTimeout(celebration.timer);
+  clearTimeout(celebration.chime);
   document.removeEventListener('click',clearCelebration,true);
-  document.querySelectorAll('.practice-celebration').forEach(el=>el.remove());
+  celebration.layer.remove();
+  celebration=null;
  }
  function celebrate(id){
   clearCelebration();const layer=make('div','practice-celebration');layer.setAttribute('aria-hidden','true');
   const banner=make('div','practice-celebration-banner','🎉 すごい！ できたね！ 🎉');layer.append(banner);
   for(let i=0;i<55;i++){const bit=make('span','confetti',['⭐','✨','🎉','💛','❤️'][i%5]);bit.style.left=Math.random()*100+'%';bit.style.animationDelay=Math.random()*.7+'s';layer.append(bit)}
-  $(id).append(layer);if(speakEnabled){tone(true);setTimeout(()=>{if(layer.isConnected)tone(true)},180);}
-  if(id==='kana'){
-   // The finishing click has already passed document capture. The next tap
-   // can still use visible controls, but cannot hit a key behind the banner.
-   banner.style.pointerEvents='auto';
-   document.addEventListener('click',clearCelebration,true);
+  // The finishing click has already passed document capture. The next tap
+  // can still use visible controls, but cannot hit a key behind the banner.
+  banner.style.pointerEvents='auto';
+  $(id).append(layer);
+  document.addEventListener('click',clearCelebration,true);
+  celebration={layer,timer:setTimeout(clearCelebration,3200)};
+  if(speakEnabled){
+   tone(true);
+   celebration.chime=setTimeout(()=>{if(layer.isConnected)tone(true)},180);
   }
-  celebrationTimer=setTimeout(clearCelebration,3200);
  }
  function pick(i){
   clearCelebration();
@@ -1537,6 +1541,14 @@ initWordManager();
   }else if(state.returnToWord)setWordMode(id,true);
   else renderABC();
  }
+ function fillPracticeSelect(id){
+  const {select}=ui[id];
+  select.replaceChildren();
+  state.items.forEach(({item},i)=>{
+   const option=make('option','',wordDisplay(id,item[0])+(item[2]?' ★':''));
+   option.value=String(i);select.append(option);
+  });
+ }
  function start(id,selectedWord=null,selectedImage=null){
   if(state.id===id){stop();return}if(id==='kana'&&kanaRecording)return;
   stop();state.returnToWord=wordMode[id];
@@ -1555,8 +1567,7 @@ initWordManager();
    ?wordTables.kana['い'].filter(item=>item[0]==='いぬ').map(item=>({item,units:unitsFor('kana',item[0])}))
    :pool(id,id==='kana'||selectedWord!==null);
   state.index=-1;state.hint=true;state.done=false;
-  const u=ui[id];u.select.replaceChildren();
-  state.items.forEach((e,i)=>{const o=make('option','',wordDisplay(id,e.item[0])+(e.item[2]?' ★':''));o.value=String(i);u.select.append(o)});
+  const u=ui[id];fillPracticeSelect(id);
   $(id+'DictationWrap').hidden=true;$(id).classList.add('practice-mode');u.panel.hidden=false;u.entry.textContent='れんしゅうを おわる';u.hint.textContent='ヒント ON';u.hint.setAttribute('aria-pressed','true');if(state.items.length){const selected=state.items.findIndex(e=>e.item[0]===selectedWord&&(e.item[2]??null)===selectedImage);if(selected>=0)pick(selected);else if(selectedWord!==null){stop();return}else random()}else{state.units=[];state.pos=0;state.done=true;u.picture.replaceChildren();u.model.textContent='';u.progress.replaceChildren();u.status.textContent='れんしゅうできる カスタムえカードを とうろくしてね';mark()}
  }
  for(const id of ['kana','abc']){
@@ -1623,8 +1634,7 @@ initWordManager();
    kanaGuideRestoringCards=true;
    try{renderKana()}finally{kanaGuideRestoringCards=false;}
    if(state.id==='kana'){
-    u.select.replaceChildren();
-    state.items.forEach((e,i)=>{const o=make('option','',wordDisplay('kana',e.item[0])+(e.item[2]?' ★':''));o.value=String(i);u.select.append(o)});
+    fillPracticeSelect('kana');
     u.select.value=String(state.index);
     u.hint.textContent=state.hint?'ヒント ON':'ヒント OFF';u.hint.setAttribute('aria-pressed',String(state.hint));
     const item=state.items[state.index]?.item;u.picture.replaceChildren(...(item?[art(item)]:[]));
@@ -1636,9 +1646,16 @@ initWordManager();
    if(oldCards&&original.cardScroll)[oldCards.scrollLeft,oldCards.scrollTop]=original.cardScroll;
   };
  };
- const oldKana=renderKana,oldABC=renderABC;
- renderKana=function(){oldKana();if(state.id==='kana'){const u=ui.kana;u.model.textContent=wordDisplay('kana',state.items[state.index]?.item[0]||'');mark()}};
- renderABC=function(){oldABC();if(state.id==='abc'){const u=ui.abc;u.model.textContent=wordDisplay('abc',state.items[state.index]?.item[0]||'');mark()}};
+ function withPractice(id,renderBoard){
+  return function(){
+   renderBoard();
+   if(state.id!==id)return;
+   ui[id].model.textContent=wordDisplay(id,state.items[state.index]?.item[0]||'');
+   mark();
+  };
+ }
+ renderKana=withPractice('kana',renderKana);
+ renderABC=withPractice('abc',renderABC);
  for(const id of ['kana','abc'])$(id+'Script').addEventListener('click',()=>{if(state.id===id)render()});
  const back=goBack;goBack=function(){if(state.id){stop();return}back()};
 })();
