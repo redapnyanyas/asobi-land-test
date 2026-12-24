@@ -44,6 +44,7 @@ for(let n=1;n<=6;n++){
 choose(1);
 function settings(){
   for(const b of document.querySelectorAll('[data-voice]')) b.setAttribute('aria-pressed',b.dataset.voice===voice);
+  $('preview').disabled=!effects;
   for(const [id,on] of [['effects',effects],['total',showTotal],['sum',showTotal]]) {
     $(id).setAttribute('aria-pressed',on);
     if(id!=='sum') $(id).textContent=on?'あり':'なし';
@@ -56,7 +57,10 @@ for(const b of document.querySelectorAll('[data-voice]')) b.onclick=()=>{
 $('effects').onclick=()=>{effects=!effects;sound.effects(effects);settings();sound.drop()};
 $('sum').onclick=$('total').onclick=()=>{showTotal=!showTotal;settings()};
 settings();
-document.addEventListener('pointerdown',sound.unlock,{passive:true});
+$('preview').onclick=sound.preview;
+for(const type of ['pointerdown','pointerup','touchend','click']){
+  document.addEventListener(type,sound.unlock,{passive:true,capture:true});
+}
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 // A piece has integer cells relative to its first cell and one free rigid body.
@@ -461,7 +465,7 @@ function tick(now){
   if(dirty || moving || g?.moved || particles.length){draw(now);dirty=false}
 }
 function pause(){
-  cancel();cancelAnimationFrame(frame);frame=0;lastTime=0;sound.stop();
+  cancel();cancelAnimationFrame(frame);frame=0;lastTime=0;sound.pause();
 }
 function resume(){
   if(!document.hidden && !frame){dirty=true;frame=requestAnimationFrame(tick)}

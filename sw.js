@@ -1,11 +1,11 @@
-const CACHE='asobi-v316-test-blocks-20261224';
+const CACHE='asobi-v317-test-blocks-20261224';
 const ASSETS=[
- './blocks.html?test=blocks-v316',
+ './blocks.html?test=blocks-v317',
  './vendor/matter.min.js?v=0.20.0',
  './blocks/play.css?v=316',
  './blocks/geometry.js?v=316',
- './blocks/sound.js?v=316',
- './blocks/play.js?v=316',
+ './blocks/sound.js?v=317',
+ './blocks/play.js?v=317',
  './blocks/click-clip-firm.wav',
  './blocks/impact-light-firm.wav',
  './blocks/impact-medium-soft.wav',

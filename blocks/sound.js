@@ -1,25 +1,57 @@
 const BlockSound=(()=>{
   const files=['pop-medium-in','pop-large-out','impact-medium-soft','impact-light-firm',
     'click-clip-firm','shimmer-short-soft','shimmer-short-sparkle'];
-  const buffers=[],active=new Set();
-  let ctx,enabled=true,voice='ja',lastImpact=-Infinity;
-  const samples=files.map(name=>fetch('./blocks/'+name+'.wav')
-    .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
-  function unlock(){
-    if(!enabled) return;
-    try {
-      if(!ctx){
-        ctx=new (window.AudioContext||window.webkitAudioContext)();
-        samples.forEach((sample,i)=>sample.then(data=>data && ctx.decodeAudioData(data))
-          .then(buffer=>buffers[i]=buffer).catch(()=>{}));
+  let ctx,enabled=true,voice='ja',lastImpact=-Infinity,generation=0,previousType;
+  const active=new Set(),media=new Set();
+  const urls=files.map(name=>'./blocks/'+name+'.wav');
+  const samples=urls.map(url=>fetch(url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
+  let buffers;
+  function session(on){
+    try{
+      const audio=navigator.audioSession;
+      if(!audio)return;
+      if(on && previousType===undefined){
+        previousType=audio.type;
+        audio.type='playback';
+      }else if(!on && previousType!==undefined){
+        if(audio.type==='playback')audio.type=previousType;
+        previousType=undefined;
       }
-      if(ctx.state!=='running') ctx.resume().catch(()=>{});
     }catch{}
   }
-  function play(i,volume,delay=0,speed=1) {
-    if(!enabled || !buffers[i] || document.hidden || active.size>=8) return;
+  function unlock(){
+    if(!enabled || document.hidden)return;
+    session(true);
+    try{
+      if(!ctx){
+        ctx=new (window.AudioContext||window.webkitAudioContext)();
+        buffers=samples.map(sample=>sample.then(data=>data && ctx.decodeAudioData(data)).catch(()=>null));
+      }
+      // Touch activation may be granted only on release. Retry after interruption.
+      if(ctx.state!=='running')ctx.resume().catch(()=>{});
+    }catch{}
+  }
+  function fallback(i,volume,speed){
+    const audio=new Audio(urls[i]);
+    media.add(audio);
+    const done=()=>media.delete(audio);
+    audio.onended=audio.onerror=done;
+    audio.volume=Math.min(1,volume);
+    audio.playbackRate=speed;
+    audio.play().catch(done);
+  }
+  async function play(i,volume,delay=0,speed=1) {
+    if(!enabled || document.hidden || active.size+media.size>=8)return;
+    const token=generation,at=performance.now();
+    const valid=()=>token===generation && enabled && !document.hidden && performance.now()-at<600;
+    if(!buffers){fallback(i,volume,speed);return}
+    // Retain the first tap while the local WAV is being decoded.
+    const buffer=await buffers[i];
+    if(ctx.state!=='running')await new Promise(resolve=>setTimeout(resolve,75));
+    if(!valid() || active.size+media.size>=8)return;
+    if(!buffer || ctx.state!=='running'){fallback(i,volume,speed);return}
     const src=ctx.createBufferSource(),gain=ctx.createGain();
-    src.buffer=buffers[i];
+    src.buffer=buffer;
     src.playbackRate.value=speed*(.97+Math.random()*.06);
     gain.gain.value=volume;
     src.connect(gain).connect(ctx.destination);
@@ -31,7 +63,7 @@ const BlockSound=(()=>{
     const now=performance.now();
     if(speed<1.7 || now-lastImpact<130) return;
     lastImpact=now;
-    play(floor?2:3,Math.min(.42,speed*.045));
+    play(floor?2:3,Math.min(.94,speed*.10));
   }
   const ja='ぜろ いち に さん よん ご ろく なな はち きゅう じゅう じゅういち じゅうに じゅうさん じゅうよん じゅうご じゅうろく じゅうなな じゅうはち じゅうきゅう にじゅう'.split(' ');
   function silence(){try{window.speechSynthesis?.cancel()}catch{}}
@@ -50,14 +82,26 @@ const BlockSound=(()=>{
       speechSynthesis.speak(utterance);
     }catch{}
   }
-  function mute(){for(const src of active)try{src.stop()}catch{} active.clear()}
-  return {unlock,say,impact,
+  function mute(){
+    generation++;
+    for(const src of active)try{src.stop()}catch{}
+    active.clear();
+    for(const audio of media)audio.pause();
+    media.clear();
+  }
+  function stop(){silence();mute()}
+  function join(n){play(4,.92);play(n===7?6:5,2.45,.025)}
+  return {unlock,say,impact,join,stop,
     setVoice(value){silence();voice=value},
-    effects(value){enabled=value;if(enabled)unlock();else mute()},
-    stop(){silence();mute();ctx?.suspend().catch(()=>{})},
-    drop(){play(0,.42)},
-    join(n){play(4,.49);play(n===7?6:5,.95,.025)},
-    split(){play(1,.5,0,1.18);play(1,.36,.075,.88)},
-    clear(){play(1,.38);play(1,.28,.07,.91);play(1,.24,.14,.84)}
+    effects(value){
+      enabled=value;
+      if(enabled)unlock();
+      else{mute();session(false)}
+    },
+    pause(){stop();session(false);ctx?.suspend().catch(()=>{})},
+    preview(){stop();unlock();join(7)},
+    drop(){play(0,.88)},
+    split(){play(1,.95,0,1.18);play(1,.72,.075,.88)},
+    clear(){play(1,.72);play(1,.57,.07,.91);play(1,.48,.14,.84)}
   };
 })();
