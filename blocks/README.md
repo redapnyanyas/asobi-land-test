@@ -4,6 +4,7 @@
 
 | 場面 | sounds/ 以下の原音 |
 | --- | --- |
+| 爆発 | booms-and-bass/boom-hit-medium.wav の冒頭 0.98 秒（末尾 0.22 秒でフェードアウト）と pops/pop-large-out.wav |
 | 出す | pops/pop-medium-in.wav |
 | 分ける・片付ける | pops/pop-large-out.wav |
 | 床に落ちる | impacts/impact-medium-soft.wav |

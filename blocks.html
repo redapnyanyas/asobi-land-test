@@ -8,36 +8,58 @@
 <meta name="theme-color" content="#f44837">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>かずつみき｜あそびランド</title>
-<link rel="stylesheet" href="blocks/play.css?v=316">
+<link rel="stylesheet" href="blocks/play.css?v=318">
 <script defer src="vendor/matter.min.js?v=0.20.0"></script>
 <script defer src="blocks/geometry.js?v=316"></script>
-<script defer src="blocks/sound.js?v=317"></script>
-<script defer src="blocks/play.js?v=317"></script>
+<script defer src="blocks/sound.js?v=318"></script>
+<script defer src="blocks/lesson.js?v=318"></script>
+<script defer src="blocks/play.js?v=318"></script>
 </head>
 <body>
 <header>
  <a href="./" id="home"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>もどる</a>
  <h1>かずつみき</h1>
+ <button id="exit" hidden>× おわる</button>
+ <div class="tools"><button id="help" aria-label="あそびかた" aria-haspopup="dialog">？<span>あそびかた</span></button>
+ <button id="repeat" hidden aria-label="もういちど きく">きく</button>
  <button id="options" aria-label="せってい" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><g fill="white"><circle cx="9" cy="6" r="2.5"/><circle cx="16" cy="12" r="2.5"/><circle cx="7" cy="18" r="2.5"/></g></svg></button>
+ </div>
 </header>
 <nav aria-label="つみきの かず" id="numbers"></nav>
 <main>
  <div class="sky" aria-hidden="true"><i></i><i></i></div>
  <canvas id="field" aria-label="つみきの ひろば"></canvas>
  <output id="formula" aria-live="polite"></output>
+ <div id="fuse" hidden role="status"><img alt="" src="word-art/bomb.webp"><strong></strong></div>
 </main>
+<div id="hint" hidden role="status"></div>
+<div id="finger" hidden aria-hidden="true">☝🏻</div>
 <footer>
  <button id="undo" disabled><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 8v1"/></svg>もどす</button>
+ <button class="toy" id="bomb" aria-label="ばくだん"><img alt="" src="word-art/bomb.webp"></button>
+ <button class="toy" id="space" aria-label="うちゅう" aria-pressed="false"><img alt="" src="word-art/saturn.webp"></button>
+ <button class="toy" id="bounce" aria-label="トランポリン" aria-pressed="false"><img alt="" src="word-art/trampoline.webp"></button>
  <button id="sum" aria-pressed="true"><span>ぜんぶで</span><b id="count">0</b></button>
- <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>やりなおし</button>
+ <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg><span>さいしょから</span></button>
  <div id="bin" aria-label="ごみばこ"><svg viewBox="0 0 24 24"><path d="M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M3 6h18M9 6V3h6v3m-5 5v6m4-6v6"/></svg></div>
 </footer>
-<dialog aria-label="せってい">
+<dialog id="settings" aria-label="せってい">
  <form method="dialog"><strong>せってい</strong><button>× とじる</button></form>
  <p>よみあげ</p>
  <div class="voices"><button data-voice="ja">にほんご</button><button data-voice="en">English</button><button data-voice="off">なし</button></div>
  <p>こうかおん <button id="preview">ためす</button><button id="effects"></button></p>
  <p>ぜんぶの かず <button id="total"></button></p>
+</dialog>
+<dialog id="guide" aria-label="あそびかた">
+ <form method="dialog"><strong>あそびかた</strong><button>× とじる</button></form>
+ <button id="try">いっしょに やってみよう</button>
+ <details><summary>あそびかたを よむ</summary>
+ <p>すうじを えらんで、あいた ところを おすと つみきが でるよ。</p>
+ <p>ゆびで つまんで はなすと つめるよ。くっつけたまま まつと、20まで ひとつに なるよ。</p>
+ <p>そとから つみきの さかいめを なぞると わかれるよ。トントンと 2かい おすと まわるよ。</p>
+ <p>ばくだんで ぜんぶ 1 に！「もどす」で もとどおり。いらない つみきは ごみばこへ。</p>
+ <p>どせいで ふわふわ。トランポリンで ぴょんぴょん。いっしょに つかえるよ。もういちど おすと とまるよ。</p>
+ </details>
 </dialog>
 </body>
 </html>

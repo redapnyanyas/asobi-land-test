@@ -1,6 +1,6 @@
 const BlockSound=(()=>{
   const files=['pop-medium-in','pop-large-out','impact-medium-soft','impact-light-firm',
-    'click-clip-firm','shimmer-short-soft','shimmer-short-sparkle'];
+    'click-clip-firm','shimmer-short-soft','shimmer-short-sparkle','boom-hit-medium'];
   let ctx,enabled=true,voice='ja',lastImpact=-Infinity,generation=0,previousType;
   const active=new Set(),media=new Set();
   const urls=files.map(name=>'./blocks/'+name+'.wav');
@@ -72,6 +72,11 @@ const BlockSound=(()=>{
     const jp=voice==='ja',word=n=>jp?ja[n]:String(n);
     const list=parts.map(word).join(split?(jp?'と':' and '):(jp?' たす ':' plus '));
     const phrase=result==null?list:split?word(result)+(jp?' は ':' is ')+list:list+(jp?' は ':' equals ')+word(result);
+    speak(phrase);
+  }
+  function speak(phrase){
+    if(voice==='off' || document.hidden || !window.speechSynthesis)return;
+    const jp=voice==='ja';
     try{
       silence();
       const utterance=new SpeechSynthesisUtterance(phrase);
@@ -91,7 +96,8 @@ const BlockSound=(()=>{
   }
   function stop(){silence();mute()}
   function join(n){play(4,.92);play(n===7?6:5,2.45,.025)}
-  return {unlock,say,impact,join,stop,
+  return {unlock,say,impact,join,stop,speak,
+    boom(){lastImpact=performance.now()+350;play(7,.9,0,1.12);play(1,.56,.06,1.2)},
     setVoice(value){silence();voice=value},
     effects(value){
       enabled=value;

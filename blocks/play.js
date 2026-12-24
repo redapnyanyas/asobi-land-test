@@ -9,13 +9,14 @@ const engine=Engine.create({enableSleeping:true,positionIterations:9,velocityIte
 const world=engine.world,unit=44,quarter=Math.PI/2,holdMs=380;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let width,height,scale,dpr,selected=1,pieces=[],walls=[],floor,gesture,lastTap,frame,lastTime;
-const discovered=new Set();
+const discovered=new Set(),kicks=new Map();
+let space=false,bounce=false,countdown=null,dents=[],lesson;
 let showTotal=true,voice='ja',effects=true,expires=0,particles=[],history=[],dirty=true;
 const sum=()=>pieces.reduce((n,p)=>n+p.cells.length,0);
 function update(){
   $('count').textContent=sum();
-  $('undo').disabled=!history.length;
-  $('reset').disabled=!pieces.length;
+  $('undo').disabled=!history.length && !countdown;
+  $('reset').disabled=!(lesson?.active || pieces.length || countdown || space || bounce || selected!==1);
   dirty=true;
 }
 function message(text,duration=1150){
@@ -25,13 +26,13 @@ function message(text,duration=1150){
 }
 function flash(pos,n){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const count=n>=7 && !discovered.has(n)?18:9;
-  discovered.add(n);
+  const count=!n || (n>=7 && !discovered.has(n))?18:9;
+  if(n)discovered.add(n);
   const now=performance.now();
   for(let i=0;i<count;i++) particles.push({pos,angle:i/count*2*Math.PI,start:now,color:paint(7,i%7)[0]});
 }
 function choose(n){
-  selected=n;
+  selected=n;update();
   for(const b of $('numbers').children) b.setAttribute('aria-pressed',Number(b.textContent)===n);
 }
 for(let n=1;n<=6;n++){
@@ -50,7 +51,7 @@ function settings(){
     if(id!=='sum') $(id).textContent=on?'あり':'なし';
   }
 }
-$('options').onclick=()=>{cancel();sound.stop();document.querySelector('dialog').showModal()};
+$('options').onclick=()=>{cancel();sound.stop();$('settings').showModal()};
 for(const b of document.querySelectorAll('[data-voice]')) b.onclick=()=>{
   voice=b.dataset.voice;sound.setVoice(voice);settings();sound.say([selected]);
 };
@@ -77,7 +78,7 @@ function make(cells,origin,angle=0){
   const first=cells[0],ordered=shift(cells,-first.x,-first.y).sort(order);
   const cx=ordered.reduce((v,c)=>v+c.x,0)/ordered.length;
   const cy=ordered.reduce((v,c)=>v+c.y,0)/ordered.length;
-  const opt={friction:.62,frictionStatic:1.5,restitution:.15,frictionAir:.009,slop:.025,sleepThreshold:42};
+  const opt={friction:.62,frictionStatic:1.5,restitution:.15,frictionAir:space ? .0004 : .009,slop:.025,sleepThreshold:42};
   const parts=rectangles(ordered).map(r=>Bodies.rectangle(r.x*unit,r.y*unit,r.w*unit,r.h*unit,opt));
   const body=parts.length===1?parts[0]:Body.create({...opt,parts});
   const offset=turn({x:cx,y:cy},angle);
@@ -91,24 +92,155 @@ function remove(p){
   Composite.remove(world,p.body);
   for(const other of pieces) Sleeping.set(other.body,false);
 }
+// A checkpoint includes motion and switches so undo can put a tower back
+// exactly where it was before the explosion, even while floating.
 function snapshot(){
-  return pieces.map(p=>({cells:p.cells,origin:point(p,p.cells[0]),angle:p.body.angle}));
+  return {space,bounce,selected,width,height,items:pieces.map(p=>({
+    cells:p.cells,origin:point(p,p.cells[0]),angle:p.body.angle,
+    velocity:Body.getVelocity(p.body),spin:Body.getAngularVelocity(p.body)
+  }))};
 }
 function remember(before=snapshot()){
   history.push(before);
   if(history.length>32) history.shift();
   update();
 }
-function restore(list){
-  for(const p of pieces) Composite.remove(world,p.body);
-  pieces=[];
-  for(const item of list) add(make(item.cells,item.origin,item.angle));
-  particles=[];message('');lastTap=null;
+function empty(){
+  Composite.remove(world,pieces.map(p=>p.body));
+  pieces=[];particles=[];dents=[];kicks.clear();message('');lastTap=null;
+}
+function restore(state){
+  empty();
+  setModes(!!state?.space,!!state?.bounce);
+  choose(state?.selected||1);
+  for(const item of state?.items||[]){
+    const p=make(item.cells,item.origin,item.angle);
+    if(state.width!==width || state.height!==height){
+      const {x,y}=p.body.position;
+      Body.setPosition(p.body,{x:x*width/state.width,y:y*height/state.height});
+      limit(p);vacancy(p);
+    }
+    Body.setVelocity(p.body,item.velocity);
+    Body.setAngularVelocity(p.body,item.spin);
+    add(p);
+  }
   update();
 }
-$('undo').onclick=()=>{cancel();sound.stop();if(history.length) restore(history.pop())};
-$('reset').onclick=()=>{cancel();if(!pieces.length)return;remember();restore([]);sound.stop();sound.unlock();sound.clear()};
+function setModes(float,spring,kick=false){
+  space=float;bounce=spring;
+  field.parentElement.classList.toggle('space',space);
+  $('space').setAttribute('aria-pressed',space);
+  $('bounce').setAttribute('aria-pressed',bounce);
+  engine.gravity.y=space?0:1;
+  engine.enableSleeping=!space && !bounce;
+  dents=[];kicks.clear();
+  for(const wall of walls)wall.restitution=bounce ? .94 : space ? .89 : .14;
+  for(const {body} of pieces){
+    Sleeping.set(body,false);
+    body.frictionAir=space ? .0004 : .009;
+    if(kick){
+      const vx=(Math.random()-.5)*(bounce?9:4);
+      const vy=body.position.y<height/3?1:-1;
+      Body.setVelocity(body,{x:vx,y:vy*(bounce?10:2.7)});
+    }
+  }
+  update();
+}
+for(const id of ['space','bounce'])$(id).onclick=()=>{
+  cancel();remember();
+  const float=id==='space'?!space:space,spring=id==='bounce'?!bounce:bounce;
+  setModes(float,spring,id==='space'?float:spring);
+  sound.drop();
+  if($(id).getAttribute('aria-pressed')==='true')lesson.success(id);
+};
+function stopFuse(){
+  countdown=null;$('fuse').hidden=true;$('bomb').disabled=false;
+}
+function count(n){
+  $('fuse').hidden=false;$('fuse').querySelector('strong').textContent=n;
+  sound.say([n]);
+}
+$('bomb').onclick=()=>{
+  if(countdown)return;
+  cancel();countdown={n:3,next:performance.now()+1000};
+  $('bomb').disabled=true;count(3);update();
+};
+function explode(){
+  cancel();stopFuse();remember();
+  const bits=pieces.flatMap(p=>p.cells.map(c=>({pos:point(p,c),angle:p.body.angle})));
+  empty();
+  for(const {pos,angle} of bits){
+    const p=make([{x:0,y:0}],pos,angle);
+    const a=Math.atan2(pos.y-height*.68,pos.x-width/2)+(Math.random()-.5)*1.75;
+    const speed=7+Math.random()*7;
+    Body.setVelocity(p.body,{x:Math.cos(a)*speed,y:space?Math.sin(a)*speed:-speed});
+    Body.setAngularVelocity(p.body,(Math.random()-.5)*.32);
+    add(p);
+  }
+  sound.stop();sound.boom();
+  flash({x:width/2,y:height*.47});
+  message('どかーん！',700);update();lesson.success('bomb');
+}
+$('undo').onclick=()=>{
+  cancel();sound.stop();
+  if(countdown){stopFuse();update();return}
+  if(history.length){restore(history.pop());lesson.success('undo')}
+};
+$('reset').onclick=()=>{
+  cancel();stopFuse();sound.stop();
+  if(lesson.active){lesson.retry();return}
+  remember();restore();sound.clear();
+};
 
+// Queue a normal impulse for after Matter resolves each collision. Corners
+// can affect both axes, but multiple contacts on one edge count only once.
+function wallHit(a,b,speed){
+  const wall=a.isStatic?a:b,body=wall===a?b:a;
+  const side=walls.indexOf(wall);
+  if(side<0 || body.isStatic || speed<.45)return;
+  const axis=side<2?'y':'x', sign=[-1,1,1,-1][side];
+  const kick=kicks.get(body)||{};
+  const strength=bounce?Math.max(space?9:7.5,speed*1.04):Math.max(1.8,speed*.98);
+  kick[axis]=sign*strength;
+  kicks.set(body,kick);
+  if(bounce && dents.length<18 && speed>1.5){
+    dents.push({side,along:side<2?body.position.x:body.position.y,time:performance.now()});
+  }
+}
+function advance(){
+  Engine.update(engine,step);
+  for(const p of pieces){
+    const b=p.body;
+    if(b.isSleeping)continue;
+    const k=kicks.get(b);
+    if(k)Body.setVelocity(b,{...Body.getVelocity(b),...k});
+    if(b.speed>16)Body.setSpeed(b,16);
+    if(Math.abs(b.angularVelocity)>.21)Body.setAngularVelocity(b,Math.sign(b.angularVelocity)*.21);
+    limit(p);
+  }
+  kicks.clear();
+}
+function drawRails(now){
+  dents=dents.filter(d=>now-d.time<245);
+  for(let side=0;side<4;side++){
+    ctx.save();
+    const length=side<2?width:height;
+    if(side===0){ctx.translate(0,height);ctx.scale(1,-1)}
+    if(side===2)ctx.transform(0,1,1,0,0,0);
+    if(side===3)ctx.transform(0,1,-1,0,width,0);
+    ctx.beginPath();
+    const hits=dents.filter(d=>d.side===side);
+    for(let x=0;x<=length+5;x+=5){
+      let depth=0;
+      for(const d of hits)depth+=Math.max(0,Math.cos(Math.min(Math.PI/2,Math.abs(x-d.along)/38)))*Math.sin((now-d.time)*Math.PI/245);
+      ctx.lineTo(x,4-7*Math.min(1,depth));
+    }
+    ctx.strokeStyle='#195392';ctx.lineWidth=10;ctx.stroke();
+    ctx.strokeStyle='#42dfff';ctx.lineWidth=6;ctx.stroke();
+    ctx.strokeStyle='#d4faff';ctx.setLineDash([9,19]);ctx.lineWidth=3;ctx.stroke();
+    ctx.restore();
+  }
+}
 function limit(p){
   // Bounds include a velocity margin in Matter. Use actual vertices instead.
   let b=box(p.body.vertices);
@@ -148,15 +280,16 @@ function resize(){
   floor=wall(width/2,height+80,width+320,160);
   walls=[floor,wall(width/2,-80,width+320,160),wall(-80,height/2,160,height),wall(width+80,height/2,160,height)];
   Composite.add(world,walls);
+  setModes(space,bounce);
   if(oldW && (oldW!==width || oldH!==height)){
-    history=[];particles=[];lastTap=null;
+    particles=[];lastTap=null;
     const previous=pieces;
     pieces=[];
     for(const p of previous.sort((a,b)=>b.body.position.y-a.body.position.y)){
       const {x,y}=p.body.position;
       Sleeping.set(p.body,false);
       Body.setPosition(p.body,{x:x*width/oldW,y:y*height/oldH});
-      Body.setVelocity(p.body,{x:0,y:0});
+      if(!space && !bounce)Body.setVelocity(p.body,{x:0,y:0});
       limit(p);vacancy(p);pieces.push(p);
     }
   }
@@ -185,7 +318,8 @@ function spawn(pos){
   const p=make(cells,{x:pos.x,y:pos.y-(selected-1)*unit/2});
   limit(p);
   if(!vacancy(p)){message('いっぱい！');return}
-  remember();add(p);update();sound.drop();sound.say([selected]);
+  if(space)Body.setVelocity(p.body,{x:(Math.random()-.5)*3,y:2});
+  remember();add(p);update();sound.drop();sound.say([selected]);lesson.success('drop');
 }
 function rotate(p){
   const before=snapshot(),angle=p.body.angle,pos={...p.body.position};
@@ -196,13 +330,14 @@ function rotate(p){
     Body.setAngle(p.body,angle);Body.setPosition(p.body,pos);return;
   }
   remember(before);for(const q of pieces) Sleeping.set(q.body,false);
-  Body.setAngularVelocity(p.body,0);sound.drop();
+  Body.setAngularVelocity(p.body,0);sound.drop();lesson.success('rotate');
 }
 Events.on(engine,'collisionStart',({pairs})=>{
   let strongest=0,ground=false;
   for(const {collision:c} of pairs){
     const a=c.parentA,b=c.parentB;
     const speed=Math.abs((a.velocity.x-b.velocity.x)*c.normal.x+(a.velocity.y-b.velocity.y)*c.normal.y);
+    if((space||bounce) && (a.isStatic||b.isStatic))wallHit(a,b,speed);
     if(speed>strongest){strongest=speed;ground=a===floor || b===floor}
   }
   sound.impact(ground,strongest);
@@ -228,7 +363,7 @@ function split({p,groups,v,edges}){
     add(q);
   }
   message(p.cells.length+' ＝ '+values.join(' ＋ '));
-  sound.split();sound.say(values,p.cells.length,true);update();
+  sound.split();sound.say(values,p.cells.length,true);update();lesson.success('split');
 }
 function candidate(moving){
   let best;
@@ -259,7 +394,7 @@ function join(g,match){
   message(values.join(' ＋ ')+' ＝ '+joined.length);
   sound.join(joined.length);sound.say(values,joined.length);
   flash(merged.body.position,joined.length);
-  g.done=true;g.match=null;update();
+  g.done=true;g.match=null;update();lesson.success('join');
 }
 function checkHold(g,now){
   const next=g.trash?null:candidate(g.p);
@@ -321,7 +456,7 @@ function up(e){
   if(g.done)return;
   if(g.moved){
     if(!g.p){if(g.cut)split(g.cut);return}
-    if(g.trash){remember(g.before);sound.clear();return}
+    if(g.trash){remember(g.before);sound.clear();lesson.success('trash');return}
     g.match=candidate(g.p);
     if(g.match){
       const {p,moved}=g.match;
@@ -338,7 +473,7 @@ function up(e){
       Body.setAngularVelocity(g.p.body,g.throw.x*.004);
     }
     Sleeping.set(g.p.body,false);
-    add(g.p);remember(g.before);
+    add(g.p);remember(g.before);lesson.success('move');
   }else if(!g.p){lastTap=null;spawn(g.start)}
   else {
     const now=performance.now();
@@ -410,6 +545,7 @@ function seam(p,a,b,fraction=1){
 function draw(now){
   ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
   ctx.clearRect(0,0,width+1,height+1);
+  if(bounce)drawRails(now);
   for(const p of pieces)drawPiece(p);
   const g=gesture;
   if(g?.moved && !g.done){
@@ -447,13 +583,19 @@ function draw(now){
 const step=1000/90;
 function tick(now){
   frame=requestAnimationFrame(tick);
+  if(countdown && now>=countdown.next){
+    if(--countdown.n) {count(countdown.n);countdown.next=now+1000}
+    else explode();
+  }
+  lesson.tick(now);
   const g=gesture;
   if(!lastTime || now-lastTime>60)lastTime=now-16;
-  const moving=pieces.some(p=>!p.body.isSleeping);
+  // Keep the glowing seam still long enough to hold or cut a moving block.
+  const aligning=(space || bounce) && (g?.match || g?.cut);
+  const moving=!aligning && pieces.some(p=>!p.body.isSleeping);
   if(moving){
     while(lastTime+step<=now){
-      Engine.update(engine,step);
-      for(const p of pieces)if(!p.body.isSleeping)limit(p);
+      advance();
       lastTime+=step;
     }
   }else lastTime=now;
@@ -462,20 +604,47 @@ function tick(now){
     else if(moving)g.cut=findCut(g.start,g.end);
   }
   if(expires && now>=expires) message('');
-  if(dirty || moving || g?.moved || particles.length){draw(now);dirty=false}
+  if(dirty || moving || g?.moved || particles.length || dents.length){draw(now);dirty=false}
 }
 function pause(){
-  cancel();cancelAnimationFrame(frame);frame=0;lastTime=0;sound.pause();
+  cancel();stopFuse();update();cancelAnimationFrame(frame);frame=0;lastTime=0;sound.pause();
 }
 function resume(){
   if(!document.hidden && !frame){dirty=true;frame=requestAnimationFrame(tick)}
 }
 window.addEventListener('pagehide',pause);
 window.addEventListener('pageshow',e=>{
-  if(e.persisted){history=[];discovered.clear();restore([]);choose(1);document.querySelector('dialog').close()}
+  if(e.persisted){lesson.exit();history=[];discovered.clear();restore();for(const dialog of document.querySelectorAll('dialog'))dialog.close()}
   resume();
 });
 document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
-new ResizeObserver(resize).observe(field);
+lesson=BlockLesson({
+  save(){
+    cancel();stopFuse();sound.stop();
+    const state={board:snapshot(),history,showTotal,voice,effects,found:[...discovered]};
+    history=[];
+    return state;
+  },
+  load(state){
+    cancel();stopFuse();sound.stop();
+    history=state.history;showTotal=state.showTotal;voice=state.voice;effects=state.effects;
+    discovered.clear();for(const n of state.found)discovered.add(n);
+    sound.setVoice(voice);sound.effects(effects);settings();restore(state.board);
+  },
+  scene(action){
+    cancel();stopFuse();sound.stop();history=[];restore();
+    const column=(n,x)=>{
+      const cells=Array.from({length:n},(_,y)=>({x:0,y}));
+      add(make(cells,{x,y:height-(n-.5)*unit}));
+    };
+    if(action==='join'){column(2,width*.28);column(3,width*.72)}
+    else if(action!=='drop')column(action==='split'?4:3,width*.5);
+    update();
+  },
+  get busy(){return gesture && !gesture.done || $('settings').open},
+  speak(ja,en){sound.speak(voice==='en'?en:ja)},
+  get unit(){return scale*unit}
+});
+new ResizeObserver(()=>{resize();lesson.position()}).observe(field);
 resize();resume();
 })();
