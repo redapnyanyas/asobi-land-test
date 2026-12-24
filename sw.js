@@ -1,16 +1,17 @@
-const CACHE='asobi-v318-test-blocks-20261225';
+const CACHE='asobi-v319-test-blocks-20261225';
 const ASSETS=[
+ './blocks/celebration-fireworks.wav',
  './blocks/boom-hit-medium.wav',
- './blocks/lesson.js?v=318',
+ './blocks/lesson.js?v=319',
  './word-art/saturn.webp',
  './word-art/trampoline.webp',
  './word-art/bomb.webp',
- './blocks.html?test=blocks-v318',
+ './blocks.html?test=blocks-v319',
  './vendor/matter.min.js?v=0.20.0',
- './blocks/play.css?v=318',
+ './blocks/play.css?v=319',
  './blocks/geometry.js?v=316',
- './blocks/sound.js?v=318',
- './blocks/play.js?v=318',
+ './blocks/sound.js?v=319',
+ './blocks/play.js?v=319',
  './blocks/click-clip-firm.wav',
  './blocks/impact-light-firm.wav',
  './blocks/impact-medium-soft.wav',

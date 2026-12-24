@@ -10,13 +10,13 @@ const world=engine.world,unit=44,quarter=Math.PI/2,holdMs=380;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let width,height,scale,dpr,selected=1,pieces=[],walls=[],floor,gesture,lastTap,frame,lastTime;
 const discovered=new Set(),kicks=new Map();
-let space=false,bounce=false,countdown=null,dents=[],lesson;
+let space=false,bounce=false,clock=0,previous=0,dents=[],lesson;
 let showTotal=true,voice='ja',effects=true,expires=0,particles=[],history=[],dirty=true;
-const sum=()=>pieces.reduce((n,p)=>n+p.cells.length,0);
+const sum=()=>pieces.reduce((n,p)=>n+(p.bomb?0:p.cells.length),0);
 function update(){
   $('count').textContent=sum();
-  $('undo').disabled=!history.length && !countdown;
-  $('reset').disabled=!(lesson?.active || pieces.length || countdown || space || bounce || selected!==1);
+  $('undo').disabled=!history.length;
+  $('reset').disabled=!(lesson?.active || pieces.length || space || bounce || selected!==1);
   dirty=true;
 }
 function message(text,duration=1150){
@@ -33,6 +33,7 @@ function flash(pos,n){
 }
 function choose(n){
   selected=n;update();
+  $('bomb').setAttribute('aria-pressed',n===0);
   for(const b of $('numbers').children) b.setAttribute('aria-pressed',Number(b.textContent)===n);
 }
 for(let n=1;n<=6;n++){
@@ -53,7 +54,7 @@ function settings(){
 }
 $('options').onclick=()=>{cancel();sound.stop();$('settings').showModal()};
 for(const b of document.querySelectorAll('[data-voice]')) b.onclick=()=>{
-  voice=b.dataset.voice;sound.setVoice(voice);settings();sound.say([selected]);
+  voice=b.dataset.voice;sound.setVoice(voice);settings();if(selected)sound.say([selected]);
 };
 $('effects').onclick=()=>{effects=!effects;sound.effects(effects);settings();sound.drop()};
 $('sum').onclick=$('total').onclick=()=>{showTotal=!showTotal;settings()};
@@ -96,7 +97,7 @@ function remove(p){
 // exactly where it was before the explosion, even while floating.
 function snapshot(){
   return {space,bounce,selected,width,height,items:pieces.map(p=>({
-    cells:p.cells,origin:point(p,p.cells[0]),angle:p.body.angle,
+    fuse:p.bomb?p.end-clock:null,cells:p.cells,origin:point(p,p.cells[0]),angle:p.body.angle,
     velocity:Body.getVelocity(p.body),spin:Body.getAngularVelocity(p.body)
   }))};
 }
@@ -112,9 +113,9 @@ function empty(){
 function restore(state){
   empty();
   setModes(!!state?.space,!!state?.bounce);
-  choose(state?.selected||1);
+  choose(state?.selected??1);
   for(const item of state?.items||[]){
-    const p=make(item.cells,item.origin,item.angle);
+    const p=item.fuse!=null?makeBomb(item.origin,item.fuse):make(item.cells,item.origin,item.angle);
     if(state.width!==width || state.height!==height){
       const {x,y}=p.body.position;
       Body.setPosition(p.body,{x:x*width/state.width,y:y*height/state.height});
@@ -153,41 +154,71 @@ for(const id of ['space','bounce'])$(id).onclick=()=>{
   sound.drop();
   if($(id).getAttribute('aria-pressed')==='true')lesson.success(id);
 };
-function stopFuse(){
-  countdown=null;$('fuse').hidden=true;$('bomb').disabled=false;
-}
-function count(n){
-  $('fuse').hidden=false;$('fuse').querySelector('strong').textContent=n;
-  sound.say([n]);
-}
+const bombImage=$('bomb').querySelector('img');
+bombImage.addEventListener('load',()=>{dirty=true});
 $('bomb').onclick=()=>{
-  if(countdown)return;
-  cancel();countdown={n:3,next:performance.now()+1000};
-  $('bomb').disabled=true;count(3);update();
+  cancel();choose(selected===0?1:0);sound.drop();
+  lesson.arm(selected===0);
 };
-function explode(){
-  cancel();stopFuse();remember();
-  const bits=pieces.flatMap(p=>p.cells.map(c=>({pos:point(p,c),angle:p.body.angle})));
-  empty();
-  for(const {pos,angle} of bits){
-    const p=make([{x:0,y:0}],pos,angle);
-    const a=Math.atan2(pos.y-height*.68,pos.x-width/2)+(Math.random()-.5)*1.75;
-    const speed=7+Math.random()*7;
-    Body.setVelocity(p.body,{x:Math.cos(a)*speed,y:space?Math.sin(a)*speed:-speed});
-    Body.setAngularVelocity(p.body,(Math.random()-.5)*.32);
-    add(p);
+function makeBomb(pos,remaining){
+  const body=Bodies.circle(pos.x,pos.y,unit*.61,{restitution:.38,frictionAir:space ? .0004 : .009});
+  return {body,cells:[{x:0,y:0}],cx:0,cy:0,bomb:true,end:clock+remaining,n:Math.ceil(remaining/1000)};
+}
+function placeBomb(pos){
+  if(pieces.filter(p=>p.bomb).length>=6){message('ばくだんは ６こまで');return}
+  const p=makeBomb(pos,3000);
+  limit(p);
+  if(!vacancy(p)){message('いっぱい！');return}
+  if(space)Body.setVelocity(p.body,{x:(Math.random()-.5)*3,y:2});
+  remember();add(p);update();sound.drop();sound.say([3]);lesson.placed();
+}
+function tickBombs(){
+  const held=gesture?.moved && !gesture.done && gesture.p;
+  let expired=false,spoken=0;
+  function check(p){
+    if(!p.bomb)return;
+    const n=Math.ceil((p.end-clock)/1000);
+    if(n<=0)expired=true;
+    else if(n!==p.n){dirty=true;spoken=p.n=n}
   }
-  sound.stop();sound.boom();
-  flash({x:width/2,y:height*.47});
+  for(const p of pieces)check(p);
+  if(held)check(held);
+  if(!expired){
+    if(spoken && !pieces.some(p=>p.bomb && p.n<spoken))sound.say([spoken]);
+    return;
+  }
+  // Release a dragged object at the finger, including a bomb whose timer expired.
+  if(held)add(held);
+  gesture=null;bin.classList.remove('hot');
+  const blasts=pieces.filter(p=>p.bomb && p.end<=clock).map(p=>p.body.position);
+  for(const p of pieces.filter(p=>p.bomb && p.end<=clock))remove(p);
+  remember();
+  // Keep other timers and existing single cubes. Only composites need new bodies.
+  for(const p of pieces.slice()){
+    if(p.bomb || p.cells.length===1)continue;
+    const angle=p.body.angle;
+    Composite.remove(world,p.body);pieces.splice(pieces.indexOf(p),1);
+    for(const c of p.cells)add(make([{x:0,y:0}],point(p,c),angle));
+  }
+  for(const {body} of pieces){
+    const pos=body.position,distance=q=>Math.hypot(pos.x-q.x,pos.y-q.y);
+    const center=blasts.reduce((a,b)=>distance(a)<distance(b)?a:b);
+    const a=Math.atan2(pos.y-center.y,pos.x-center.x)+(Math.random()-.5)*.9;
+    const speed=8+Math.random()*6;
+    Sleeping.set(body,false);
+    Body.setVelocity(body,{x:Math.cos(a)*speed,y:space?Math.sin(a)*speed:Math.min(-5,Math.sin(a)*speed-6)});
+    Body.setAngularVelocity(body,(Math.random()-.5)*.32);
+  }
+  sound.boom();
+  for(const center of blasts)flash(center);
   message('どかーん！',700);update();lesson.success('bomb');
 }
 $('undo').onclick=()=>{
   cancel();sound.stop();
-  if(countdown){stopFuse();update();return}
   if(history.length){restore(history.pop());lesson.success('undo')}
 };
 $('reset').onclick=()=>{
-  cancel();stopFuse();sound.stop();
+  cancel();sound.stop();
   if(lesson.active){lesson.retry();return}
   remember();restore();sound.clear();
 };
@@ -313,6 +344,7 @@ function vacancy(p,ignore=null){
   return false;
 }
 function spawn(pos){
+  if(!selected)return placeBomb(pos);
   if(sum()+selected>Math.min(160,Math.floor(width*height*.68/unit**2))){message('いっぱい！');return}
   const cells=Array.from({length:selected},(_,y)=>({x:0,y}));
   const p=make(cells,{x:pos.x,y:pos.y-(selected-1)*unit/2});
@@ -366,8 +398,10 @@ function split({p,groups,v,edges}){
   sound.split();sound.say(values,p.cells.length,true);update();lesson.success('split');
 }
 function candidate(moving){
+  if(moving.bomb)return null;
   let best;
   for(const p of pieces){
+    if(p.bomb)continue;
     const off=local(p,point(moving,{x:0,y:0}));
     const option=dock(p.cells,moving.cells,moving.body.angle-p.body.angle,off,cells=>{
       const extra=cells.slice(p.cells.length);
@@ -377,6 +411,7 @@ function candidate(moving){
         if(w.x<extent || w.x>width-extent || w.y<extent || w.y>height-extent)return false;
         return pieces.every(q=>{
           if(p===q)return true;
+          if(q.bomb)return Math.hypot(q.body.position.x-w.x,q.body.position.y-w.y)>unit*1.15;
           const a=local(q,w);
           return q.cells.every(b=>Math.abs(b.x-a.x)>.96 || Math.abs(b.y-a.y)>.96);
         });
@@ -412,6 +447,7 @@ function down(e){
   e.preventDefault();field.setPointerCapture(e.pointerId);
   const pos=position(e);
   const p=pieces.find(p=>{
+    if(p.bomb)return Math.hypot(pos.x-p.body.position.x,pos.y-p.body.position.y)<unit*.78;
     const a=local(p,pos);
     return p.cells.some(b=>Math.abs(b.x-a.x)<=.51 && Math.abs(b.y-a.y)<=.51);
   });
@@ -477,6 +513,7 @@ function up(e){
   }else if(!g.p){lastTap=null;spawn(g.start)}
   else {
     const now=performance.now();
+    if(g.p.bomb){sound.say([g.p.n]);return}
     if(lastTap?.p===g.p && now-lastTap.at<360){rotate(g.p);lastTap=null}
     else{lastTap={p:g.p,at:now};sound.say([g.p.cells.length])}
   }
@@ -497,6 +534,17 @@ function square(x,y,size,r){
   ctx.beginPath();ctx.roundRect(x,y,size,size,r);
 }
 function drawPiece(p,held=false){
+  if(p.bomb){
+    const {x,y}=p.body.position;
+    ctx.save();
+    ctx.beginPath();ctx.arc(x,y,unit*.61,0,Math.PI*2);
+    ctx.fillStyle='#292740';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
+    if(bombImage.naturalWidth)ctx.drawImage(bombImage,x-unit*.72,y-unit*1.14,unit*1.78,unit*1.78);
+    ctx.font='1000 32px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.lineWidth=4;ctx.strokeStyle='#2b192e';ctx.strokeText(p.n,x,y+1);
+    ctx.fillStyle=p.n===1?'#ffdc56':'white';ctx.fillText(p.n,x,y+1);
+    ctx.restore();return;
+  }
   const n=p.cells.length;
   ctx.save();
   ctx.translate(p.body.position.x,p.body.position.y);ctx.rotate(p.body.angle);
@@ -583,10 +631,9 @@ function draw(now){
 const step=1000/90;
 function tick(now){
   frame=requestAnimationFrame(tick);
-  if(countdown && now>=countdown.next){
-    if(--countdown.n) {count(countdown.n);countdown.next=now+1000}
-    else explode();
-  }
+  if(previous && !$('settings').open && !$('guide').open)clock+=now-previous;
+  previous=now;
+  tickBombs();
   lesson.tick(now);
   const g=gesture;
   if(!lastTime || now-lastTime>60)lastTime=now-16;
@@ -607,7 +654,7 @@ function tick(now){
   if(dirty || moving || g?.moved || particles.length || dents.length){draw(now);dirty=false}
 }
 function pause(){
-  cancel();stopFuse();update();cancelAnimationFrame(frame);frame=0;lastTime=0;sound.pause();
+  cancel();update();cancelAnimationFrame(frame);frame=0;previous=0;lastTime=0;sound.pause();
 }
 function resume(){
   if(!document.hidden && !frame){dirty=true;frame=requestAnimationFrame(tick)}
@@ -620,19 +667,19 @@ window.addEventListener('pageshow',e=>{
 document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
 lesson=BlockLesson({
   save(){
-    cancel();stopFuse();sound.stop();
+    cancel();sound.stop();
     const state={board:snapshot(),history,showTotal,voice,effects,found:[...discovered]};
     history=[];
     return state;
   },
   load(state){
-    cancel();stopFuse();sound.stop();
+    cancel();sound.stop();
     history=state.history;showTotal=state.showTotal;voice=state.voice;effects=state.effects;
     discovered.clear();for(const n of state.found)discovered.add(n);
     sound.setVoice(voice);sound.effects(effects);settings();restore(state.board);
   },
   scene(action){
-    cancel();stopFuse();sound.stop();history=[];restore();
+    cancel();sound.stop();history=[];restore();
     const column=(n,x)=>{
       const cells=Array.from({length:n},(_,y)=>({x:0,y}));
       add(make(cells,{x,y:height-(n-.5)*unit}));

@@ -67,13 +67,9 @@ summary{margin-top:8px}
 .toy{width:clamp(46px,7vmin,70px);padding:1px;border:2px solid #fff9ec;background:#fff9ec}
 .toy img{display:block;width:100%;height:clamp(38px,6vmin,58px);object-fit:contain;pointer-events:none}
 .toy[aria-pressed=true]{background:#aff9e1;border-color:#0c715f;box-shadow:0 3px #0c715f,inset 0 0 0 1px #0c715f}
-#bomb:disabled{opacity:.65}
 main.space{background:radial-gradient(ellipse at 90% 120%,#385187,#22265a 57%,#12182f)}
 .space .sky{background:radial-gradient(circle at 12px 31px,#fff 1px,transparent 2px) 0 0/115px 99px,radial-gradient(circle at 31px 11px,#fff7 1px,transparent 1.5px) 0 0/73px 67px,radial-gradient(circle at 52px 81px,#ffd896 1.5px,transparent 2px) 0 0/184px 157px}
 .space .sky :is(i),.space .sky:before,.space .sky:after{display:none}
-#fuse{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:clamp(90px,21vmin,165px);pointer-events:none}
-#fuse img{width:100%;display:block;filter:drop-shadow(0 0 6px #fff)}
-#fuse strong{position:absolute;top:58%;left:44%;transform:translate(-50%,-50%);font-size:clamp(34px,8.5vmin,68px);color:white}
 #hint,#finger{position:fixed;pointer-events:none;z-index:4}
 #hint{border:2px solid #966132;background:#fffcdd;border-radius:18px;box-shadow:0 3px #65422244;padding:.5em .8em;max-width:94vw;text-align:center;line-height:1.4}
 #finger{font-size:clamp(28px,5vmin,46px);filter:drop-shadow(0 2px 2px #42230055);line-height:1;transform:translate(-50%,0)}

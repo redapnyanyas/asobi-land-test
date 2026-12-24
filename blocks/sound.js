@@ -1,6 +1,6 @@
 const BlockSound=(()=>{
   const files=['pop-medium-in','pop-large-out','impact-medium-soft','impact-light-firm',
-    'click-clip-firm','shimmer-short-soft','shimmer-short-sparkle','boom-hit-medium'];
+    'click-clip-firm','shimmer-short-soft','shimmer-short-sparkle','boom-hit-medium','celebration-fireworks'];
   let ctx,enabled=true,voice='ja',lastImpact=-Infinity,generation=0,previousType;
   const active=new Set(),media=new Set();
   const urls=files.map(name=>'./blocks/'+name+'.wav');
@@ -59,6 +59,7 @@ const BlockSound=(()=>{
     src.onended=()=>{active.delete(src);src.disconnect();gain.disconnect()};
     src.start(ctx.currentTime+delay);
   }
+  let lastBlast=-Infinity;
   function impact(floor,speed){
     const now=performance.now();
     if(speed<1.7 || now-lastImpact<130) return;
@@ -97,7 +98,14 @@ const BlockSound=(()=>{
   function stop(){silence();mute()}
   function join(n){play(4,.92);play(n===7?6:5,2.45,.025)}
   return {unlock,say,impact,join,stop,speak,
-    boom(){lastImpact=performance.now()+350;play(7,.9,0,1.12);play(1,.56,.06,1.2)},
+    boom(){
+      silence();
+      const now=performance.now();
+      lastImpact=now+720;
+      if(now-lastBlast<180)return;
+      lastBlast=now;
+      play(8,.94,0,.93);play(7,.62,.025,1.18);
+    },
     setVoice(value){silence();voice=value},
     effects(value){
       enabled=value;

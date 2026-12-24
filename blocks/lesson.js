@@ -8,11 +8,11 @@ function BlockLesson(game){
     ['join','おしつけて ちょっと まとう','Hold the two blocks together.'],
     ['split','そとから なぞって わけよう','Swipe across the middle to split.'],
     ['rotate','トントンと ２かい おそう','Tap twice to turn.'],
-    ['bomb','ばくだんで ばらばらに！','Tap the bomb.'],
+    ['bomb','ばくだんを えらぼう','Choose the bomb.'],
     ['space','どせいを おして うちゅうへ','Tap Saturn to float in space.'],
     ['bounce','トランポリンで はねよう','Tap the trampoline to bounce.']
   ];
-  let saved,index,nextAt,retryAt;
+  let saved,index,nextAt,retryAt,armed;
   function labels(on){
     for(const id of ['help','home'])$(id).hidden=on;
     for(const id of ['repeat','exit'])$(id).hidden=!on;
@@ -25,7 +25,7 @@ function BlockLesson(game){
   function position(){
     if(!saved || nextAt)return;
     clear();
-    const [key,label]=steps[index],r=$('field').getBoundingClientRect(),u=game.unit;
+    const [key,label]=armed?['place','そらを おして おこう']:steps[index],r=$('field').getBoundingClientRect(),u=game.unit;
     const center=r.left+r.width/2,low=r.bottom-1.5*u;
     let x=center,y=r.top+r.height*.44,dx=0,dy=0;
     if(key==='move'){y=low;dx=1.9*u;dy=-2.4*u}
@@ -50,13 +50,14 @@ function BlockLesson(game){
   }
   function speak(){
     if(!saved)return;
+    if(armed)return game.speak('そらを おして おこう','Tap the sky to place it.');
     const [,ja,en]=steps[index];
     game.speak(ja,en);
   }
   function retry(){
     if(!saved)return;
     nextAt=retryAt=0;
-    game.scene(steps[index][0]);
+    armed=false;game.scene(steps[index][0]);
     position();speak();
   }
   function exit(){
@@ -71,7 +72,14 @@ function BlockLesson(game){
   $('repeat').onclick=speak;
   $('exit').onclick=exit;
   return {exit,retry,position,get active(){return !!saved},
+    arm(on){
+      if(!saved || nextAt)return;
+      if(steps[index][0]!=='bomb'){retryAt=performance.now()+1400;return}
+      armed=on;position();speak();
+    },
+    placed(){if(saved && steps[index][0]==='bomb'){clear();retryAt=0}},
     success(action){
+      if(armed && action==='move')return;
       if(!saved || nextAt)return;
       if(action!==steps[index][0]){
         retryAt=performance.now()+1400;return;
