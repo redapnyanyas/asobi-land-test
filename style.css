@@ -1501,6 +1501,7 @@ main>#game:not(.hidden){
 #app #home .home-tile.soft{--tile-light:#ffe1ec;--tile-dark:#ff9eb9}
 #app #home .home-tile.shaved{--tile-light:#ccf3ff;--tile-dark:#80cee9}
 #app #home .home-tile.trace{--tile-light:#eae4ff;--tile-dark:#c6b3ff}
+#app #home .home-tile.blocks{--tile-light:#c3f7e7;--tile-dark:#65d7bb}
 #app #home .home-tile.stickers{--tile-light:#fff6cb;--tile-dark:#ffd989}
 #app #home .home-tile .home-art{
  width:var(--home-art-size);height:var(--home-art-size);min-height:0;flex:0 0 auto;
@@ -1522,7 +1523,7 @@ main>#game:not(.hidden){
  #app #home .home-choices .home-tile{gap:3px;padding-block:3px}
 }
 
-/* The eight home entrances fit alongside the banner and update controls. */
+/* The nine home entrances fit alongside the banner and update controls. */
 #app #home:not(.hidden){
  --banner:min(25.6vw,18dvh,240px);--space:clamp(4px,1.08dvh,12px);
  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
@@ -1535,7 +1536,7 @@ main>#game:not(.hidden){
  justify-content:flex-start!important;padding:calc(var(--banner) + var(--space)) 3px 4px!important;
 }
 #app #home .home-choices{
- --home-rows:2;
+ --home-rows:3;
  --home-row-size:calc((100cqh - (var(--home-rows) - 1) * var(--space)) / var(--home-rows));
  --home-label-size:clamp(10px,calc(var(--home-row-size)*.18),21px);
  --home-art-size:clamp(20px,min(calc(var(--home-row-size)*.57),calc(var(--home-row-size) - var(--home-label-size)*2.16 - 11px)),85px);
@@ -1554,7 +1555,7 @@ main>#game:not(.hidden){
 #app #home .home-version :is(#siteUpdated,#pagesUpdated){flex:0 1 auto!important}
 #app #home .home-version #appUpdate{min-height:28px!important}
 @media(orientation:portrait) and (max-width:699px){
- #app #home .home-choices{--home-rows:4}
+ #app #home .home-choices{--home-rows:5}
 }
 @media(max-height:640px){
  #app #home:not(.hidden){--banner:min(25.6vw,17dvh,180px)}
@@ -1587,3 +1588,9 @@ main>#game:not(.hidden){
 #wordPrompt{display:block;box-sizing:border-box;width:100%;min-height:120px;font-size:16px;border:1px solid #e6b77d;border-radius:8px;padding:8px;user-select:text;-webkit-user-select:text;margin:8px 0}
 #wordCopy,#stampExport{min-height:44px}
 #wordCopied,#stampExportStatus{font-size:14px}
+
+/* Keep the art and both lines of text inside shallow home rows. */
+@container (max-height: 170px) {
+ #app #home .home-choices .home-tile{flex-direction:row;gap:5px}
+ #app #home .home-choices .home-art{width:min(25cqh,30px);height:min(25cqh,30px)}
+}

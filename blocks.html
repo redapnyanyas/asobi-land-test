@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; media-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="theme-color" content="#f44837">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>かずつみき｜あそびランド</title>
+<link rel="stylesheet" href="blocks/play.css?v=316">
+<script defer src="vendor/matter.min.js?v=0.20.0"></script>
+<script defer src="blocks/geometry.js?v=316"></script>
+<script defer src="blocks/sound.js?v=316"></script>
+<script defer src="blocks/play.js?v=316"></script>
+</head>
+<body>
+<header>
+ <a href="./" id="home"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>もどる</a>
+ <h1>かずつみき</h1>
+ <button id="options" aria-label="せってい" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><g fill="white"><circle cx="9" cy="6" r="2.5"/><circle cx="16" cy="12" r="2.5"/><circle cx="7" cy="18" r="2.5"/></g></svg></button>
+</header>
+<nav aria-label="つみきの かず" id="numbers"></nav>
+<main>
+ <div class="sky" aria-hidden="true"><i></i><i></i></div>
+ <canvas id="field" aria-label="つみきの ひろば"></canvas>
+ <output id="formula" aria-live="polite"></output>
+</main>
+<footer>
+ <button id="undo" disabled><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 8v1"/></svg>もどす</button>
+ <button id="sum" aria-pressed="true"><span>ぜんぶで</span><b id="count">0</b></button>
+ <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>やりなおし</button>
+ <div id="bin" aria-label="ごみばこ"><svg viewBox="0 0 24 24"><path d="M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M3 6h18M9 6V3h6v3m-5 5v6m4-6v6"/></svg></div>
+</footer>
+<dialog aria-label="せってい">
+ <form method="dialog"><strong>せってい</strong><button>× とじる</button></form>
+ <p>よみあげ</p>
+ <div class="voices"><button data-voice="ja">にほんご</button><button data-voice="en">English</button><button data-voice="off">なし</button></div>
+ <p>こうかおん <button id="effects"></button></p>
+ <p>ぜんぶの かず <button id="total"></button></p>
+</dialog>
+</body>
+</html>

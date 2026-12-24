@@ -1,5 +1,18 @@
-const CACHE='asobi-v315-test-studio-20261223';
+const CACHE='asobi-v316-test-blocks-20261224';
 const ASSETS=[
+ './blocks.html?test=blocks-v316',
+ './vendor/matter.min.js?v=0.20.0',
+ './blocks/play.css?v=316',
+ './blocks/geometry.js?v=316',
+ './blocks/sound.js?v=316',
+ './blocks/play.js?v=316',
+ './blocks/click-clip-firm.wav',
+ './blocks/impact-light-firm.wav',
+ './blocks/impact-medium-soft.wav',
+ './blocks/pop-large-out.wav',
+ './blocks/pop-medium-in.wav',
+ './blocks/shimmer-short-soft.wav',
+ './blocks/shimmer-short-sparkle.wav',
  './custom-media.css?v=301',
  './custom-media.js?v=301',
  './scratch-custom.js?test=family-v301',
@@ -225,7 +238,7 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?test=json-v299-20261218',
+ './style.css?test=blocks-v316',
  './security.js?v=1',
  './app.js?test=family-v301',
  './scratch-paint.css?test=family-v301',
