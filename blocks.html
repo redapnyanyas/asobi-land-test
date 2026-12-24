@@ -8,12 +8,12 @@
 <meta name="theme-color" content="#f44837">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>かずつみき｜あそびランド</title>
-<link rel="stylesheet" href="blocks/play.css?v=319">
+<link rel="stylesheet" href="blocks/play.css?v=320">
 <script defer src="vendor/matter.min.js?v=0.20.0"></script>
 <script defer src="blocks/geometry.js?v=316"></script>
 <script defer src="blocks/sound.js?v=319"></script>
-<script defer src="blocks/lesson.js?v=319"></script>
-<script defer src="blocks/play.js?v=319"></script>
+<script defer src="blocks/lesson.js?v=320"></script>
+<script defer src="blocks/play.js?v=320"></script>
 </head>
 <body>
 <header>
@@ -25,7 +25,7 @@
  <button id="options" aria-label="せってい" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><g fill="white"><circle cx="9" cy="6" r="2.5"/><circle cx="16" cy="12" r="2.5"/><circle cx="7" cy="18" r="2.5"/></g></svg></button>
  </div>
 </header>
-<nav aria-label="つみきの かず" id="numbers"></nav>
+<nav aria-label="つみきの かず" id="numbers"><button class="toy" id="bomb" aria-label="ばくだん" aria-pressed="false"><img alt="" src="word-art/bomb.webp"></button></nav>
 <main>
  <div class="sky" aria-hidden="true"><i></i><i></i></div>
  <canvas id="field" aria-label="つみきの ひろば"></canvas>
@@ -35,7 +35,6 @@
 <div id="finger" hidden aria-hidden="true">☝🏻</div>
 <footer>
  <button id="undo" disabled><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 8v1"/></svg>もどす</button>
- <button class="toy" id="bomb" aria-label="ばくだん" aria-pressed="false"><img alt="" src="word-art/bomb.webp"></button>
  <button class="toy" id="space" aria-label="うちゅう" aria-pressed="false"><img alt="" src="word-art/saturn.webp"></button>
  <button class="toy" id="bounce" aria-label="トランポリン" aria-pressed="false"><img alt="" src="word-art/trampoline.webp"></button>
  <button id="sum" aria-pressed="true"><span>ぜんぶで</span><b id="count">0</b></button>

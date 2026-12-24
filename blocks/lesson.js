@@ -35,13 +35,13 @@ function BlockLesson(game){
     if($(key)?.classList.contains('toy')){
       const button=$(key),b=button.getBoundingClientRect();
       button.classList.add('target');
-      x=b.left+b.width/2;y=b.top+6;
+      x=b.left+b.width/2;y=key==='bomb'?b.bottom-8:b.top+6;
     }
     hint.textContent=label;hint.hidden=false;
     const h=hint.getBoundingClientRect();
     hint.style.left=Math.max(6,Math.min(innerWidth-h.width-6,x+dx/2-h.width/2))+'px';
     const above=key==='split'?4.35:key==='move'?4.2:3.35;
-    const top=['move','join','split','rotate'].includes(key)?r.bottom-u*above:y-u*1.2;
+    const top=key==='bomb'?r.top+u*.9+h.height:['move','join','split','rotate'].includes(key)?r.bottom-u*above:y-u*1.2;
     hint.style.top=Math.max(r.top+4,Math.min(r.bottom-10,top)-h.height)+'px';
     finger.style.left=x+'px';finger.style.top=y+'px';
     finger.style.setProperty('--dx',dx+'px');finger.style.setProperty('--dy',dy+'px');

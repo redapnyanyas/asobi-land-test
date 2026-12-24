@@ -1,8 +1,22 @@
 /* Shared image validation and safe rendering. */
 const AsobiSecurity=(()=>{
  const maxBytes=32*1024*1024,maxPixels=50000000;
- const raster=/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
- const storedImage=v=>typeof v==='string'&&v.length<=maxBytes&&raster.test(v);
+
+function rasterData(v,limit,pixels){
+ if(typeof v!=='string'||v.length>limit||!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v))return false;
+ const start=v.indexOf(',')+1;
+ if((v.length-start)%4!==0)return false;
+ try{
+  const h=atob(v.slice(start,start+44));
+  if(v.startsWith('data:image/jpeg;'))return h.startsWith('\xff\xd8\xff');
+  if(v.startsWith('data:image/webp;'))return h.startsWith('RIFF')&&h.slice(8,12)==='WEBP'&&['VP8 ','VP8L','VP8X'].includes(h.slice(12,16));
+  if(!h.startsWith('\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR')||h.length<24)return false;
+  const d=new DataView(Uint8Array.from(h,c=>c.charCodeAt(0)).buffer);
+  const w=d.getUint32(16),height=d.getUint32(20);
+  return w>0&&height>0&&w*height<=pixels;
+ }catch{return false}
+}
+ const storedImage=v=>rasterData(v,maxBytes,maxPixels);
  const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function load(file){
   if(!file||!file.size||file.size>maxBytes)throw Error('画像サイズが大きすぎます');

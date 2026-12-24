@@ -34,14 +34,14 @@ function flash(pos,n){
 function choose(n){
   selected=n;update();
   $('bomb').setAttribute('aria-pressed',n===0);
-  for(const b of $('numbers').children) b.setAttribute('aria-pressed',Number(b.textContent)===n);
+  for(const b of $('numbers').querySelectorAll('button:not(#bomb)')) b.setAttribute('aria-pressed',Number(b.textContent)===n);
 }
 for(let n=1;n<=6;n++){
   const b=document.createElement('button');
   b.textContent=n;
   b.style.setProperty('--color',paint(n,0)[0]);
   b.onclick=()=>{choose(n);sound.say([n])};
-  $('numbers').append(b);
+  $('numbers').insertBefore(b,$('bomb'));
 }
 choose(1);
 function settings(){

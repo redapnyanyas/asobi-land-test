@@ -96,14 +96,25 @@ main.space{background:radial-gradient(ellipse at 90% 120%,#385187,#22265a 57%,#1
  #bin,.toy,footer button{border-radius:12px}
 }
 @media(max-width:369px){
- footer{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;row-gap:8px}
- footer button,.toy{width:100%}
+ footer{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;row-gap:8px}
+ footer button,footer .toy{width:100%}
  footer #undo,footer #sum,footer #reset,#bin{grid-row:2}
- footer #sum{grid-row:1;grid-column:4}
- footer #reset{grid-column:2/4;flex-direction:row;font-size:13px!important}
+ footer #sum{grid-row:1;grid-column:3}
+ footer #reset{grid-column:2}
  header a,#exit{padding-inline:5px}
 }
 @media(max-height:520px) and (max-width:720px){
  nav{gap:5px;left:47%}
  #repeat,#exit{font-size:11px;padding:2px}
+}
+
+nav #bomb{width:var(--size);background:#fff6df;border-color:#cca370;box-shadow:0 3px #88562b}
+nav #bomb[aria-pressed=true]{background:#ffdf95;border-color:#853815}
+#bomb img{height:100%;max-height:calc(var(--size) - 6px)}
+@media(max-width:520px) and (min-height:521px){
+ nav{--size:clamp(44px,12vw,62px);gap:clamp(2px,1.35vw,7px);padding-inline:4px}
+}
+@media(max-width:360px) and (min-height:521px){
+ nav{gap:clamp(1px,calc((100vw - 318px)/6),4px);padding-inline:1px}
+ nav button[aria-pressed=true]{outline-offset:-3px}
 }
