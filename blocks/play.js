@@ -33,15 +33,16 @@ function flash(pos,n){
 }
 function choose(n){
   selected=n;update();
+  $('magnet').setAttribute('aria-pressed',n===-1);
   $('bomb').setAttribute('aria-pressed',n===0);
-  for(const b of $('numbers').querySelectorAll('button:not(#bomb)')) b.setAttribute('aria-pressed',Number(b.textContent)===n);
+  for(const b of $('numbers').querySelectorAll('button:not(.toy)')) b.setAttribute('aria-pressed',Number(b.textContent)===n);
 }
 for(let n=1;n<=6;n++){
   const b=document.createElement('button');
   b.textContent=n;
   b.style.setProperty('--color',paint(n,0)[0]);
   b.onclick=()=>{choose(n);sound.say([n])};
-  $('numbers').insertBefore(b,$('bomb'));
+  $('numbers').insertBefore(b,$('magnet'));
 }
 choose(1);
 function settings(){
@@ -54,7 +55,7 @@ function settings(){
 }
 $('options').onclick=()=>{cancel();sound.stop();$('settings').showModal()};
 for(const b of document.querySelectorAll('[data-voice]')) b.onclick=()=>{
-  voice=b.dataset.voice;sound.setVoice(voice);settings();if(selected)sound.say([selected]);
+  voice=b.dataset.voice;sound.setVoice(voice);settings();if(selected)sound.say([Math.abs(selected)]);
 };
 $('effects').onclick=()=>{effects=!effects;sound.effects(effects);settings();sound.drop()};
 $('sum').onclick=$('total').onclick=()=>{showTotal=!showTotal;settings()};
@@ -155,6 +156,11 @@ for(const id of ['space','bounce'])$(id).onclick=()=>{
   else sound.drop();
   if($(id).getAttribute('aria-pressed')==='true')lesson.success(id);
 };
+const magnetImage=$('magnet').querySelector('img');
+magnetImage.addEventListener('load',()=>{dirty=true});
+$('magnet').onclick=()=>{
+  cancel();choose(selected===-1?1:-1);sound.say([1]);
+};
 const bombImage=$('bomb').querySelector('img');
 bombImage.addEventListener('load',()=>{dirty=true});
 $('bomb').onclick=()=>{
@@ -190,7 +196,7 @@ function tickBombs(){
   }
   // Release a dragged object at the finger, including a bomb whose timer expired.
   if(held)add(held);
-  gesture=null;bin.classList.remove('hot');
+  sound.magnet(false);gesture=null;bin.classList.remove('hot');
   const blasts=pieces.filter(p=>p.bomb && p.end<=clock).map(p=>p.body.position);
   for(const p of pieces.filter(p=>p.bomb && p.end<=clock))remove(p);
   remember();
@@ -199,7 +205,7 @@ function tickBombs(){
     if(p.bomb || p.cells.length===1)continue;
     const angle=p.body.angle;
     Composite.remove(world,p.body);pieces.splice(pieces.indexOf(p),1);
-    for(const c of p.cells)add(make([{x:0,y:0}],point(p,c),angle));
+    for(const c of p.cells)add(make([c],point(p,c),angle));
   }
   for(const {body} of pieces){
     const pos=body.position,distance=q=>Math.hypot(pos.x-q.x,pos.y-q.y);
@@ -346,13 +352,14 @@ function vacancy(p,ignore=null){
 }
 function spawn(pos){
   if(!selected)return placeBomb(pos);
-  if(sum()+selected>Math.min(160,Math.floor(width*height*.68/unit**2))){message('いっぱい！');return}
-  const cells=Array.from({length:selected},(_,y)=>({x:0,y}));
-  const p=make(cells,{x:pos.x,y:pos.y-(selected-1)*unit/2});
+  const value=Math.abs(selected);
+  if(sum()+value>Math.min(160,Math.floor(width*height*.68/unit**2))){message('いっぱい！');return}
+  const cells=Array.from({length:value},(_,y)=>({x:0,y,magnet:selected===-1}));
+  const p=make(cells,{x:pos.x,y:pos.y-(value-1)*unit/2});
   limit(p);
   if(!vacancy(p)){message('いっぱい！');return}
   if(space)Body.setVelocity(p.body,{x:(Math.random()-.5)*3,y:2});
-  remember();add(p);update();sound.drop();sound.say([selected]);lesson.success('drop');
+  remember();add(p);update();sound.drop();sound.say([value]);lesson.success('drop');
 }
 function rotate(p){
   const before=snapshot(),angle=p.body.angle,pos={...p.body.position};
@@ -432,7 +439,66 @@ function join(g,match){
   flash(merged.body.position,joined.length);
   g.done=true;g.match=null;update();lesson.success('join');
 }
+// Keep the held grid fixed. Snap the incoming piece to a free edge near
+// its approach, favouring short rows when several edges are equally close.
+function capture(g,q){
+  const p=g.p, angle=p.body.angle,delta=Math.round((q.body.angle-angle)/quarter)*quarter;
+  const aligned=q.cells.map(c=>{
+    const r=turn(c,delta);
+    return {...c,x:Math.round(r.x),y:Math.round(r.y)};
+  });
+  const off=local(p,point(q,q.cells[0])),used=new Set();
+  let best;
+  for(const a of p.cells)for(const b of aligned)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const x=a.x+dx-b.x,y=a.y+dy-b.y,key=x+','+y;
+    if(used.has(key))continue;
+    used.add(key);
+    const moved=shift(aligned,x,y);
+    if(moved.some(c=>p.cells.some(d=>c.x===d.x && c.y===d.y)))continue;
+    if(moved.some(c=>{
+      const w=point(p,c),r=unit*.49;
+      return w.x<r || w.x>width-r || w.y<r || w.y>height-r;
+    }))continue;
+    const joined=p.cells.concat(moved),bounds=box(joined);
+    const score=Math.hypot(x-off.x,y-off.y)+.55*(bounds.right-bounds.left+bounds.bottom-bounds.top);
+    if(!best || score<best.score)best={joined,score};
+  }
+  if(!best)return;
+  const first=p.cells[0];
+  g.p=make(best.joined,point(p,first),angle);
+  g.grab={x:g.grab.x-first.x,y:g.grab.y-first.y};
+  remove(q);g.collected=true;
+  const n=g.p.cells.length;
+  message(p.cells.length+' ＋ '+q.cells.length+' ＝ '+n,680);
+  flash(point(q,q.cells[0]),n);
+  if(!g.lastChime || clock-g.lastChime>480 || n===20){sound.join();g.lastChime=clock}
+}
+function attract(g,now){
+  if(g.trash || g.p.cells.length>=20 || now<g.nextPull)return;
+  g.nextPull=now+30;
+  const focus=point(g.p,g.grab);
+  let nearest,dist=unit*1.48;
+  for(const q of pieces){
+    if(q.bomb || q.cells.length+g.p.cells.length>20)continue;
+    const a=local(q,focus);
+    let close,d=5.5;
+    for(const c of q.cells){
+      const r=Math.hypot(c.x-a.x,c.y-a.y);
+      if(r<d){d=r;close=c}
+    }
+    if(!close)continue;
+    const w=point(q,close);
+    Sleeping.set(q.body,false);
+    Body.setVelocity(q.body,{x:(focus.x-w.x)*.17,y:(focus.y-w.y)*.17-1});
+    Body.setAngularVelocity(q.body,q.body.angularVelocity*.55);
+    if(d*unit<dist){nearest=q;dist=d*unit}
+  }
+  if(nearest && now>=g.nextJoin){
+    capture(g,nearest);g.nextJoin=now+135;
+  }
+}
 function checkHold(g,now){
+  if(g.magnetic)return attract(g,now);
   const next=g.trash?null:candidate(g.p);
   if(!next || next.p!==g.match?.p || next.moved[0].x!==g.match.moved[0].x || next.moved[0].y!==g.match.moved[0].y) g.since=now;
   g.match=next;
@@ -453,12 +519,17 @@ function down(e){
     return p.cells.some(b=>Math.abs(b.x-a.x)<=.51 && Math.abs(b.y-a.y)<=.51);
   });
   gesture={id:e.pointerId,start:pos,end:pos,at:performance.now(),p,grab:p?local(p,pos):null};
+  const g=gesture;
+  if(p && !p.bomb && p.cells.some(c=>c.magnet && Math.abs(c.x-g.grab.x)<=.51 && Math.abs(c.y-g.grab.y)<=.51)){
+    g.magnetic=true;g.nextJoin=g.at+115;g.nextPull=0;
+    move(e);sound.magnet(true);
+  }
 }
 function move(e){
   const g=gesture;
   if(!g || e.pointerId!==g.id || g.done) return;
   const current=position(e),now=performance.now();
-  if(!g.moved && Math.hypot(current.x-g.start.x,current.y-g.start.y)*scale<7)return;
+  if(!g.magnetic && !g.moved && Math.hypot(current.x-g.start.x,current.y-g.start.y)*scale<7)return;
   if(!g.moved){
     g.moved=true;lastTap=null;
     if(g.p){
@@ -489,12 +560,12 @@ function move(e){
 function up(e){
   const g=gesture;
   if(!g || g.id!==e.pointerId) return;
-  move(e);gesture=null;dirty=true;bin.classList.remove('hot');
+  move(e);sound.magnet(false);gesture=null;dirty=true;bin.classList.remove('hot');
   if(g.done)return;
   if(g.moved){
     if(!g.p){if(g.cut)split(g.cut);return}
     if(g.trash){remember(g.before);sound.clear();lesson.success('trash');return}
-    g.match=candidate(g.p);
+    g.match=g.magnetic?null:candidate(g.p);
     if(g.match){
       const {p,moved}=g.match;
       // Releasing early at the glowing seam makes a stack, without fusing.
@@ -510,7 +581,9 @@ function up(e){
       Body.setAngularVelocity(g.p.body,g.throw.x*.004);
     }
     Sleeping.set(g.p.body,false);
-    add(g.p);remember(g.before);lesson.success('move');
+    add(g.p);remember(g.before);
+    if(g.magnetic)sound.say([g.p.cells.length]);
+    lesson.success(g.collected?'collect':'move');
   }else if(!g.p){lastTap=null;spawn(g.start)}
   else {
     const now=performance.now();
@@ -522,7 +595,7 @@ function up(e){
 function cancel(e){
   if(!gesture || (e?.pointerId!=null && gesture.id!==e.pointerId))return;
   if(gesture.before && !gesture.done)restore(gesture.before);
-  gesture=null;bin.classList.remove('hot');dirty=true;
+  sound.magnet(false);gesture=null;bin.classList.remove('hot');dirty=true;
 }
 field.addEventListener('pointerdown',down);
 field.addEventListener('pointermove',move);
@@ -568,13 +641,35 @@ function drawPiece(p,held=false){
     ctx.strokeStyle='#5929071f';ctx.lineWidth=4;ctx.stroke();
   }
   ctx.restore();
-  // Put the value inside the uppermost square so it stays readable in a stack.
-  let top=point(p,p.cells[0]);
+  const active=held && gesture?.magnetic && !gesture.trash;
+  const pulse=active && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const time=performance.now();
   for(const c of p.cells){
+    if(!c.magnet)continue;
+    const a=point(p,c);
+    ctx.save();ctx.translate(a.x,a.y);
+    if(active){
+      ctx.strokeStyle='#0486b5';ctx.lineWidth=2.5;
+      for(let i=0;i<2;i++){
+        const r=27+((pulse?time/25:0)+i*12)%24;
+        ctx.beginPath();ctx.arc(0,0,r,-.66,.66);ctx.stroke();
+        ctx.beginPath();ctx.arc(0,0,r,Math.PI-.66,Math.PI+.66);ctx.stroke();
+      }
+    }
+    if(pulse)ctx.translate(1.5*Math.sin(time*.061),Math.cos(time*.079));
+    ctx.fillStyle='#fff9ec';ctx.beginPath();ctx.arc(-3,-2,18,0,Math.PI*2);ctx.fill();
+    if(magnetImage.naturalWidth)ctx.drawImage(magnetImage,-22,-21,38,38);
+    ctx.restore();
+  }
+  // Put the value inside the uppermost square so it stays readable in a stack.
+  const plain=p.cells.filter(c=>!c.magnet);
+  let top=point(p,plain[0]||p.cells[0]);
+  for(const c of plain){
     const a=point(p,c);
     if(a.y<top.y-1 || (Math.abs(a.y-top.y)<1 && a.x<top.x)) top=a;
   }
-  ctx.font='1000 '+(n>=10?24:29)+'px ui-rounded, sans-serif';
+  if(!plain.length){top.x+=n>=10?6:11;top.y+=10}
+  ctx.font='1000 '+(!plain.length?(n>=10?16:22):n>=10?24:29)+'px ui-rounded, sans-serif';
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
   ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.fillStyle='#45291e';
   ctx.strokeText(n,top.x,top.y+1);ctx.fillText(n,top.x,top.y+1);
@@ -660,6 +755,7 @@ function pause(){
 function resume(){
   if(!document.hidden && !frame){dirty=true;frame=requestAnimationFrame(tick)}
 }
+window.addEventListener('blur',()=>cancel());
 window.addEventListener('pagehide',pause);
 window.addEventListener('pageshow',e=>{
   if(e.persisted){lesson.exit();history=[];discovered.clear();restore();for(const dialog of document.querySelectorAll('dialog'))dialog.close()}
@@ -685,7 +781,10 @@ lesson=BlockLesson({
       const cells=Array.from({length:n},(_,y)=>({x:0,y}));
       add(make(cells,{x,y:height-(n-.5)*unit}));
     };
-    if(action==='join'){column(2,width*.28);column(3,width*.72)}
+    if(action==='collect'){
+      add(make([{x:0,y:0,magnet:true}],{x:width/2,y:height-unit/2}));
+      column(1,width/2-2.5*unit);column(1,width/2+2.5*unit);
+    }else if(action==='join'){column(2,width*.28);column(3,width*.72)}
     else if(action!=='drop')column(action==='split'?4:3,width*.5);
     update();
   },

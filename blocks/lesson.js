@@ -9,6 +9,7 @@ function BlockLesson(game){
     ['split','そとから なぞって わけよう','Swipe across the middle to split.'],
     ['rotate','トントンと ２かい おそう','Tap twice to turn.'],
     ['bomb','ばくだんを えらぼう','Choose the bomb.'],
+    ['collect','じしゃくを おさえてみよう','Hold the magnet.'],
     ['space','どせいを おして うちゅうへ','Tap Saturn to float in space.'],
     ['bounce','トランポリンで はねよう','Tap the trampoline to bounce.']
   ];
@@ -28,6 +29,7 @@ function BlockLesson(game){
     const [key,label]=armed?['place','そらを おして おこう']:steps[index],r=$('field').getBoundingClientRect(),u=game.unit;
     const center=r.left+r.width/2,low=r.bottom-1.5*u;
     let x=center,y=r.top+r.height*.44,dx=0,dy=0;
+    if(key==='collect')y=r.bottom-u*.5;
     if(key==='move'){y=low;dx=1.9*u;dy=-2.4*u}
     if(key==='join'){x=r.left+.28*r.width;y=low;dx=.44*r.width-.85*u}
     if(key==='split'){x-=u*1.8;y=r.bottom-2*u;dx=u*3.6}

@@ -108,13 +108,24 @@ main.space{background:radial-gradient(ellipse at 90% 120%,#385187,#22265a 57%,#1
  #repeat,#exit{font-size:11px;padding:2px}
 }
 
-nav #bomb{width:var(--size);background:#fff6df;border-color:#cca370;box-shadow:0 3px #88562b}
-nav #bomb[aria-pressed=true]{background:#ffdf95;border-color:#853815}
-#bomb img{height:100%;max-height:calc(var(--size) - 6px)}
+nav :is(#bomb,#magnet){width:var(--size);background:#fff6df;border-color:#cca370;box-shadow:0 3px #88562b}
+nav :is(#bomb,#magnet)[aria-pressed=true]{background:#ffdf95;border-color:#853815}
+:is(#bomb,#magnet) img{height:100%;max-height:calc(var(--size) - 6px)}
 @media(max-width:520px) and (min-height:521px){
- nav{--size:clamp(44px,12vw,62px);gap:clamp(2px,1.35vw,7px);padding-inline:4px}
+ nav{--size:clamp(44px,10.8vw,62px);gap:clamp(2px,1vw,7px);padding-inline:4px}
 }
 @media(max-width:360px) and (min-height:521px){
  nav{gap:clamp(1px,calc((100vw - 318px)/6),4px);padding-inline:1px}
  nav button[aria-pressed=true]{outline-offset:-3px}
+}
+
+#magnet span{position:absolute;bottom:0;right:0;font-size:calc(var(--size)*.42);line-height:1;color:var(--ink);background:white;border-radius:50%;width:1em;text-shadow:none}
+@media(max-width:390px) and (min-height:521px){
+ nav{gap:3px;padding-inline:3px}
+ nav button{min-width:0;--size:min(44px,calc((100vw - 28px)/8))}
+ nav button[aria-pressed=true]{outline-offset:-2px}
+}
+@media(max-height:520px) and (max-width:660px){
+ nav{gap:3px;left:46%;--size:clamp(32px,calc((100vw - 230px)/8),44px)}
+ nav button{min-width:0}
 }

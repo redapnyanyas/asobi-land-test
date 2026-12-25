@@ -1,6 +1,6 @@
 const BlockSound=(()=>{
   const files=['pop-medium-in.wav','pop-large-out.wav','impact-medium-soft.wav','impact-light-firm.wav',
-    'otologic-robot10-4.wav?v=322','otologic-accent03-2.wav?v=322','otologic-explosion03-2.wav','otologic-scene17-1.wav'];
+    'otologic-robot10-4.wav?v=322','otologic-accent03-2.wav?v=322','otologic-explosion03-2.wav','otologic-serious01-1.wav','otologic-panic03-1.wav'];
   let ctx,enabled=true,voice='ja',lastImpact=-Infinity,generation=0,previousType;
   const active=new Set(),media=new Set();
   const urls=files.map(name=>'./blocks/'+name);
@@ -40,7 +40,7 @@ const BlockSound=(()=>{
   }
   function fallback(i,volume,speed,cue){
     const audio=new Audio(urls[i]);
-    media.add(audio);
+    audio.loop=i===8;media.add(audio);
     if(cue)cue.stop=()=>{audio.pause();media.delete(audio)};
     const done=()=>{media.delete(audio);if(cue)cue.stop=null};
     audio.onended=audio.onerror=done;
@@ -61,7 +61,7 @@ const BlockSound=(()=>{
     if(!valid() || active.size+media.size>=8)return;
     if(!buffer || ctx.state!=='running'){fallback(i,volume,speed,cue);return}
     const src=ctx.createBufferSource(),gain=ctx.createGain();
-    src.buffer=buffer;
+    src.buffer=buffer;src.loop=channel==='magnet';
     src.playbackRate.value=cue?speed:speed*(.97+Math.random()*.06);
     gain.gain.value=volume;
     src.connect(gain).connect(ctx.destination);
@@ -133,6 +133,7 @@ const BlockSound=(()=>{
     preview(){stop();unlock();join()},
     drop(){play(0,.88)},
     split(){play(5,1,0,1,'split')},
+    magnet(on){if(on)play(8,.48,0,1,'magnet');else release('magnet')},
     space(on){if(on)play(7,1,0,1,'space');else release('space')},
     clear(){play(1,.72);play(1,.57,.07,.91);play(1,.48,.14,.84)}
   };

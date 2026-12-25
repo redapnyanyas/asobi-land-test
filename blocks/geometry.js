@@ -12,7 +12,7 @@ const BlockShapes = (()=>{
   }
   const order=(a,b)=>a.y-b.y || a.x-b.x;
   const turn=({x,y},angle)=>({x:x*Math.cos(angle)-y*Math.sin(angle),y:y*Math.cos(angle)+x*Math.sin(angle)});
-  const shift=(cells,dx,dy)=>cells.map(({x,y})=>({x:x+dx,y:y+dy}));
+  const shift=(cells,dx,dy)=>cells.map(c=>({...c,x:c.x+dx,y:c.y+dy}));
   function box(cells) {
     const xs=cells.map(c=>c.x), ys=cells.map(c=>c.y);
     return {left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};
@@ -71,7 +71,7 @@ const BlockShapes = (()=>{
     const rotation=Math.round(delta/(Math.PI/2))*Math.PI/2;
     const aligned=held.map(c=>{
       const p=turn(c,rotation);
-      return {x:Math.round(p.x),y:Math.round(p.y)};
+      return {...c,x:Math.round(p.x),y:Math.round(p.y)};
     });
     let best;
     const ox=Math.round(offset.x),oy=Math.round(offset.y);

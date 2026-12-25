@@ -2,14 +2,15 @@
 
 ## 一部効果音提供　[OtoLogic](https://otologic.jp/)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
 
-次の4音はOtoLogicの効果音を編集したものです。合体・分解は前後の無音だけをカットし、元の余韻を保持。爆発・宇宙は短縮し、末尾をフェードアウト。全音の立ち上がり・低域・音量を調整し、24 kHz モノラル 16 bit PCM に変換しています。
+次の5音はOtoLogicの効果音を編集したものです。合体・分解は前後の無音だけをカットし、元の余韻を保持。爆発・宇宙は短縮し、末尾をフェードアウト。磁石は一部を切り出しクロスフェードでループ化。全音の立ち上がり・低域・音量を調整し、24 kHz モノラル 16 bit PCM に変換しています。
 
 | 場面 | 素材・配布元 | 同梱ファイル | 秒 |
 | --- | --- | --- | --- |
 | ばくだん | [爆発03-2（短）](https://otologic.jp/free/se/explosion01.html) | otologic-explosion03-2.wav | 1.5 |
 | がったい | [レトロアニメ ロボット10-4（低）](https://otologic.jp/free/se/retroanimerobots01.html) | otologic-robot10-4.wav | 2.4 |
 | ぶんかい | [レトロアニメ アクセント03-2（低）](https://otologic.jp/free/se/retroanimeaccent01.html) | otologic-accent03-2.wav | 3.25 |
-| うちゅう | [場面効果音17-1](https://otologic.jp/free/se/others01.html) | otologic-scene17-1.wav | 1.5 |
+| うちゅう | [単音・シリアス01-1](https://otologic.jp/free/se/others01.html) | otologic-serious01-1.wav | 3.6 |
+| じしゃく | [オノマトペ 慌てる03-1（速）](https://otologic.jp/free/se/panic01.html) | otologic-panic03-1.wav | 2.5 |
 
 ## その他の効果音
 
