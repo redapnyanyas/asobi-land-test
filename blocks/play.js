@@ -195,6 +195,7 @@ function tickBombs(){
     return;
   }
   // Release a dragged object at the finger, including a bomb whose timer expired.
+  solidMagnet(gesture,false);
   if(held)add(held);
   sound.magnet(false);gesture=null;bin.classList.remove('hot');
   const blasts=pieces.filter(p=>p.bomb && p.end<=clock).map(p=>p.body.position);
@@ -405,10 +406,10 @@ function split({p,groups,v,edges}){
   message(p.cells.length+' ＝ '+values.join(' ＋ '));
   sound.split();sound.say(values,p.cells.length,true);update();lesson.success('split');
 }
-function candidate(moving){
+function candidate(moving,bases=pieces){
   if(moving.bomb)return null;
   let best;
-  for(const p of pieces){
+  for(const p of bases){
     if(p.bomb)continue;
     const off=local(p,point(moving,{x:0,y:0}));
     const option=dock(p.cells,moving.cells,moving.body.angle-p.body.angle,off,cells=>{
@@ -418,7 +419,7 @@ function candidate(moving){
         const w=point(p,c);
         if(w.x<extent || w.x>width-extent || w.y<extent || w.y>height-extent)return false;
         return pieces.every(q=>{
-          if(p===q)return true;
+          if(p===q || moving===q)return true;
           if(q.bomb)return Math.hypot(q.body.position.x-w.x,q.body.position.y-w.y)>unit*1.15;
           const a=local(q,w);
           return q.cells.every(b=>Math.abs(b.x-a.x)>.96 || Math.abs(b.y-a.y)>.96);
@@ -439,34 +440,31 @@ function join(g,match){
   flash(merged.body.position,joined.length);
   g.done=true;g.match=null;update();lesson.success('join');
 }
-// Keep the held grid fixed. Snap the incoming piece to a free edge near
-// its approach, favouring short rows when several edges are equally close.
-function capture(g,q){
-  const p=g.p, angle=p.body.angle,delta=Math.round((q.body.angle-angle)/quarter)*quarter;
-  const aligned=q.cells.map(c=>{
-    const r=turn(c,delta);
-    return {...c,x:Math.round(r.x),y:Math.round(r.y)};
-  });
-  const off=local(p,point(q,q.cells[0])),used=new Set();
-  let best;
-  for(const a of p.cells)for(const b of aligned)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-    const x=a.x+dx-b.x,y=a.y+dy-b.y,key=x+','+y;
-    if(used.has(key))continue;
-    used.add(key);
-    const moved=shift(aligned,x,y);
-    if(moved.some(c=>p.cells.some(d=>c.x===d.x && c.y===d.y)))continue;
-    if(moved.some(c=>{
-      const w=point(p,c),r=unit*.49;
-      return w.x<r || w.x>width-r || w.y<r || w.y>height-r;
-    }))continue;
-    const joined=p.cells.concat(moved),bounds=box(joined);
-    const score=Math.hypot(x-off.x,y-off.y)+.55*(bounds.right-bounds.left+bounds.bottom-bounds.top);
-    if(!best || score<best.score)best={joined,score};
+// A held magnet stays solid even though it is outside the free pieces list.
+function solidMagnet(g,on){
+  if(!g?.magnetic)return;
+  const body=g.p.body;
+  if(on){
+    const occupied=new Set(g.p.cells.map(c=>c.x+','+c.y));
+    g.edges=[];
+    for(const c of g.p.cells)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const x=c.x+dx,y=c.y+dy,key=x+','+y;
+      if(!occupied.has(key)){occupied.add(key);g.edges.push({x,y})}
+    }
+    Body.setStatic(body,true);
+    Composite.add(world,body);
+  }else{
+    Composite.remove(world,body);
+    Body.setStatic(body,false);
   }
-  if(!best)return;
+}
+function capture(g,q,best){
+  const p=g.p,angle=p.body.angle;
+  solidMagnet(g,false);
   const first=p.cells[0];
   g.snapAt=performance.now();
   g.p=make(best.joined,point(p,first),angle);
+  solidMagnet(g,true);
   g.grab={x:g.grab.x-first.x,y:g.grab.y-first.y};
   remove(q);g.collected=true;
   const n=g.p.cells.length;
@@ -477,28 +475,36 @@ function capture(g,q){
 function attract(g,now){
   if(g.trash || g.p.cells.length>=20 || now<g.nextPull)return;
   g.nextPull=now+30;
-  const focus=point(g.p,g.grab),power=clamp((now-g.pullStart)/300,0,1);
-  let nearest,dist=unit*1.48;
+  const power=clamp((now-g.pullStart)/300,0,1);
+  const p=g.p;
+  let nearest,match;
   for(const q of pieces){
-    if(q.bomb || q.cells.length+g.p.cells.length>20)continue;
-    const a=local(q,focus);
-    let close,d=5.5;
+    if(q.bomb || q.cells.length+p.cells.length>20)continue;
+    // Aim at the nearest exposed face, not the magnet buried inside.
+    let w,focus,d=4.5;
     for(const c of q.cells){
-      const r=Math.hypot(c.x-a.x,c.y-a.y);
-      if(r<d){d=r;close=c}
+      const pos=point(q,c),a=local(p,pos);
+      for(const edge of g.edges){
+        const r=Math.hypot(edge.x-a.x,edge.y-a.y);
+        if(r<d){d=r;w=pos;focus=point(p,edge)}
+      }
     }
-    if(!close)continue;
-    const w=point(q,close);
+    if(!w)continue;
     Sleeping.set(q.body,false);
     // Ease in, then accelerate over the last few squares without overshooting.
     const speed=power*(4+8*(1-d/5.5));
     const gain=Math.min(.22,speed/Math.max(1,d*unit));
     Body.setVelocity(q.body,{x:(focus.x-w.x)*gain,y:(focus.y-w.y)*gain-(space?0:.55)*power});
     Body.setAngularVelocity(q.body,q.body.angularVelocity*.55);
-    if(d*unit<dist){nearest=q;dist=d*unit}
+    if(d<.7 && now>=g.nextJoin){
+      const option=candidate(q,[p]);
+      if(option && option.distance<.7 && (!match || option.distance<match.distance)){
+        nearest=q;match=option;
+      }
+    }
   }
-  if(nearest && now>=g.nextJoin){
-    capture(g,nearest);g.nextJoin=now+450;
+  if(match){
+    capture(g,nearest,match);g.nextJoin=now+450;
   }
 }
 function checkHold(g,now){
@@ -526,7 +532,7 @@ function down(e){
   const g=gesture;
   if(p && !p.bomb && p.cells.some(c=>c.magnet && Math.abs(c.x-g.grab.x)<=.51 && Math.abs(c.y-g.grab.y)<=.51)){
     g.magnetic=true;g.pullStart=g.at;g.nextJoin=g.at+300;g.nextPull=0;
-    move(e);sound.magnet(true);
+    move(e);solidMagnet(g,true);sound.magnet(true);
   }
 }
 function move(e){
@@ -564,7 +570,7 @@ function move(e){
 function up(e){
   const g=gesture;
   if(!g || g.id!==e.pointerId) return;
-  move(e);sound.magnet(false);gesture=null;dirty=true;bin.classList.remove('hot');
+  move(e);solidMagnet(g,false);sound.magnet(false);gesture=null;dirty=true;bin.classList.remove('hot');
   if(g.done)return;
   if(g.moved){
     if(!g.p){if(g.cut)split(g.cut);return}
@@ -598,6 +604,7 @@ function up(e){
 }
 function cancel(e){
   if(!gesture || (e?.pointerId!=null && gesture.id!==e.pointerId))return;
+  solidMagnet(gesture,false);
   if(gesture.before && !gesture.done)restore(gesture.before);
   sound.magnet(false);gesture=null;bin.classList.remove('hot');dirty=true;
 }
