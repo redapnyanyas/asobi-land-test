@@ -1,9 +1,9 @@
-const CACHE='asobi-v321-test-otologic-20261225';
+const CACHE='asobi-v322-test-otologic-20261225';
 const ASSETS=[
  './home-credits.css?v=321',
- './blocks/otologic-accent03-2.wav',
+ './blocks/otologic-accent03-2.wav?v=322',
  './blocks/otologic-explosion03-2.wav',
- './blocks/otologic-robot10-4.wav',
+ './blocks/otologic-robot10-4.wav?v=322',
  './blocks/otologic-scene17-1.wav',
  './home-status.js?v=321',
  './kakigori.js?v=320',
@@ -16,11 +16,11 @@ const ASSETS=[
  './word-art/saturn.webp',
  './word-art/trampoline.webp',
  './word-art/bomb.webp',
- './blocks.html?test=blocks-v321',
+ './blocks.html?test=blocks-v322',
  './vendor/matter.min.js?v=0.20.0',
  './blocks/play.css?v=320',
  './blocks/geometry.js?v=316',
- './blocks/sound.js?v=321',
+ './blocks/sound.js?v=322',
  './blocks/play.js?v=321',
  './blocks/impact-light-firm.wav',
  './blocks/impact-medium-soft.wav',

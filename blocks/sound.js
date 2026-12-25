@@ -1,9 +1,9 @@
 const BlockSound=(()=>{
-  const files=['pop-medium-in','pop-large-out','impact-medium-soft','impact-light-firm',
-    'otologic-robot10-4','otologic-accent03-2','otologic-explosion03-2','otologic-scene17-1'];
+  const files=['pop-medium-in.wav','pop-large-out.wav','impact-medium-soft.wav','impact-light-firm.wav',
+    'otologic-robot10-4.wav?v=322','otologic-accent03-2.wav?v=322','otologic-explosion03-2.wav','otologic-scene17-1.wav'];
   let ctx,enabled=true,voice='ja',lastImpact=-Infinity,generation=0,previousType;
   const active=new Set(),media=new Set();
-  const urls=files.map(name=>'./blocks/'+name+'.wav');
+  const urls=files.map(name=>'./blocks/'+name);
   const samples=urls.map(url=>fetch(url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
   let buffers;
   function session(on){
@@ -112,7 +112,7 @@ const BlockSound=(()=>{
     media.clear();
   }
   function stop(){silence();mute()}
-  function join(){play(4,1,0,1,'blocks')}
+  function join(){play(4,1,0,1,'join')}
   return {unlock,say,impact,join,stop,speak,
     boom(){
       silence();
@@ -132,7 +132,7 @@ const BlockSound=(()=>{
     pause(){stop();session(false);ctx?.suspend().catch(()=>{})},
     preview(){stop();unlock();join()},
     drop(){play(0,.88)},
-    split(){play(5,1,0,1,'blocks')},
+    split(){play(5,1,0,1,'split')},
     space(on){if(on)play(7,1,0,1,'space');else release('space')},
     clear(){play(1,.72);play(1,.57,.07,.91);play(1,.48,.14,.84)}
   };
