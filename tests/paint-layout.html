@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; script-src 'self'; form-action 'none'; style-src 'unsafe-inline'; base-uri 'none'">
 <title>ぬりえの表示確認</title>
 <style>
  body{margin:0;background:#e9e8e3;font:14px system-ui;color:#50392e}
@@ -19,19 +19,5 @@
  <button>回転</button><output></output>
 </header>
 <iframe title="あそびランド" width="393" height="696" src="../index.html"></iframe>
-<script>
- const frame=document.querySelector('iframe'),sizes=document.querySelector('select');
- sizes.onchange=()=>{[frame.width,frame.height]=sizes.value.split('×')};
- document.querySelector('button').onclick=()=>{[frame.width,frame.height]=[frame.height,frame.width]};
- frame.onload=()=>{
-  const doc=frame.contentDocument,canvas=doc.getElementById('paintCanvas');
-  if(!canvas)return;
-  const measure=new ResizeObserver(()=>{
-   const r=canvas.getBoundingClientRect();
-   document.querySelector('output').textContent=r.width?
-    'キャンバス '+Math.round(r.width)+' × '+Math.round(r.height)+' px':'ぬりえをひらいてください';
-  });
-  measure.observe(canvas);
- };
-</script>
+<script src="./paint-layout.js"></script>
 </html>
