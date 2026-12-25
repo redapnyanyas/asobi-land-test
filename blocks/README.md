@@ -1,16 +1,26 @@
 # かずつみき
 
+## 一部効果音提供　[OtoLogic](https://otologic.jp/)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
+
+次の4音はOtoLogicの効果音を編集したものです。冒頭の空白をカットし、長さ、低域、音量を調整。両端をフェードし、24 kHz モノラル 16 bit PCM に変換しています。
+
+| 場面 | 素材・配布元 | 同梱ファイル | 秒 |
+| --- | --- | --- | --- |
+| ばくだん | [爆発03-2（短）](https://otologic.jp/free/se/explosion01.html) | otologic-explosion03-2.wav | 1.5 |
+| がったい | [レトロアニメ ロボット10-4（低）](https://otologic.jp/free/se/retroanimerobots01.html) | otologic-robot10-4.wav | 0.5 |
+| ぶんかい | [レトロアニメ アクセント03-2（低）](https://otologic.jp/free/se/retroanimeaccent01.html) | otologic-accent03-2.wav | 0.35 |
+| うちゅう | [場面効果音17-1](https://otologic.jp/free/se/others01.html) | otologic-scene17-1.wav | 1.5 |
+
+## その他の効果音
+
 [Wyzowl SFX Kit 1.0.0](https://github.com/wyzowl/sfx-kit/tree/92780e7ab0cdfb557497a988089c47f46e8c7412/sounds) の [CC0 1.0](CC0.txt) 効果音を使用。ファイル名は原音と同じ。FFmpeg で 24 kHz、モノラル、16 bit PCM に変換。再生時に音量、速度、開始時刻を調整する。
 
 | 場面 | sounds/ 以下の原音 |
 | --- | --- |
-| 爆発 | booms-and-bass/boom-hit-medium.wav の冒頭 0.98 秒（末尾 0.22 秒でフェードアウト）と celebration/celebration-fireworks.wav（0.94秒から1.45秒間、低域を抑えて中域を強調し末尾をフェード） |
 | 出す | pops/pop-medium-in.wav |
-| 分ける・片付ける | pops/pop-large-out.wav |
+| 片付ける | pops/pop-large-out.wav |
 | 床に落ちる | impacts/impact-medium-soft.wav |
 | 積み木に当たる | impacts/impact-light-firm.wav |
-| 合体 | interface/click-clip-firm.wav と shimmers/shimmer-short-soft.wav |
-| 7 の合体 | 合体の後半を shimmers/shimmer-short-sparkle.wav に変更 |
 
 数字の声は端末の読み上げ機能を使う。対応言語やオフライン時の利用可否は端末による。
 

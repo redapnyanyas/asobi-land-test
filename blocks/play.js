@@ -151,7 +151,8 @@ for(const id of ['space','bounce'])$(id).onclick=()=>{
   cancel();remember();
   const float=id==='space'?!space:space,spring=id==='bounce'?!bounce:bounce;
   setModes(float,spring,id==='space'?float:spring);
-  sound.drop();
+  if(id==='space')sound.space(float);
+  else sound.drop();
   if($(id).getAttribute('aria-pressed')==='true')lesson.success(id);
 };
 const bombImage=$('bomb').querySelector('img');
@@ -427,7 +428,7 @@ function join(g,match){
   remove(p);add(merged);remember(g.before);
   const values=[p.cells.length,g.p.cells.length].sort((a,b)=>a-b);
   message(values.join(' ＋ ')+' ＝ '+joined.length);
-  sound.join(joined.length);sound.say(values,joined.length);
+  sound.join();sound.say(values,joined.length);
   flash(merged.body.position,joined.length);
   g.done=true;g.match=null;update();lesson.success('join');
 }

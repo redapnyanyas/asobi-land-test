@@ -1,6 +1,6 @@
 const BlockSound=(()=>{
   const files=['pop-medium-in','pop-large-out','impact-medium-soft','impact-light-firm',
-    'click-clip-firm','shimmer-short-soft','shimmer-short-sparkle','boom-hit-medium','celebration-fireworks'];
+    'otologic-robot10-4','otologic-accent03-2','otologic-explosion03-2','otologic-scene17-1'];
   let ctx,enabled=true,voice='ja',lastImpact=-Infinity,generation=0,previousType;
   const active=new Set(),media=new Set();
   const urls=files.map(name=>'./blocks/'+name+'.wav');
@@ -31,32 +31,48 @@ const BlockSound=(()=>{
       if(ctx.state!=='running')ctx.resume().catch(()=>{});
     }catch{}
   }
-  function fallback(i,volume,speed){
+  // With repeated taps, retire the previous cue in the same group. A pending
+  // decode must not restart an effect after it was switched off.
+  const channels=new Map();
+  function release(channel){
+    channels.get(channel)?.stop?.();
+    channels.delete(channel);
+  }
+  function fallback(i,volume,speed,cue){
     const audio=new Audio(urls[i]);
     media.add(audio);
-    const done=()=>media.delete(audio);
+    if(cue)cue.stop=()=>{audio.pause();media.delete(audio)};
+    const done=()=>{media.delete(audio);if(cue)cue.stop=null};
     audio.onended=audio.onerror=done;
     audio.volume=Math.min(1,volume);
     audio.playbackRate=speed;
     audio.play().catch(done);
   }
-  async function play(i,volume,delay=0,speed=1) {
+  async function play(i,volume,delay=0,speed=1,channel='') {
     if(!enabled || document.hidden || active.size+media.size>=8)return;
+    const cue=channel?{}:null;
+    if(cue){release(channel);channels.set(channel,cue)}
     const token=generation,at=performance.now();
-    const valid=()=>token===generation && enabled && !document.hidden && performance.now()-at<600;
-    if(!buffers){fallback(i,volume,speed);return}
+    const valid=()=>(!cue||channels.get(channel)===cue) && token===generation && enabled && !document.hidden && performance.now()-at<600;
+    if(!buffers){fallback(i,volume,speed,cue);return}
     // Retain the first tap while the local WAV is being decoded.
     const buffer=await buffers[i];
     if(ctx.state!=='running')await new Promise(resolve=>setTimeout(resolve,75));
     if(!valid() || active.size+media.size>=8)return;
-    if(!buffer || ctx.state!=='running'){fallback(i,volume,speed);return}
+    if(!buffer || ctx.state!=='running'){fallback(i,volume,speed,cue);return}
     const src=ctx.createBufferSource(),gain=ctx.createGain();
     src.buffer=buffer;
-    src.playbackRate.value=speed*(.97+Math.random()*.06);
+    src.playbackRate.value=cue?speed:speed*(.97+Math.random()*.06);
     gain.gain.value=volume;
     src.connect(gain).connect(ctx.destination);
     active.add(src);
-    src.onended=()=>{active.delete(src);src.disconnect();gain.disconnect()};
+    if(cue)cue.stop=()=>{
+      const t=ctx.currentTime;
+      gain.gain.setValueAtTime(gain.gain.value,t);
+      gain.gain.linearRampToValueAtTime(0,t+.025);
+      src.stop(t+.026);
+    };
+    src.onended=()=>{if(cue)cue.stop=null;active.delete(src);src.disconnect();gain.disconnect()};
     src.start(ctx.currentTime+delay);
   }
   let lastBlast=-Infinity;
@@ -89,22 +105,23 @@ const BlockSound=(()=>{
     }catch{}
   }
   function mute(){
-    generation++;
+    generation++;channels.clear();lastBlast=lastImpact=-Infinity;
     for(const src of active)try{src.stop()}catch{}
     active.clear();
     for(const audio of media)audio.pause();
     media.clear();
   }
   function stop(){silence();mute()}
-  function join(n){play(4,.92);play(n===7?6:5,2.45,.025)}
+  function join(){play(4,1,0,1,'blocks')}
   return {unlock,say,impact,join,stop,speak,
     boom(){
       silence();
       const now=performance.now();
       lastImpact=now+720;
       if(now-lastBlast<180)return;
+      const rapid=now-lastBlast<1500;
       lastBlast=now;
-      play(8,.94,0,.93);play(7,.62,.025,1.18);
+      play(6,rapid?.62:1,0,1,'blast');
     },
     setVoice(value){silence();voice=value},
     effects(value){
@@ -113,9 +130,10 @@ const BlockSound=(()=>{
       else{mute();session(false)}
     },
     pause(){stop();session(false);ctx?.suspend().catch(()=>{})},
-    preview(){stop();unlock();join(7)},
+    preview(){stop();unlock();join()},
     drop(){play(0,.88)},
-    split(){play(1,.95,0,1.18);play(1,.72,.075,.88)},
+    split(){play(5,1,0,1,'blocks')},
+    space(on){if(on)play(7,1,0,1,'space');else release('space')},
     clear(){play(1,.72);play(1,.57,.07,.91);play(1,.48,.14,.84)}
   };
 })();

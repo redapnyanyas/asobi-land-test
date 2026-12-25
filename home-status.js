@@ -1,4 +1,6 @@
 (function(){
+ const credits=document.getElementById('soundCredits');
+ document.getElementById('creditsOpen')?.addEventListener('click',()=>credits.showModal());
  const git=document.getElementById('siteUpdated'),pages=document.getElementById('pagesUpdated');
  const api='https://api.github.com/repos/redapnyanyas/asobi-land-test';
  const fmt=iso=>new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(iso));
