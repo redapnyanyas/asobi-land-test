@@ -465,6 +465,7 @@ function capture(g,q){
   }
   if(!best)return;
   const first=p.cells[0];
+  g.snapAt=performance.now();
   g.p=make(best.joined,point(p,first),angle);
   g.grab={x:g.grab.x-first.x,y:g.grab.y-first.y};
   remove(q);g.collected=true;
@@ -476,7 +477,7 @@ function capture(g,q){
 function attract(g,now){
   if(g.trash || g.p.cells.length>=20 || now<g.nextPull)return;
   g.nextPull=now+30;
-  const focus=point(g.p,g.grab);
+  const focus=point(g.p,g.grab),power=clamp((now-g.pullStart)/300,0,1);
   let nearest,dist=unit*1.48;
   for(const q of pieces){
     if(q.bomb || q.cells.length+g.p.cells.length>20)continue;
@@ -489,12 +490,15 @@ function attract(g,now){
     if(!close)continue;
     const w=point(q,close);
     Sleeping.set(q.body,false);
-    Body.setVelocity(q.body,{x:(focus.x-w.x)*.17,y:(focus.y-w.y)*.17-1});
+    // Ease in, then accelerate over the last few squares without overshooting.
+    const speed=power*(4+8*(1-d/5.5));
+    const gain=Math.min(.22,speed/Math.max(1,d*unit));
+    Body.setVelocity(q.body,{x:(focus.x-w.x)*gain,y:(focus.y-w.y)*gain-(space?0:.55)*power});
     Body.setAngularVelocity(q.body,q.body.angularVelocity*.55);
     if(d*unit<dist){nearest=q;dist=d*unit}
   }
   if(nearest && now>=g.nextJoin){
-    capture(g,nearest);g.nextJoin=now+135;
+    capture(g,nearest);g.nextJoin=now+450;
   }
 }
 function checkHold(g,now){
@@ -521,7 +525,7 @@ function down(e){
   gesture={id:e.pointerId,start:pos,end:pos,at:performance.now(),p,grab:p?local(p,pos):null};
   const g=gesture;
   if(p && !p.bomb && p.cells.some(c=>c.magnet && Math.abs(c.x-g.grab.x)<=.51 && Math.abs(c.y-g.grab.y)<=.51)){
-    g.magnetic=true;g.nextJoin=g.at+115;g.nextPull=0;
+    g.magnetic=true;g.pullStart=g.at;g.nextJoin=g.at+300;g.nextPull=0;
     move(e);sound.magnet(true);
   }
 }
@@ -697,7 +701,14 @@ function draw(now){
       const m=g.match;
       ctx.globalAlpha=g.trash?.38:.88;
       if(m)drawPiece({...m.p,cells:m.moved},true);
-      else drawPiece(g.p,true);
+      else {
+        ctx.save();
+        const t=(now-g.snapAt)/180;
+        if(t>0 && t<1 && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+          ctx.translate(0,-.1*unit*Math.sin(Math.PI*t));
+        drawPiece(g.p,true);
+        ctx.restore();
+      }
       ctx.globalAlpha=1;
       if(m)for(const {a,b} of m.links) seam(m.p,a,b,(now-g.since)/holdMs);
     }else{

@@ -1,4 +1,4 @@
-const CACHE='asobi-v323-test-magnet-20261225';
+const CACHE='asobi-v324-test-magnet-20261225';
 const ASSETS=[
  './home-credits.css?v=321',
  './blocks/otologic-accent03-2.wav?v=322',
@@ -18,12 +18,12 @@ const ASSETS=[
  './word-art/saturn.webp',
  './word-art/trampoline.webp',
  './word-art/bomb.webp',
- './blocks.html?test=blocks-v323',
+ './blocks.html?test=blocks-v324',
  './vendor/matter.min.js?v=0.20.0',
  './blocks/play.css?v=323',
  './blocks/geometry.js?v=323',
  './blocks/sound.js?v=323',
- './blocks/play.js?v=323',
+ './blocks/play.js?v=324',
  './blocks/impact-light-firm.wav',
  './blocks/impact-medium-soft.wav',
  './blocks/pop-large-out.wav',
