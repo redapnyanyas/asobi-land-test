@@ -1,4 +1,4 @@
-const CACHE='asobi-v326-test-sand-20261226';
+const CACHE='asobi-v327-test-sand-hold-20261226';
 const ASSETS=[
  './brush.js?v=326',
  './bomb.js?v=326',
@@ -286,9 +286,9 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?v=326',
+ './style.css?v=327',
  './security.js?v=320',
- './app.js?v=326',
+ './app.js?v=327',
  './scratch-paint.css?test=family-v301',
  './scratch-paint.js?v=326',
  './scratch-outline.js?test=scratch-v282-20261215',

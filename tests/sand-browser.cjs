@@ -20,6 +20,16 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:60000});
   await ctx.setOffline(true);await p.reload();
   const tap=s=>p.locator(s).tap();
+  const enterSand=async()=>{
+   await p.locator('#openSand').waitFor();await tap('#openSand');assert.ok(await p.locator('#openSand').isVisible());
+   const r=await p.locator('#openSand').boundingBox();
+   const touch=await ctx.newCDPSession(p);
+   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
+   await p.waitForURL('**/sand.html?v=326',{timeout:6000});
+   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await touch.detach();
+  };
+
   const home=await p.locator('#openSand img').evaluate(img=>img.src);
   assert.equal(await p.evaluate(()=>AsobiSecurity.storedImage('data:image/png;base64,AA==')),false);
   for(const [id,key] of [['kana','す'],['abc','S']]){
@@ -28,7 +38,7 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
    const src=await p.locator('#'+id+'Words img[src$="sandbox.webp"]').evaluate(async img=>{await img.decode();return img.src});
    assert.equal(src,home);await tap('#back');
   }
-  await tap('#openSand');await p.waitForSelector('#materials button');
+  await enterSand();await p.waitForSelector('#materials button');
   assert.equal(await p.locator('#materials button').count(),18);
   await tap('#pause');await tap('#palette');await tap('#colors button:last-child');await tap('[data-brush="36"]');
   const point=await p.locator('#field').boundingBox();
@@ -52,7 +62,7 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
    await tap('#scenes');await tap('#choices button:nth-child('+(i+1)+')');
    await tap('#reset');assert.equal(await p.locator('#scenes span').textContent(),await p.locator('#choices button').nth(i).textContent());
   }
-  await tap('header a');await tap('#openSand');await p.waitForSelector('#materials button');
+  await tap('header a');await enterSand();await p.waitForSelector('#materials button');
   assert.equal(await p.locator('#scenes span').textContent(),'じゆうあそび');
   await p.goto(base+'hide-find.html');await tap('#places button:first-child');
   await p.waitForSelector('#targets button');
