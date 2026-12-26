@@ -193,16 +193,26 @@
   b.setAttribute('aria-label','ここを こする');b.append(actor);$('scene').append(b);
   let marker;
   if(target){
-   marker=el('div');marker.setAttribute('aria-label',pic.name);
+   marker=el('button');marker.setAttribute('aria-label',pic.name+' の ヒント');
+   let motion;
+   marker.onclick=()=>{
+    if(b.disabled||current!==round)return;
+    GameCues.play('hint');motion?.cancel();
+    motion=actor.animate(matchMedia('(prefers-reduced-motion: reduce)').matches
+     ?[{opacity:.55},{opacity:1}]
+     :['none','translateY(-16%) rotate(-9deg)','rotate(7deg)','translateY(-8%) rotate(-4deg)','none'].map(transform=>({transform})),
+     {duration:580,easing:'ease-out'});
+   };
    const icon=sheet();icon.getContext('2d').drawImage(pic.c,0,0);marker.append(icon);$('targets').append(marker);
   }
   function reveal(){
    if(b.disabled)return;
    art.clearRect(0,0,240,240);art.drawImage(pic.c,0,0);
    b.className='found';b.disabled=true;b.setAttribute('aria-label',pic.name);
-   if(marker){marker.className='found';round.left--}
+   if(!round.done)GameCues.play(marker?'found':'miss');
+   if(marker){marker.disabled=true;marker.setAttribute('aria-label',pic.name);marker.className='found';round.left--}
    if(round.left||round.done)return;
-   round.done=true;
+   round.done=true;GameCues.clear();
    $('scene').querySelector('.clue')?.remove();$('scene').classList.add('complete');
    $('hint').textContent='みつけたね！';$('hint').className='win';
    round.all.forEach(show=>show());
@@ -226,7 +236,11 @@
   b.onpointermove=e=>{if(e.isPrimary&&b.hasPointerCapture(e.pointerId))rub(e)};
   b.onclick=e=>{if(!e.detail)reveal()};
  }
+ $('scene').addEventListener('pointerdown',e=>{
+  if(e.target===$('scene')&&current?.left&&!current.done)GameCues.play('miss');
+ });
  function screen(){
+  GameCues.stop();
   $('game').classList.toggle('wide',!!current?.wide);
   $('menu').hidden=!!current;$('game').hidden=!current;
   $('end').hidden=!saved;$('again').hidden=$('choose').hidden=!!saved;

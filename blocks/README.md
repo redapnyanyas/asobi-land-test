@@ -21,7 +21,8 @@
 | 出す | pops/pop-medium-in.wav |
 | 片付ける | pops/pop-large-out.wav |
 | 床に落ちる | impacts/impact-medium-soft.wav |
-| 積み木に当たる | impacts/impact-light-firm.wav |
+
+トランポリンの衝突・ボタン・積み木同士の衝突は、順に [OtoLogic「SNES アクション01」](https://otologic.jp/free/se/game-action01.html) の 01・02・03（CC BY 4.0）の前後の無音を短縮したもの。共通の爆弾の絵・効果音は「ふしぎなすなば」でも使用。ほかの共通音と加工内容はホームの効果音クレジットを参照。
 
 数字の声は端末の読み上げ機能を使う。対応言語やオフライン時の利用可否は端末による。
 

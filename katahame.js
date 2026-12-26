@@ -10,12 +10,12 @@ function itemNode(item){
  img.style.cssText='width:80%;height:80%;object-fit:contain;pointer-events:none';img.src=path;
  return img;
 }
-let dragCancel=null,voiceTimer,cheerTimer;
+let dragCancel=null,voiceTimer;
 function cancelDrag(){if(dragCancel)dragCancel()}
 window.addEventListener('blur',cancelDrag);
 window.addEventListener('resize',cancelDrag);
-window.addEventListener('pagehide',()=>{cancelDrag();clearTimeout(voiceTimer);clearTimeout(cheerTimer)});
-function start(){cancelDrag();clearTimeout(voiceTimer);clearTimeout(cheerTimer);try{speechSynthesis.cancel()}catch{};let sc=selectedScene,level=selectedLevel;let base=sc==='sea'?sea:market;let pool=base.map((group,i)=>shuffle(group.map(([name,emoji])=>({name,emoji,cat:i})).concat(custom.filter(x=>x.scene===sc&&x.cat===i))));let picks=[];for(let i=0;i<3;i++)if(pool[i].length)picks.push(pool[i].shift());if(level===4){let candidates=shuffle(pool.flat());if(candidates.length)picks.push(candidates[0])}if(level===6){for(let i=0;i<3;i++)if(pool[i].length)picks.push(pool[i].shift())}active=shuffle(picks);done=new Set();$('board').className='board '+(sc==='market'?'market':'');$('board').innerHTML='<div class="shelf"></div>';$('tray').innerHTML='';positions=[];active.forEach((item,i)=>{let zone=item.cat;let x=sc==='sea'?[15,22,68][zone]:[13,43,72][zone],y=sc==='sea'?[32,72,3][zone]:[34,34,69][zone];let count=positions.filter(p=>p.cat===zone).length;
+window.addEventListener('pagehide',()=>{cancelDrag();clearTimeout(voiceTimer);GameCues.stop()});
+function start(){cancelDrag();clearTimeout(voiceTimer);GameCues.stop();try{speechSynthesis.cancel()}catch{};let sc=selectedScene,level=selectedLevel;let base=sc==='sea'?sea:market;let pool=base.map((group,i)=>shuffle(group.map(([name,emoji])=>({name,emoji,cat:i})).concat(custom.filter(x=>x.scene===sc&&x.cat===i))));let picks=[];for(let i=0;i<3;i++)if(pool[i].length)picks.push(pool[i].shift());if(level===4){let candidates=shuffle(pool.flat());if(candidates.length)picks.push(candidates[0])}if(level===6){for(let i=0;i<3;i++)if(pool[i].length)picks.push(pool[i].shift())}active=shuffle(picks);done=new Set();$('board').className='board '+(sc==='market'?'market':'');$('board').innerHTML='<div class="shelf"></div>';$('tray').innerHTML='';positions=[];active.forEach((item,i)=>{let zone=item.cat;let x=sc==='sea'?[15,22,68][zone]:[13,43,72][zone],y=sc==='sea'?[32,72,3][zone]:[34,34,69][zone];let count=positions.filter(p=>p.cat===zone).length;
 if(sc==='sea'){
   const locations=[[[10,24],[33,39]],[[12,64],[36,65]],[[65,3],[78,22]]];
   [x,y]=locations[zone][Math.min(count,1)];
@@ -39,7 +39,7 @@ function dragStart(e,b,i){
  b.onpointerup=ev=>{
  if(ev.pointerId!==e.pointerId)return;
  cancelDrag();
- let hole=$('board').querySelector(`.hole[data-idx="${i}"]`),r=hole.getBoundingClientRect();let cx=r.left+r.width/2,cy=r.top+r.height/2;if(Math.hypot(ev.clientX-cx,ev.clientY-cy)<Math.max(42,r.width*.6)){done.add(i);hole.classList.add('done');hole.style.removeProperty('-webkit-mask-image');hole.style.removeProperty('mask-image');hole.style.webkitMask='none';hole.style.mask='none';hole.style.background='transparent';hole.style.border='0';hole.replaceChildren(itemNode(active[i]));hole.style.display='grid';hole.style.placeItems='center';hole.querySelector('img')?.setAttribute('style','width:80%;height:80%;max-width:80%;max-height:80%;object-fit:contain;pointer-events:none;transform:none');b.style.visibility='hidden';beep(740);clearTimeout(voiceTimer);voiceTimer=setTimeout(()=>speak(active[i].name),190);if(done.size===active.length){$('board').style.transform='none';$('message').textContent='🎉 ぜんぶ できた！ 🎉';cheerTimer=setTimeout(()=>beep(950),300)}
+ let hole=$('board').querySelector(`.hole[data-idx="${i}"]`),r=hole.getBoundingClientRect();let cx=r.left+r.width/2,cy=r.top+r.height/2;if(Math.hypot(ev.clientX-cx,ev.clientY-cy)<Math.max(42,r.width*.6)){done.add(i);hole.classList.add('done');hole.style.removeProperty('-webkit-mask-image');hole.style.removeProperty('mask-image');hole.style.webkitMask='none';hole.style.mask='none';hole.style.background='transparent';hole.style.border='0';hole.replaceChildren(itemNode(active[i]));hole.style.display='grid';hole.style.placeItems='center';hole.querySelector('img')?.setAttribute('style','width:80%;height:80%;max-width:80%;max-height:80%;object-fit:contain;pointer-events:none;transform:none');b.style.visibility='hidden';beep(740);clearTimeout(voiceTimer);voiceTimer=setTimeout(()=>speak(active[i].name),190);if(done.size===active.length){$('board').style.transform='none';$('message').textContent='🎉 ぜんぶ できた！ 🎉';GameCues.clear()}
  }
  };
 }

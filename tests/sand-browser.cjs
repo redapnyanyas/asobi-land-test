@@ -1,0 +1,81 @@
+// Serve this checkout on localhost:8000. Run with Playwright and CHROMIUM_PATH.
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const base=process.env.ASOBI_URL||'http://localhost:8000/';
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+ try{
+  const ctx=await browser.newContext({viewport:{width:393,height:852},hasTouch:true,isMobile:true});
+  const p=await ctx.newPage(),errors=[];
+  p.setDefaultTimeout(12000);
+  p.on('pageerror',err=>errors.push(err.message));
+  p.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)errors.push(r.url())});
+  await p.route('https://**/*',r=>r.abort());
+  await p.addInitScript(()=>{
+   window.clips=[];
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args){window.clips.push(this.buffer?.duration);return start.apply(this,args)};
+  });
+  await p.goto(base);
+  await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:60000});
+  await ctx.setOffline(true);await p.reload();
+  const tap=s=>p.locator(s).tap();
+  const home=await p.locator('#openSand img').evaluate(img=>img.src);
+  assert.equal(await p.evaluate(()=>AsobiSecurity.storedImage('data:image/png;base64,AA==')),false);
+  for(const [id,key] of [['kana','す'],['abc','S']]){
+   await tap(id==='kana'?'#openKana':'#openABC');
+   await p.evaluate(([id,key])=>{setWordMode(id,true);chooseWord(id,key);setWordExpanded(id,true)},[id,key]);
+   const src=await p.locator('#'+id+'Words img[src$="sandbox.webp"]').evaluate(async img=>{await img.decode();return img.src});
+   assert.equal(src,home);await tap('#back');
+  }
+  await tap('#openSand');await p.waitForSelector('#materials button');
+  assert.equal(await p.locator('#materials button').count(),18);
+  await tap('#pause');await tap('#palette');await tap('#colors button:last-child');await tap('[data-brush="36"]');
+  const point=await p.locator('#field').boundingBox();
+  const session=await ctx.newCDPSession(p);
+  const fingers=[.25,.75].map((n,id)=>({x:point.x+n*point.width,y:point.y+.3*point.height,id}));
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers});
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await p.waitForTimeout(120);
+  const pixels=()=>p.evaluate(()=>[180,540].map(x=>Array.from(field.getContext('2d').getImageData(x-5,175,10,10).data)));
+  const before=await pixels();
+  assert.ok(before.every(a=>a.some((v,i)=>i%4===2&&v<240)));
+  for(const [width,height] of [[852,393],[834,1194],[1194,834],[393,852]]){
+   await p.setViewportSize({width,height});await p.waitForTimeout(100);
+   assert.deepEqual(await pixels(),before);
+   assert.ok(await p.evaluate(()=>field.clientWidth>200&&field.clientHeight>180&&!document.querySelector('#materials button:disabled')));
+  }
+  await tap('#empty');await tap('#settings');await tap('#effects');await tap('#voice');await tap('#audio form button');
+  await tap('#materials [aria-label="せんぷうき"]');await tap('#direction');await tap('#field');
+  await tap('#materials [aria-label="ばくだん"]');await p.locator('#field').tap({position:{x:60,y:100}});
+  for(let i=0;i<9;i++){
+   await tap('#scenes');await tap('#choices button:nth-child('+(i+1)+')');
+   await tap('#reset');assert.equal(await p.locator('#scenes span').textContent(),await p.locator('#choices button').nth(i).textContent());
+  }
+  await tap('header a');await tap('#openSand');await p.waitForSelector('#materials button');
+  assert.equal(await p.locator('#scenes span').textContent(),'じゆうあそび');
+  await p.goto(base+'hide-find.html');await tap('#places button:first-child');
+  await p.waitForSelector('#targets button');
+  await p.evaluate(()=>{
+   window.hints=[];
+   const animate=Element.prototype.animate;
+   Element.prototype.animate=function(...args){
+    if(this.matches('#scene button canvas'))hints.push(this);
+    return animate.apply(this,args);
+   };
+  });
+  await tap('#targets button:first-child');
+  assert.ok(await p.locator('#scene button canvas').first().evaluate(c=>hints.length===1&&hints[0]===c));
+  await p.waitForFunction(()=>clips.length);
+  await p.locator('#scene').tap({position:{x:28,y:25}});
+  for(let i=0;i<3;i++)await p.locator('#scene button').nth(i).press('Enter');
+  await p.waitForFunction(()=>clips.some(t=>t>4.9&&t<5.1));
+  assert.equal(await p.locator('#targets button:disabled').count(),3);
+  await tap('#again');await p.waitForSelector('#targets button:enabled');
+  await p.goto(base+'blocks.html');await tap('#bounce');await p.waitForFunction(()=>clips.length>0);
+  await p.evaluate(()=>BlockSound.impact(true,5,true));await p.waitForTimeout(220);
+  await p.evaluate(()=>BlockSound.impact(false,5,true));await p.waitForFunction(()=>clips.length>=3);
+  assert.deepEqual(errors,[]);
+  console.log('PASS offline cards, sandbox, two touches, rotation, 9 restarts, sound controls, hide hints, clear audio and trampoline');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -821,6 +821,7 @@
  let quizEffectTimer=0,quizAudio=null;
  const quizChimes=new Set();
  function clearQuizCelebration(){
+  GameCues.stop();
   clearTimeout(quizEffectTimer);
   $('quizEffects').replaceChildren();
   for(const note of quizChimes){try{note.stop();}catch{}}
@@ -846,7 +847,7 @@
   }catch{}
  }
  function celebrateQuiz(grand,x,y){
-  clearQuizCelebration();quizChime(grand);
+  clearQuizCelebration();if(grand)GameCues.clear();else quizChime(false);
   const layer=$('quizEffects'),effect=document.createElement('div');
   effect.className=grand?'quiz-grand':'quiz-spark';
   const soft=window.matchMedia('(prefers-reduced-motion: reduce)').matches;

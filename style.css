@@ -1501,6 +1501,7 @@ main>#game:not(.hidden){
 #app #home .home-tile.soft{--tile-light:#ffe1ec;--tile-dark:#ff9eb9}
 #app #home .home-tile.shaved{--tile-light:#ccf3ff;--tile-dark:#80cee9}
 #app #home .home-tile.trace{--tile-light:#eae4ff;--tile-dark:#c6b3ff}
+#app #home .home-tile.sandbox{--tile-light:#ffdfb1;--tile-dark:#ffac69}
 #app #home .home-tile.blocks{--tile-light:#c3f7e7;--tile-dark:#65d7bb}
 #app #home .home-tile.stickers{--tile-light:#fff6cb;--tile-dark:#ffd989}
 #app #home .home-tile .home-art{

@@ -3,7 +3,8 @@ const BlockSound=(()=>{
     'otologic-robot10-4.wav?v=322','otologic-accent03-2.wav?v=322','otologic-explosion03-2.wav','otologic-serious01-1.wav','otologic-panic03-1.wav'];
   let ctx,enabled=true,voice='ja',lastImpact=-Infinity,generation=0,previousType;
   const active=new Set(),media=new Set();
-  const urls=files.map(name=>'./blocks/'+name);
+  const urls=files.map(name=>'./blocks/'+name).concat(
+    ['./cues/SNES-Action01-01.mp3','./cues/SNES-Action01-02.mp3','./cues/SNES-Action01-03.mp3','./cues/bloom.mp3']);
   const samples=urls.map(url=>fetch(url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
   let buffers;
   function session(on){
@@ -76,11 +77,11 @@ const BlockSound=(()=>{
     src.start(ctx.currentTime+delay);
   }
   let lastBlast=-Infinity;
-  function impact(floor,speed){
+  function impact(wall,speed,bounce){
     const now=performance.now();
     if(speed<1.7 || now-lastImpact<130) return;
     lastImpact=now;
-    play(floor?2:3,Math.min(.94,speed*.10));
+    play(wall?(bounce?9:2):11,Math.min(.94,speed*.10));
   }
   const ja='ぜろ いち に さん よん ご ろく なな はち きゅう じゅう じゅういち じゅうに じゅうさん じゅうよん じゅうご じゅうろく じゅうなな じゅうはち じゅうきゅう にじゅう'.split(' ');
   function silence(){try{window.speechSynthesis?.cancel()}catch{}}
@@ -131,6 +132,10 @@ const BlockSound=(()=>{
     },
     pause(){stop();session(false);ctx?.suspend().catch(()=>{})},
     preview(){stop();unlock();join()},
+    burst(thunder){play(6,thunder ? .55:.39,0,thunder ? .82:1.35,'weather')},
+    spring(){play(10,.86,0,1,'spring')},
+    bloom(){play(12,.95,0,1,'bloom')},
+    pop(){play(11,.68,0,1.2,'pop')},
     drop(){play(0,.88)},
     split(){play(5,1,0,1,'split')},
     magnet(on){if(on)play(8,.48,0,1,'magnet');else release('magnet')},

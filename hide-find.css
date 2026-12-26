@@ -52,9 +52,9 @@ main{flex:1;min-height:0;text-align:center;padding:8px max(10px,env(safe-area-in
 #mission,#targets,#foot{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.6vw,13px)}
 #hint{font-size:clamp(15px,4vw,24px);max-width:8em;text-wrap:balance}
 #hint.win{color:#b43d1e}
-#targets div{width:clamp(46px,15vw,92px);aspect-ratio:1;border-radius:25%;background:white;box-shadow:0 2px 0 #e5ba88;position:relative;padding:4px}
+#targets button{min-height:0;border:0;opacity:1;width:clamp(46px,15vw,92px);aspect-ratio:1;border-radius:25%;background:white;box-shadow:0 2px 0 #e5ba88;position:relative;padding:4px}
 #targets canvas{width:100%;height:100%}
-#targets div.found::after{content:"✓";color:white;background:#d9472b;border:2px solid white;position:absolute;right:-6%;bottom:-6%;width:46%;height:46%;display:grid;place-items:center;border-radius:50%;font-size:clamp(14px,3vw,22px)}
+#targets button.found::after{content:"✓";color:white;background:#d9472b;border:2px solid white;position:absolute;right:-6%;bottom:-6%;width:46%;height:46%;display:grid;place-items:center;border-radius:50%;font-size:clamp(14px,3vw,22px)}
 #stage{position:relative;display:grid;place-items:center;min-width:0;min-height:0;container-type:size}
 #scene{width:min(100cqw,100cqh);aspect-ratio:1;border-radius:5%;overflow:hidden;position:relative;box-shadow:0 0 0 4px #fffdf8,0 5px 14px #8e4b2c46;touch-action:none;isolation:isolate}
 #scene>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
@@ -81,7 +81,7 @@ main{flex:1;min-height:0;text-align:center;padding:8px max(10px,env(safe-area-in
  #game{grid-template-rows:1fr;grid-template-columns:minmax(110px,1fr) minmax(0,calc(100dvh - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) minmax(110px,1fr);align-items:center}
  #stage{height:100%}
  #mission,#targets,#foot{flex-direction:column}
- #targets div{width:min(18dvh,94px)}
+ #targets button{width:min(18dvh,94px)}
  #foot button{font-size:clamp(13px,2vw,18px);max-width:100%;padding-inline:6px;text-wrap:balance}
  #hint{font-size:clamp(14px,2vw,23px)}
 }
@@ -116,14 +116,14 @@ dialog summary{display:flex;align-items:center;color:#774326;text-decoration:und
 .wide #foot button{max-width:none;padding-inline:16px}
 .wide #mission{gap:8px}
 .wide #targets{gap:6px;flex-wrap:wrap;max-width:calc(100% - 108px)}
-.wide #targets div{width:clamp(44px,6vw,72px);padding:2px}
+.wide #targets button{width:clamp(44px,6vw,72px);padding:2px}
 .wide #hint{font-size:clamp(15px,2vw,20px);max-width:5em}
 @media(orientation:portrait){
  .wide #mission{flex-direction:column}
  .wide #targets{max-width:100%}
- .wide #targets div{width:min(10vw,86px)}
+ .wide #targets button{width:min(10vw,86px)}
  .wide #hint{max-width:none}
 }
 @media(orientation:landscape) and (max-height:720px){
- .wide #targets div{width:clamp(34px,calc((100vw - 240px)/15),54px)}
+ .wide #targets button{width:clamp(34px,calc((100vw - 240px)/15),54px)}
 }

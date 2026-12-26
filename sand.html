@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; media-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="theme-color" content="#f44837">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ふしぎなすなば｜あそびランド</title>
+<link rel="stylesheet" href="sand/play.css?v=326">
+<script defer src="brush.js?v=326"></script>
+<script defer src="bomb.js?v=326"></script>
+<script defer src="blocks/sound.js?v=326"></script>
+<script defer src="sand/world.js?v=326"></script>
+<script defer src="sand/scenes.js?v=326"></script>
+<script defer src="sand/play.js?v=326"></script>
+</head>
+<body>
+<header>
+ <a href="./">← もどる</a>
+ <button id="scenes" aria-haspopup="dialog"><img src="word-art/sandbox.webp" alt=""><span>じゆうあそび</span> ▾</button>
+ <button id="pause" aria-pressed="false">Ⅱ とめる</button>
+ <button id="settings" aria-label="おとのせってい" aria-haspopup="dialog">おと</button>
+</header>
+<main>
+ <section id="tray" aria-label="すなば">
+  <canvas id="field" width="720" height="600" aria-label="ゆびで かいて あそぼう"></canvas>
+  <div id="colors" hidden></div>
+ </section>
+ <aside>
+  <div id="controls">
+   <div id="sizes" role="group" aria-label="ふとさ"></div>
+   <button id="palette" aria-label="すなのいろ" aria-expanded="false"><i></i>いろ</button>
+   <button id="direction" hidden aria-label="かぜの むき">→</button>
+   <button id="reset">さいしょ<br>から</button>
+   <button id="empty">ぜんぶ<br>けす</button>
+  </div>
+  <div id="materials" role="group" aria-label="そざいと どうぐ"></div>
+ </aside>
+</main>
+<dialog id="picker"><form method="dialog"><h2>どれで あそぶ？</h2><button>× とじる</button></form><div id="choices"></div></dialog>
+<dialog id="audio"><form method="dialog"><h2>おとの せってい</h2><button>× とじる</button></form>
+<button id="voice" aria-pressed="true">よみあげ　あり</button><button id="effects" aria-pressed="true">こうかおん　あり</button></dialog>
+</body>
+</html>

@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await page.waitForFunction(()=>typeof renderABC==='function'&&document.getElementById('palette').childElementCount===24);
   await page.evaluate(()=>{
    const controls=[...document.querySelectorAll('#home .home-tile')];
-   if(controls.length!==8)throw Error('Missing home choices');
+   if(controls.length!==10)throw Error('Missing home choices');
    for(const button of controls){
     const r=button.getBoundingClientRect();
     if(r.top<0||r.left<0||r.bottom>innerHeight||r.right>innerWidth||

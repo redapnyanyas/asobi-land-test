@@ -10,7 +10,13 @@ const newyear=/^(かがみもち|かどまつ|おせちりょうり)$/;
    const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
    await p.goto(origin);
    if(offline){await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:22000});await c.setOffline(true);await p.reload();}
-   await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await p.tap('#quizMode');
+   async function classic(){
+    await p.tap('#quizMode');
+    await p.getByRole('button',{name:'えらぶ',exact:true}).tap();
+    await p.tap('[data-group=season]');
+    await p.getByText('おしょうがつ と クリスマス',{exact:true}).tap();
+   }
+   await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await classic();
    const cards=p.locator('#quizCard button'),fx=p.locator('#quizEffects'),status=p.locator('#quizStatus'),replay=p.locator('#restart');
    const season=async tile=>newyear.test(await tile.locator('span:not(.art)').textContent())?'newyear':'christmas';
    const target=k=>p.locator('.sort-target[data-category="'+k+'"]');
@@ -35,7 +41,7 @@ const newyear=/^(かがみもち|かどまつ|おせちりょうり)$/;
    assert.match(await status.textContent(),/ぜんぶ できたね/);assert.equal(await replay.textContent(),'もういちど');
    if(process.env.SCREENSHOTS&&(width===393||width===568))await p.screenshot({path:'/tmp/v264-celebration-'+width+'.png'});
    await reset();await answer(0);await p.locator('#freeModeBack').tap();
-   assert.equal(await fx.locator(':scope > div').count(),0);await p.tap('#quizMode');
+   assert.equal(await fx.locator(':scope > div').count(),0);await classic();
    assert.equal(await placement(),1);assert.equal(await fx.locator(':scope > div').count(),0);
    await p.tap('#stickerHelp');await p.tap('#practiceQuiz');await answer(0);
    assert.equal(await fx.locator('.quiz-spark').count(),1);assert.equal(await fx.locator('.quiz-grand').count(),0);

@@ -113,7 +113,7 @@ const sizes=[[393,852],[852,393],[834,1194],[1194,834]];
    const canvas=document.createElement('canvas');canvas.width=canvas.height=840;
    await transact('readwrite',s=>s.put({id:'legacy',data:canvas.toDataURL('image/jpeg'),created:1}));
   });
-  await page.reload();await tap('#start');await el('#tiles .tile').nth(2).tap();
+  await page.reload();await tap('#start');await el('#tiles .tile').filter({has:el('img[src^="data:image/jpeg"]')}).tap();
   await tap('[data-mode=normal][data-size="3"]');
   assert.ok((await el('#referenceImg').getAttribute('src')).startsWith('data:image/jpeg;'));
   await tap('#referenceImg');await tap('#bigReference img');assert.ok(!await el('#bigReference').isVisible());

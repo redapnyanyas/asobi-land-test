@@ -332,7 +332,7 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
  if(paintPhone.matches&&paintTool==='stamp')togglePaintPicker('paintStamps');
  else closePaintPicker(false);
 });
-document.querySelectorAll('[data-brush]').forEach(b=>b.onclick=()=>{if(painting)return;brush=Number(b.dataset.brush);chooseControl('[data-brush]',b)});
+setupBrush(document.querySelector('#coloring .brush-buttons'),size=>{if(painting)return false;brush=size});
 $('paintUndo').onclick=()=>swapPaint(paintHistory,paintFuture);
 $('paintRedo').onclick=()=>swapPaint(paintFuture,paintHistory);
 $('paintClear').onclick=()=>{
@@ -628,6 +628,7 @@ for(const [j,e,file] of [
 for(const [name,description] of Object.entries({"あいす": "つめたくて あまい おかし", "いす": "すわる ための もの", "いえ": "ひとが くらす たてもの", "いんく": "もじや えを かく いろの ついた えき", "うみ": "しおからい みずが ひろがる ところ", "うんち": "たべものを しょうかした あとに でる もの", "うま": "はしるのが はやい どうぶつ", "うえ": "たかい ほう", "うでどけい": "うでに つける とけい", "えんぴつ": "もじや えを かく どうぐ", "えほん": "えが たくさん ある ほん", "おかし": "おやつに たべる もの", "かさ": "あめに ぬれないように さす もの", "かめ": "こうらが ある いきもの", "かぎ": "とびらを あけたり しめたりする どうぐ", "きのこ": "かさのような かたちの きんの なかま", "きいろ": "ばななのような いろ", "くつ": "あしに はく もの", "こっぷ": "のみものを いれる うつわ", "こおり": "みずが こおった もの", "さかな": "ひれで およぎ、えらで いきを する いきもの", "さくら": "はるに さく はな", "すぷーん": "たべものを すくう どうぐ", "せんべい": "おこめなどで つくる おかし", "せっけん": "てや からだを あらう もの", "そら": "あたまの うえに ひろがる ところ", "そふとくりーむ": "やわらかい つめたい あいす", "そり": "ゆきの うえを すべる のりもの", "たまご": "とりや さかななどが うみ、なかで こどもが そだつ もの", "たいよう": "ちきゅうを てらす ほし", "ちゅーりっぷ": "はるに さく はな", "つき": "ちきゅうの まわりを まわる いわの かたまり", "つみき": "つんで あそぶ おもちゃ", "てぶくろ": "てに つける もの", "て": "ものを つかむ からだの いちぶ", "とけい": "じかんを しらせる どうぐ", "なみ": "みずの ひょうめんの うごき", "にじ": "あめのあとなどに そらに でる いろの はし", "にく": "どうぶつの からだの たべられる ぶぶん", "ぬいぐるみ": "ぬので できた にんぎょう", "ぬりえ": "えに いろを ぬる あそび", "のり": "うみに そだつ かいそうの なかま", "のこぎり": "きを きる どうぐ", "のーと": "もじや えを かく ほん", "はさみ": "かみなどを きる どうぐ", "はっぱ": "しょくぶつの いちぶ", "ふうせん": "くうきを いれて ふくらませる おもちゃ", "へび": "あしが ない ながい いきもの", "へるめっと": "あたまを まもる ぼうし", "ほし": "うちゅうに ある ひかりを だす もの", "ほうき": "ごみを はきあつめる どうぐ", "まめ": "だいずや あずきなどの たね", "まくら": "ねるときに あたまを のせる もの", "みず": "のんだり あらったりする えきたい", "みみ": "おとを きく ところ", "むし": "ちいさな いきものの なかま", "むらさき": "ぶどうのような いろ", "めがね": "ものを みやすくする どうぐ", "め": "ものを みる ところ", "もっきん": "きを たたいて おとを だす がっき", "やま": "じめんが たかく もりあがった ところ", "やきいも": "さつまいもを やいた たべもの", "やさい": "はたけなどで そだつ たべもの", "ゆきだるま": "ゆきで つくる にんぎょう", "ゆび": "てや あしの さきに ある ところ", "ゆびわ": "ゆびに つける かざり", "よる": "そらが くらくなる じかん", "よーぐると": "ぎゅうにゅうなどから つくる たべもの", "よーよー": "ひもで まわして あそぶ おもちゃ", "らっぱ": "ふいて おとを だす がっき", "りぼん": "かみや ふくなどに つける かざり", "れいぞうこ": "たべものや のみものを ひやす きかい", "ろけっと": "うちゅうへ とぶ のりもの", "ろぼっと": "ひとの かわりに うごく きかい", "わに": "おおきな くちと はを もつ いきもの", "わたあめ": "さとうで つくる ふわふわの おかし", "がいこつ": "からだの ほね", "ぎたー": "げんを はじいて おとを だす がっき", "ぎゅうにゅう": "うしの おちち", "ぎょうざ": "かわで にくや やさいを つつんだ りょうり", "ぐみ": "もちもちした あまい おかし", "ぐらたん": "そーすや ちーずを のせて やく りょうり", "げーむ": "るーるに したがって あそぶ あそび", "げんかん": "いえに はいる ところ", "げっぷ": "おなかの くうきが くちから でること", "ごはん": "おこめを たいた たべもの", "ざりがに": "はさみを もつ みずの いきもの", "ざっし": "いろいろな きじや しゃしんが ある ほん", "じどうはんばいき": "おかねを いれて ものを かう きかい", "じゃけっと": "うわに はおる ふく", "じょおう": "くにを おさめる おんなの ひと", "ずぼん": "あしに はく ふく", "ずかん": "いきものなどを しらべる ほん", "ぜりー": "ぷるぷるした おかし", "かぜ": "せきや はなみずが でる びょうき", "ぞうきん": "ゆかなどを ふく ぬの", "みかづき": "ほそく まがって みえる つき", "かたづけ": "ものを もとの ばしょに もどすこと", "かんづめ": "たべものを かんに つめた もの", "でんわ": "はなれた ひとと はなす どうぐ", "でんしれんじ": "たべものを あたためる きかい", "どらむ": "たたいて おとを だす がっき", "どうぶつえん": "いろいろな どうぶつに あえる ところ", "ばいおりん": "ゆみで げんを こすって おとを だす がっき", "びん": "がらすで できた いれもの", "べっど": "ねる ための かぐ", "べんとう": "もちあるける ごはん", "ぼーる": "ころがしたり なげたりする まるい もの", "ぼうし": "あたまに かぶる もの", "ぱとかー": "けいさつの くるま", "ぴあの": "けんばんを おして おとを だす がっき", "ぷーる": "およいで あそぶ ところ", "ぷれぜんと": "ひとに あげる おくりもの", "ぺん": "もじや えを かく どうぐ", "ぺっとぼとる": "のみものを いれる ぷらすちっくの びん", "ぽすと": "てがみを いれる ところ", "ぽてと": "じゃがいもを あげた たべもの", "ぽっぷこーん": "とうもろこしを はじけさせた おかし", "きゃんでぃ": "さとうで つくる あまい おかし", "きゅうきゅうしゃ": "けがや びょうきの ひとを はこぶ くるま", "きゅうしょく": "がっこうなどで たべる ごはん", "きょうりゅう": "おおむかしに さかえた はちゅうるいの なかま", "しゃしん": "かめらで とった え", "しゃべる": "ことばで はなすこと", "しゃぼんだま": "せっけんの みずで つくる あわ", "しゅうまい": "にくなどを かわで つつんで むす りょうり", "しょうぼうしゃ": "ひを けす くるま", "しょうゆ": "りょうりに つかう ちゃいろの ちょうみりょう", "ちゃわんむし": "たまごと だしを まぜて むす りょうり", "ちゃいろ": "きの みきのような いろ", "ちゅうしゃ": "はりで くすりを いれること", "ちょこれーと": "かかおから つくる おかし", "こんにゃく": "こんにゃくいもから つくる たべもの", "ひゃく": "10が 10こ あつまった かず", "みゅーじっく": "おんがくのこと", "りょうり": "たべものを つくること。または つくった たべもの", "りょうて": "みぎてと ひだりて", "ぎゅうどん": "ごはんに ぎゅうにくを のせた りょうり", "ぎょうれつ": "ひとなどが ならんでいること", "じゃむ": "くだものなどを さとうで にた もの", "じゃぐち": "みずを だしたり とめたりする ところ", "じゅーす": "くだものなどから つくる のみもの", "じょうろ": "はななどに みずを あげる どうぐ", "まじょ": "まほうを つかう おはなしの ひと", "びょういん": "びょうきや けがを なおす ところ", "こんぴゅーたー": "いろいろな じょうほうを あつかう きかい", "おもちゃ": "あそぶ ための もの", "ふぁみりー": "かぞくのこと", "ふぁすなー": "ふくや かばんを あけしめする どうぐ", "てぃっしゅ": "はななどを ふく やわらかい かみ", "てぃーかっぷ": "おちゃを のむ うつわ", "しぇふ": "りょうりを つくる しごとの ひと", "ふぉーく": "たべものを さして たべる どうぐ", "すまーとふぉん": "でんわや しゃしんなどが つかえる きかい"}))wordDescriptions[name]??=description;
 // Shared picture cards for number blocks, bread and Japanese rice dishes.
 for(const [k,j,e,file,desc] of [
+ ['す','すなば','Sandbox','sandbox','すなを ほったり やまを つくったりして あそぶ ばしょ'],
  ['じ','じしゃく','Magnet','magnet','てつを ひきつける もの'],
  ['ば','ばくだん','Bomb','bomb','ばくはつして おおきな おとが する もの'],
  ['ど','どせい','Saturn','saturn','おおきな わの ある わくせい'],
@@ -644,7 +645,7 @@ for(const [k,j,e,file,desc] of [
  ['か','かまめし','Kamameshi','kamameshi','かまで おこめと ぐを いっしょに たいた りょうり'],
  ['て','てんどん','Tendon','tendon','ごはんに てんぷらを のせた りょうり']
 ]){
- const fallback=['magnet','bomb','saturn','trampoline'].includes(file)?'':'🍞';
+ const fallback=['magnet','bomb','saturn','trampoline','sandbox'].includes(file)?'':'🍞';
  if(!wordTables.kana[k].some(x=>x[0]===j))wordTables.kana[k].push([j,fallback]);
  if(!wordTables.abc[e[0]].some(x=>x[0]===e))wordTables.abc[e[0]].push([e,fallback]);
  if(file)revisedPresetImages[j]=revisedPresetImages[e]='./word-art/'+file+'.webp';
@@ -1319,7 +1320,7 @@ function traceJudge(){
  traceChime(good);
  if(good){traceCelebrate();traceClap()}
 }
-function traceClap(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const a=new A(),len=Math.floor(a.sampleRate*.095),buf=a.createBuffer(1,len,a.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.6);[0,.12,.27,.40,.57,.71].forEach((d,i)=>{const src=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain();src.buffer=buf;filter.type='highpass';filter.frequency.value=750;gain.gain.value=.13+(i%3)*.025;src.connect(filter);filter.connect(gain);gain.connect(a.destination);src.start(a.currentTime+d)});setTimeout(()=>a.close(),1600)}catch(e){}}
+function traceClap(){GameCues.clear()}
 function traceCelebrate(){const area=$('tracing');if(area.querySelector('.trace-confetti-layer'))return;const layer=document.createElement('div');layer.className='trace-confetti-layer';const shapes=['🎊','✨','🎉','🟡','🩷','💛','🟢','🔵'];for(let i=0;i<46;i++){const bit=document.createElement('span');bit.className='trace-confetti';bit.textContent=shapes[i%shapes.length];bit.style.left=(i*37%100)+'%';bit.style.animationDelay=(i%11*.08)+'s';bit.style.animationDuration=(2+(i%5)*.2)+'s';layer.append(bit)}area.append(layer);setTimeout(()=>layer.remove(),4000)}
 function traceChime(good){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const a=new A();const notes=good?[523.25,659.25,783.99]:[392,440];notes.forEach((hz,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.13;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.11,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.24)});setTimeout(()=>a.close(),850)}catch(e){}}
 $('traceDone').onclick=traceJudge;
@@ -1505,7 +1506,7 @@ initWordManager();
  function clearCelebration(){
   if(!celebration)return;
   clearTimeout(celebration.timer);
-  clearTimeout(celebration.chime);
+  GameCues.stop();
   document.removeEventListener('click',clearCelebration,true);
   celebration.layer.remove();
   celebration=null;
@@ -1520,10 +1521,7 @@ initWordManager();
   $(id).append(layer);
   document.addEventListener('click',clearCelebration,true);
   celebration={layer,timer:setTimeout(clearCelebration,3200)};
-  if(speakEnabled){
-   tone(true);
-   celebration.chime=setTimeout(()=>{if(layer.isConnected)tone(true)},180);
-  }
+  if(speakEnabled)GameCues.clear();
  }
  function pick(i){
   clearCelebration();

@@ -22,13 +22,13 @@ const {chromium}=require('playwright');
       };
       return {size:cards.length,broken:cards.filter(node=>{
        const rect=node.getBoundingClientRect(),art=node.querySelector('.home-art').getBoundingClientRect(),label=node.querySelector('.home-tile-name').getBoundingClientRect();
-       return !visible(node)||art.top<rect.top+.1||label.top<art.bottom||label.bottom>rect.bottom||label.width>rect.width;
+       return !visible(node)||art.top<rect.top+.1||(getComputedStyle(node).flexDirection==='row'?label.left<art.right-.1:label.top<art.bottom-.1)||label.bottom>rect.bottom||label.width>rect.width;
       }).map(node=>node.id||node.className),
       arts:new Set(cards.map(node=>node.querySelector('.home-art').getBoundingClientRect().width)).size,
       footer:['#siteUpdated','#pagesUpdated','#appUpdate'].every(s=>visible(root.querySelector(s))),
       noScroll:Math.abs(root.scrollHeight-root.clientHeight)<=1&&root.scrollTop===0&&scrollY===0};
      },inset);
-     assert.deepEqual(m,{size:8,broken:[],arts:1,footer:true,noScroll:true},JSON.stringify({width,height,inset,update,m}));
+     assert.deepEqual(m,{size:10,broken:[],arts:1,footer:true,noScroll:true},JSON.stringify({width,height,inset,update,m}));
      const letters=await p.evaluate(()=>['openKana','openABC'].map(id=>{
       const btn=document.getElementById(id),icon=btn.querySelector('.home-letter-icon'),bounds=btn.getBoundingClientRect();
       const glyphs=[...icon.children],rects=glyphs.map(g=>g.getBoundingClientRect()),slot=icon.getBoundingClientRect();
@@ -57,7 +57,7 @@ const {chromium}=require('playwright');
     await style.evaluate(e=>e.remove());
    }
    if(process.env.SCREENSHOTS&&(width===393||width===834))await p.screenshot({path:'/tmp/home257-'+width+'.png'});
-   await p.close();console.log('PASS 8 fixed home tiles, equal art and update controls',width,height);
+   await p.close();console.log('PASS 10 fixed home tiles, equal art and update controls',width,height);
   }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;});

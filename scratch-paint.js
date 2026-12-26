@@ -59,7 +59,7 @@
  function celebrate(){
   done.textContent='🎉 すごい！ できたね！ 🎉';
   page.classList.add('scratch-complete');
-  tone(true);
+  GameCues.clear();
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   confettiLayer=document.createElement('div');
   confettiLayer.className='scratch-confetti';
@@ -75,7 +75,7 @@
   confettiTimer=setTimeout(clearCelebration,3400);
  }
  function clear(){
-  stop();clearCelebration();
+  stop();clearCelebration();GameCues.stop();
   covered.fill(0);shown=0;celebrated=false;
   done.textContent='';page.classList.remove('scratch-complete');
   pale.clearRect(0,0,size,size);
@@ -232,7 +232,7 @@
  reset.after(help);
  function endPractice(){
   if(!practice)return;
-  stop();clearCelebration();pale.putImageData(practice.pixels,0,0);
+  stop();clearCelebration();GameCues.stop();pale.putImageData(practice.pixels,0,0);
   covered.set(practice.covered);shown=practice.shown;keyPoint=practice.keyPoint;
   celebrated=practice.celebrated;done.textContent=practice.message;
   page.classList.toggle('scratch-complete',celebrated);practice=null;
@@ -257,7 +257,7 @@
  reset.addEventListener('click',clear);
  document.addEventListener('asobi-leave',e=>{
   if(e.detail!=='scratchPaint')return;
-  endPractice();version++;ready=false;stop();clearCelebration();page.removeAttribute('aria-busy');
+  endPractice();version++;ready=false;stop();clearCelebration();GameCues.stop();page.removeAttribute('aria-busy');
   const previous=returnTile,top=returnScroll;returnTile=null;
   requestAnimationFrame(()=>{
    if(!previous?.isConnected||gallery.classList.contains('hidden'))return;
