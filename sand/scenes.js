@@ -1,7 +1,7 @@
 const SandScenes=(()=>{
  const {W,H,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,STORM,ROCKET,CORN,COPY}=SandWorld;
  const names=['じゆうあそび','かじのおうち','かざんのしま','こおりのうみ','おはなをそだてよう','にじいろのすな','はなびたいかい','ポップコーン','かみなり'];
- const choices=[SAND,WATER,LAVA,FIRE,WATER,SAND,FIRE,FIRE,STORM];
+ const choices=[SAND,WATER,LAVA,LAVA,WATER,'erase',FIRE,FIRE,STORM];
  function load(id,sound){
   const w=SandWorld.create(sound);
   const {put}=w;
@@ -33,8 +33,8 @@ const SandScenes=(()=>{
      const y=40+Math.round(Math.max(0,Math.abs(a)-15)*1.17);
      rect(90+a,y,1,H-y,ROCK);
     }
-    rect(79,35,22,42,LAVA);
-    line(75,34,105,34,LAVA,3);
+    rect(77,36,26,20,0);rect(79,40,22,16,LAVA);
+    line(73,38,107,38,LAVA,2);
     break;
    case 3:
     rect(0,87,W,63,WATER);
@@ -59,19 +59,23 @@ const SandScenes=(()=>{
     break;
    case 5:
     for(const s of [-1,1]){
-     line(90+s*20,16,90+s*20,39,ROCK,2);
-     line(90+s*20,39,90+s*46,55,ROCK,2);
-     line(90+s*46,55,90+s*46,140,ROCK,2);
-     rect(90+s*20-5,15,11,5,ROCK);
+     const edge=90+s*62,neck=90+s*9;
+     line(edge,10,edge,31,ROCK,2);line(edge,31,neck,72,ROCK,2);
+     line(neck,72,edge,113,ROCK,2);line(edge,113,edge,141,ROCK,2);
+     w.tools.push({x:90+s*37,y:117,t:'fan',dir:s<0?0:2,on:false});
     }
-    rect(42,139,97,5,ROCK);
-    for(let k=0;k<8;k++)rect(47,59+10*k,87,10,SAND,k+1);
+    rect(26,140,129,5,ROCK);rect(26,8,129,5,ROCK);
+    rect(81,70,19,5,ROCK);
+    for(let y=15;y<70;y++){
+     const half=Math.floor(58-Math.max(0,y-29)*1.29);
+     rect(90-half,y,half*2+1,1,SAND,1+Math.floor((y-15)/7));
+    }
     break;
    case 6:
     rect(0,140,W,10,ROCK);
     for(let x=26;x<170;x+=32){
-     rect(x-4,131,9,9,WOOD);rect(x-2,118,5,13,ROCKET);
-     for(let k=0;k<5;k++)rect(x-k,113+k,k*2+1,1,ROCKET);
+     rect(x-6,131,13,9,WOOD);rect(x-4,120,9,11,ROCKET);
+     rect(x-6,118,2,13,ROCK);rect(x+5,118,2,13,ROCK);
     }
     break;
    case 7:
@@ -88,5 +92,6 @@ const SandScenes=(()=>{
   }
   return w;
  }
- return {names,choices,load};
+ const tips=['すきな ものを えらんで かいてみよう','やねの ひに みずを かけてみよう','やまの てっぺんに ようがんを おこう','こおりに ようがんを のせてみよう','じょうろに みずを いれてみよう','まんなかの いしを けそう','はなびの さきに ひを つけよう','ピンクの コピーきに ひを つけよう','くもの いなずまを おしてみよう'];
+ return {names,choices,tips,load};
 })();

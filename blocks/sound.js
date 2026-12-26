@@ -5,6 +5,10 @@ const BlockSound=(()=>{
   const active=new Set(),media=new Set();
   const urls=files.map(name=>'./blocks/'+name).concat(
     ['./cues/SNES-Action01-01.mp3','./cues/SNES-Action01-02.mp3','./cues/SNES-Action01-03.mp3','./cues/bloom.mp3']);
+  const extra=document.getElementById('materials')?['grain','place','cannon','wind','storm','rain','rumble','crackle']:['appear'];
+  const offset=urls.length;
+  for(const name of extra)urls.push('./cues/'+name+'.mp3');
+  const loops=new Set(['magnet','grain','rumble','crackle']);
   const samples=urls.map(url=>fetch(url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
   let buffers;
   function session(on){
@@ -39,9 +43,9 @@ const BlockSound=(()=>{
     channels.get(channel)?.stop?.();
     channels.delete(channel);
   }
-  function fallback(i,volume,speed,cue){
+  function fallback(i,volume,speed,cue,channel){
     const audio=new Audio(urls[i]);
-    audio.loop=i===8;media.add(audio);
+    audio.loop=loops.has(channel);media.add(audio);
     if(cue)cue.stop=()=>{audio.pause();media.delete(audio)};
     const done=()=>{media.delete(audio);if(cue)cue.stop=null};
     audio.onended=audio.onerror=done;
@@ -55,14 +59,17 @@ const BlockSound=(()=>{
     if(cue){release(channel);channels.set(channel,cue)}
     const token=generation,at=performance.now();
     const valid=()=>(!cue||channels.get(channel)===cue) && token===generation && enabled && !document.hidden && performance.now()-at<600;
-    if(!buffers){fallback(i,volume,speed,cue);return}
+    if(!buffers){fallback(i,volume,speed,cue,channel);return}
     // Retain the first tap while the local WAV is being decoded.
     const buffer=await buffers[i];
     if(ctx.state!=='running')await new Promise(resolve=>setTimeout(resolve,75));
-    if(!valid() || active.size+media.size>=8)return;
-    if(!buffer || ctx.state!=='running'){fallback(i,volume,speed,cue);return}
+    if(!valid() || active.size+media.size>=8){
+      if(cue&&channels.get(channel)===cue)channels.delete(channel);
+      return;
+    }
+    if(!buffer || ctx.state!=='running'){fallback(i,volume,speed,cue,channel);return}
     const src=ctx.createBufferSource(),gain=ctx.createGain();
-    src.buffer=buffer;src.loop=channel==='magnet';
+    src.buffer=buffer;src.loop=loops.has(channel);
     src.playbackRate.value=cue?speed:speed*(.97+Math.random()*.06);
     gain.gain.value=volume;
     src.connect(gain).connect(ctx.destination);
@@ -81,7 +88,7 @@ const BlockSound=(()=>{
     const now=performance.now();
     if(speed<1.7 || now-lastImpact<130) return;
     lastImpact=now;
-    play(wall?(bounce?9:2):11,Math.min(.94,speed*.10));
+    play(wall&&bounce?9:11,Math.min(.94,speed*.10));
   }
   const ja='ぜろ いち に さん よん ご ろく なな はち きゅう じゅう じゅういち じゅうに じゅうさん じゅうよん じゅうご じゅうろく じゅうなな じゅうはち じゅうきゅう にじゅう'.split(' ');
   function silence(){try{window.speechSynthesis?.cancel()}catch{}}
@@ -136,6 +143,13 @@ const BlockSound=(()=>{
     spring(){play(10,.86,0,1,'spring')},
     bloom(){play(12,.95,0,1,'bloom')},
     pop(){play(11,.68,0,1.2,'pop')},
+    effect(name,volume=.6,on=true,speed=1){
+      const i=extra.indexOf(name);
+      if(i<0)return;
+      if(!on){release(name);return}
+      if(loops.has(name)&&channels.has(name))return;
+      play(offset+i,volume,0,speed,name);
+    },
     drop(){play(0,.88)},
     split(){play(5,1,0,1,'split')},
     magnet(on){if(on)play(8,.48,0,1,'magnet');else release('magnet')},

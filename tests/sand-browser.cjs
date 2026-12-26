@@ -25,9 +25,10 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
    const r=await p.locator('#openSand').boundingBox();
    const touch=await ctx.newCDPSession(p);
    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
-   await p.waitForURL('**/sand.html?v=326',{timeout:6000});
+   await p.waitForURL('**/sand.html?v=328',{timeout:6000});
    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    await touch.detach();
+   await tap('#choices button:first-child');
   };
 
   const home=await p.locator('#openSand img').evaluate(img=>img.src);
@@ -39,15 +40,19 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
    assert.equal(src,home);await tap('#back');
   }
   await enterSand();await p.waitForSelector('#materials button');
-  assert.equal(await p.locator('#materials button').count(),18);
-  await tap('#pause');await tap('#palette');await tap('#colors button:last-child');await tap('[data-brush="36"]');
+  assert.equal(await p.locator('#materials button').count(),20);
+  assert.equal(await p.locator('#materials button:visible').count(),10);
+  await tap('#materials [aria-label="みず"]');
+  assert.equal(await p.locator('#colors button:disabled').count(),13);
+  await tap('#materials [aria-label="すな"]');
+  await tap('#pause');await tap('#colors button:last-child');await tap('[data-brush="36"]');
   const point=await p.locator('#field').boundingBox();
   const session=await ctx.newCDPSession(p);
   const fingers=[.25,.75].map((n,id)=>({x:point.x+n*point.width,y:point.y+.3*point.height,id}));
   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers});
   await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await p.waitForTimeout(120);
-  const pixels=()=>p.evaluate(()=>[180,540].map(x=>Array.from(field.getContext('2d').getImageData(x-5,175,10,10).data)));
+  const pixels=()=>p.evaluate(()=>[.25,.75].map(x=>Array.from(field.getContext('2d').getImageData(field.width*x,field.height*.3,1,1).data)));
   const before=await pixels();
   assert.ok(before.every(a=>a.some((v,i)=>i%4===2&&v<240)));
   for(const [width,height] of [[852,393],[834,1194],[1194,834],[393,852]]){
@@ -56,10 +61,12 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
    assert.ok(await p.evaluate(()=>field.clientWidth>200&&field.clientHeight>180&&!document.querySelector('#materials button:disabled')));
   }
   await tap('#empty');await tap('#settings');await tap('#effects');await tap('#voice');await tap('#audio form button');
-  await tap('#materials [aria-label="せんぷうき"]');await tap('#direction');await tap('#field');
+  await tap('#page');await tap('#materials [aria-label="せんぷうき"]');await tap('#direction');await tap('#field');
   await tap('#materials [aria-label="ばくだん"]');await p.locator('#field').tap({position:{x:60,y:100}});
+  const previews=()=>p.evaluate(()=>[...document.querySelectorAll('#choices canvas')].map(c=>c.toDataURL()));
+  const thumbnails=await previews();assert.equal(new Set(thumbnails).size,9);
   for(let i=0;i<9;i++){
-   await tap('#scenes');await tap('#choices button:nth-child('+(i+1)+')');
+   await tap('#scenes');assert.ok((await previews()).every((src,j)=>src===thumbnails[j]));await tap('#choices button:nth-child('+(i+1)+')');
    await tap('#reset');assert.equal(await p.locator('#scenes span').textContent(),await p.locator('#choices button').nth(i).textContent());
   }
   await tap('header a');await enterSand();await p.waitForSelector('#materials button');
@@ -85,6 +92,9 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   await p.goto(base+'blocks.html');await tap('#bounce');await p.waitForFunction(()=>clips.length>0);
   await p.evaluate(()=>BlockSound.impact(true,5,true));await p.waitForTimeout(220);
   await p.evaluate(()=>BlockSound.impact(false,5,true));await p.waitForFunction(()=>clips.length>=3);
+  await p.waitForTimeout(200);const n=await p.evaluate(()=>clips.length);
+  await tap('#bounce');await p.waitForTimeout(200);assert.equal(await p.evaluate(()=>clips.length),n);
+  await tap('#field');await p.waitForFunction(()=>clips.some(t=>Math.abs(t-.4)<.01));
   assert.deepEqual(errors,[]);
   console.log('PASS offline cards, sandbox, two touches, rotation, 9 restarts, sound controls, hide hints, clear audio and trampoline');
  }finally{await browser.close()}

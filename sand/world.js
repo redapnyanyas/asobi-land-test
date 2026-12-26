@@ -1,27 +1,29 @@
 // One fixed grid per session. Each cell is updated at most once per 30 Hz tick.
 const SandWorld=(()=>{
  const W=180,H=150,N=W*H;
- const [AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH]=Array.from({length:20},(_,i)=>i);
+ const [AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW]=Array.from({length:24},(_,i)=>i);
  const palette=['#eac28b','#ff5879','#ff9948','#ffdf43','#93da42','#23cdac','#46bafd','#716af4','#be71e7','#ff8bcc','#fcf8ed','#705665'];
  const directions=[[1,0],[0,1],[-1,0],[0,-1]];
  const rand=n=>Math.floor(Math.random()*n);
  const inside=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
- const mobile=t=>t===SAND||t===SOIL||t===SEED||t===WATER||t===LAVA||t===FIRE||t===STEAM||t===ASH||t===POP;
+ const mobile=t=>t===SAND||t===SOIL||t===SEED||t===WATER||t===LAVA||t===FIRE||t===STEAM||t===ASH||t===POP||t===ROCKET||t===CORN||t===SALT||t===BRINE||t===COTTON||t===SNOW;
  function create(sound=()=>{}){
   const grid=new Uint8Array(N),attr=new Uint16Array(N),heat=new Uint8Array(N),moved=new Uint32Array(N);
   const clouds=[],tools=[],plants=[],effects=[];
   let time=0,copies=0;
+  const damp=new Uint8Array(N),thaw=new Uint8Array(N);
+  const copyable=t=>t>0&&(t<=CORN||t===SALT||t===COTTON);
   function set(i,t,v=0){
    if(grid[i]===COPY)copies--;
    if(t===COPY)copies++;
-   grid[i]=t;attr[i]=t===FIRE&&!v?18+rand(28):v;heat[i]=0;moved[i]=time;
+   damp[i]=0;grid[i]=t;attr[i]=t===FIRE&&!v?18+rand(28):v;heat[i]=0;moved[i]=time;
    // Capture the first contact even when a falling grain moves away this tick.
-   if(copies&&t&&t<=COPY){
+   if(copies&&(t===COPY||copyable(t))){
     for(const d of around){
      const j=i+d;
      if(Math.abs(j%W-i%W)>1)continue;
      const target=t===COPY?i:j,source=t===COPY?j:i;
-     if(grid[target]===COPY&&!attr[target]&&grid[source]&&grid[source]<=CORN)
+     if(grid[target]===COPY&&!attr[target]&&copyable(grid[source]))
       attr[target]=grid[source]+(grid[source]===SAND?256*attr[source]:0);
     }
    }
@@ -41,12 +43,16 @@ const SandWorld=(()=>{
   function paint(x,y,r,t,color){
    disk(x,y,r,(i)=>{
     if(!t)set(i,AIR);
-    else if(grid[i]===COPY&&!attr[i]&&t<=CORN)attr[i]=t+256*(t===SAND?(color===-1?1+rand(9):color):0);
+    else if(t===FIRE&&grid[i]===ROCKET)ignite(i);
+    else if(t===WATER&&grid[i]===FIRE)soak(i);
+    else if(grid[i]===COPY&&!attr[i]&&copyable(t))attr[i]=t+256*(t===SAND?(color===-1?1+rand(9):color):0);
     else if(!grid[i])set(i,t,t===SAND?(color===-1?1+rand(9):color):0);
    });
   }
   function fx(type,x,y,life,color){
-   if(effects.length<150)effects.push({type,x,y,life,total:life,color});
+   if(effects.length>=150)return;
+   const e={type,x,y,life,total:life,color};
+   effects.push(e);return e;
   }
   function near(list,x,y,r=10){
    for(let i=list.length-1;i>=0;i--)if(Math.hypot(x-list[i].x,y-list[i].y)<r)return list[i];
@@ -71,7 +77,7 @@ const SandWorld=(()=>{
   }
   function weather(){
    for(const c of clouds){
-    if(time%12===0){
+    if(!c.fixed&&time%12===0){
      if(c.x<=10)c.dx=1;
      if(c.x>=W-11)c.dx=-1;
      c.x+=c.dx;
@@ -87,15 +93,18 @@ const SandWorld=(()=>{
    const x=i%W,y=Math.floor(i/W);
    let rich=false;
    disk(x,y,5,j=>{if(grid[j]===SOIL)rich=true});
-   if(plants.length>=50)return;
+   if(plants.length>=35||near(plants,x,y,12))return;
+   for(let a=Math.max(0,x-9);a<=Math.min(W-1,x+9);a++)
+    for(let b=Math.max(0,y-2);b<=Math.min(H-1,y+2);b++)if(grid[a+b*W]===STEM)return;
    set(i,STEM);
-   const type=rand(4),height=[7,14,21,15][type]+(rich?8:0);
-   plants.push({x,y,type,height,rich,steps:0,color:type===2?3:[1,2,8,9,10][rand(5)]});
+   const type=rand(4),height=[6,12,19,13][type]+rand(6)+(rich?7:0);
+   plants.push({x,y,type,height,rich,lean:(rand(7)-3)/18,steps:0,color:type===2?3:[1,2,8,9,10][rand(5)]});
   }
   function grow(){
    if(time%3)return;
    for(let n=plants.length-1;n>=0;n--){
-    const p=plants[n],{x,y,type,steps,height,color,rich}=p;
+    const p=plants[n],{y,type,steps,height,color,rich}=p;
+    const x=p.x+Math.round(steps*p.lean);
     const top=y-steps;
     if(grid[x+top*W]!==STEM&&grid[x+top*W]!==PETAL){plants.splice(n,1);continue}
     const draw=(a,b,t,v=0)=>{
@@ -104,7 +113,7 @@ const SandWorld=(()=>{
      if(!grid[i]||grid[i]===WATER||grid[i]===STEM||grid[i]===PETAL)set(i,t,v);
     };
     if(steps<height&&top>5){
-     p.steps++;draw(x,top-1,STEM);
+     p.steps++;draw(p.x+Math.round(p.steps*p.lean),top-1,STEM);
      if(steps%5===2){
       const side=steps%10===2?1:-1;
       for(let k=1;k<=(rich?6:4);k++){
@@ -132,25 +141,71 @@ const SandWorld=(()=>{
     fx('bloom',x,top,23,'#ffe438');sound('bloom');plants.splice(n,1);
    }
   }
+  function soak(i){
+   disk(i%W,Math.floor(i/W),9,j=>{
+    if(grid[j]===WOOD)damp[j]=210;
+    if(grid[j]===FIRE)set(j,AIR);
+   });
+  }
   function ignite(i){
    const x=i%W,y=Math.floor(i/W);
    switch(grid[i]){
-    case WOOD: case STEM: case PETAL: case SEED: case POP:
+    case WOOD:
+     if(!damp[i]&&rand(68)===0)set(i,FIRE,70+rand(35));break;
+    case STEM: case PETAL: case SEED: case POP:
      if(rand(15)===0)set(i,FIRE,65+rand(55));break;
-    case ICE:set(i,WATER);heat[i]=50;break;
+    case ICE:set(i,WATER);heat[i]=90;break;
     case ROCKET:
-     for(const d of around)if(grid[i+d]===ROCKET&&Math.abs((i+d)%W-x)<2)set(i+d,FIRE,10);
-     set(i,AIR);fx('launch',x,y,Math.max(4,Math.min(36,Math.floor((y-16)/3))),palette[1+rand(9)]);break;
+     // A small cluster is one shell. Stagger launches within a rack.
+     disk(x,y,7,j=>{if(grid[j]===ROCKET)set(j,AIR)});
+     for(const d of [8,-8,8*W,-8*W]){
+      if(grid[i+d]===ROCKET&&Math.abs((i+d)%W-x)<=8)set(i+d,FIRE,14);
+     }
+     {
+      const target=24+rand(36),ticks=Math.max(3,Math.ceil((y-target)/3));
+      const e=fx('launch',x,y,ticks,palette[1+rand(9)]);
+      if(e){
+       e.delay=rand(17);e.dx=(Math.max(20,Math.min(W-20,x+rand(49)-24))-x)/ticks;
+       e.dy=Math.max(0,y-target)/ticks;
+      }
+     }
+     break;
     case CORN:
-     for(const d of around)if(grid[i+d]===CORN&&Math.abs((i+d)%W-x)<2)heat[i+d]=95;
      set(i,AIR);
-     disk(x,Math.max(2,y-5-rand(14)),2,j=>{if(!grid[j])set(j,POP,rand(3))});
+     disk(x,Math.max(2,y-7-rand(20)),2,(j,a,b)=>{if(!grid[j])set(j,POP,rand(3)+4*(7+rand(8)))});
      sound('pop');break;
    }
   }
-  const around=[-W,1,W,-1];
+    const around=[-W,1,W,-1];
   function update(i,x,t){
    const side=rand(2)?1:-1;
+   if(thaw[i])thaw[i]--;
+   if(t===WOOD&&damp[i])damp[i]--;
+   if(t===POP&&attr[i]>=4){
+    attr[i]-=4;
+    if(i>=W&&!grid[i-W])swap(i,i-W);
+    return;
+   }
+   if(t===SALT||t===BRINE||t===COTTON||t===SNOW){
+    for(const d of around){
+     const j=i+d,b=grid[j];
+     if(!b||Math.abs(j%W-x)>1)continue;
+     if(t===SALT&&b===WATER){set(j,BRINE);set(i,AIR);return}
+     if((t===SALT||t===BRINE)&&b===ICE&&rand(6)===0){set(j,BRINE);if(t===SALT)set(i,AIR);return}
+     if(t===COTTON&&b===WATER&&!attr[i]){set(i,COTTON,1);set(j,AIR);return}
+     if(b===LAVA||b===FIRE){
+      if(t===COTTON)set(i,attr[i]?COTTON:FIRE);
+      if(t===SNOW)set(i,WATER);
+      if(t===BRINE){set(i,STEAM,24);if(b===LAVA)set(j,ROCK);else set(j,AIR)}
+      return;
+     }
+    }
+    if(t===SNOW||(t===COTTON&&!attr[i])){
+     if(t===SNOW&&rand(700)===0){set(i,WATER);heat[i]=60;return}
+     if(time%3)return;
+     if(x+side>=0&&x+side<W&&!grid[i+side]&&rand(3)===0){swap(i,i+side);return}
+    }
+   }
    if(t===ROCK||t===WOOD||t===STEM||t===PETAL||t===ICE||t===ROCKET||t===CORN||t===SEED||t===POP||t===COPY||t===WATER){
     let thermal=0,wet=-1;
     for(const d of around){
@@ -173,21 +228,48 @@ const SandWorld=(()=>{
      return;
     }
     if(t===ROCK){heat[i]=Math.max(0,thermal-1,heat[i]-3);return}
+    if(t===WOOD&&wet>=0){
+     if(!damp[i]&&thermal)soak(i);
+     damp[i]=210;
+    }
     if(t===SEED&&wet>=0){sprout(i);return}
-    if(t===ICE&&wet>=0&&!heat[wet]&&!thermal&&rand(24)===0)set(wet,ICE);
+    if(t===SEED&&grid[i+W]===SOIL)return;
+    if(t===ICE&&wet>=0&&!heat[wet]&&!thaw[wet]&&!thermal&&rand(24)===0){
+     // A broad ocean freezes much more slowly than an isolated droplet.
+     if(!around.some(d=>grid[wet+d]===WATER)||rand(12)===0)set(wet,ICE);
+    }
     if(t===WATER){
      if(heat[i])heat[i]--;
+     if(thermal===100)soak(i);
     }else{
-     if(t===CORN)thermal=heat[i]=Math.max(thermal,heat[i]-1);
+     if(t===CORN){
+      if(!attr[i])attr[i]=55+rand(150);
+      if(thermal>=15||heat[i]>=30)heat[i]=Math.min(255,heat[i]+1);
+      else if(heat[i]&&time%4===0)heat[i]--;
+      if(heat[i]>=attr[i]){ignite(i);return}
+      thermal=0;
+     }
      if(thermal>=35&&(t!==POP||thermal===100))ignite(i);
      if(!mobile(t)||grid[i]!==t)return;
     }
+   }
+   if(t===LAVA&&time%3===0&&rand(4)===0){
+    disk(x,Math.floor(i/W),7,j=>{
+     thaw[j]=120;
+     if(grid[j]===ICE&&rand(8)===0){set(j,WATER);heat[j]=120}
+    });
    }
    if(t===FIRE||t===LAVA){
     for(const d of around){
      const j=i+d;
      if(grid[j]!==WATER||Math.abs(j%W-x)>1)continue;
-     set(i,t===LAVA?ROCK:AIR);set(j,STEAM,20+rand(22));return;
+     if(t===FIRE){soak(j);set(j,STEAM,18);return}
+     if(heat[j]||thaw[j]&&rand(140)!==0){
+      if(rand(24)===0)set(j,STEAM,20);
+      else if(j===i+W)swap(i,j);
+      return;
+     }
+     set(i,ROCK);set(j,STEAM,20+rand(22));return;
     }
     if(t===LAVA&&time%3)return;
    }
@@ -201,10 +283,10 @@ const SandWorld=(()=>{
     return;
    }
    if(i+W>=N){
-    if((t===WATER||t===LAVA)&&x+side>=0&&x+side<W&&!grid[i+side])swap(i,i+side);
+    if((t===WATER||t===LAVA||t===BRINE)&&x+side>=0&&x+side<W&&!grid[i+side])swap(i,i+side);
     return;
    }
-   const liquid=t===WATER||t===LAVA;
+   const liquid=t===WATER||t===LAVA||t===BRINE;
    const can=j=>!grid[j]||(!liquid&&grid[j]===WATER&&t!==POP);
    if(can(i+W)){swap(i,i+W);return}
    for(let s=side,k=0;k<2;k++,s=-s){
@@ -230,10 +312,15 @@ const SandWorld=(()=>{
     if(!grid[i]||(!blast&&moved[i]===time))return;
     const u=a-x,v=b-y,d=Math.hypot(u,v);
     if(fan&&(!mobile(grid[i])||u*dx+v*dy<0||Math.abs(u*dy-v*dx)>6+d*.17))return;
-    if(!fan&&(d<4||blast&&!mobile(grid[i]))){set(i,AIR);return}
+    if(blast){
+     if(grid[i]===ROCK)set(i,SAND);
+     else if(grid[i]===ICE)set(i,SNOW);
+     else if(!mobile(grid[i]))set(i,ASH);
+     if(!d)return;
+    }else if(!fan&&d<4){set(i,AIR);return}
     const k=blast?rand(15)+9:fan?3:2;
     const tx=a+Math.round(k*(fan?dx:(blast?1:-1)*u/d)),ty=b+Math.round(k*(fan?dy:(blast?1:-1)*v/d));
-    if(ty<0){set(i,AIR);return}
+    if(ty<0){if(!blast)set(i,AIR);return}
     if(inside(tx,ty)&&!grid[tx+ty*W])swap(i,tx+ty*W);
     else if(!fan&&!blast&&rand(4)===0)set(i,AIR);
    });
@@ -242,20 +329,28 @@ const SandWorld=(()=>{
    time++;
    for(let j=effects.length-1;j>=0;j--){
     const e=effects[j];
-    if(e.type==='launch')e.y=Math.max(6,e.y-3);
+    if(e.type==='launch'){if(e.delay>0){e.delay--;continue}e.x+=e.dx;e.y-=e.dy}
     if(--e.life>0)continue;
     effects.splice(j,1);
-    if(e.type==='launch'){fx('stars',e.x,e.y,32,e.color);sound('fireworks')}
+    if(e.type==='launch'){const stars=fx('shell',e.x,e.y,40+rand(15),e.color);if(stars){stars.kind=rand(4);stars.inner=palette[1+rand(9)]}sound('fireworks')}
    }
    weather();grow();
    for(let k=tools.length-1;k>=0;k--){
     const o=tools[k];
     if(!o.on)continue;
     if(o.t==='bomb'){
+     if(!o.held&&o.y<H-9&&!grid[(o.y+8)*W+o.x])o.y++;
      if(--o.life===0){
       tools.splice(k,1);force(o,true);fx('stars',o.x,o.y,18,'#ffac30');sound('boom');
      }else if(o.life%30===0)sound(o.life/30);
-    }else force(o);
+    }else{
+     if(o.t==='hole')for(let j=clouds.length-1;j>=0;j--){
+      const c=clouds[j],dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);
+      if(d<5)clouds.splice(j,1);
+      else if(d<28){c.x+=Math.round(2*dx/d);c.y+=Math.round(2*dy/d)}
+     }
+     force(o);
+    }
    }
    for(let y=H-1;y>=0;y--){
     const inc=rand(2)?1:-1;
@@ -267,5 +362,5 @@ const SandWorld=(()=>{
   }
   return {grid,attr,heat,tools,clouds,effects,plants,cloud,near,strike,paint,put,tick,get time(){return time}};
  }
- return {W,H,create,palette,directions,AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH};
+ return {W,H,create,palette,directions,AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW};
 })();

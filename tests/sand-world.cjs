@@ -36,3 +36,28 @@ assert.equal(count(CORN),0);assert.ok(count(POP)>100);
 load(8);old=count(WOOD);const house=count(ROCK);w.strike(w.clouds[0]);run(210);
 assert.ok(events.bolt>1&&count(WOOD)<old);assert.equal(count(ROCK),house);
 console.log('PASS nine scenes, material interactions, copying, absorption and timed blast');
+// Regression cases for v328.
+load(0);w.put(25,149,S.SALT);w.put(26,149,WATER);
+for(const x of [24,27])w.put(x,149,ROCK);
+run(2);assert.equal(count(S.BRINE),1);assert.equal(count(S.SALT),0);
+load(0);w.put(25,149,SEED);w.put(26,149,S.BRINE);w.put(27,149,ROCK);run(100);assert.equal(count(SEED),1);
+load(0);w.put(25,149,S.COTTON);w.put(26,149,WATER);w.put(27,149,ROCK);run(2);assert.equal(w.attr[149*W+25],1);
+load(0);w.put(80,15,CORN);w.put(94,15,S.ROCKET);run(145);
+assert.equal(w.grid[149*W+80],CORN);assert.equal(w.grid[149*W+94],S.ROCKET);
+load(0);w.cloud(64,36,S.STORM);w.cloud(94,36,S.RAIN);w.clouds.forEach(c=>c.fixed=true);run(25);
+assert.equal(w.clouds[0].x,64);assert.ok(count(WATER));w.tools.push({x:80,y:36,t:'hole',on:true});run(15);assert.equal(w.clouds.length,0);
+load(0);w.paint(81,48,4,ROCK);w.paint(99,48,4,ICE);
+w.tools.push({x:90,y:48,t:'bomb',life:2,on:true,held:true});run(2);
+assert.ok(count(SAND)>30&&count(S.SNOW)>30);assert.equal(count(ICE)+count(ROCK),0);
+load(0);w.tools.push({x:90,y:48,t:'bomb',life:90,on:true});run(20);assert.ok(w.tools[0].y>48);
+load(1);run(75);for(let i=0;i<60;i++){w.paint(95,35,5,WATER);run(1)}
+run(100);assert.equal(count(FIRE),0);assert.ok(count(WOOD)>2600);
+load(3);old=count(ICE);for(let i=0;i<45;i++){w.paint(90,10,4,LAVA);run(1)}
+run(200);assert.ok(count(ICE)<old);
+load(5);run(40);assert.ok(!w.grid.slice(100*W).includes(SAND));w.paint(90,72,4,0);run(125);assert.ok(w.grid.slice(100*W).includes(SAND));
+load(6);run(90);for(let x=26;x<170;x+=32)w.paint(x,118,4,FIRE);
+run(60);const shells=w.effects.filter(e=>e.type==='shell');
+assert.ok(shells.length>=4&&new Set(shells.map(e=>e.y)).size>=3);
+load(7);w.paint(90,121,4,FIRE);run(45);assert.equal(count(POP),0);run(85);
+assert.ok(count(POP)&&count(CORN));run(250);assert.equal(count(CORN),0);
+console.log('PASS salt, cotton, cloud capture, gravity, snow, extinguishing, melting, hourglass, fireworks and staggered popping');

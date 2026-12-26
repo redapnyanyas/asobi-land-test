@@ -153,7 +153,7 @@ for(const id of ['space','bounce'])$(id).onclick=()=>{
   const float=id==='space'?!space:space,spring=id==='bounce'?!bounce:bounce;
   setModes(float,spring,id==='space'?float:spring);
   if(id==='space')sound.space(float);
-  else sound.spring();
+  else if(spring)sound.spring();
   if($(id).getAttribute('aria-pressed')==='true')lesson.success(id);
 };
 const magnetImage=$('magnet').querySelector('img');
@@ -177,7 +177,7 @@ function placeBomb(pos){
   limit(p);
   if(!vacancy(p)){message('いっぱい！');return}
   if(space)Body.setVelocity(p.body,{x:(Math.random()-.5)*3,y:2});
-  remember();add(p);update();sound.drop();sound.say([3]);lesson.placed();
+  remember();add(p);update();sound.effect('appear',.84);sound.say([3]);lesson.placed();
 }
 function tickBombs(){
   const held=gesture?.moved && !gesture.done && gesture.p;
@@ -360,7 +360,7 @@ function spawn(pos){
   limit(p);
   if(!vacancy(p)){message('いっぱい！');return}
   if(space)Body.setVelocity(p.body,{x:(Math.random()-.5)*3,y:2});
-  remember();add(p);update();sound.drop();sound.say([value]);lesson.success('drop');
+  remember();add(p);update();sound.effect('appear',.84);sound.say([value]);lesson.success('drop');
 }
 function rotate(p){
   const before=snapshot(),angle=p.body.angle,pos={...p.body.position};

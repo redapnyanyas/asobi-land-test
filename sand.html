@@ -8,13 +8,13 @@
 <meta name="theme-color" content="#f44837">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ふしぎなすなば｜あそびランド</title>
-<link rel="stylesheet" href="sand/play.css?v=326">
+<link rel="stylesheet" href="sand/play.css?v=328">
 <script defer src="brush.js?v=326"></script>
 <script defer src="bomb.js?v=326"></script>
-<script defer src="blocks/sound.js?v=326"></script>
-<script defer src="sand/world.js?v=326"></script>
-<script defer src="sand/scenes.js?v=326"></script>
-<script defer src="sand/play.js?v=326"></script>
+<script defer src="blocks/sound.js?v=328"></script>
+<script defer src="sand/world.js?v=328"></script>
+<script defer src="sand/scenes.js?v=328"></script>
+<script defer src="sand/play.js?v=328"></script>
 </head>
 <body>
 <header>
@@ -26,20 +26,21 @@
 <main>
  <section id="tray" aria-label="すなば">
   <canvas id="field" width="720" height="600" aria-label="ゆびで かいて あそぼう"></canvas>
-  <div id="colors" hidden></div>
+  <div id="tip" role="status"></div>
  </section>
  <aside>
   <div id="controls">
    <div id="sizes" role="group" aria-label="ふとさ"></div>
-   <button id="palette" aria-label="すなのいろ" aria-expanded="false"><i></i>いろ</button>
-   <button id="direction" hidden aria-label="かぜの むき">→</button>
+   <button id="page" aria-label="どうぐの ページ"></button>
+   <button id="direction" hidden aria-label="かぜの むき">かぜ →</button>
    <button id="reset">さいしょ<br>から</button>
    <button id="empty">ぜんぶ<br>けす</button>
   </div>
+  <div id="colors" role="group" aria-label="すなのいろ"></div>
   <div id="materials" role="group" aria-label="そざいと どうぐ"></div>
  </aside>
 </main>
-<dialog id="picker"><form method="dialog"><h2>どれで あそぶ？</h2><button>× とじる</button></form><div id="choices"></div></dialog>
+<dialog id="picker"><form method="dialog"><h2>どれで あそぶ？</h2><a href="./">← トップ</a><button id="closePicker">× とじる</button></form><div id="choices"></div></dialog>
 <dialog id="audio"><form method="dialog"><h2>おとの せってい</h2><button>× とじる</button></form>
 <button id="voice" aria-pressed="true">よみあげ　あり</button><button id="effects" aria-pressed="true">こうかおん　あり</button></dialog>
 </body>
