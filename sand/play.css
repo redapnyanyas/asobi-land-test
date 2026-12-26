@@ -7,7 +7,7 @@ header{padding:calc(4px + env(safe-area-inset-top)) max(6px,env(safe-area-inset-
 button,a{display:flex;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:clamp(12px,3vw,18px);color:inherit;text-decoration:none;background:#fffaf0;border:2px solid #edc48f;box-shadow:0 2px #bd793a48;border-radius:14px;padding:3px 6px;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation}
 header>*{background:#fff4c3;border:0;box-shadow:0 3px #aa362d69;white-space:nowrap}
 #scenes{background:white;flex:1;max-width:390px;white-space:normal}
-#scenes img{width:32px;height:32px}
+#scenes img{width:34px;height:29px;border-radius:6px;object-fit:contain}
 button:active,a:active{filter:brightness(.94)}
 :focus-visible{outline:3px solid #156abe}
 main{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;padding:7px max(6px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));gap:7px}
@@ -34,7 +34,7 @@ dialog::backdrop{background:#46291566}
 form{justify-content:space-between;margin-bottom:8px}h2{font-size:18px;margin:0}
 #choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #choices button{display:flex;flex-direction:column;min-width:0;font-size:clamp(12px,3vw,17px);padding:4px}
-#choices canvas{width:100%;max-height:20dvh;border-radius:10px;object-fit:contain}
+#choices img{width:100%;max-height:20dvh;border-radius:10px;object-fit:contain}
 #audio{width:min(95vw,370px)}
 #audio>button{margin:10px auto;width:90%;font-size:18px}
 @media(orientation:landscape){
@@ -67,7 +67,7 @@ form{justify-content:space-between;margin-bottom:8px}h2{font-size:18px;margin:0}
 #materials .art{flex:0 1 auto;height:calc(100% - 1.2em);width:auto;max-width:95%;min-height:0;min-width:0}
 #materials button span:last-child{flex:none;font-size:min(1em,var(--fit,1em));white-space:nowrap}
 #materials button.long span:last-child{font-size:.8em}
-#choices canvas{aspect-ratio:6/5;height:auto;display:block;max-width:100%}
+#choices img{aspect-ratio:6/5;height:auto;display:block;max-width:100%}
 #picker.initial{margin:auto;max-height:98dvh}
 #picker.initial::backdrop{background:#fff0c8}
 #picker form a{margin-left:auto}
@@ -92,7 +92,7 @@ form{justify-content:space-between;margin-bottom:8px}h2{font-size:18px;margin:0}
  #picker{width:min(98vw,800px);padding:6px}
  #choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
  #choices button{font-size:11px;padding:2px}
- #choices canvas{max-height:calc((91dvh - 115px)/2)}
+ #choices img{max-height:calc((91dvh - 115px)/2)}
  #picker form{margin-bottom:4px}
 }
 @media(max-width:360px){#choices button{font-size:10px}#controls{gap:2px}#sizes{flex:3}}
@@ -101,5 +101,5 @@ form{justify-content:space-between;margin-bottom:8px}h2{font-size:18px;margin:0}
  #materials button.long span:last-child{font-size:7.5px}
 }
 #choices button{word-break:keep-all}
-#choices button:nth-child(5){font-size:clamp(10px,2.55vw,16px)}
-@media(max-height:649px) and (orientation:landscape){#choices button:nth-child(5){font-size:10px}}
+#choices button[data-map=flowers]{font-size:clamp(10px,2.55vw,16px)}
+@media(max-height:649px) and (orientation:landscape){#choices button[data-map=flowers]{font-size:10px}}

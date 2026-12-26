@@ -61,3 +61,27 @@ assert.ok(shells.length>=4&&new Set(shells.map(e=>e.y)).size>=3);
 load(7);w.paint(90,121,4,FIRE);run(45);assert.equal(count(POP),0);run(85);
 assert.ok(count(POP)&&count(CORN));run(250);assert.equal(count(CORN),0);
 console.log('PASS salt, cotton, cloud capture, gravity, snow, extinguishing, melting, hourglass, fireworks and staggered popping');
+// v329: test the fan in the real hourglass and the distance curve in free play.
+load(5);w.paint(90,72,4,0);run(230);
+const airborne=()=>w.grid.reduce((n,t,i)=>n+(t===SAND&&i%W>104&&i>=W*85&&i<W*116),0);
+const before=airborne(),total=count(SAND);
+w.tools[0].on=true;run(35);assert.ok(airborne()>before+50);assert.equal(count(SAND),total);
+load(0);w.tools.push({x:20,y:70,t:'fan',dir:0,on:true});
+for(const x of [25,61,95])w.put(x,70,SAND);
+run(1);
+const offsets=Array.from(w.grid.keys()).filter(i=>w.grid[i]===SAND).map(i=>i%W).sort((a,b)=>a-b).map((x,i)=>x-[25,61,95][i]);
+assert.ok(offsets[0]>offsets[1]&&offsets[1]>offsets[2]);
+load(0);w.paint(90,100,17,WATER);const water=count(WATER);
+w.tools.push({x:90,y:94,t:'bomb',held:true,on:true,life:1});run(1);
+assert.ok(count(S.STEAM)>0&&count(WATER)>.6*water);
+assert.equal(count(WATER)+count(S.STEAM),water);
+assert.ok(w.grid.slice(0,80*W).includes(WATER));
+for(const dissolved of [false,true]){
+ load(0);for(let x=40;x<=140;x++)w.put(x,149,ICE);
+ if(dissolved){w.put(90,148,WATER);w.put(90,147,S.SALT);w.put(89,148,ROCK);w.put(91,148,ROCK)}
+ else w.put(90,148,S.SALT);
+ run(450);assert.ok(count(S.BRINE)>0);assert.ok(count(ICE)>=100);
+}
+load(6);w.paint(26,120,4,FIRE);run(65);
+assert.ok(w.effects.some(e=>e.type==='shell'&&e.total>=78));
+console.log('PASS fan lift and falloff, steam and spray, bounded salt melting and long fireworks');

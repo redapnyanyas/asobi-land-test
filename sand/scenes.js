@@ -1,7 +1,16 @@
 const SandScenes=(()=>{
  const {W,H,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,STORM,ROCKET,CORN,COPY}=SandWorld;
- const names=['じゆうあそび','かじのおうち','かざんのしま','こおりのうみ','おはなをそだてよう','にじいろのすな','はなびたいかい','ポップコーン','かみなり'];
- const choices=[SAND,WATER,LAVA,LAVA,WATER,'erase',FIRE,FIRE,STORM];
+ const maps=[
+  {id:0,key:'free',name:'じゆうあそび',tool:SAND,tip:'すきな ものを えらんで かいてみよう'},
+  {id:1,key:'house',name:'かじのおうち',tool:WATER,tip:'やねの ひに みずを かけてみよう'},
+  {id:2,key:'volcano',name:'かざんのしま',tool:LAVA,tip:'やまの てっぺんに ようがんを おこう'},
+  {id:3,key:'ice',name:'こおりのうみ',tool:LAVA,tip:'こおりに ようがんを のせてみよう'},
+  {id:4,key:'flowers',name:'おはなをそだてよう',tool:WATER,tip:'じょうろに みずを いれてみよう'},
+  {id:5,key:'rainbow',name:'にじいろのすな',tool:'erase',tip:'まんなかの いしを けそう'},
+  {id:6,key:'fireworks',name:'はなびたいかい',tool:FIRE,tip:'はなびの さきに ひを つけよう'},
+  {id:7,key:'popcorn',name:'ポップコーン',tool:FIRE,tip:'ピンクの コピーきに ひを つけよう'},
+  {id:8,key:'thunder',name:'かみなり',tool:STORM,tip:'くもを ながおしで かみなり'}
+ ];
  function load(id,sound){
   const w=SandWorld.create(sound);
   const {put}=w;
@@ -62,7 +71,7 @@ const SandScenes=(()=>{
      const edge=90+s*62,neck=90+s*9;
      line(edge,10,edge,31,ROCK,2);line(edge,31,neck,72,ROCK,2);
      line(neck,72,edge,113,ROCK,2);line(edge,113,edge,141,ROCK,2);
-     w.tools.push({x:90+s*37,y:117,t:'fan',dir:s<0?0:2,on:false});
+     w.tools.push({x:90+s*37,y:130,t:'fan',dir:s<0?0:2,on:false});
     }
     rect(26,140,129,5,ROCK);rect(26,8,129,5,ROCK);
     rect(81,70,19,5,ROCK);
@@ -92,6 +101,5 @@ const SandScenes=(()=>{
   }
   return w;
  }
- const tips=['すきな ものを えらんで かいてみよう','やねの ひに みずを かけてみよう','やまの てっぺんに ようがんを おこう','こおりに ようがんを のせてみよう','じょうろに みずを いれてみよう','まんなかの いしを けそう','はなびの さきに ひを つけよう','ピンクの コピーきに ひを つけよう','くもの いなずまを おしてみよう'];
- return {names,choices,tips,load};
+ return {maps,load};
 })();

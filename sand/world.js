@@ -16,7 +16,7 @@ const SandWorld=(()=>{
   function set(i,t,v=0){
    if(grid[i]===COPY)copies--;
    if(t===COPY)copies++;
-   damp[i]=0;grid[i]=t;attr[i]=t===FIRE&&!v?18+rand(28):v;heat[i]=0;moved[i]=time;
+   damp[i]=0;grid[i]=t;attr[i]=t===FIRE&&!v?44+rand(26):v;heat[i]=0;moved[i]=time;
    // Capture the first contact even when a falling grain moves away this tick.
    if(copies&&(t===COPY||copyable(t))){
     for(const d of around){
@@ -151,21 +151,21 @@ const SandWorld=(()=>{
    const x=i%W,y=Math.floor(i/W);
    switch(grid[i]){
     case WOOD:
-     if(!damp[i]&&rand(68)===0)set(i,FIRE,70+rand(35));break;
+     if(!damp[i]&&rand(130)===0)set(i,FIRE,92+rand(38));break;
     case STEM: case PETAL: case SEED: case POP:
-     if(rand(15)===0)set(i,FIRE,65+rand(55));break;
+     if(rand(34)===0)set(i,FIRE,90+rand(45));break;
     case ICE:set(i,WATER);heat[i]=90;break;
     case ROCKET:
      // A small cluster is one shell. Stagger launches within a rack.
      disk(x,y,7,j=>{if(grid[j]===ROCKET)set(j,AIR)});
      for(const d of [8,-8,8*W,-8*W]){
-      if(grid[i+d]===ROCKET&&Math.abs((i+d)%W-x)<=8)set(i+d,FIRE,14);
+      if(grid[i+d]===ROCKET&&!attr[i+d]&&Math.abs((i+d)%W-x)<=8)attr[i+d]=9+rand(12);
      }
      {
       const target=24+rand(36),ticks=Math.max(3,Math.ceil((y-target)/3));
       const e=fx('launch',x,y,ticks,palette[1+rand(9)]);
       if(e){
-       e.delay=rand(17);e.dx=(Math.max(20,Math.min(W-20,x+rand(49)-24))-x)/ticks;
+       e.delay=rand(24);e.dx=(Math.max(20,Math.min(W-20,x+rand(49)-24))-x)/ticks;
        e.dy=Math.max(0,y-target)/ticks;
       }
      }
@@ -190,8 +190,13 @@ const SandWorld=(()=>{
     for(const d of around){
      const j=i+d,b=grid[j];
      if(!b||Math.abs(j%W-x)>1)continue;
-     if(t===SALT&&b===WATER){set(j,BRINE);set(i,AIR);return}
-     if((t===SALT||t===BRINE)&&b===ICE&&rand(6)===0){set(j,BRINE);if(t===SALT)set(i,AIR);return}
+     if(t===SALT&&b===WATER){set(j,BRINE,1);set(i,AIR);return}
+     // A dissolved grain retains one melt. Diluted brine cannot start a chain.
+     if(b===ICE&&(t===SALT||t===BRINE&&attr[i])&&rand(t===SALT?42:90)===0){
+      if(t===SALT){set(j,BRINE);set(i,AIR)}
+      else{attr[i]=0;set(j,WATER);heat[j]=90}
+      return;
+     }
      if(t===COTTON&&b===WATER&&!attr[i]){set(i,COTTON,1);set(j,AIR);return}
      if(b===LAVA||b===FIRE){
       if(t===COTTON)set(i,attr[i]?COTTON:FIRE);
@@ -242,6 +247,12 @@ const SandWorld=(()=>{
      if(heat[i])heat[i]--;
      if(thermal===100)soak(i);
     }else{
+     if(t===ROCKET){
+      // Direct taps fire immediately. Heat and adjacent shells light a short fuse.
+      if(!attr[i]&&thermal>=35)attr[i]=9+rand(12);
+      if(attr[i]&&--attr[i]===0){ignite(i);return}
+      thermal=0;
+     }
      if(t===CORN){
       if(!attr[i])attr[i]=55+rand(150);
       if(thermal>=15||heat[i]>=30)heat[i]=Math.min(255,heat[i]+1);
@@ -275,8 +286,9 @@ const SandWorld=(()=>{
    }
    if(t===STEAM||t===FIRE){
     if(--attr[i]===0||i<W){set(i,AIR);return}
-    if(attr[i]===44&&rand(8)===0){set(i,ASH);return}
-    if(attr[i]>44)return;
+    if(t===FIRE&&attr[i]===44&&rand(8)===0){set(i,ASH);return}
+    if(t===FIRE&&attr[i]>44)return;
+    if(t===STEAM&&(grid[i-W]===WATER||grid[i-W]===BRINE)){swap(i,i-W);return}
     const j=i-W+side;
     if(x+side>=0&&x+side<W&&!grid[j]&&rand(3)===0)swap(i,j);
     else if(!grid[i-W])swap(i,i-W);
@@ -304,25 +316,63 @@ const SandWorld=(()=>{
     }
    }
   }
-  function force(o,blast=false){
-   const {x,y,t,dir}=o;
-   const fan=t==='fan',radius=blast?22:fan?43:27;
-   const [dx,dy]=directions[dir||0];
-   disk(x,y,radius,(i,a,b)=>{
-    if(!grid[i]||(!blast&&moved[i]===time))return;
+  function blow({x,y,dir}){
+   const [dx,dy]=directions[dir],reach=92;
+   // Process the leading edge first so a gust can lift a layer off a pile.
+   for(let d=reach-1;d>=0;d--){
+    const radius=11+d*.27,strength=6*(1-d/reach)**1.45;
+    for(let k=-Math.floor(radius);k<=radius;k++){
+     const a=x+d*dx-k*dy,b=y+d*dy+k*dx;
+     if(!inside(a,b))continue;
+     const i=a+b*W;
+     if(!mobile(grid[i])||moved[i]===time)continue;
+     const steps=Math.floor(strength*(1-(k/radius)**2)+Math.random());
+     if(!steps)continue;
+     const lift=dx&&rand(5)?1:0;
+     let target=i;
+     for(let n=1;n<=steps;n++){
+      const tx=a+n*dx,ty=b+n*dy-lift*Math.ceil(n/3);
+      if(ty<0){target=-1;break}
+      if(!inside(tx,ty)||grid[tx+ty*W])break;
+      target=tx+ty*W;
+     }
+     if(target<0)set(i,AIR);
+     else if(target!==i)swap(i,target);
+     else if(lift&&b>0&&!grid[i-W])swap(i,i-W);
+    }
+   }
+  }
+  function blast({x,y}){
+   // Collect first, so displaced cells cannot be blasted a second time.
+   const cells=[];
+   disk(x,y,22,(i,a,b)=>{
+    if(!grid[i])return;
     const u=a-x,v=b-y,d=Math.hypot(u,v);
-    if(fan&&(!mobile(grid[i])||u*dx+v*dy<0||Math.abs(u*dy-v*dx)>6+d*.17))return;
-    if(blast){
-     if(grid[i]===ROCK)set(i,SAND);
-     else if(grid[i]===ICE)set(i,SNOW);
-     else if(!mobile(grid[i]))set(i,ASH);
-     if(!d)return;
-    }else if(!fan&&d<4){set(i,AIR);return}
-    const k=blast?rand(15)+9:fan?3:2;
-    const tx=a+Math.round(k*(fan?dx:(blast?1:-1)*u/d)),ty=b+Math.round(k*(fan?dy:(blast?1:-1)*v/d));
-    if(ty<0){if(!blast)set(i,AIR);return}
-    if(inside(tx,ty)&&!grid[tx+ty*W])swap(i,tx+ty*W);
-    else if(!fan&&!blast&&rand(4)===0)set(i,AIR);
+    if(grid[i]===ROCK)set(i,SAND);
+    else if(grid[i]===ICE)set(i,SNOW);
+    else if(!mobile(grid[i]))set(i,ASH);
+    const water=grid[i]===WATER||grid[i]===BRINE;
+    if(water&&Math.random()<.38*(1-d/23))set(i,STEAM,34+rand(18));
+    cells.push({i,a,b,u,v,d,water});
+   });
+   cells.sort((a,b)=>b.d-a.d);
+   for(const {i,a,b,u,v,d,water} of cells){
+    const power=(12+rand(16))*(1-d/32);
+    const vx=u/(d||1),vy=water?Math.min(-.55,v/(d||1)-.65):v/(d||1);
+    for(let n=Math.ceil(power);n>0;n--){
+     const tx=a+Math.round(vx*n),ty=b+Math.round(vy*n);
+     if(inside(tx,ty)&&!grid[tx+ty*W]){swap(i,tx+ty*W);break}
+    }
+   }
+  }
+  function absorb({x,y}){
+   disk(x,y,27,(i,a,b)=>{
+    if(!grid[i]||moved[i]===time)return;
+    const u=a-x,v=b-y,d=Math.hypot(u,v);
+    if(d<4){set(i,AIR);return}
+    const dest=a-Math.round(2*u/d)+(b-Math.round(2*v/d))*W;
+    if(!grid[dest])swap(i,dest);
+    else if(rand(4)===0)set(i,AIR);
    });
   }
   function tick(){
@@ -332,7 +382,7 @@ const SandWorld=(()=>{
     if(e.type==='launch'){if(e.delay>0){e.delay--;continue}e.x+=e.dx;e.y-=e.dy}
     if(--e.life>0)continue;
     effects.splice(j,1);
-    if(e.type==='launch'){const stars=fx('shell',e.x,e.y,40+rand(15),e.color);if(stars){stars.kind=rand(4);stars.inner=palette[1+rand(9)]}sound('fireworks')}
+    if(e.type==='launch'){const stars=fx('shell',e.x,e.y,78+rand(19),e.color);if(stars){stars.kind=rand(4);stars.inner=palette[1+rand(9)]}sound('fireworks')}
    }
    weather();grow();
    for(let k=tools.length-1;k>=0;k--){
@@ -341,15 +391,16 @@ const SandWorld=(()=>{
     if(o.t==='bomb'){
      if(!o.held&&o.y<H-9&&!grid[(o.y+8)*W+o.x])o.y++;
      if(--o.life===0){
-      tools.splice(k,1);force(o,true);fx('stars',o.x,o.y,18,'#ffac30');sound('boom');
+      tools.splice(k,1);blast(o);fx('blast',o.x,o.y,22,'#ffac30');sound('boom');
      }else if(o.life%30===0)sound(o.life/30);
-    }else{
-     if(o.t==='hole')for(let j=clouds.length-1;j>=0;j--){
+    }else if(o.t==='fan')blow(o);
+    else{
+     for(let j=clouds.length-1;j>=0;j--){
       const c=clouds[j],dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);
       if(d<5)clouds.splice(j,1);
       else if(d<28){c.x+=Math.round(2*dx/d);c.y+=Math.round(2*dy/d)}
      }
-     force(o);
+     absorb(o);
     }
    }
    for(let y=H-1;y>=0;y--){

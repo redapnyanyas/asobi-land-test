@@ -548,7 +548,7 @@ function openParent(){
 }
 bindHold(lock,REGISTER_HOLD_MS,openParent);
 // Temporary access while the sandbox is under construction.
-bindHold($('openSand'),2000,()=>{if(screen==='home')location.assign('sand.html?v=328')});
+bindHold($('openSand'),2000,()=>{if(screen==='home')location.assign('sand.html?v=329')});
 
 function cancelInteractions(){
  cancelHolds();
