@@ -17,10 +17,11 @@ const runtime=vm.createContext({
  fetch:async()=>{if(!online)throw Error('offline');return {ok:true,live:true}},
  caches:{
   keys:async()=>[...otherCaches,'asobi-v199-test-previous',current],
-  delete:async key=>removed.push(key),
+  delete:async key=>{if(key===current)entries.clear();removed.push(key)},
   open:async key=>({addAll:async requests=>{
    assert.equal(key,current);
-   if(failInstall)throw Error('incomplete');
+   assert.ok(requests.length<=16);
+   if(failInstall&&entries.size)throw Error('incomplete');
    for(const r of requests){
     assert.ok(r.url.startsWith(scope));assert.equal(r.cache,'no-cache');
     assert.ok(!entries.has(r.url),'duplicate '+r.url);
@@ -47,7 +48,7 @@ function request(name,mode='navigate',method='GET'){
 }
 (async()=>{
  await assert.rejects(lifecycle('install'),/incomplete/);
- assert.equal(skipped,0);assert.deepEqual(removed,[]);
+ assert.equal(skipped,0);assert.deepEqual(removed,[current]);assert.equal(entries.size,0);removed.length=0;
  failInstall=false;await lifecycle('install');assert.equal(skipped,1);
  await lifecycle('activate');assert.equal(claimed,1);
  assert.deepEqual(removed,['asobi-v199-test-previous']);
@@ -73,5 +74,9 @@ function request(name,mode='navigate',method='GET'){
  }
  assert.equal(request('app.js?test=previous','cors'),undefined);
  online=true;assert.ok((await request('index.html')).live);
+ for(const dest of ['sand.html?v=332','blocks.html?test=blocks-v330','softcream.html?test=family-v301','stickers.html?test=stickers-v330','kakigori.html?test=play-v202-20261212']){
+  assert.equal((await request(dest)).url,abs(dest));
+ }
+ assert.ok((await request('sand.html?v=new')).live);
  console.log('PASS',entries.size,'files, install failure, scoped cleanup, versioned offline navigation and fresh online HTML');
 })().catch(err=>{console.error(err);process.exitCode=1});

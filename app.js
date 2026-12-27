@@ -547,9 +547,6 @@ function openParent(){
  else if(screen==='gallery'){gridSize=3;selectedImage=null;show('parent')}
 }
 bindHold(lock,REGISTER_HOLD_MS,openParent);
-// Temporary access while the sandbox is under construction.
-bindHold($('openSand'),2000,()=>{if(screen==='home')location.assign('sand.html?v=331')});
-
 function cancelInteractions(){
  cancelHolds();
  if(screen==='game')cancelPuzzleInput();
@@ -609,7 +606,9 @@ $('cropCancel').onclick=()=>{$('cropModal').classList.add('hidden');cropImage=nu
  }catch(err){alert('保存できませんでした。ストレージの空き容量を確認してください。')}
  finally{$('cropSave').disabled=false}
 };
-show('home');renderGallery();(async()=>{try{db=await openDB();await refresh()}catch(e){alert('画像保存を利用できません。Safariの通常モードで開いてください。')}})();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+show('home');renderGallery();(async()=>{try{db=await openDB();await refresh()}catch(e){alert('画像保存を利用できません。Safariの通常モードで開いてください。')}})();if('serviceWorker'in navigator)document.addEventListener('DOMContentLoaded',()=>{
+ navigator.serviceWorker.register('./sw.js').catch(()=>{});
+},{once:true});
 
 // Prevent native browser dragging/selection without interfering with custom Pointer Events.
 document.addEventListener('dragstart',e=>e.preventDefault(),{capture:true});document.addEventListener('selectstart',e=>{if(!(e.target instanceof Element?e.target:e.target.parentElement)?.closest('input,textarea,[contenteditable]'))e.preventDefault()},{capture:true});document.addEventListener('contextmenu',e=>{if(e.target.closest('button,.piece,canvas,img'))e.preventDefault()});

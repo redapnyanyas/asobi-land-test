@@ -408,22 +408,28 @@ const SandWorld=(()=>{
   function blast({x,y}){
    // Collect first, so displaced cells cannot be blasted a second time.
    const cells=[];
-   disk(x,y,22,(i,a,b)=>{
+   const radius=22;
+   disk(x,y,radius,(i,a,b)=>{
     if(!grid[i])return;
     const u=a-x,v=b-y,d=Math.hypot(u,v);
+    const strength=(1-d/radius)**1.3;
+    if(!strength)return;
+    // A solid core fractures reliably. In the outer band the pressure
+    // falls below the breaking threshold of more and more particles.
+    if(!mobile(grid[i])&&d>14&&Math.random()>(radius-d)/(radius-14))return;
     if(grid[i]===ROCK)set(i,SAND);
     else if(grid[i]===ICE)set(i,SNOW);
-    else if(grid[i]===ASH){if(rand(2)){set(i,AIR);return}}
+    else if(grid[i]===ASH){if(Math.random()<.8*strength){set(i,AIR);return}}
     else if(!mobile(grid[i])){set(i,AIR);return}
     const water=grid[i]===WATER||grid[i]===BRINE;
-    if(water&&Math.random()<.38*(1-d/23))set(i,STEAM,34+rand(18));
-    cells.push({i,a,b,u,v,d,water});
+    if(water&&Math.random()<.38*strength)set(i,STEAM,34+rand(18));
+    cells.push({i,a,b,u,v,d,water,strength});
    });
    cells.sort((a,b)=>b.d-a.d);
-   for(const {i,a,b,u,v,d,water} of cells){
-    const power=(12+rand(16))*(1-d/32);
+   for(const {i,a,b,u,v,d,water,strength} of cells){
+    const power=Math.floor((21+rand(7))*strength+Math.random());
     const vx=u/(d||1),vy=water?Math.min(-.55,v/(d||1)-.65):v/(d||1);
-    for(let n=Math.ceil(power);n>0;n--){
+    for(let n=power;n>0;n--){
      const tx=a+Math.round(vx*n),ty=b+Math.round(vy*n);
      if(inside(tx,ty)&&!grid[tx+ty*W]){swap(i,tx+ty*W);break}
     }

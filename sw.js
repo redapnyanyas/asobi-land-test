@@ -1,4 +1,4 @@
-const CACHE='asobi-v331-test-sand-20261227';
+const CACHE='asobi-v332-test-sand-20261227';
 const ASSETS=[
  './cues/popcorn.mp3',
  './sand/map-free.webp',
@@ -25,8 +25,8 @@ const ASSETS=[
  './brush.js?v=326',
  './bomb.js?v=326',
  './cues.js?v=326',
- './sand.html?v=331',
- './sand/world.js?v=331',
+ './sand.html?v=332',
+ './sand/world.js?v=332',
  './sand/play.css?v=330',
  './sand/scenes.js?v=330',
  './sand/play.js?v=331',
@@ -62,7 +62,7 @@ const ASSETS=[
  './blocks/otologic-serious01-1.wav',
  './blocks/otologic-panic03-1.wav',
  './word-art/magnet.webp',
- './home-status.js?v=321',
+ './home-status.js?v=332',
  './kakigori.js?v=320',
  './katahame.js?v=326',
  './mix-adjust.js?v=320',
@@ -308,9 +308,9 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?v=327',
+ './style.css?v=332',
  './security.js?v=320',
- './app.js?v=331',
+ './app.js?v=332',
  './scratch-paint.css?test=family-v301',
  './scratch-paint.js?v=326',
  './scratch-outline.js?test=scratch-v282-20261215',
@@ -482,7 +482,16 @@ for(const path of ASSETS){
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- await cache.addAll(ASSETS.map(path=>new Request(new URL(path,root),{cache:'no-cache'})));
+ // Leave room for the game the player opens during an install or update.
+ try{
+  for(let i=0;i<ASSETS.length;i+=16){
+   const batch=ASSETS.slice(i,i+16);
+   await cache.addAll(batch.map(path=>new Request(new URL(path,root),{cache:'no-cache',priority:'low'})));
+  }
+ }catch(error){
+  await caches.delete(CACHE);
+  throw error;
+ }
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -493,6 +502,11 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')event.waitUntil(self.skipWaiting())});
 async function navigate(request,canonical){
+ // Use only the exact bundled revision. Keep the home page and explicit reloads live.
+ if(canonical&&request.cache!=='reload'&&canonical!==root&&canonical!==new URL('index.html',root).href){
+  const local=await caches.match(request,{cacheName:CACHE}).catch(()=>null);
+  if(local)return local;
+ }
  try{
   const response=await fetch(request,{cache:'no-store'});
   if(response.ok||!canonical||response.status<500)return response;

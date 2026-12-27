@@ -158,3 +158,15 @@ load(0);for(let y=125;y<H;y++)for(let x=0;x<W;x++)w.put(x,y,WATER);
 w.put(90,140,ICE);run(120);assert.ok(count(ICE)>1&&count(ICE)<50);
 load(0);w.put(90,149,ICE);w.put(90,147,FIRE,180);run(90);assert.equal(count(ICE),0);
 console.log('PASS brine dispersion, density, volume, freezing in a pool and nearby fire');
+// v332: identical grains in separate blasts, measured before gravity resumes.
+function displacement(d){
+ load(0);w.put(90+d,70,SAND);
+ w.tools.push({t:'bomb',x:90,y:70,life:1,held:true,on:true});run(1);
+ assert.equal(count(SAND),1);
+ return w.grid.indexOf(SAND)%W-90-d;
+}
+for(let k=0;k<12;k++){
+ const [near,mid,far,edge]=[3,11,19,22].map(displacement);
+ assert.ok(near>mid&&mid>far&&far>=0&&edge===0);
+}
+console.log('PASS diminishing blast displacement and zero force at edge');

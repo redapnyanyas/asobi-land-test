@@ -1,4 +1,42 @@
-(function(){
+// The home screen can be visible while the game scripts are still arriving.
+(()=>{
+ const status=document.getElementById('launchStatus');
+ let pending,notice,timeout;
+ function reset(){
+  clearTimeout(notice);clearTimeout(timeout);
+  pending?.removeAttribute('aria-busy');pending=null;
+  status.hidden=true;status.textContent='';
+ }
+ function failed(){
+  reset();status.classList.remove('busy');status.textContent='もういちど おしてね';
+  status.hidden=false;timeout=setTimeout(reset,3000);
+ }
+ function wait(tile){
+  reset();pending=tile;tile.setAttribute('aria-busy','true');
+  notice=setTimeout(()=>{
+   status.classList.add('busy');status.textContent='よみこみちゅう…';status.hidden=false;
+  },150);
+  timeout=setTimeout(failed,15000);
+ }
+ document.addEventListener('click',e=>{
+  const tile=e.target.closest?.('#home .home-tile');
+  if(!tile||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(tile.matches('a[href]')){wait(tile);return}
+  if(tile.onclick){reset();return}
+  if(document.readyState==='loading')wait(tile);
+  else failed();
+ },true);
+ document.addEventListener('DOMContentLoaded',()=>{
+  const tile=pending;
+  if(!tile||!tile.matches('button'))return;
+  reset();
+  if(document.hidden||!tile.getClientRects().length)return;
+  if(tile.onclick)tile.click();else failed();
+ },{once:true});
+ window.addEventListener('pagehide',reset);
+ window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
+})();
+document.addEventListener('DOMContentLoaded',()=>{
  const credits=document.getElementById('soundCredits');
  document.getElementById('creditsOpen')?.addEventListener('click',()=>credits.showModal());
  const git=document.getElementById('siteUpdated'),pages=document.getElementById('pagesUpdated');
@@ -29,4 +67,4 @@
  function checkHome(){if(!document.hidden&&!document.getElementById('home').classList.contains('hidden'))check()}
  setInterval(checkHome,60000);
  document.addEventListener('visibilitychange',checkHome);
-})();
+},{once:true});

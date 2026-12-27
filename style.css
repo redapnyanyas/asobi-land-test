@@ -1501,9 +1501,16 @@ main>#game:not(.hidden){
 #app #home .home-tile.soft{--tile-light:#ffe1ec;--tile-dark:#ff9eb9}
 #app #home .home-tile.shaved{--tile-light:#ccf3ff;--tile-dark:#80cee9}
 #app #home .home-tile.trace{--tile-light:#eae4ff;--tile-dark:#c6b3ff}
-#app #home .home-tile.sandbox{--tile-light:#f1ede7;--tile-dark:#ded5c9;box-shadow:0 4px 0 #b3a79a;color:#655b51;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#app #home .home-tile.sandbox .home-art{opacity:.62;filter:saturate(.45);pointer-events:none}
-#app #home .home-tile.sandbox small{color:#756b60}
+#app #home .home-tile.sandbox{--tile-light:#ffe4af;--tile-dark:#efa771}
+#launchStatus:not([hidden]){
+ position:fixed;z-index:9999;top:50%;left:50%;transform:translate(-50%,-50%);
+ display:flex;align-items:center;gap:.65em;padding:.8em 1.15em;pointer-events:none;
+ color:#563721;background:#fff9e9;border:3px solid #ffad50;border-radius:2em;
+ box-shadow:0 4px 16px #63381342;font-size:clamp(16px,3vw,23px);font-weight:900;white-space:nowrap
+}
+#launchStatus.busy::before{content:'';width:1em;height:1em;border:.2em solid #ffd68b;border-top-color:#ed523e;border-radius:50%;animation:launch-spin .9s linear infinite}
+@keyframes launch-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#launchStatus.busy::before{animation:none}}
 #app #home .home-tile.blocks{--tile-light:#c3f7e7;--tile-dark:#65d7bb}
 #app #home .home-tile.stickers{--tile-light:#fff6cb;--tile-dark:#ffd989}
 #app #home .home-tile .home-art{

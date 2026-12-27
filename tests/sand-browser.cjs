@@ -21,13 +21,8 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   await ctx.setOffline(true);await p.reload();
   const tap=s=>p.locator(s).tap();
   const enterSand=async()=>{
-   await p.locator('#openSand').waitFor();await tap('#openSand');assert.ok(await p.locator('#openSand').isVisible());
-   const r=await p.locator('#openSand').boundingBox();
-   const touch=await ctx.newCDPSession(p);
-   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
-   await p.waitForURL('**/sand.html?v=331',{timeout:6000});
-   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-   await touch.detach();
+   await tap('#openSand');
+   await p.waitForURL('**/sand.html?v=332',{timeout:6000});
    await tap('#choices button:first-child');
   };
 
