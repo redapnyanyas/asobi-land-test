@@ -8,6 +8,11 @@ const newyear=/^(かがみもち|かどまつ|おせちりょうり)$/;
   for(const [width,height,soft,offline] of [[320,568,false,false],[393,852,false,true],[568,320,true,false],[852,393,false,false],[834,1194,true,false],[1194,834,false,false]]){
    const c=await b.newContext({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:soft?'reduce':'no-preference',serviceWorkers:offline?'allow':'block'});
    const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+   await p.addInitScript(()=>{
+    window.clips=[];
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){window.clips.push(this.buffer.duration);return start.apply(this,args)};
+   });
    await p.goto(origin);
    if(offline){await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:22000});await c.setOffline(true);await p.reload();}
    async function classic(){
@@ -30,10 +35,12 @@ const newyear=/^(かがみもち|かどまつ|おせちりょうり)$/;
    assert.equal(await placement(),1);assert.equal(await fx.locator('.quiz-spark').count(),1);assert.match(await status.textContent(),/せいかい/);
    assert.deepEqual(await target(kind).boundingBox(),targetBefore);
    if(soft)assert.equal(await fx.locator('.quiz-spark').evaluate(e=>getComputedStyle(e).animationName),'none');
+   await p.waitForFunction(()=>clips.some(duration=>duration>.4&&duration<.7));
    await answer(1);await answer(2);await answer(3);
    assert.equal(await placement(),4);
    assert.equal(await fx.locator('.quiz-spark').count(),0);
    assert.equal(await fx.locator('.quiz-grand span').count(),soft?0:46);
+   await p.waitForFunction(()=>clips.some(duration=>duration>4.9&&duration<5.1));
    await p.waitForTimeout(380);
    const banner=await fx.locator('strong').boundingBox();
    assert.ok(banner.x>=0&&banner.x+banner.width<=width+.5&&banner.y>=0&&banner.y+banner.height<=height+.5,JSON.stringify({banner,width,height}));

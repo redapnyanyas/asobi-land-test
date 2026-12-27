@@ -5,10 +5,10 @@ const BlockSound=(()=>{
   const active=new Set(),media=new Set();
   const urls=files.map(name=>'./blocks/'+name).concat(
     ['./cues/SNES-Action01-01.mp3','./cues/SNES-Action01-02.mp3','./cues/SNES-Action01-03.mp3','./cues/bloom.mp3']);
-  const extra=document.getElementById('materials')?['grain','place','cannon','wind','storm','rain','rumble','crackle']:['appear'];
+  const extra=document.getElementById('materials')?['popcorn','grain','place','cannon','wind','storm','rain','rumble','crackle']:['appear'];
   const offset=urls.length;
   for(const name of extra)urls.push('./cues/'+name+'.mp3');
-  const loops=new Set(['magnet','grain','rumble','crackle']);
+  const loops=new Set(['rain','magnet','grain','rumble','crackle']);
   const samples=urls.map(url=>fetch(url).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
   let buffers;
   function session(on){
@@ -70,6 +70,7 @@ const BlockSound=(()=>{
     if(!buffer || ctx.state!=='running'){fallback(i,volume,speed,cue,channel);return}
     const src=ctx.createBufferSource(),gain=ctx.createGain();
     src.buffer=buffer;src.loop=loops.has(channel);
+    if(channel==='rain'&&buffer.duration>3){src.loopStart=.25;src.loopEnd=buffer.duration-1}
     src.playbackRate.value=cue?speed:speed*(.97+Math.random()*.06);
     gain.gain.value=volume;
     src.connect(gain).connect(ctx.destination);
@@ -142,7 +143,6 @@ const BlockSound=(()=>{
     burst(thunder){play(6,thunder ? .55:.39,0,thunder ? .82:1.35,'weather')},
     spring(){play(10,.86,0,1,'spring')},
     bloom(){play(12,.95,0,1,'bloom')},
-    pop(){play(11,.68,0,1.2,'pop')},
     effect(name,volume=.6,on=true,speed=1){
       const i=extra.indexOf(name);
       if(i<0)return;

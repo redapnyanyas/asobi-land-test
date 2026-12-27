@@ -4,7 +4,9 @@ const {W,H,palette,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKE
 const $=id=>document.getElementById(id),field=$('field'),ctx=field.getContext('2d');
 const wide=matchMedia('(min-width:700px) and (min-height:650px)');
 const sound=BlockSound,controls=new Map(),images={},touches=new Map();
-let current=0,world,pen=24,color=0,material=SAND,dir=0,paused=false,voice=true,effects=true;
+let english=false;
+const tr=(ja,en)=>english?en:ja;
+let current=0,world,pen=16,color=0,material=SAND,dir=0,paused=false,voice=true,effects=true;
 let frame=0,previous=0,elapsed=0,dirty=true,page=0,tipTimer,initial=true;
 const materials=[
  [SAND,'すな','sand'],[SOIL,'つち','soil'],[SEED,'たね','seed'],[WOOD,'き','wood'],[ROCK,'いし','rock'],[ICE,'こおり',[13,9]],
@@ -14,6 +16,18 @@ const materials=[
  ['bomb','ばくだん','bomb'],['fan','せんぷうき','fan'],['hole','ブラックホール','hole'],['erase','けしごむ','erase']
 ];
 
+const englishTools=['Sand','Soil','Seed','Wood','Rock','Ice','Water','Rain cloud','Storm cloud','Fire','Lava','Fireworks','Popcorn','Copier','Salt','Cotton','Bomb','Fan','Black hole','Eraser'];
+const englishColors=['Sand','Red','Orange','Yellow','Lime','Green','Sky blue','Blue','Purple','Pink','White','Black','Rainbow'];
+const scenesEN={
+ free:['Free play','Pick a tool and draw!'],house:['House fire','Pour water on the roof.'],
+ volcano:['Volcano','Add lava at the top.'],ice:['Iceberg','Put lava on the ice.'],
+ flowers:['Grow flowers','Pour water into the watering can.'],rainbow:['Rainbow sand','Erase the rock in the middle.'],
+ fireworks:['Fireworks','Light the fireworks.'],popcorn:['Popcorn','Light the pink copier.'],
+ maze:['Wind maze','Tap a fan!'],
+ thunder:['Thunder','Hold a cloud for lightning.']
+};
+const sceneName=map=>tr(map.name,scenesEN[map.key][0]);
+const sceneTip=map=>tr(map.tip,scenesEN[map.key][1]);
 const cooldown=new Map();
 function cue(key){
  if(typeof key==='number'){sound.say([key]);return}
@@ -21,9 +35,9 @@ function cue(key){
  if(!effects||now<(cooldown.get(key)||0))return;
  cooldown.set(key,now+(key==='pop'?110:key==='bloom'?600:320));
  if(key==='boom')sound.boom();
- else if(key==='bolt')sound.burst(true);
+ else if(key==='bolt')sound.effect('storm',.4);
  else if(key==='fireworks')sound.effect('cannon',.55);
- else if(key==='pop')sound.pop();
+ else if(key==='pop')sound.effect('popcorn',.6);
  else if(key==='bloom')sound.bloom();
  else sound.drop();
 }
@@ -31,11 +45,23 @@ function button(root,label,action){
  const b=document.createElement('button');
  b.type='button';b.setAttribute('aria-label',label);b.onclick=action;root.append(b);return b;
 }
+const roomy=matchMedia('(orientation:portrait) and (min-height:735px) and (max-width:699px)');
+let phoneRows=2;
+const capacity=()=>wide.matches?20:phoneRows*5;
+function fitPalette(){
+ const main=document.querySelector('main'),css=getComputedStyle(main);
+ const space=main.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)
+  -$('tray').clientWidth*5/6-$('controls').offsetHeight-$('colors').offsetHeight-21;
+ phoneRows=roomy.matches?(space>=260?4:3):2;
+ $('materials').style.setProperty('--rows',phoneRows);
+ $('materials').style.setProperty('--palette-height',Math.max(168,Math.min(phoneRows*86,Math.floor(space)))+'px');
+ page=Math.floor(Math.max(0,materials.findIndex(m=>m[0]===material))/capacity());layout();
+}
 function layout(){
- const paging=!wide.matches;
+ const paging=capacity()<20;
  $('page').hidden=!paging;
  $('page').textContent=(page+1)+'/2 ▶';
- for(const [i,b] of Array.from(controls.values()).entries())b.hidden=paging&&Math.floor(i/10)!==page;
+ for(const [i,b] of Array.from(controls.values()).entries())b.hidden=paging&&Math.floor(i/capacity())!==page;
 }
 function tip(text){
  clearTimeout(tipTimer);$('tip').textContent=text;$('tip').style.opacity=1;
@@ -47,14 +73,16 @@ function select(t,say=true){
  $('direction').hidden=t!=='fan';
  $('colors').classList.toggle('inactive',t!==SAND);
  for(const b of $('colors').children)b.disabled=t!==SAND;
- page=Math.floor(materials.findIndex(m=>m[0]===t)/10);layout();
- if(say&&t==='fan')tip('かぜの やじるしで むきを かえよう');
- if(say&&t===STORM)tip('くもを おすと とまるよ　ながおしで かみなり');
- if(say&&t==='bomb')tip('おさえていると そのばで ドカン');
+ if(t!==null)page=Math.floor(materials.findIndex(m=>m[0]===t)/capacity());
+ layout();field.classList.toggle('grabbing',t===null);
+ if(t===null){tip(tr('つかんで うごかそう','Grab and move!'));sound.speak(tr('つかむ','Grab'));return}
+ if(say&&t==='fan')tip(tr('かぜの やじるしで むきを かえよう','Tap the arrow to turn the fan.'));
+ if(say&&t===STORM)tip(tr('くもを おすと とまるよ　ながおしで かみなり','Tap to stop. Hold for lightning.'));
+ if(say&&t==='bomb')tip(tr('おさえていると そのばで ドカン','Hold to blow it up here!'));
  if(say){sound.speak(controls.get(t).getAttribute('aria-label'));cue('choose')}
 }
 for(const [key,label,art] of materials){
- const b=button($('materials'),label,()=>select(key));
+ const b=button($('materials'),label,()=>select(material===key?null:key));
  controls.set(key,b);
  if(typeof key==='string')b.className='tool';
  if(label.length>=6)b.classList.add('long');
@@ -70,10 +98,13 @@ for(const [key,label,art] of materials){
  }
  const name=document.createElement('span');name.textContent=label;b.append(img,name);
 }
-wide.addEventListener('change',layout);
+for(const query of [wide,roomy])query.addEventListener('change',fitPalette);
+new ResizeObserver(fitPalette).observe(document.querySelector('main'));
+fitPalette();
 $('page').onclick=()=>{page=1-page;layout()};
 setupBrush($('sizes'),size=>{pen=size});
-$('direction').onclick=()=>{dir=(dir+1)%4;$('direction').textContent='かぜ '+['→','↓','←','↑'][dir];sound.speak(['みぎ','した','ひだり','うえ'][dir])};
+$('sizes').querySelector('[data-brush="16"]').click();
+$('direction').onclick=()=>{dir=(dir+1)%4;$('direction').textContent=tr('かぜ ','Wind ')+['→','↓','←','↑'][dir];sound.speak(tr(['みぎ','した','ひだり','うえ'],['Right','Down','Left','Up'])[dir])};
 const colors=['すな','あか','オレンジ','きいろ','きみどり','みどり','みずいろ','あお','むらさき','ピンク','しろ','くろ','にじいろ'];
 colors.forEach((name,i)=>{
  const fill=palette[i]||'linear-gradient(125deg,#ff6489,#ffdc31,#69d782,#3eafff,#be71e7)';
@@ -81,7 +112,7 @@ colors.forEach((name,i)=>{
   color=i===palette.length?-1:i;
   for(const c of $('colors').children){c.setAttribute('aria-pressed',c===b);c.textContent=c===b?'✓':''}
 
-  sound.speak(name);
+  sound.speak(tr(name,englishColors[i]));
  });
  b.style.background=fill;
  if(!i){b.setAttribute('aria-pressed',true);b.textContent='✓'}
@@ -119,15 +150,39 @@ function render(c,w,id){
    case LAVA:col=top?0xff29c8ff:(grain+Math.floor(time/6))%9<3?0xff1771ff:0xff2027de;break;
    case STEM:if(v[i])col=0xff39bd72;break;
    case PETAL:col=tones[v[i]];break;
-   case ROCKET:if(v[i]&&(time%6<3))col=0xff29dfff;else if(Math.floor(i/W)%5===0)col=0xffbeffff;break;
+   case ROCKET:{
+    const dx=(i%W)%7-3,dy=Math.floor(i/W)%7-3;
+    const star=dy===-2&&dx===0||dy===-1&&Math.abs(dx)<=2||dy===0&&Math.abs(dx)<=1||dy===1&&Math.abs(dx)===1;
+    col=star||v[i]&&time%6<3?0xff58eaff:0xff2926df;break;
+   }
    case CORN:if(top)col=0xff74e5ff;break;
    case POP:
     col=top||g[i+1]!==POP||g[i-1]!==POP||g[i+W]!==POP?0xff2176c6:
      v[i]%4===1?0xffb4faff:0xff56d6ff;
     break;
-   case COPY:if(v[i]&&grain%3===0)col=0xfffcafff;break;
+   case COPY:
+    if((v[i]&255)===SAND&&v[i]>>8&&g[i-W]===COPY&&g[i+W]===COPY&&g[i-1]===COPY&&g[i+1]===COPY)
+     col=tones[v[i]>>8];
+    else if(v[i]&&grain%3===0)col=0xfffcafff;
+    break;
   }
   rgba[i]=col;
+ }
+ // Flickering flame tips are visual only. They do not ignite distant cells.
+ if(g.includes(FIRE))for(let i=W;i<g.length;i++){
+  if(g[i]!==FIRE||g[i-W])continue;
+  const h=3+(texture[i]+(time>>1))%8,x=i%W;
+  for(let k=1;k<=h;k++){
+   const a=x+Math.round(Math.sin((time+k)*.36+x)*k*.17),j=i-k*W+a-x;
+   if(j<0||a<0||a>=W||g[j])break;
+   rgba[j]=k<h*.36?0xff83faff:k<h*.7?0xff16baff:0xff254fff;
+  }
+ }
+ if(w===world)for(const p of touches.values())if(p.grains){
+  for(const grain of p.grains){
+   const x=p.x+grain.dx,y=p.y+grain.dy;
+   if(x>=0&&x<W&&y>=0&&y<H)rgba[x+y*W]=grain.color;
+  }
  }
  pixels.putImageData(data,0,0);
  c.save();c.scale(c.canvas.width/W,c.canvas.height/H);c.imageSmoothingEnabled=false;
@@ -143,7 +198,7 @@ function render(c,w,id){
   }
   if(id===8){
    c.font='bold 5.2px sans-serif';c.textAlign='center';c.fillStyle='#513321';
-   c.fillText('きのおうち',45,55);c.fillText('いしのおうち',135,55);
+   c.fillText(tr('きのおうち','Wood'),45,55);c.fillText(tr('いしのおうち','Stone'),135,55);
   }
   if(!w.started||w.hintUntil>performance.now()){
    c.save();
@@ -241,7 +296,7 @@ function render(c,w,id){
 }
 function pause(value){
  paused=value;$('pause').setAttribute('aria-pressed',paused);
- $('pause').textContent=paused?'▶ うごかす':'Ⅱ とめる';
+ $('pause').textContent=paused?tr('▶ うごかす','▶ Play'):tr('Ⅱ とめる','Ⅱ Pause');
  if(paused){clearTouches();sound.stop()}
  previous=elapsed=0;
 }
@@ -249,9 +304,9 @@ const previewPath=map=>'sand/map-'+map.key+'.webp';
 function reset(id){
  const map=SandScenes.maps.find(m=>m.id===id);
  sound.stop();clearTouches();cooldown.clear();pause(false);
- initial=false;tip(map.tip);current=id;world=SandScenes.load(id,cue);
+ initial=false;$('tip').classList.toggle('maze',map.key==='maze');tip(sceneTip(map));current=id;world=SandScenes.load(id,cue);
  $('scenes').querySelector('img').src=previewPath(map);
- $('scenes').querySelector('span').textContent=map.name;
+ $('scenes').querySelector('span').textContent=sceneName(map);
  select(map.tool,false);
  for(const b of $('choices').children)b.setAttribute('aria-current',b.dataset.map===map.key);
  render(ctx,world,id);dirty=false;
@@ -273,15 +328,38 @@ function picker(){
 $('picker').oncancel=e=>{if(initial){e.preventDefault();location.assign('./')}};
 $('back').onclick=$('scenes').onclick=picker;
 $('settings').onclick=()=>{clearTouches();sound.stop();$('audio').showModal()};
-$('voice').onclick=()=>{
- voice=!voice;sound.setVoice(voice?'ja':'off');
- $('voice').textContent='よみあげ　'+(voice?'あり':'なし');$('voice').setAttribute('aria-pressed',voice);
- if(voice)sound.speak('よみあげ');
-};
-$('effects').onclick=()=>{
- effects=!effects;sound.effects(effects);
- $('effects').textContent='こうかおん　'+(effects?'あり':'なし');$('effects').setAttribute('aria-pressed',effects);
- if(effects)sound.drop();
+function audioLabels(){
+ $('voice').textContent=tr('よみあげ　','Voice ')+(voice?tr('あり','on'):tr('なし','off'));
+ $('effects').textContent=tr('こうかおん　','Sounds ')+(effects?tr('あり','on'):tr('なし','off'));
+ $('voice').setAttribute('aria-pressed',voice);$('effects').setAttribute('aria-pressed',effects);
+ sound.setVoice(voice?tr('ja','en'):'off');
+}
+$('voice').onclick=()=>{voice=!voice;audioLabels();if(voice)sound.speak(tr('よみあげ','Voice on'))};
+$('effects').onclick=()=>{effects=!effects;sound.effects(effects);audioLabels();if(effects)sound.drop()};
+$('language').onclick=()=>{
+ english=!english;document.documentElement.lang=tr('ja','en');
+ $('language').lang=tr('en','ja');$('language').textContent=tr('English','にほんご');
+ $('language').setAttribute('aria-pressed',english);audioLabels();
+ for(const [id,ja,en] of [['back','← もどる','← Back'],['reset','さいしょから','Reset'],['empty','ぜんぶけす','Clear'],['settings','おと','Sound'],['closePicker','× とじる','× Close']])$(id).textContent=tr(ja,en);
+ $('direction').textContent=tr('かぜ ','Wind ')+['→','↓','←','↑'][dir];
+ for(const [id,ja,en] of [['field','ゆびで かいて あそぼう','Draw with your finger'],['tray','すなば','Sandbox'],['settings','おとのせってい','Sound settings'],['colors','すなのいろ','Sand colors'],['materials','そざいと どうぐ','Tools'],['sizes','ふとさ','Brush size'],['page','どうぐの ページ','Next tools'],['direction','かぜの むき','Wind direction']])$(id).setAttribute('aria-label',tr(ja,en));
+ $('audio').querySelector('h2').textContent=tr('おとの せってい','Sound');
+ $('audio').querySelector('form button').textContent=tr('× とじる','× Close');
+ $('picker').querySelector('h2').textContent=tr('どれで あそぶ？','Pick a map');
+ $('picker').querySelector('a').textContent=tr('← トップ','← Home');
+ for(const [i,[id,ja]] of materials.entries()){
+  const b=controls.get(id),label=tr(ja,englishTools[i]);
+  b.lastElementChild.textContent=label;b.setAttribute('aria-label',label);b.classList.toggle('long',label.length>=6);
+ }
+ Array.from($('sizes').children).forEach((b,i)=>b.setAttribute('aria-label',tr(['とてもほそい','ほそい','ふつう','ふとい'],['Tiny','Small','Medium','Large'])[i]));
+ Array.from($('colors').children).forEach((b,i)=>b.setAttribute('aria-label',tr(colors[i],englishColors[i])));
+ for(const map of SandScenes.maps){
+  const b=$('choices').querySelector('[data-map="'+map.key+'"]');
+  b.setAttribute('aria-label',sceneName(map));b.lastElementChild.textContent=sceneName(map);
+  if(!english&&map.key==='flowers')b.lastElementChild.replaceChildren(map.name.slice(0,4),document.createElement('wbr'),map.name.slice(4));
+  if(map.id===current){$('scenes').querySelector('span').textContent=sceneName(map);tip(sceneTip(map))}
+ }
+ pause(paused);dirty=true;sound.speak(tr('にほんご','English'));
 };
 $('reset').onclick=()=>reset(current);
 $('empty').onclick=()=>reset(0);
@@ -300,7 +378,7 @@ function mark(p,x,y){
   world.paint(x,y,p.r,0);
  }else if(p.t===RAIN||p.t===STORM){
   const n=world.clouds.length;world.cloud(x,y,p.t);
-  if(world.clouds.length>n)sound.effect(p.t===RAIN?'rain':'storm',.48);
+  if(p.t===STORM&&world.clouds.length>n)cue('bolt');
  }
  else world.paint(x,y,p.r,p.t,p.color);
  dirty=true;
@@ -317,11 +395,16 @@ field.onpointerdown=e=>{
  if(t!=='erase'){
   if(obj){if(obj.t==='bomb')obj.held=true;touches.set(e.pointerId,{obj,x,y});return}
   if(cloud){touches.set(e.pointerId,{cloud,start:performance.now()});return}
+  if(t===null){
+   const grains=world.grab(x,y,({10:3,16:5,24:8,36:12})[pen]);
+   for(const g of grains)g.color=g.t===SNOW?0xfffffcf7:g.t===SAND?tones[g.v]:rgba[g.i];
+   touches.set(e.pointerId,{x,y,grains});return;
+  }
   if(typeof t==='string'){
    if(world.tools.length>=24)return;
    const tool={x,y,t,dir,on:true,life:90,held:t==='bomb'};world.tools.push(tool);
    if(t==='bomb'){touches.set(e.pointerId,{obj:tool,x,y});sound.effect('place');cue(3)}
-   if(t==='fan'){sound.effect('wind',.5);tip('おすたびに かぜの むきが かわるよ')}
+   if(t==='fan'){sound.effect('wind',.5);tip(tr('おすたびに かぜの むきが かわるよ','Tap the fan to turn it.'))}
    return;
   }
  }
@@ -332,6 +415,7 @@ field.onpointermove=e=>{
  const p=touches.get(e.pointerId);
  if(!p||p.cloud)return;
  const {x,y}=point(e);
+ if(p.grains){p.x=x;p.y=y;dirty=true;return}
  if(p.obj){
   if(p.drag||Math.hypot(x-p.x,y-p.y)>2){p.drag=true;Object.assign(p.obj,{x,y});dirty=true}
   return;
@@ -342,16 +426,21 @@ field.onpointermove=e=>{
 };
 function release(id){
  const stroke=touches.get(id);
+ if(stroke?.grains){world.drop(stroke.grains,stroke.x,stroke.y);dirty=true}
  if(current===5&&stroke?.t==='erase'&&!world.opened&&!world.grid[72*W+90]){
-  world.opened=true;select('fan',false);tip('せんぷうきを おして かぜを おくろう');
+  world.opened=true;select('fan',false);tip(tr('せんぷうきを おして かぜを おくろう','Tap a fan to blow the sand.'));
  }
  const obj=touches.get(id)?.obj;if(obj)obj.held=false;
  touches.delete(id);syncSounds();
 }
-function clearTouches(){for(const p of touches.values())if(p.obj)p.obj.held=false;touches.clear();sound.effect('grain',0,false)}
+function clearTouches(){for(const p of touches.values()){
+ if(p.obj)p.obj.held=false;
+ if(p.grains){world.drop(p.grains,p.x,p.y);dirty=true}
+ }touches.clear();sound.effect('grain',0,false)}
 function syncSounds(){
  const active=effects&&!paused&&!document.hidden&&!$('picker').open&&!$('audio').open;
  sound.effect('grain',.36,active&&Array.from(touches.values()).some(p=>typeof p.t==='number'&&![RAIN,STORM,COPY].includes(p.t)));
+ sound.effect('rain',.23,active&&world.clouds.length>0);
  sound.effect('rumble',.43,active&&world.tools.some(o=>o.t==='hole'&&o.on),.72);
  sound.effect('crackle',.37,active&&world.grid.includes(FIRE));
 }
@@ -381,7 +470,7 @@ function loop(now){
      if(!p.struck&&p.cloud.t===STORM&&now-p.start>=450&&world.clouds.includes(p.cloud)){
       world.strike(p.cloud);p.struck=true;
      }
-    }else if(!p.obj&&p.t!==RAIN&&p.t!==STORM)mark(p,p.x,p.y);
+    }else if(!p.grains&&!p.obj&&p.t!==RAIN&&p.t!==STORM)mark(p,p.x,p.y);
    }
    world.tick();if(world.time%4===0)syncSounds();dirty=true;
   }

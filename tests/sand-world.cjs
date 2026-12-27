@@ -85,3 +85,58 @@ for(const dissolved of [false,true]){
 load(6);w.paint(26,120,4,FIRE);run(65);
 assert.ok(w.effects.some(e=>e.type==='shell'&&e.total>=78));
 console.log('PASS fan lift and falloff, steam and spray, bounded salt melting and long fireworks');
+// v330: two materials in contact must react in pairs.
+load(0);w.paint(90,100,9,ICE);const ice=count(ICE);w.put(90,90,LAVA);run(1);
+assert.equal(count(ICE),ice-1);assert.equal(count(ROCK),1);assert.equal(count(LAVA),0);assert.equal(count(WATER),1);
+for(const fluid of [WATER,S.BRINE]){
+ load(0);w.put(80,149,fluid);w.put(79,149,ROCK);w.put(81,149,ROCK);w.put(80,148,LAVA);
+ run(1);assert.equal(count(ROCK),3);assert.equal(count(S.STEAM),1);assert.equal(count(fluid)+count(LAVA),0);
+}
+function column(){
+ load(0);
+ for(let y=118;y<H;y++)for(const x of [79,81])w.put(x,y,ROCK);
+}
+column();for(let y=130;y<H;y++)w.put(80,y,WATER);
+w.put(80,129,S.SALT);run(30);assert.equal(w.grid[149*W+80],S.BRINE);
+column();for(let y=135;y<H;y++)w.put(80,y,S.COTTON);
+for(let y=125;y<135;y++)w.put(80,y,WATER);
+run(55);assert.equal(count(WATER),0);assert.equal(w.attr[149*W+80],1);
+assert.equal(w.attr.reduce((a,b)=>a+b,0),10);
+load(0);w.put(80,149,S.COTTON,1);w.put(80,148,SEED);run(160);assert.equal(events.bloom,1);
+load(0);w.paint(80,95,10,FIRE);run(100);assert.equal(count(S.ASH),0);
+load(0);w.paint(80,95,10,S.ASH);const ashes=count(S.ASH);
+w.tools.push({x:80,y:95,t:'bomb',life:1,held:true,on:true});run(1);assert.ok(count(S.ASH)>0&&count(S.ASH)<ashes*.7);
+load(0);w.put(60,80,ICE);w.put(61,80,ROCK);w.put(62,80,SAND,7);
+const hand=w.grab(61,80,3);assert.equal(hand.length,3);run(10);assert.equal(count(SAND),0);
+w.drop(hand,120,60);assert.equal(count(S.SNOW),1);assert.equal(count(SAND),2);assert.equal(w.attr[60*W+121],7);
+console.log('PASS quenching, brine, wicking, cotton germination, ash and grabbing');
+load(9);
+const walls=count(ROCK);
+for(let i=0;i<w.grid.length;i++)if(w.grid[i]===SAND)w.put(i%W,Math.floor(i/W),0);
+const emitted=new Set(),reached=new Set();
+for(const [x,color] of [[47,1],[64,2],[81,3]])assert.equal(w.attr[13*W+x],SAND+256*color);
+// Isolate outlets before the wind can blow a neighbouring color across them.
+const fans=w.tools.filter(o=>o.t==='fan');
+for(const fan of fans)fan.on=false;
+for(let n=0;n<40&&emitted.size<3;n++){
+ run(1);
+ for(const [x,color] of [[47,1],[64,2],[81,3]])for(let dx=-2;dx<=2;dx++){
+  const i=19*W+x+dx;
+  if(w.grid[i]===SAND){assert.equal(w.attr[i],color);emitted.add(color)}
+ }
+}
+for(const fan of fans)fan.on=true;
+for(let n=0;n<850&&reached.size<3;n++){
+ run(1);
+ for(let y=116;y<=124;y++)for(let x=122;x<=130;x++){
+  if(w.grid[y*W+x]===SAND)reached.add(w.attr[y*W+x]);
+ }
+}
+for(const colors of [emitted,reached])assert.deepEqual([...colors].sort(),[1,2,3]);
+assert.equal(count(ROCK),walls);
+load(0);w.tools.push({x:90,y:80,t:'hole',on:true});
+for(const x of [96,110,130])w.put(x,80,SAND);
+run(1);
+const pulled=Array.from(w.grid.keys()).filter(i=>w.grid[i]===SAND).map(i=>i%W).sort((a,b)=>a-b).map((x,i)=>[96,110,130][i]-x);
+assert.ok(pulled[0]>pulled[1]&&pulled[1]>pulled[2]);
+console.log('PASS maze flow from empty path and black hole falloff');

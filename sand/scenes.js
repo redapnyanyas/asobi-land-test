@@ -9,7 +9,8 @@ const SandScenes=(()=>{
   {id:5,key:'rainbow',name:'にじいろのすな',tool:'erase',tip:'まんなかの いしを けそう'},
   {id:6,key:'fireworks',name:'はなびたいかい',tool:FIRE,tip:'はなびの さきに ひを つけよう'},
   {id:7,key:'popcorn',name:'ポップコーン',tool:FIRE,tip:'ピンクの コピーきに ひを つけよう'},
-  {id:8,key:'thunder',name:'かみなり',tool:STORM,tip:'くもを ながおしで かみなり'}
+  {id:8,key:'thunder',name:'かみなり',tool:STORM,tip:'くもを ながおしで かみなり'},
+  {id:9,key:'maze',name:'かぜのめいろ',tool:'fan',tip:'せんぷうきを おそう'}
  ];
  function load(id,sound){
   const w=SandWorld.create(sound);
@@ -37,13 +38,13 @@ const SandScenes=(()=>{
     for(let a=0;a<11;a++)rect(90+a,59+a,1,5,FIRE,100);
     break;
    case 2:
-    rect(0,100,W,50,WATER);
+    rect(0,83,W,67,WATER);
     for(let a=-88;a<=88;a++){
-     const y=40+Math.round(Math.max(0,Math.abs(a)-15)*1.17);
+     const y=50+Math.round(Math.max(0,Math.abs(a)-15)*.98);
      rect(90+a,y,1,H-y,ROCK);
     }
-    rect(77,36,26,20,0);rect(79,40,22,16,LAVA);
-    line(73,38,107,38,LAVA,2);
+    rect(77,46,26,20,0);rect(79,50,22,16,LAVA);
+    line(73,48,107,48,LAVA,2);
     break;
    case 3:
     rect(0,87,W,63,WATER);
@@ -92,6 +93,24 @@ const SandScenes=(()=>{
     rect(25,74,19,5,ROCK);rect(136,74,19,5,ROCK);
     for(let x=50;x<=130;x+=8)rect(x,102,3,3,CORN);
     rect(68,120,44,4,COPY);
+    break;
+   case 9:
+    // Open ends alternate. Only wind and gravity move the copied grains.
+    rect(9,4,4,145,ROCK);rect(167,4,4,145,ROCK);
+    rect(9,46,100,4,ROCK);rect(71,90,100,4,ROCK);
+    rect(9,147,162,3,ROCK);
+    // Stone sleeves leave a five-cell outlet below each circular copier.
+    for(const [cx,color] of [[47,1],[64,2],[81,3]]){
+     for(let dx=-7;dx<=7;dx++)for(let dy=-7;dy<=7;dy++){
+      const r2=dx*dx+dy*dy;
+      if(r2<=30)put(cx+dx,13+dy,COPY,SAND+256*color);
+      else if(r2<=51&&(dy<0||Math.abs(dx)>2))put(cx+dx,13+dy,ROCK);
+     }
+    }
+    // A few grains show the path before the first new grains reach the outlet.
+    for(const [x,y,c] of [[46,22,1],[63,22,2],[80,22,3],[97,32,3],[119,46,1],[120,67,2],[96,72,3],[70,79,1],[55,101,2],[60,132,3],[90,131,1],[112,124,2]])rect(x,y,4,2,SAND,c);
+    for(const [x,y,dir] of [[40,38,0],[140,82,2],[43,137,0]])w.tools.push({x,y,dir,t:'fan',on:true});
+    w.tools.push({x:126,y:120,t:'hole',on:true});
     break;
    case 8:
     rect(0,140,W,10,SOIL);

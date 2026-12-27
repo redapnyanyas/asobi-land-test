@@ -818,36 +818,14 @@
   targets[0].parentElement.classList.toggle('is-guided',practicing&&state.quizChoice!==null);
   $('restart').textContent=done?'もういちど':'さいしょから';
  }
- let quizEffectTimer=0,quizAudio=null;
- const quizChimes=new Set();
+ let quizEffectTimer=0;
  function clearQuizCelebration(){
   GameCues.stop();
   clearTimeout(quizEffectTimer);
   $('quizEffects').replaceChildren();
-  for(const note of quizChimes){try{note.stop();}catch{}}
-  quizChimes.clear();
- }
- function quizChime(grand){
-  try{
-   const Audio=window.AudioContext||window.webkitAudioContext;
-   quizAudio??=new Audio();
-   if(quizAudio.state==='suspended')quizAudio.resume().catch(()=>{});
-   const now=quizAudio.currentTime;
-   const notes=grand?[[523,0,.18],[659,.11,.18],[784,.22,.22],[1047,.34,.46],[659,.34,.35]]:[[660,0,.10],[880,.075,.15]];
-   for(const [pitch,offset,length] of notes){
-    const osc=quizAudio.createOscillator(),gain=quizAudio.createGain(),at=now+offset;
-    osc.frequency.value=pitch;
-    gain.gain.setValueAtTime(.0001,at);
-    gain.gain.exponentialRampToValueAtTime(grand ? .08 : .05,at+.014);
-    gain.gain.exponentialRampToValueAtTime(.0001,at+length);
-    osc.connect(gain).connect(quizAudio.destination);
-    osc.onended=()=>{osc.disconnect();gain.disconnect();quizChimes.delete(osc);};
-    quizChimes.add(osc);osc.start(at);osc.stop(at+length+.01);
-   }
-  }catch{}
  }
  function celebrateQuiz(grand,x,y){
-  clearQuizCelebration();if(grand)GameCues.clear();else quizChime(false);
+  clearQuizCelebration();if(grand)GameCues.clear();else GameCues.play('found');
   const layer=$('quizEffects'),effect=document.createElement('div');
   effect.className=grand?'quiz-grand':'quiz-spark';
   const soft=window.matchMedia('(prefers-reduced-motion: reduce)').matches;

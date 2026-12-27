@@ -25,7 +25,7 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
    const r=await p.locator('#openSand').boundingBox();
    const touch=await ctx.newCDPSession(p);
    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
-   await p.waitForURL('**/sand.html?v=329',{timeout:6000});
+   await p.waitForURL('**/sand.html?v=330',{timeout:6000});
    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    await touch.detach();
    await tap('#choices button:first-child');
@@ -41,7 +41,7 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   }
   await enterSand();await p.waitForSelector('#materials button');
   assert.equal(await p.locator('#materials button').count(),20);
-  assert.equal(await p.locator('#materials button:visible').count(),10);
+  assert.equal(await p.locator('#materials button:visible').count(),20);
   await tap('#materials [aria-label="みず"]');
   assert.equal(await p.locator('#colors button:disabled').count(),13);
   await tap('#materials [aria-label="すな"]');
@@ -61,15 +61,15 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
    assert.ok(await p.evaluate(()=>field.clientWidth>200&&field.clientHeight>180&&!document.querySelector('#materials button:disabled')));
   }
   await tap('#empty');await tap('#settings');await tap('#effects');await tap('#voice');await tap('#audio form button');
-  await tap('#page');await tap('#materials [aria-label="せんぷうき"]');await tap('#direction');await tap('#field');
+  if(await p.locator('#page').isVisible())await tap('#page');await tap('#materials [aria-label="せんぷうき"]');await tap('#direction');await tap('#field');
   await tap('#materials [aria-label="ばくだん"]');await p.locator('#field').tap({position:{x:60,y:100}});
   const previews=()=>p.locator('#choices img').evaluateAll(imgs=>Promise.all(imgs.map(async img=>{
    await img.decode();return img.currentSrc.split('/').pop();
   })));
-  const thumbnails=await previews();assert.deepEqual(thumbnails,'free house volcano ice flowers rainbow fireworks popcorn thunder'.split(' ').map(k=>'map-'+k+'.webp'));
-  const labels=['じゆうあそび','かじのおうち','かざんのしま','こおりのうみ','おはなをそだてよう','にじいろのすな','はなびたいかい','ポップコーン','かみなり'];
+  const thumbnails=await previews();assert.deepEqual(thumbnails,'free house volcano ice flowers rainbow fireworks popcorn thunder maze'.split(' ').map(k=>'map-'+k+'.webp'));
+  const labels=['じゆうあそび','かじのおうち','かざんのしま','こおりのうみ','おはなをそだてよう','にじいろのすな','はなびたいかい','ポップコーン','かみなり','かぜのめいろ'];
   assert.deepEqual(await p.locator('#choices button').allTextContents(),labels);
-  for(let i=0;i<9;i++){
+  for(let i=0;i<labels.length;i++){
    await tap(i%2?'#scenes':'#back');assert.ok((await previews()).every((src,j)=>src===thumbnails[j]));await tap('#choices button:nth-child('+(i+1)+')');
    assert.equal(await p.locator('#scenes img').getAttribute('src'),'sand/'+thumbnails[i]);
    await tap('#reset');assert.equal(await p.locator('#scenes span').textContent(),await p.locator('#choices button').nth(i).textContent());
@@ -101,6 +101,6 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   await tap('#bounce');await p.waitForTimeout(200);assert.equal(await p.evaluate(()=>clips.length),n);
   await tap('#field');await p.waitForFunction(()=>clips.some(t=>Math.abs(t-.4)<.01));
   assert.deepEqual(errors,[]);
-  console.log('PASS offline cards, sandbox, two touches, rotation, 9 restarts, sound controls, hide hints, clear audio and trampoline');
+  console.log('PASS offline cards, sandbox, two touches, rotation, 10 restarts, sound controls, hide hints, clear audio and trampoline');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

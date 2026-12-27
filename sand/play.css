@@ -103,3 +103,28 @@ form{justify-content:space-between;margin-bottom:8px}h2{font-size:18px;margin:0}
 #choices button{word-break:keep-all}
 #choices button[data-map=flowers]{font-size:clamp(10px,2.55vw,16px)}
 @media(max-height:649px) and (orientation:landscape){#choices button[data-map=flowers]{font-size:10px}}
+#field.grabbing{cursor:grab;box-shadow:0 0 0 3px #239e95,0 4px 0 #176d70}
+#field.grabbing:active{cursor:grabbing}
+@media(orientation:portrait) and (max-width:699px){
+ #tray{align-items:start}
+ #controls #reset,#controls #empty{max-width:5em;line-height:1.05}
+}
+@media(orientation:portrait) and (min-height:735px) and (max-width:699px){
+ #materials{grid-template-rows:repeat(var(--rows,3),minmax(44px,1fr));height:var(--palette-height,200px)}
+ #materials button{font-size:clamp(10px,3vw,14px)}
+}
+:lang(en) #materials button span:last-child{white-space:normal;line-height:1}
+:lang(en) #materials button.long span:last-child{font-size:.86em}
+:lang(en) #choices button{word-break:normal}
+@media(max-width:420px){
+ :lang(en) header button{font-size:11px;padding-inline:4px}
+ :lang(en) #scenes img{display:none}
+ :lang(en) #materials button.long span:last-child{font-size:9px}
+}
+#tip.maze{left:51%;max-width:46%;padding-inline:7px}
+@media(orientation:portrait),(min-height:650px){
+ #choices button:last-child:nth-child(3n+1){grid-column:2}
+}
+@media(max-height:400px),(max-width:359px){
+ :lang(en) #controls #direction{white-space:normal;font-size:10px}
+}
