@@ -90,7 +90,7 @@ form{justify-content:space-between;margin-bottom:8px}h2{font-size:18px;margin:0}
  #colors{grid-template-columns:repeat(7,1fr)}
  #colors button{height:clamp(26px,8dvh,40px)}
  #picker{width:min(98vw,800px);padding:6px}
- #choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ #choices{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
  #choices button{font-size:11px;padding:2px}
  #choices img{max-height:calc((91dvh - 115px)/2)}
  #picker form{margin-bottom:4px}
@@ -101,8 +101,8 @@ form{justify-content:space-between;margin-bottom:8px}h2{font-size:18px;margin:0}
  #materials button.long span:last-child{font-size:7.5px}
 }
 #choices button{word-break:keep-all}
-#choices button[data-map=flowers]{font-size:clamp(10px,2.55vw,16px)}
-@media(max-height:649px) and (orientation:landscape){#choices button[data-map=flowers]{font-size:10px}}
+#choices button:is([data-map=flowers],[data-map=factory]){font-size:clamp(10px,2.55vw,16px)}
+@media(max-height:649px) and (orientation:landscape){#choices button:is([data-map=flowers],[data-map=factory]){font-size:10px}}
 #field.grabbing{cursor:grab;box-shadow:0 0 0 3px #239e95,0 4px 0 #176d70}
 #field.grabbing:active{cursor:grabbing}
 @media(orientation:portrait) and (max-width:699px){
@@ -122,9 +122,13 @@ form{justify-content:space-between;margin-bottom:8px}h2{font-size:18px;margin:0}
  :lang(en) #materials button.long span:last-child{font-size:9px}
 }
 #tip.maze{left:6%;top:38%;max-width:63%;padding-inline:7px}
-@media(orientation:portrait),(min-height:650px){
- #choices button:last-child:nth-child(3n+1){grid-column:2}
+@media(orientation:landscape) and (min-height:650px){
+ #picker{width:min(97vw,960px)}
+ #choices{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #choices img{max-height:min(22dvh,calc((92dvh - 235px)/3))}
 }
 @media(max-height:400px),(max-width:359px){
  :lang(en) #controls #direction{white-space:normal;font-size:10px}
 }
+
+#tip.works{top:auto;bottom:22%;max-width:94%}

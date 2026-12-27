@@ -194,3 +194,21 @@ for(const delay of [10,90,300]){
  assert.ok(splash&&events.bloom===1&&count(PETAL)>0);
 }
 console.log('PASS stone heat delay, powder lift, seed splash and bloom');
+// v334: fresh and salty paths use the same growth rules as free play.
+load(0);w.put(90,149,S.COTTON);w.put(90,148,S.BRINE,1);run(2);
+assert.equal(w.attr[149*W+90],2);w.put(90,148,SEED);run(140);assert.equal(count(SEED),1);
+for(const salt of [false,true]){
+ load(10);run(60);assert.equal(count(SEED),2);assert.equal(count(PETAL),0);
+ if(salt){w.openSalt();run(30)}
+ w.startWater();run(450);
+ assert.equal(events.bloom,salt?1:2);
+ assert.ok(w.grid.some((t,i)=>t===PETAL&&i%W<90));
+ assert.equal(w.grid.some((t,i)=>t===PETAL&&i%W>90),!salt);
+ assert.equal(count(S.BRINE)>0,salt);
+}
+for(const t of [WATER,S.BRINE]){
+ load(0);w.put(50,149,t);w.put(51,149,LAVA);run(1);
+ assert.equal(count(ROCK),1);assert.equal(count(S.STEAM),1);assert.equal(events.hiss,1);
+}
+load(11);old=count(ROCK);run(400);assert.ok(events.hiss&&count(ROCK)>old);
+console.log('PASS fresh vs salty cotton beds, quenching and stone factory');

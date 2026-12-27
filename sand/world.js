@@ -121,6 +121,13 @@ const SandWorld=(()=>{
     if(c.t===STORM&&time>=c.next)strike(c);
    }
   }
+  let lastHiss=-30;
+  function quench(rock,water){
+   set(rock,ROCK,12);set(water,STEAM,34+rand(16));
+   if(time-lastHiss<5)return;
+   fx('hiss',rock%W,Math.floor(rock/W),19);
+   lastHiss=time;sound('hiss');
+  }
   function sprout(i){
    const x=i%W,y=Math.floor(i/W);
    let rich=false;
@@ -143,7 +150,7 @@ const SandWorld=(()=>{
     const draw=(a,b,t,v=0)=>{
      if(!inside(a,b))return;
      const i=a+b*W;
-     if(!grid[i]||grid[i]===WATER||grid[i]===STEM||grid[i]===PETAL)set(i,t,v);
+     if(!grid[i]||grid[i]===WATER||grid[i]===COTTON||grid[i]===STEM||grid[i]===PETAL)set(i,t,v);
     };
     if(steps<height&&top>5){
      p.steps++;draw(p.x+Math.round(p.steps*p.lean),top-1,STEM);
@@ -217,7 +224,7 @@ const SandWorld=(()=>{
     for(const d of [W,W+side,W-side]){
      const j=i+d;
      if(grid[j]===COTTON&&Math.abs(j%W-x)<=1&&!attr[j]){
-      attr[j]=1;attr[i]=0;moved[j]=time;break;
+      attr[j]=attr[i];attr[i]=0;moved[j]=time;break;
      }
     }
    }
@@ -238,18 +245,18 @@ const SandWorld=(()=>{
       else{attr[i]=0;set(j,WATER);heat[j]=90}
       return;
      }
-     if(t===COTTON&&b===WATER&&!attr[i]){set(i,COTTON,1);set(j,AIR);return}
+     if(t===COTTON&&(b===WATER||b===BRINE)&&!attr[i]){set(i,COTTON,b===WATER?1:2);set(j,AIR);return}
      if(b===LAVA||b===FIRE){
       if(t===COTTON)set(i,attr[i]?COTTON:FIRE);
       if(t===SNOW)set(i,WATER);
-      if(t===BRINE){set(i,STEAM,24);if(b===LAVA)set(j,ROCK);else set(j,AIR)}
+      if(t===BRINE){if(b===LAVA)quench(j,i);else{set(i,STEAM,24);set(j,AIR)}}
       return;
      }
     }
     if(t===SNOW||(t===COTTON&&!attr[i])){
      if(t===SNOW&&rand(700)===0){set(i,WATER);heat[i]=60;return}
      if(time%3)return;
-     if(x+side>=0&&x+side<W&&!grid[i+side]&&rand(3)===0){swap(i,i+side);return}
+     if((t===SNOW||!grid[i+W])&&x+side>=0&&x+side<W&&!grid[i+side]&&rand(3)===0){swap(i,i+side);return}
     }
    }
    if(t===ROCK||t===WOOD||t===STEM||t===PETAL||t===ICE||t===ROCKET||t===CORN||t===SEED||t===POP||t===COPY||t===WATER){
@@ -258,9 +265,10 @@ const SandWorld=(()=>{
      if((x===0&&d===-1)||(x===W-1&&d===1))continue;
      const j=i+d,b=grid[j];
      if(b===FIRE||(b===LAVA&&t!==ICE))thermal=100;
-     if(t===SEED&&b===COTTON&&attr[j])wet=j;
+     if(t===SEED&&b===COTTON&&attr[j]===1)wet=j;
      if(t!==ICE&&b===ROCK&&heat[j]>thermal)thermal=heat[j];
      if(t===CORN&&b===CORN)thermal=Math.max(thermal,heat[j]-4);
+     if(t===WATER&&b===LAVA){quench(j,i);return}
      if(b===WATER)wet=j;
      if(t===ICE&&!b&&grid[j+d]===FIRE&&Math.abs((j+d)%W-x)<=2&&rand(12)===0)thermal=100;
     }
@@ -276,6 +284,7 @@ const SandWorld=(()=>{
      return;
     }
     if(t===ROCK){
+     if(attr[i])attr[i]--;
      // Limit transfer both per tick and per cell, even along the scan direction.
      const target=Math.max(0,thermal>55?Math.max(55,thermal-9):thermal-1);
      heat[i]=Math.max(heat[i]-3,Math.min(target,heat[i]+4));
@@ -290,7 +299,13 @@ const SandWorld=(()=>{
      heat[i]=thermal>=58&&!damp[i]?Math.min(60,heat[i]+1):Math.max(0,heat[i]-2);
      if(heat[i]<45)thermal=0;
     }
-    if(t===SEED&&wet>=0){sprout(i);return}
+    if(t===SEED&&wet>=0){
+     // A fresh drop in a salty seed bed cannot start germination.
+     let salty=false;
+     disk(x,Math.floor(i/W),4,j=>{if(grid[j]===BRINE||grid[j]===SALT||grid[j]===COTTON&&attr[j]===2)salty=true});
+     if(!salty)sprout(i);
+     return;
+    }
     if(t===SEED&&grid[i+W]===SOIL)return;
     if(t===ICE&&wet>=0&&!heat[wet]&&!thermal){
      iceContacts++;
@@ -322,9 +337,8 @@ const SandWorld=(()=>{
     for(const d of around){
      const j=i+d,b=grid[j];
      if(Math.abs(j%W-x)>1||!(b===ICE||b===WATER||b===BRINE))continue;
-     set(i,ROCK);
-     if(b===ICE){set(j,WATER);heat[j]=120}
-     else set(j,STEAM,24+rand(16));
+     if(b===ICE){set(i,ROCK);set(j,WATER);heat[j]=120}
+     else quench(i,j);
      return;
     }
     if(time%3)return;

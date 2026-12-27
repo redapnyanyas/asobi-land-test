@@ -1,5 +1,5 @@
 const SandScenes=(()=>{
- const {W,H,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,STORM,ROCKET,CORN,COPY}=SandWorld;
+ const {W,H,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,STORM,ROCKET,CORN,COPY,SALT,COTTON}=SandWorld;
  const maps=[
   {id:0,key:'free',name:'じゆうあそび',tool:SAND,tip:'すきな ものを えらんで かいてみよう'},
   {id:1,key:'house',name:'かじのおうち',tool:WATER,tip:'やねの ひに みずを かけてみよう'},
@@ -10,7 +10,9 @@ const SandScenes=(()=>{
   {id:6,key:'fireworks',name:'はなびたいかい',tool:FIRE,tip:'はなびの さきに ひを つけよう'},
   {id:7,key:'popcorn',name:'ポップコーン',tool:FIRE,tip:'ピンクの コピーきに ひを つけよう'},
   {id:8,key:'thunder',name:'かみなり',tool:STORM,tip:'くもを ながおしで かみなり'},
-  {id:9,key:'maze',name:'かぜのめいろ',tool:'fan',tip:'みぎうえの かぜで たねを とばそう'}
+  {id:9,key:'maze',name:'かぜのめいろ',tool:'fan',tip:'みぎうえの かぜで たねを とばそう'},
+  {id:10,key:'factory',name:'おはなのこうじょう',tool:'erase',tip:'しおの ふたを けしてから みずを おそう'},
+  {id:11,key:'stone',name:'いしをつくろう',tool:'bomb',tip:'できた いしを ばくだんで くだこう'}
  ];
  function load(id,sound){
   const w=SandWorld.create(sound);
@@ -93,6 +95,47 @@ const SandScenes=(()=>{
     rect(25,74,19,5,ROCK);rect(136,74,19,5,ROCK);
     for(let x=50;x<=130;x+=8)rect(x,102,3,3,CORN);
     rect(68,120,44,4,COPY);
+    break;
+   case 10:{
+    // Two outlets under one reservoir. Only the right chute passes the salt hopper.
+    rect(66,3,49,4,ROCK);rect(66,6,4,19,ROCK);rect(111,6,4,19,ROCK);
+    rect(70,7,41,7,COPY,WATER);rect(70,14,41,8,WATER);
+    rect(66,22,49,3,ROCK);
+    rect(88,25,5,125,ROCK);
+    for(const sign of [-1,1]){
+     const X=d=>90+sign*d;
+     line(X(3),25,X(57),70,ROCK,2);
+     line(X(82),65,X(53),92,ROCK,2);
+     rect(X(49)-24,139,49,5,ROCK);
+     for(const d of [26,72])rect(X(d)-2,115,5,25,ROCK);
+     rect(X(49)-20,133,41,6,COTTON);
+     put(X(56),132,SEED);
+    }
+    rect(140,6,30,4,ROCK);rect(140,10,4,26,ROCK);rect(166,10,4,26,ROCK);
+    rect(144,10,22,6,COPY,SALT);rect(144,16,22,16,SALT);rect(144,32,22,4,ROCK);
+    w.openSalt=()=>{
+     for(let x=144;x<166;x++)for(let y=32;y<36;y++)if(w.grid[y*W+x]===ROCK)put(x,y,0);
+     w.saltOpen=true;
+    };
+    w.startWater=()=>{
+     for(const x of [71,98])for(let a=x;a<x+12;a++)for(let y=22;y<25;y++)
+      if(w.grid[y*W+a]===ROCK)put(a,y,0);
+     w.flowing=true;
+    };
+    break;
+   }
+   case 11:
+    for(const sign of [-1,1]){
+     const X=d=>90+d*sign,t=sign<0?WATER:LAVA;
+     rect(X(61)-19,9,39,4,ROCK);
+     rect(X(79)-2,10,5,47,ROCK);rect(X(43)-2,10,5,21,ROCK);
+     rect(X(61)-15,13,31,9,COPY,t);
+     rect(X(61)-15,22,31,8,t);
+     line(X(79),55,X(11),99,ROCK,2);
+     line(X(42),29,X(9),51,ROCK,2);
+     rect(X(51)-2,107,5,37,ROCK);
+    }
+    rect(37,140,107,5,ROCK);
     break;
    case 9:
     // Open ends alternate. Only wind and gravity move the copied grains.

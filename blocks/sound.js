@@ -123,6 +123,20 @@ const BlockSound=(()=>{
   function stop(){silence();mute()}
   function join(){play(4,1,0,1,'join')}
   return {unlock,say,impact,join,stop,speak,
+    hiss(){
+      if(!enabled||document.hidden||ctx?.state!=='running'||active.size>=8)return;
+      // A short decaying spray of filtered noise, shared with the effects mute/stop path.
+      const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.32),ctx.sampleRate);
+      const samples=buffer.getChannelData(0);
+      for(let i=0;i<samples.length;i++){
+        const t=i/samples.length;
+        samples[i]=(Math.random()*2-1)*Math.min(1,t*35)*(1-t)**3*.36;
+      }
+      const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
+      filter.type='bandpass';filter.frequency.value=4200;filter.Q.value=.65;
+      src.buffer=buffer;src.connect(filter).connect(ctx.destination);
+      active.add(src);src.onended=()=>active.delete(src);src.start();
+    },
     boom(){
       silence();
       const now=performance.now();

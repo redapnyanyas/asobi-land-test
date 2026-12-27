@@ -22,7 +22,7 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   const tap=s=>p.locator(s).tap();
   const enterSand=async()=>{
    await tap('#openSand');
-   await p.waitForURL('**/sand.html?v=333',{timeout:6000});
+   await p.waitForURL('**/sand.html?v=334',{timeout:6000});
    await tap('#choices button:first-child');
   };
 
@@ -61,8 +61,8 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   const previews=()=>p.locator('#choices img').evaluateAll(imgs=>Promise.all(imgs.map(async img=>{
    await img.decode();return img.currentSrc.split('/').pop();
   })));
-  const thumbnails=await previews();assert.deepEqual(thumbnails,'free house volcano ice flowers rainbow fireworks popcorn thunder maze'.split(' ').map(k=>'map-'+k+'.webp'));
-  const labels=['じゆうあそび','かじのおうち','かざんのしま','こおりのうみ','おはなをそだてよう','にじいろのすな','はなびたいかい','ポップコーン','かみなり','かぜのめいろ'];
+  const thumbnails=await previews();assert.deepEqual(thumbnails,'free house volcano ice flowers rainbow fireworks popcorn thunder maze factory stone'.split(' ').map(k=>'map-'+k+'.webp'));
+  const labels=['じゆうあそび','かじのおうち','かざんのしま','こおりのうみ','おはなをそだてよう','にじいろのすな','はなびたいかい','ポップコーン','かみなり','かぜのめいろ','おはなのこうじょう','いしをつくろう'];
   assert.deepEqual(await p.locator('#choices button').allTextContents(),labels);
   for(let i=0;i<labels.length;i++){
    await tap(i%2?'#scenes':'#back');assert.ok((await previews()).every((src,j)=>src===thumbnails[j]));await tap('#choices button:nth-child('+(i+1)+')');
@@ -106,6 +106,6 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   await tap('#bounce');await p.waitForTimeout(200);assert.equal(await p.evaluate(()=>clips.length),n);
   await tap('#field');await p.waitForFunction(()=>clips.some(t=>Math.abs(t-.4)<.01));
   assert.deepEqual(errors,[]);
-  console.log('PASS offline cards, sandbox, two touches, rotation, 10 restarts, sound controls, hide hints, clear audio and trampoline');
+  console.log('PASS offline cards, sandbox, two touches, rotation, 12 restarts, sound controls, hide hints, clear audio and trampoline');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

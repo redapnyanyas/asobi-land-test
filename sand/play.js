@@ -23,6 +23,8 @@ const scenesEN={
  volcano:['Volcano','Add lava at the top.'],ice:['Iceberg','Put lava on the ice.'],
  flowers:['Grow flowers','Pour water into the watering can.'],rainbow:['Rainbow sand','Erase the rock in the middle.'],
  fireworks:['Fireworks','Light the fireworks.'],popcorn:['Popcorn','Light the pink copier.'],
+ factory:['Flower factory','Open the salt gate, then tap the water.'],
+ stone:['Make rocks','Blow up the new rocks!'],
  maze:['Wind maze','Tap the top right fan!'],
  thunder:['Thunder','Hold a cloud for lightning.']
 };
@@ -35,6 +37,7 @@ function cue(key){
  if(!effects||now<(cooldown.get(key)||0))return;
  cooldown.set(key,now+(key==='pop'?110:key==='bloom'?600:320));
  if(key==='boom')sound.boom();
+ else if(key==='hiss')sound.hiss();
  else if(key==='bolt')sound.burst(true);
  else if(key==='storm')sound.effect('storm',.4);
  else if(key==='fireworks')sound.effect('cannon',.55);
@@ -140,11 +143,11 @@ function render(c,w,id){
    case SAND:col=tones[v[i]]-0x010101*grain;break;
    case SALT:col=0xffffffff;break;
    case BRINE:col=top?0xffecd643:0xffd6bd12;break;
-   case COTTON:col=v[i]?0xffeacba4:0xfff3fdff;break;
+   case COTTON:col=v[i]===2?0xffdac859:v[i]?0xffeacba4:0xfff3fdff;break;
    case SNOW:col=0xfffffcf7;break;
    case WATER:col=top?(g[i+W]===WATER?0xfffffadc:0xffed7514):(i+Math.floor(time/3))%31<2?0xb5fab645:0xcaf69016;break;
    case ICE:col=top||((i%W+Math.floor(i/W))%17<2)?0xfffffdf4:0xffffe4a8;break;
-   case ROCK:col=top?0xffc8c8c6:col-grain*0x10101;break;
+   case ROCK:col=v[i]?(v[i]>7?0xff319aff:0xff596cc4):top?0xffc8c8c6:col-grain*0x10101;break;
    case SOIL:col-=grain*0x010101;break;
    case WOOD:col-=((i%W)%7===0?30:grain)*0x010101;break;
    case FIRE:col=v[i]>45?0xff2348fe:(i+time)%6<3?0xff29dfff:0xff1b85ff;break;
@@ -192,6 +195,20 @@ function render(c,w,id){
  function sprite(t,x,y,size){
   const img=images[t];
   if(img.naturalWidth)c.drawImage(img,x-size/2,y-size/2,size,size);
+ }
+ if(id===10){
+  for(const x of [34,146])if(g[132*W+x]===SEED)sprite(SEED,x+.5,130,9);
+  if(!w.flowing){
+   c.beginPath();c.arc(90,15,10+.65*Math.sin(time*.16),0,Math.PI*2);
+   c.fillStyle='#fff';c.fill();c.lineWidth=1.5;c.strokeStyle='#1389d4';c.stroke();
+   c.fillStyle='#128ce9';c.beginPath();c.moveTo(90,7);c.bezierCurveTo(75,26,105,26,90,7);c.fill();
+   c.fillStyle='white';c.beginPath();c.moveTo(88,13);c.lineTo(93,16);c.lineTo(88,19);c.fill();
+  }
+  if(!w.saltOpen){
+   sprite(SALT,155,20,17);
+   c.strokeStyle='#e77712';c.lineWidth=1.5;c.strokeRect(144,32,22,4);
+   sprite('erase',155,40+Math.sin(time*.16)*2,12);
+  }
  }
  if(id===9){
   // Enlarge the travelling seed so it remains visible on small screens.
@@ -269,6 +286,14 @@ function render(c,w,id){
  }
  for(const e of w.effects){
   const {x,y,type,life,total,color}=e;
+  if(type==='hiss'){
+   const age=1-life/total;
+   c.save();c.globalAlpha=.9*(1-age);c.fillStyle='#fff';
+   for(let k=-2;k<=2;k++){
+    c.beginPath();c.arc(x+k*(1+age*4),y-age*(23-4*Math.abs(k)),1+age*4,0,Math.PI*2);c.fill();
+   }
+   c.restore();continue;
+  }
   if(type==='bolt'){
    c.strokeStyle='#ffd329';c.lineWidth=2;c.beginPath();c.moveTo(x,y);
    for(let b=y+6;b<color;b+=6)c.lineTo(x+Math.sin(b*7)*4,b);
@@ -328,6 +353,7 @@ const previewPath=map=>'sand/map-'+map.key+'.webp';
 function reset(id){
  const map=SandScenes.maps.find(m=>m.id===id);
  sound.stop();clearTouches();cooldown.clear();pause(false);
+ $('tip').classList.toggle('works',id===10);
  initial=false;$('tip').classList.toggle('maze',map.key==='maze');tip(sceneTip(map));current=id;world=SandScenes.load(id,cue);
  $('scenes').querySelector('img').src=previewPath(map);
  $('scenes').querySelector('span').textContent=sceneName(map);
@@ -414,6 +440,16 @@ field.onpointerdown=e=>{
  $('tip').style.opacity=0;
 
  const {x,y}=point(e),t=material;
+ if(current===10){
+  if(!world.saltOpen&&x>=139&&x<=171&&y>=13&&y<=48&&t==='erase'){
+   world.openSalt();dirty=true;cue('choose');
+   if(!world.flowing)tip(tr('つぎは みずを おそう','Now tap the water!'));
+   return;
+  }
+  if(!world.flowing&&x>=66&&x<=114&&y<=26){
+   world.startWater();dirty=true;cue('choose');return;
+  }
+ }
  const obj=world.near(world.tools,x,y),cloud=world.near(world.clouds,x,y);
  dirty=true;
  if(t!=='erase'){
