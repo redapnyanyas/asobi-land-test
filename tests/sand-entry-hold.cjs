@@ -22,7 +22,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    const q=await start();await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:q.x-25,y:q.y}]});
    await p.waitForTimeout(2050);await end();await home();
    await start();await p.waitForTimeout(700);await home();
-   await p.waitForURL('**/sand.html?v=330',{timeout:5000});await end();
+   await p.waitForURL('**/sand.html?v=331',{timeout:5000});await end();
    await p.locator('#choices button').first().tap();await p.locator('#materials button').first().waitFor();
    await p.locator('#back').tap();await p.locator('#picker a').tap();await home();
    await tile.tap();await home();

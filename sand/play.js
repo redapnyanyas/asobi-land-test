@@ -35,7 +35,8 @@ function cue(key){
  if(!effects||now<(cooldown.get(key)||0))return;
  cooldown.set(key,now+(key==='pop'?110:key==='bloom'?600:320));
  if(key==='boom')sound.boom();
- else if(key==='bolt')sound.effect('storm',.4);
+ else if(key==='bolt')sound.burst(true);
+ else if(key==='storm')sound.effect('storm',.4);
  else if(key==='fireworks')sound.effect('cannon',.55);
  else if(key==='pop')sound.effect('popcorn',.6);
  else if(key==='bloom')sound.bloom();
@@ -378,7 +379,7 @@ function mark(p,x,y){
   world.paint(x,y,p.r,0);
  }else if(p.t===RAIN||p.t===STORM){
   const n=world.clouds.length;world.cloud(x,y,p.t);
-  if(p.t===STORM&&world.clouds.length>n)cue('bolt');
+  if(p.t===STORM&&world.clouds.length>n)cue('storm');
  }
  else world.paint(x,y,p.r,p.t,p.color);
  dirty=true;

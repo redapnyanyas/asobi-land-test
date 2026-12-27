@@ -140,3 +140,21 @@ run(1);
 const pulled=Array.from(w.grid.keys()).filter(i=>w.grid[i]===SAND).map(i=>i%W).sort((a,b)=>a-b).map((x,i)=>[96,110,130][i]-x);
 assert.ok(pulled[0]>pulled[1]&&pulled[1]>pulled[2]);
 console.log('PASS maze flow from empty path and black hole falloff');
+// v331: a narrow brine plume disperses underwater, then levels at the bottom.
+for(const floor of [149,143]){
+ load(0);
+ for(let y=115;y<=floor;y++)for(let x=0;x<W;x++)w.put(x,y,WATER);
+ if(floor<149)for(let x=0;x<W;x++)w.put(x,floor+1,ROCK);
+ for(let y=115;y<125;y++)for(let x=88;x<92;x++)w.put(x,y,S.BRINE,1);
+ const brine=()=>Array.from(w.grid.keys()).filter(i=>w.grid[i]===S.BRINE);
+ const spread=()=>{const xs=brine().map(i=>i%W);return Math.max(...xs)-Math.min(...xs)};
+ const fresh=count(WATER);
+ run(12);assert.ok(spread()>4&&brine().every(i=>i>=127*W));
+ run(90);assert.ok(spread()>=40&&brine().every(i=>Math.floor(i/W)===floor));
+ assert.equal(count(WATER),fresh);assert.equal(count(S.BRINE),40);
+ assert.ok(brine().every(i=>w.attr[i]===1));
+}
+load(0);for(let y=125;y<H;y++)for(let x=0;x<W;x++)w.put(x,y,WATER);
+w.put(90,140,ICE);run(120);assert.ok(count(ICE)>1&&count(ICE)<50);
+load(0);w.put(90,149,ICE);w.put(90,147,FIRE,180);run(90);assert.equal(count(ICE),0);
+console.log('PASS brine dispersion, density, volume, freezing in a pool and nearby fire');

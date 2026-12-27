@@ -10,7 +10,7 @@ const SandWorld=(()=>{
  function create(sound=()=>{}){
   const grid=new Uint8Array(N),attr=new Uint16Array(N),heat=new Uint8Array(N),moved=new Uint32Array(N);
   const clouds=[],tools=[],plants=[],effects=[];
-  let time=0,copies=0;
+  let time=0,copies=0,iceContacts=0,freezeInterval=36;
   const damp=new Uint8Array(N),fuel=new Uint8Array(N);
   const copyable=t=>t>0&&(t<=CORN||t===SALT||t===COTTON);
   function set(i,t,v=0){
@@ -229,7 +229,7 @@ const SandWorld=(()=>{
      if(!b||Math.abs(j%W-x)>1)continue;
      if(t===SALT&&(b===WATER||b===BRINE&&!attr[j])){set(j,BRINE,1);set(i,AIR);return}
      // A dissolved grain retains one melt. Diluted brine cannot start a chain.
-     if(b===ICE&&(t===SALT||t===BRINE&&attr[i])&&rand(t===SALT?42:90)===0){
+     if(b===ICE&&(t===SALT||t===BRINE&&attr[i])&&rand(t===SALT?35:75)===0){
       if(t===SALT){set(j,BRINE);set(i,AIR)}
       else{attr[i]=0;set(j,WATER);heat[j]=90}
       return;
@@ -258,6 +258,7 @@ const SandWorld=(()=>{
      if(t!==ICE&&b===ROCK&&heat[j]>thermal)thermal=heat[j];
      if(t===CORN&&b===CORN)thermal=Math.max(thermal,heat[j]-4);
      if(b===WATER)wet=j;
+     if(t===ICE&&!b&&grid[j+d]===FIRE&&Math.abs((j+d)%W-x)<=2&&rand(12)===0)thermal=100;
     }
     if(t===COPY){
      if(attr[i]&&time%4===0){
@@ -277,9 +278,10 @@ const SandWorld=(()=>{
     }
     if(t===SEED&&wet>=0){sprout(i);return}
     if(t===SEED&&grid[i+W]===SOIL)return;
-    if(t===ICE&&wet>=0&&!heat[wet]&&!thermal&&rand(24)===0){
-     // A broad ocean freezes much more slowly than an isolated droplet.
-     if(!around.some(d=>grid[wet+d]===WATER)||rand(110)===0)set(wet,ICE);
+    if(t===ICE&&wet>=0&&!heat[wet]&&!thermal){
+     iceContacts++;
+     const isolated=!around.some(d=>grid[wet+d]===WATER&&Math.abs((wet+d)%W-wet%W)<=1);
+     if(rand(isolated?20:freezeInterval)===0)set(wet,ICE);
     }
     if(t===WATER){
      if(heat[i])heat[i]--;
@@ -349,26 +351,32 @@ const SandWorld=(()=>{
     else if(!grid[i-W])swap(i,i-W);
     return;
    }
-   if(i+W>=N){
-    if((t===WATER||t===LAVA||t===BRINE)&&x+side>=0&&x+side<W&&!grid[i+side])swap(i,i+side);
+   const liquid=t===WATER||t===LAVA||t===BRINE;
+   const below=i+W<N;
+   const can=j=>!grid[j]||(grid[j]===WATER&&((!liquid&&t!==POP)||t===BRINE));
+   // Brine displaces fresh water on every flow path, including the floor.
+   // Some grains drift sideways on the way down, dispersing a narrow stream.
+   if(t===BRINE&&below&&grid[i+W]===WATER&&x+side>=0&&x+side<W&&
+      grid[i+side]===WATER&&grid[i+W+side]===WATER&&rand(3)===0){
+    swap(i,i+W+side);return;
+   }
+   if(below&&can(i+W)){swap(i,i+W);return}
+   if(below)for(let s=side,k=0;k<2;k++,s=-s){
+    if(x+s<0||x+s>=W)continue;
+    if(can(i+W+s)&&(!liquid||can(i+s))){swap(i,i+W+s);return}
+   }
+   if(!liquid)return;
+   if(!below&&t!==BRINE){
+    if(x+side>=0&&x+side<W&&!grid[i+side])swap(i,i+side);
     return;
    }
-   const liquid=t===WATER||t===LAVA||t===BRINE;
-   const can=j=>!grid[j]||(grid[j]===WATER&&((!liquid&&t!==POP)||t===BRINE));
-   if(can(i+W)){swap(i,i+W);return}
    for(let s=side,k=0;k<2;k++,s=-s){
-    if(x+s<0||x+s>=W)continue;
-    if(can(i+W+s)&&(!liquid||!grid[i+s])){swap(i,i+W+s);return}
-   }
-   if(liquid){
-    for(let s=side,k=0;k<2;k++,s=-s){
-     let a=x;
-     for(let l=0;l<4&&a+s>=0&&a+s<W&&!grid[i+a-x+s];l++){
-      a+=s;
-      if(!grid[i+W+a-x])break;
-     }
-     if(a!==x){swap(i,i+a-x);return}
+    let a=x;
+    for(let l=0;l<4&&a+s>=0&&a+s<W&&can(i+a-x+s);l++){
+     a+=s;
+     if(below&&can(i+W+a-x))break;
     }
+    if(a!==x){swap(i,i+a-x);return}
    }
   }
   function blow({x,y,dir}){
@@ -448,6 +456,10 @@ const SandWorld=(()=>{
   }
   function tick(){
    time++;
+   // Small patches freeze readily. Limit growth across a long shoreline so
+   // it cannot replace an entire lava pour while the player is melting ice.
+   freezeInterval=Math.max(36,iceContacts*7);
+   iceContacts=0;
    for(let j=effects.length-1;j>=0;j--){
     const e=effects[j];
     if(e.type==='launch'){if(e.delay>0){e.delay--;continue}e.x+=e.dx;e.y-=e.dy}

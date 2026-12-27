@@ -25,7 +25,7 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
    const r=await p.locator('#openSand').boundingBox();
    const touch=await ctx.newCDPSession(p);
    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
-   await p.waitForURL('**/sand.html?v=330',{timeout:6000});
+   await p.waitForURL('**/sand.html?v=331',{timeout:6000});
    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    await touch.detach();
    await tap('#choices button:first-child');
@@ -76,6 +76,16 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   }
   await tap('#back');await tap('#picker a');await enterSand();await p.waitForSelector('#materials button');
   assert.equal(await p.locator('#scenes span').textContent(),'じゆうあそび');
+  // The rain bed and the old pitched lightning crack are independent.
+  await p.evaluate(()=>{window.weather=[];
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args){
+    weather.push({duration:this.buffer.duration,loop:this.loop,rate:this.playbackRate.value});
+    return start.apply(this,args);
+   };
+  });
+  await tap('#back');await tap('[data-map=thunder]');
+  await p.waitForFunction(()=>weather.some(c=>c.loop)&&weather.some(c=>!c.loop&&Math.abs(c.rate-.82)<.001&&Math.abs(c.duration-1.5)<.01),null,{timeout:20000});
   await p.goto(base+'hide-find.html');await tap('#places button:first-child');
   await p.waitForSelector('#targets button');
   await p.evaluate(()=>{
