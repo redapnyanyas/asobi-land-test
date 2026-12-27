@@ -170,3 +170,27 @@ for(let k=0;k<12;k++){
  assert.ok(near>mid&&mid>far&&far>=0&&edge===0);
 }
 console.log('PASS diminishing blast displacement and zero force at edge');
+// v333: the stone floor must not ignite the whole display.
+load(6);old=count(WOOD);w.put(10,139,FIRE,70);run(100);
+assert.equal(count(WOOD),old);assert.ok(!events.fireworks);
+load(0);for(let x=40;x<60;x++){w.put(x,90,WOOD);w.put(x,91,ROCK);w.put(x,92,FIRE,200)}
+run(30);assert.equal(count(WOOD),20);run(100);assert.ok(count(WOOD)<20);
+for(const material of [SAND,S.SALT,S.SOIL]){
+ load(0);
+ for(let x=50;x<=130;x++)for(let y=130;y<H;y++)w.put(x,y,material);
+ w.tools.push({t:'bomb',x:90,y:123,on:true,life:1,held:true});
+ run(10);assert.equal(count(material),1620);
+ assert.ok(w.grid.slice(0,W*118).filter(t=>t===material).length>=10);
+}
+for(const delay of [10,90,300]){
+ load(9);run(delay);
+ assert.equal(w.grid[24*W+135],SEED);
+ w.tools.find(t=>t.starter).on=true;
+ let splash=false;
+ for(let n=0;n<240;n++){
+  run(1);
+  if(w.effects.some(e=>e.type==='splash'))splash=true;
+ }
+ assert.ok(splash&&events.bloom===1&&count(PETAL)>0);
+}
+console.log('PASS stone heat delay, powder lift, seed splash and bloom');

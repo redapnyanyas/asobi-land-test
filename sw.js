@@ -1,4 +1,4 @@
-const CACHE='asobi-v332-test-sand-20261227';
+const CACHE='asobi-v333-test-sand-20261227';
 const ASSETS=[
  './cues/popcorn.mp3',
  './sand/map-free.webp',
@@ -25,11 +25,11 @@ const ASSETS=[
  './brush.js?v=326',
  './bomb.js?v=326',
  './cues.js?v=326',
- './sand.html?v=332',
- './sand/world.js?v=332',
- './sand/play.css?v=330',
- './sand/scenes.js?v=330',
- './sand/play.js?v=331',
+ './sand.html?v=333',
+ './sand/world.js?v=333',
+ './sand/play.css?v=333',
+ './sand/scenes.js?v=333',
+ './sand/play.js?v=333',
  './word-art/sandbox.webp',
  './sand/can.webp',
  './sand/copy.webp',

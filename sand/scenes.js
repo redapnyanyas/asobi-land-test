@@ -10,7 +10,7 @@ const SandScenes=(()=>{
   {id:6,key:'fireworks',name:'はなびたいかい',tool:FIRE,tip:'はなびの さきに ひを つけよう'},
   {id:7,key:'popcorn',name:'ポップコーン',tool:FIRE,tip:'ピンクの コピーきに ひを つけよう'},
   {id:8,key:'thunder',name:'かみなり',tool:STORM,tip:'くもを ながおしで かみなり'},
-  {id:9,key:'maze',name:'かぜのめいろ',tool:'fan',tip:'せんぷうきを おそう'}
+  {id:9,key:'maze',name:'かぜのめいろ',tool:'fan',tip:'みぎうえの かぜで たねを とばそう'}
  ];
  function load(id,sound){
   const w=SandWorld.create(sound);
@@ -96,7 +96,14 @@ const SandScenes=(()=>{
     break;
    case 9:
     // Open ends alternate. Only wind and gravity move the copied grains.
-    rect(9,4,4,145,ROCK);rect(167,4,4,145,ROCK);
+    rect(9,4,4,145,ROCK);rect(167,79,4,70,ROCK);
+    // A separate wind chute ends over a shallow pool with soil underneath.
+    rect(98,0,3,28,ROCK);rect(101,25,43,3,ROCK);rect(137,28,4,50,ROCK);
+    rect(173,4,4,75,ROCK);rect(137,76,40,4,ROCK);
+    rect(141,73,32,3,SOIL);rect(141,69,32,4,WATER);
+    line(174,19,158,31,ROCK,1);
+    put(135,24,SEED);
+    w.tools.push({x:112,y:16,t:'fan',dir:0,on:false,starter:true});
     rect(9,46,100,4,ROCK);rect(71,90,100,4,ROCK);
     rect(9,147,162,3,ROCK);
     // Stone sleeves leave a five-cell outlet below each circular copier.
@@ -109,7 +116,7 @@ const SandScenes=(()=>{
     }
     // A few grains show the path before the first new grains reach the outlet.
     for(const [x,y,c] of [[46,22,1],[63,22,2],[80,22,3],[97,32,3],[119,46,1],[120,67,2],[96,72,3],[70,79,1],[55,101,2],[60,132,3],[90,131,1],[112,124,2]])rect(x,y,4,2,SAND,c);
-    for(const [x,y,dir] of [[40,38,0],[140,82,2],[43,137,0]])w.tools.push({x,y,dir,t:'fan',on:true});
+    for(const [x,y,dir] of [[40,43,0],[134,82,2],[43,137,0]])w.tools.push({x,y,dir,t:'fan',on:true});
     w.tools.push({x:126,y:120,t:'hole',on:true});
     break;
    case 8:

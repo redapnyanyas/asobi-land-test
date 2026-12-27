@@ -121,7 +121,7 @@ form{justify-content:space-between;margin-bottom:8px}h2{font-size:18px;margin:0}
  :lang(en) #scenes img{display:none}
  :lang(en) #materials button.long span:last-child{font-size:9px}
 }
-#tip.maze{left:51%;max-width:46%;padding-inline:7px}
+#tip.maze{left:6%;top:38%;max-width:63%;padding-inline:7px}
 @media(orientation:portrait),(min-height:650px){
  #choices button:last-child:nth-child(3n+1){grid-column:2}
 }

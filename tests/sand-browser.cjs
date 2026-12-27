@@ -22,7 +22,7 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   const tap=s=>p.locator(s).tap();
   const enterSand=async()=>{
    await tap('#openSand');
-   await p.waitForURL('**/sand.html?v=332',{timeout:6000});
+   await p.waitForURL('**/sand.html?v=333',{timeout:6000});
    await tap('#choices button:first-child');
   };
 

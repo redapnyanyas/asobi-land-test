@@ -40,7 +40,7 @@ const base=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
     await new Promise(resolve=>setTimeout(resolve,850));await r.continue();
    },{times:1});
    await tap('#openSand');
-   await p.waitForURL('**/sand.html?v=332');
+   await p.waitForURL('**/sand.html?v=333');
    assert.ok(sawNotice);
    await p.tap('[data-map=free]');await p.tap('#back');await p.tap('#picker a');
    await p.waitForSelector('#home');

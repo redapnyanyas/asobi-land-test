@@ -11,9 +11,12 @@ const SandWorld=(()=>{
   const grid=new Uint8Array(N),attr=new Uint16Array(N),heat=new Uint8Array(N),moved=new Uint32Array(N);
   const clouds=[],tools=[],plants=[],effects=[];
   let time=0,copies=0,iceContacts=0,freezeInterval=36;
+  const flying=new Map();
+  const powder=t=>t===SAND||t===SALT||t===SOIL||t===ASH||t===SNOW||t===COTTON||t===SEED||t===CORN||t===POP||t===ROCKET;
   const damp=new Uint8Array(N),fuel=new Uint8Array(N);
   const copyable=t=>t>0&&(t<=CORN||t===SALT||t===COTTON);
   function set(i,t,v=0){
+   if(flying.size)flying.delete(i);
    if(grid[i]===COPY)copies--;
    if(t===COPY)copies++;
    fuel[i]=t===FIRE&&[WOOD,STEM,PETAL,SEED,POP,COTTON].includes(grid[i])?1:0;
@@ -125,6 +128,7 @@ const SandWorld=(()=>{
    if(plants.length>=35||near(plants,x,y,12))return;
    for(let a=Math.max(0,x-9);a<=Math.min(W-1,x+9);a++)
     for(let b=Math.max(0,y-2);b<=Math.min(H-1,y+2);b++)if(grid[a+b*W]===STEM)return;
+   if(grid[i+W]===WATER)fx('splash',x,y,18,'#229be3');
    set(i,STEM);
    const type=rand(4),height=[6,12,19,13][type]+rand(6)+(rich?7:0);
    plants.push({x,y,type,height,rich,lean:(rand(7)-3)/18,steps:0,color:type===2?3:[1,2,8,9,10][rand(5)]});
@@ -271,10 +275,20 @@ const SandWorld=(()=>{
      }
      return;
     }
-    if(t===ROCK){heat[i]=Math.max(0,thermal-1,heat[i]-3);return}
+    if(t===ROCK){
+     // Limit transfer both per tick and per cell, even along the scan direction.
+     const target=Math.max(0,thermal>55?Math.max(55,thermal-9):thermal-1);
+     heat[i]=Math.max(heat[i]-3,Math.min(target,heat[i]+4));
+     return;
+    }
     if(t===WOOD&&wet>=0){
      if(!damp[i]&&thermal)soak(i);
      damp[i]=210;
+    }
+    // A short flash near a stone should not light a wood base or a fuse.
+    if((t===WOOD||t===ROCKET)&&thermal<100){
+     heat[i]=thermal>=58&&!damp[i]?Math.min(60,heat[i]+1):Math.max(0,heat[i]-2);
+     if(heat[i]<45)thermal=0;
     }
     if(t===SEED&&wet>=0){sprout(i);return}
     if(t===SEED&&grid[i+W]===SOIL)return;
@@ -379,8 +393,8 @@ const SandWorld=(()=>{
     if(a!==x){swap(i,i+a-x);return}
    }
   }
-  function blow({x,y,dir}){
-   const [dx,dy]=directions[dir],reach=92;
+  function blow({x,y,dir,starter}){
+   const [dx,dy]=directions[dir],reach=starter?48:92;
    // Process the leading edge first so a gust can lift a layer off a pile.
    for(let d=reach-1;d>=0;d--){
     const radius=11+d*.27,strength=6*(1-d/reach)**1.45;
@@ -405,6 +419,22 @@ const SandWorld=(()=>{
     }
    }
   }
+  // A moving grain remains a real grid cell. Erasing, picking up or moving it
+  // by another tool cancels its old trajectory in set().
+  function fly(i,p){
+   const x=i%W,y=Math.floor(i/W);
+   const steps=Math.ceil(Math.max(Math.abs(p.vx),Math.abs(p.vy)));
+   let dest=i;
+   for(let n=1;n<=steps;n++){
+    const a=x+Math.round(p.vx*n/steps),b=y+Math.round(p.vy*n/steps);
+    if(!inside(a,b)||grid[a+b*W])break;
+    dest=a+b*W;
+   }
+   if(dest===i){flying.delete(i);return}
+   swap(i,dest);
+   p.vx*=.93;p.vy=p.vy*.94+.26;
+   if(--p.life>0)flying.set(dest,p);
+  }
   function blast({x,y}){
    // Collect first, so displaced cells cannot be blasted a second time.
    const cells=[];
@@ -425,8 +455,16 @@ const SandWorld=(()=>{
     if(water&&Math.random()<.38*strength)set(i,STEAM,34+rand(18));
     cells.push({i,a,b,u,v,d,water,strength});
    });
-   cells.sort((a,b)=>b.d-a.d);
+   cells.sort((a,b)=>a.b-b.b||b.d-a.d);
    for(const {i,a,b,u,v,d,water,strength} of cells){
+    if(powder(grid[i])){
+     // Lift even grains lying below the charge, where a radial push hits the floor.
+     const speed=(8+Math.random()*.5)*strength;
+     const vx=speed*(u/(d||1)+(Math.random()-.5)*.16);
+     const vy=-speed*(.68+Math.max(0,-v/(d||1))*.55+Math.random()*.32);
+     fly(i,{vx,vy,life:19});
+     continue;
+    }
     const power=Math.floor((21+rand(7))*strength+Math.random());
     const vx=u/(d||1),vy=water?Math.min(-.55,v/(d||1)-.65):v/(d||1);
     for(let n=power;n>0;n--){
@@ -474,6 +512,7 @@ const SandWorld=(()=>{
     if(e.type==='launch'){const stars=fx('shell',e.x,e.y,78+rand(19),e.color);if(stars){stars.kind=rand(4);stars.inner=palette[1+rand(9)]}sound('fireworks')}
    }
    weather();grow();
+   if(flying.size)for(const [i,p] of [...flying])if(flying.get(i)===p)fly(i,p);
    for(let k=tools.length-1;k>=0;k--){
     const o=tools[k];
     if(!o.on)continue;
