@@ -23,7 +23,16 @@ w.paint(2,140,1,0);assert.equal(count(COPY),0);
 load(0);w.put(65,149,ICE);w.put(66,149,WATER);w.put(67,149,ROCK);run(210);assert.equal(count(ICE),2);
 w.paint(65,146,3,FIRE);run(2);assert.ok(count(ICE)<2);
 load(1);let old=count(WOOD);run(55);assert.ok(count(WOOD)<old);
-load(2);old=count(LAVA);const rocks=count(ROCK);run(330);assert.ok(count(LAVA)<old&&count(GRAVEL)>0&&count(ROCK)===rocks);
+// Magma stays underground until tapped. A sealed conduit cannot erupt.
+load(2);const rocks=count(ROCK);run(90);
+assert.ok(!w.grid.slice(0,W*108).includes(LAVA));
+assert.ok(w.erupt());assert.ok(!w.erupt());run(32);
+assert.equal(w.grid[90*W+90],LAVA);assert.equal(w.grid[56*W+90],S.AIR);
+run(120);assert.ok(w.surfaced&&w.grid.slice(0,W*39).includes(LAVA));
+run(300);assert.ok(count(GRAVEL)>0);assert.equal(count(ROCK),rocks);
+assert.ok(w.erupt());run(30);assert.ok(w.surfaced);
+load(2);for(let x=87;x<=93;x++)w.put(x,80,ROCK);
+w.erupt();run(170);assert.ok(!w.surfaced&&!w.grid.slice(0,W*80).includes(LAVA));
 load(3);old=count(ICE);run(60);assert.ok(count(ICE)>old);
 load(4);run(30);assert.equal(count(WATER),0);assert.equal(count(SEED),3);
 for(let i=0;i<40;i++){w.paint(55,24,4,WATER);run(1)}
@@ -198,13 +207,20 @@ console.log('PASS stone heat delay, powder lift, seed splash and bloom');
 load(0);w.put(90,149,S.COTTON);w.put(90,148,S.BRINE,1);run(2);
 assert.equal(w.attr[149*W+90],2);w.put(90,148,SEED);run(140);assert.equal(count(SEED),1);
 for(const salt of [false,true]){
- load(10);run(60);assert.equal(count(SEED),2);assert.equal(count(PETAL),0);
- if(salt){w.openSalt();run(30)}
- w.startWater();run(450);
- assert.equal(events.bloom,salt?1:2);
+ load(10);run(90);assert.equal(count(SEED),8);assert.equal(count(PETAL),0);
+ // Opening only the salt gate must also start the water.
+ if(salt)w.openSalt();else w.startWater();
+ assert.ok(w.flowing);run(90);assert.equal(count(SEED),8);
+ assert.equal(count(S.BRINE)>0,salt);
+ for(let step=0;step<36;step++){
+  run(10);
+  assert.ok(!w.grid.includes(S.SALT,78*W));
+  if(step===8)assert.equal(w.grid.includes(S.BRINE,78*W),salt);
+ }
+ assert.equal(events.bloom,salt?4:8);assert.equal(count(SEED),salt?4:0);
  assert.ok(w.grid.some((t,i)=>t===PETAL&&i%W<90));
  assert.equal(w.grid.some((t,i)=>t===PETAL&&i%W>90),!salt);
- assert.equal(count(S.BRINE)>0,salt);
+ assert.equal(w.grid.some((t,i)=>t===S.COTTON&&w.attr[i]===2&&i%W>90),salt);
 }
 for(const t of [WATER,S.BRINE]){
  load(0);w.put(50,149,t);w.put(51,149,LAVA);run(1);

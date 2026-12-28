@@ -457,6 +457,11 @@ const SandWorld=(()=>{
    p.vx*=.93;p.vy=p.vy*.94+.26;
    if(--p.life>0)flying.set(dest,p);
   }
+  function eject(x,y,vx,vy){
+   if(!inside(x,y)||grid[y*W+x])return;
+   put(x,y,LAVA);
+   fly(y*W+x,{vx,vy,life:28});
+  }
   function blast({x,y}){
    // Collect first, so displaced cells cannot be blasted a second time.
    const cells=[];
@@ -554,7 +559,7 @@ const SandWorld=(()=>{
     }
    }
   }
-  return {grid,attr,heat,tools,clouds,effects,plants,cloud,near,strike,paint,grab,drop,put,tick,get time(){return time}};
+  return {grid,attr,heat,tools,clouds,effects,plants,cloud,near,strike,paint,grab,drop,put,eject,tick,get time(){return time}};
  }
  return {W,H,create,palette,directions,AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW,GRAVEL};
 })();

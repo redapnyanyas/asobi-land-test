@@ -22,7 +22,7 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   const tap=s=>p.locator(s).tap();
   const enterSand=async()=>{
    await tap('#openSand');
-   await p.waitForURL('**/sand.html?v=335',{timeout:6000});
+   await p.waitForURL('**/sand.html?v=341',{timeout:6000});
    await tap('#choices button:first-child');
   };
 
@@ -64,10 +64,32 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   const thumbnails=await previews();assert.deepEqual(thumbnails,'free house volcano ice flowers rainbow fireworks popcorn thunder maze factory stone'.split(' ').map(k=>'map-'+k+'.webp'));
   const labels=['じゆうあそび','かじのおうち','かざんのしま','こおりのうみ','おはなをそだてよう','にじいろのすな','はなびたいかい','ポップコーン','かみなり','かぜのめいろ','おはなのこうじょう','いしをつくろう'];
   assert.deepEqual(await p.locator('#choices button').allTextContents(),labels);
+  // Exercise the real touch targets, including a tablet in landscape.
+  await p.evaluate(()=>{
+   const load=SandScenes.load;
+   SandScenes.load=(...args)=>window.testScene=load(...args);
+  });
+  async function tapCell(x,y){
+   const box=await p.locator('#field').boundingBox();
+   await p.touchscreen.tap(box.x+box.width*x/180,box.y+box.height*y/150);
+  }
   for(let i=0;i<labels.length;i++){
    await tap(i%2?'#scenes':'#back');assert.ok((await previews()).every((src,j)=>src===thumbnails[j]));await tap('#choices button:nth-child('+(i+1)+')');
    assert.equal(await p.locator('#scenes img').getAttribute('src'),'sand/'+thumbnails[i]);
    await tap('#reset');assert.equal(await p.locator('#scenes span').textContent(),await p.locator('#choices button').nth(i).textContent());
+   if(i===2){
+    await tapCell(90,124);
+    await p.waitForFunction(()=>testScene.surfaced);
+    assert.match(await p.locator('#tip').textContent(),/ようがん/);
+   }
+   if(i===10){
+    await tapCell(153,32);
+    assert.ok(await p.evaluate(()=>testScene.saltOpen&&testScene.flowing));
+    await tap('#reset');await p.setViewportSize({width:1194,height:834});
+    await p.waitForTimeout(160);await tapCell(90,14);
+    assert.ok(await p.evaluate(()=>!testScene.saltOpen&&testScene.flowing));
+    await p.setViewportSize({width:393,height:852});
+   }
   }
   await tap('#back');await tap('#picker a');await enterSand();await p.waitForSelector('#materials button');
   assert.equal(await p.locator('#scenes span').textContent(),'じゆうあそび');
