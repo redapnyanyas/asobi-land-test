@@ -19,8 +19,9 @@ window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,cl
  if(![4,8,12].includes(count))count=4;
  let view='home',group='all',manual=false,round=null,practice=null,ghost=null,animations=[];
  const queues=new Map();
+ function stopHighlights(){animations.forEach(a=>a.cancel());animations=[];}
  function stopAll(){
-  stop();clearEffects();animations.forEach(a=>a.cancel());animations=[];ghost?.remove();ghost=null;
+  stop();clearEffects();stopHighlights();ghost?.remove();ghost=null;
   if(round)round.drag=null;
  }
  function show(kind,...nodes){
@@ -113,7 +114,9 @@ window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,cl
   const [l,t,r,b]=region;
   function at(el,x,y){el.style.left=100*x+'%';el.style.top=100*y+'%';}
   at(clue,l,t);clue.style.width=(r-l)*100+'%';clue.style.height=(b-t)*100+'%';
-  examples.forEach((el,i)=>at(el,l+(.16+i*.26)*(r-l),t+.44*(b-t)));
+  // Anchor the examples to the ground without narrowing the free drop area.
+  const exampleY={road:.70,work:.70,land:.76,flower:.76}[scene]??(t+.44*(b-t));
+  examples.forEach((el,i)=>at(el,l+(.16+i*.26)*(r-l),exampleY));
   game.dataset.scene=scene;
   board.type='button';board.setAttribute('aria-label',problem.title+'を はる。おてほんは '+samples.map(sample=>sample.name).join('、'));
   board.append(picture(scene),clue,...examples);
@@ -131,14 +134,11 @@ window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,cl
    status.textContent=text||((lesson?'おてほんの なかま':'なかま')+'を はろう');
   }
   function demo(force){
-   animations.forEach(a=>a.cancel());animations=[];
+   stopHighlights();
    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const start=again.getBoundingClientRect();
-    animations=examples.map(example=>{
-     const end=example.getBoundingClientRect();
-     const offset='translate('+(start.x+start.width/2-end.x-end.width/2)+'px,'+(start.y+start.height/2-end.y-end.height/2)+'px)';
-     return example.firstChild.animate([{transform:offset+' scale(.68)'},{offset:.78,transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:880,easing:'ease-in-out'});
-    });
+    const glow='drop-shadow(0 0 3px white) drop-shadow(0 0 6px #ffad18)';
+    animations=examples.map(example=>example.firstChild.animate(
+     [{filter:'none'},{filter:glow},{filter:'none'}],{duration:650,iterations:2,easing:'ease-in-out'}));
    }
    if(voice||force)speak(problem.title+'。'+(zones[scene]?'おてほんと おなじ ところに、':'')+'なかまを はろう。');
   }
@@ -149,7 +149,11 @@ window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,cl
    }
    if(state.solved===num)footer.append(button('sq-primary','つぎへ',next));
    footer.append(button('',state.solved===num?'もういっかい':'やりなおし',()=>play(problem)),button('','えらぶ',picker));
-   if(problem.group==='rides')footer.append(button('sq-cars','くるまで あそぶ',cars));
+   if(problem.group==='rides'){
+    const shortcut=button('sq-cars','くるま',cars);
+    shortcut.setAttribute('aria-label','くるまで あそぶ');
+    shortcut.prepend(art(cards.get('ぱとかー')));footer.append(shortcut);
+   }
   }
   function select(index){
    state.selected=index;
@@ -174,7 +178,7 @@ window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,cl
    const dx=Math.max(l-x,0,x-r)*rect.width,dy=Math.max(t-y,0,y-b)*rect.height;
    if(Math.max(dx,dy)>Math.min(32,Math.min(rect.width,rect.height)*.105)){
     select(index);note('ひかる ところに はろう');
-    clue.animate([{opacity:.96},{opacity:.32},{opacity:.96},{opacity:.32}],{duration:1500});
+    stopHighlights();animations.push(clue.animate([{opacity:.96},{opacity:.32},{opacity:.96},{opacity:.32}],{duration:1500}));
     return;
    }
    const sticker=div('sq-stuck');sticker.append(art(item));
@@ -237,6 +241,7 @@ window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,cl
   show(practice.view,...practice.nodes);round=practice.round;practice=null;
  }
  window.addEventListener('pagehide',stopAll);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll();});
  window.addEventListener('resize',()=>{if(round)round.drag=null;ghost?.remove();ghost=null;});
  return {home,stopAll,practiceStart,practiceEnd,back(){
   if(view==='home')return false;

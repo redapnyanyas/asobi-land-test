@@ -997,6 +997,7 @@
  }
  for(const b of document.querySelectorAll('[data-practice]'))b.addEventListener('click',()=>{
   const kind=b.dataset.practice,origin=tutorial?.origin||mode;
+  if(origin==='new')quizzes.stopAll();
   help.close();tutorial={kind,origin,step:0};state=initial();
   if(kind==='quiz')restartQuiz();
   show(kind);if(kind==='new')quizzes.practiceStart();

@@ -1,4 +1,4 @@
-const CACHE='asobi-v336-test-stickers-20261228';
+const CACHE='asobi-v337-test-stickers-20261228';
 const ASSETS=[
  './cues/popcorn.mp3',
  './sand/map-free.webp',
@@ -89,8 +89,8 @@ const ASSETS=[
  './custom-media.js?v=301',
  './scratch-custom.js?test=family-v301',
  './quiz-library.js?test=stickers-v336',
- './quiz-play.js?test=stickers-v336',
- './quiz-play.css?test=stickers-v336',
+ './quiz-play.js?test=stickers-v337',
+ './quiz-play.css?test=stickers-v337',
  './sticker-art-catalog.js?test=stickers-v301',
  './hide-find.html?test=hide-v303',
  './hide-places.js?test=hide-v313',
@@ -126,9 +126,9 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp?v=293',
- './stickers.html?test=stickers-v336',
+ './stickers.html?test=stickers-v337',
  './stickers.css?test=stickers-v336',
- './stickers.js?v=336',
+ './stickers.js?v=337',
  './word-art/kadomatsu-card.webp',
  './word-art/christmas-wreath-card.webp',
  './word-art/sticker.webp',

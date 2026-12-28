@@ -23,18 +23,25 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
     near(r.x+r.width/2,point.x);near(r.y+r.height/2,point.y);
    };
    await p.goto(origin);await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await p.tap('#quizMode');
+   await p.getByRole('button',{name:'えらぶ',exact:true}).tap();await p.tap('[data-group=season]');
+   await p.getByText('おしょうがつ と クリスマス',{exact:true}).tap();
    const hand=el('.quiz-card'),target=name=>el('.sort-target[data-category="'+name+'"]');
-   const category=label=>/もち|おせち|かどまつ/.test(label)?'newyear':'christmas';
+   const category=label=>/もち|おせち|かどまつ|だるま/.test(label)?'newyear':'christmas';
    const sampleNames=async()=>Promise.all(['newyear','christmas'].map(async side=>{
-    const area=target(side),image=area.locator('.quiz-example img');
-    assert.equal(await image.count(),1);await image.evaluate(async el=>{await el.decode();});
+    const area=target(side),image=area.locator('.quiz-example .art');
+    assert.equal(await image.count(),2);
+    await image.evaluateAll(nodes=>Promise.all(nodes.map(el=>{
+     if(el instanceof HTMLImageElement)return el.decode();
+     const atlas=new Image();atlas.src=el.style.backgroundImage.slice(5,-2);return atlas.decode();
+    })));
     const label=await area.getAttribute('aria-label');
-    return label.split('みほんは ')[1].split('、')[0];
+    return label.split('みほんは ')[1].split('、').slice(0,2);
    }));
    const checkExamples=async()=>{
     const samples=await sampleNames(),cards=(await hand.allTextContents()).map(text=>text.trim());
-    assert.equal(category(samples[0]),'newyear');assert.equal(category(samples[1]),'christmas');
-    assert.ok(samples.every(example=>!cards.includes(example)),JSON.stringify({samples,cards}));
+    assert.equal(new Set(samples.flat()).size,4);
+    assert.ok(samples[0].every(s=>category(s)==='newyear')&&samples[1].every(s=>category(s)==='christmas'));
+    assert.ok(samples.flat().every(example=>!cards.includes(example)),JSON.stringify({samples,cards}));
     assert.equal(await el('.quiz-placed').count(),0);
     const accepts=await el('.quiz-example').evaluateAll(nodes=>nodes.every(node=>{
      const r=node.getBoundingClientRect();

@@ -23,6 +23,10 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    assert.equal(examples.length,2);assert.equal(new Set(examples).size,2);assert.ok(examples.every(Boolean));
    assert.ok((await loc('.sq-tile').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')))).every(name=>!examples.includes(name)));
    await within('.sq-footer button,.sq-example,.sq-tile');await p.tap('.sq-replay');
+   assert.ok(await loc('.sq-example .art').evaluateAll(arts=>arts.every(art=>
+    getComputedStyle(art).transform==='none'&&art.getAnimations().every(a=>a.effect.getKeyframes().every(k=>!k.transform)))));
+   assert.ok(await loc('.sq-replay').evaluate(el=>el.getBoundingClientRect().height>=44));
+   assert.equal(await loc('.sq-cars .art').count(),1);
    const answers=new Set(['しょうぼうしゃ','ぱとかー','きゅうきゅうしゃ','はしごしょうぼうしゃ']);
    for(const tile of await loc('.sq-tile').all()){
     if(answers.has(await tile.getAttribute('aria-label'))){await tile.tap();await loc('.sq-board').tap();}
