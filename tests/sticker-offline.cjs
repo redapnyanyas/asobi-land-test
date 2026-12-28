@@ -29,16 +29,18 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
 
   await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');
   await p.tap('#freeMode');
-  const board=p.locator('#album'),place=()=>board.tap({position:{x:100,y:90}});
+  const place=()=>p.locator('#mapStage').tap();
   const tray=p.locator('#tray .sticker-choice');
-  assert.equal(await tray.count(),7);
+  assert.equal(await tray.count(),8);
   await tray.first().tap();await place();
   assert.equal(await p.locator('#placed .placed-sticker').count(),1);
   // The shared, versioned atlas also exists in the wholly offline install.
-  await tray.first().locator('.art').evaluate(async el=>{
+  const decodeArt=card=>card.locator('.art').evaluate(async el=>{
+   if(el.tagName==='IMG')return el.decode();
    const url=getComputedStyle(el).backgroundImage.match(/^url\("(.*)"\)$/)?.[1];
    const im=new Image();im.src=url;await im.decode();if(im.naturalWidth<1024)throw Error('Atlas did not decode');
   });
+  await decodeArt(tray.first());
   await p.tap('#stickerHelp');await p.tap('#practice');
   assert.equal(await p.locator('#placed .placed-sticker').count(),0);
   await tray.nth(1).tap();await place();assert.equal(await p.locator('#placed .placed-sticker').count(),1);
@@ -72,9 +74,11 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await p.tap('[data-garden="flowers"]');assert.equal(await p.locator('#placed .placed-sticker').count(),0);
   await p.tap('[data-garden="orchard"]');assert.equal(await p.locator('#placed .placed-sticker').count(),1);
   await p.locator('#freeModeBack').tap();await p.tap('#quizMode');
+  await p.getByRole('button',{name:'えらぶ',exact:true}).tap();await p.tap('[data-group=season]');
+  await p.getByText('おしょうがつ と クリスマス',{exact:true}).tap();
   const target=k=>p.locator('.sort-target[data-category='+k+']');
   for(const file of ['kadomatsu-card','christmas-wreath-card']){
-   const picture=p.locator('#quizPlay img[src="word-art/'+file+'.webp"]');
+   const picture=p.locator('#quizPlay img[src="word-art/'+file+'.webp"]').first();
    await picture.evaluate(img=>img.decode());
   }
 
@@ -83,7 +87,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   for(let n=0;n<4;n++){
    const card=hand().last(),name=(await card.innerText()).trim();
    const right=['かがみもち','おせちりょうり','かどまつ','だるま'].includes(name)?'newyear':'christmas';
-   await card.locator('img').evaluate(el=>el.decode());await card.tap();
+   await decodeArt(card);await card.tap();
    if(n===0){
     await target(right==='newyear'?'christmas':'newyear').tap();
     assert.match(await p.locator('#quizStatus').innerText(),/おしい/);
@@ -97,7 +101,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   await hand().first().tap();await target('newyear').tap();assert.match(await p.locator('#quizStatus').innerText(),/ぜんぶ/);
   await p.tap('#practiceExit');assert.equal(await hand().count(),4);
   await p.tap('#homeLink');await p.waitForURL('**/index.html');
-  assert.equal(await p.locator('.home-tile').count(),8);assert.deepEqual(errors,[]);
+  assert.equal(await p.locator('.home-tile').count(),10);assert.deepEqual(errors,[]);
   console.log('PASS installed PWA completely offline: home, four albums and pages, multi-sticker quiz, practice restoring and return');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
