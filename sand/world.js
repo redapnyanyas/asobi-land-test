@@ -1,18 +1,18 @@
 // One fixed grid per session. Each cell is updated at most once per 30 Hz tick.
 const SandWorld=(()=>{
  const W=180,H=150,N=W*H;
- const [AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW]=Array.from({length:24},(_,i)=>i);
+ const [AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW,GRAVEL]=Array.from({length:25},(_,i)=>i);
  const palette=['#eac28b','#ff5879','#ff9948','#ffdf43','#93da42','#23cdac','#46bafd','#136bff','#be71e7','#ff8bcc','#fcf8ed','#705665'];
  const directions=[[1,0],[0,1],[-1,0],[0,-1]];
  const rand=n=>Math.floor(Math.random()*n);
  const inside=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
- const mobile=t=>t===SAND||t===SOIL||t===SEED||t===WATER||t===LAVA||t===FIRE||t===STEAM||t===ASH||t===POP||t===ROCKET||t===CORN||t===SALT||t===BRINE||t===COTTON||t===SNOW;
+ const mobile=t=>t===GRAVEL||t===SAND||t===SOIL||t===SEED||t===WATER||t===LAVA||t===FIRE||t===STEAM||t===ASH||t===POP||t===ROCKET||t===CORN||t===SALT||t===BRINE||t===COTTON||t===SNOW;
  function create(sound=()=>{}){
   const grid=new Uint8Array(N),attr=new Uint16Array(N),heat=new Uint8Array(N),moved=new Uint32Array(N);
   const clouds=[],tools=[],plants=[],effects=[];
   let time=0,copies=0,iceContacts=0,freezeInterval=36;
   const flying=new Map();
-  const powder=t=>t===SAND||t===SALT||t===SOIL||t===ASH||t===SNOW||t===COTTON||t===SEED||t===CORN||t===POP||t===ROCKET;
+  const powder=t=>t===GRAVEL||t===SAND||t===SALT||t===SOIL||t===ASH||t===SNOW||t===COTTON||t===SEED||t===CORN||t===POP||t===ROCKET;
   const damp=new Uint8Array(N),fuel=new Uint8Array(N);
   const copyable=t=>t>0&&(t<=CORN||t===SALT||t===COTTON);
   function set(i,t,v=0){
@@ -122,10 +122,15 @@ const SandWorld=(()=>{
    }
   }
   let lastHiss=-30;
-  function quench(rock,water){
-   set(rock,ROCK,12);set(water,STEAM,34+rand(16));
+  function quench(lava,coolant){
+   set(lava,GRAVEL,12);
+   if(grid[coolant]===ICE){
+    set(coolant,WATER);heat[coolant]=120;
+    return;
+   }
+   set(coolant,STEAM,34+rand(16));
    if(time-lastHiss<5)return;
-   fx('hiss',rock%W,Math.floor(rock/W),19);
+   fx('hiss',lava%W,Math.floor(lava/W),19);
    lastHiss=time;sound('hiss');
   }
   function sprout(i){
@@ -284,7 +289,6 @@ const SandWorld=(()=>{
      return;
     }
     if(t===ROCK){
-     if(attr[i])attr[i]--;
      // Limit transfer both per tick and per cell, even along the scan direction.
      const target=Math.max(0,thermal>55?Math.max(55,thermal-9):thermal-1);
      heat[i]=Math.max(heat[i]-3,Math.min(target,heat[i]+4));
@@ -337,8 +341,7 @@ const SandWorld=(()=>{
     for(const d of around){
      const j=i+d,b=grid[j];
      if(Math.abs(j%W-x)>1||!(b===ICE||b===WATER||b===BRINE))continue;
-     if(b===ICE){set(i,ROCK);set(j,WATER);heat[j]=120}
-     else quench(i,j);
+     quench(i,j);
      return;
     }
     if(time%3)return;
@@ -379,9 +382,12 @@ const SandWorld=(()=>{
     else if(!grid[i-W])swap(i,i-W);
     return;
    }
+   // Cooled grains settle through sand and liquids, while steam rises past them.
+   if(t===GRAVEL&&attr[i])attr[i]--;
    const liquid=t===WATER||t===LAVA||t===BRINE;
    const below=i+W<N;
-   const can=j=>!grid[j]||(grid[j]===WATER&&((!liquid&&t!==POP)||t===BRINE));
+   const can=j=>!grid[j]||(grid[j]===WATER&&((!liquid&&t!==POP)||t===BRINE))||
+    (t===GRAVEL&&(grid[j]===BRINE||grid[j]===STEAM||grid[j]===LAVA||grid[j]===SAND));
    // Brine displaces fresh water on every flow path, including the floor.
    // Some grains drift sideways on the way down, dispersing a narrow stream.
    if(t===BRINE&&below&&grid[i+W]===WATER&&x+side>=0&&x+side<W&&
@@ -441,7 +447,9 @@ const SandWorld=(()=>{
    let dest=i;
    for(let n=1;n<=steps;n++){
     const a=x+Math.round(p.vx*n/steps),b=y+Math.round(p.vy*n/steps);
-    if(!inside(a,b)||grid[a+b*W])break;
+    if(!inside(a,b))break;
+    const obstacle=grid[a+b*W];
+    if(obstacle&&!(grid[i]===GRAVEL&&(obstacle===WATER||obstacle===BRINE)))break;
     dest=a+b*W;
    }
    if(dest===i){flying.delete(i);return}
@@ -473,7 +481,7 @@ const SandWorld=(()=>{
    for(const {i,a,b,u,v,d,water,strength} of cells){
     if(powder(grid[i])){
      // Lift even grains lying below the charge, where a radial push hits the floor.
-     const speed=(8+Math.random()*.5)*strength;
+     const speed=(8+Math.random()*.5)*strength*(grid[i]===GRAVEL ? .85 : 1);
      const vx=speed*(u/(d||1)+(Math.random()-.5)*.16);
      const vy=-speed*(.68+Math.max(0,-v/(d||1))*.55+Math.random()*.32);
      fly(i,{vx,vy,life:19});
@@ -548,5 +556,5 @@ const SandWorld=(()=>{
   }
   return {grid,attr,heat,tools,clouds,effects,plants,cloud,near,strike,paint,grab,drop,put,tick,get time(){return time}};
  }
- return {W,H,create,palette,directions,AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW};
+ return {W,H,create,palette,directions,AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW,GRAVEL};
 })();

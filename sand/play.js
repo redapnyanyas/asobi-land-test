@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const {W,H,palette,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,SALT,BRINE,COTTON,SNOW}=SandWorld;
+const {W,H,palette,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,SALT,BRINE,COTTON,SNOW,GRAVEL}=SandWorld;
 const $=id=>document.getElementById(id),field=$('field'),ctx=field.getContext('2d');
 const wide=matchMedia('(min-width:700px) and (min-height:650px)');
 const sound=BlockSound,controls=new Map(),images={},touches=new Map();
@@ -24,7 +24,7 @@ const scenesEN={
  flowers:['Grow flowers','Pour water into the watering can.'],rainbow:['Rainbow sand','Erase the rock in the middle.'],
  fireworks:['Fireworks','Light the fireworks.'],popcorn:['Popcorn','Light the pink copier.'],
  factory:['Flower factory','Open the salt gate, then tap the water.'],
- stone:['Make rocks','Blow up the new rocks!'],
+ stone:['Make rocks','Blast the pile of gravel!'],
  maze:['Wind maze','Tap the top right fan!'],
  thunder:['Thunder','Hold a cloud for lightning.']
 };
@@ -147,7 +147,8 @@ function render(c,w,id){
    case SNOW:col=0xfffffcf7;break;
    case WATER:col=top?(g[i+W]===WATER?0xfffffadc:0xffed7514):(i+Math.floor(time/3))%31<2?0xb5fab645:0xcaf69016;break;
    case ICE:col=top||((i%W+Math.floor(i/W))%17<2)?0xfffffdf4:0xffffe4a8;break;
-   case ROCK:col=v[i]?(v[i]>7?0xff319aff:0xff596cc4):top?0xffc8c8c6:col-grain*0x10101;break;
+   case GRAVEL:col=v[i]?(v[i]>7?0xff319aff:0xff596cc4):0xff898580-grain*0x020202;break;
+   case ROCK:col=top?0xffc8c8c6:col-grain*0x10101;break;
    case SOIL:col-=grain*0x010101;break;
    case WOOD:col-=((i%W)%7===0?30:grain)*0x010101;break;
    case FIRE:col=v[i]>45?0xff2348fe:(i+time)%6<3?0xff29dfff:0xff1b85ff;break;

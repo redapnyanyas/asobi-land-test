@@ -5,7 +5,7 @@ let seed=12345;
 const math=Object.create(Math);
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const {SandWorld:S,SandScenes:P}=vm.compileFunction(src+'\nreturn {SandWorld,SandScenes}', ['Math'])(math);
-const {W,H,SAND,WATER,FIRE,LAVA,ROCK,ICE,WOOD,SEED,PETAL,CORN,POP,COPY}=S;
+const {W,H,SAND,WATER,FIRE,LAVA,ROCK,GRAVEL,ICE,WOOD,SEED,PETAL,CORN,POP,COPY}=S;
 let w,events;
 const count=t=>w.grid.reduce((n,v)=>n+(v===t),0);
 function load(id){events={};w=P.load(id,key=>events[key]=(events[key]||0)+1)}
@@ -23,7 +23,7 @@ w.paint(2,140,1,0);assert.equal(count(COPY),0);
 load(0);w.put(65,149,ICE);w.put(66,149,WATER);w.put(67,149,ROCK);run(210);assert.equal(count(ICE),2);
 w.paint(65,146,3,FIRE);run(2);assert.ok(count(ICE)<2);
 load(1);let old=count(WOOD);run(55);assert.ok(count(WOOD)<old);
-load(2);old=count(LAVA);const rocks=count(ROCK);run(330);assert.ok(count(LAVA)<old&&count(ROCK)>rocks);
+load(2);old=count(LAVA);const rocks=count(ROCK);run(330);assert.ok(count(LAVA)<old&&count(GRAVEL)>0&&count(ROCK)===rocks);
 load(3);old=count(ICE);run(60);assert.ok(count(ICE)>old);
 load(4);run(30);assert.equal(count(WATER),0);assert.equal(count(SEED),3);
 for(let i=0;i<40;i++){w.paint(55,24,4,WATER);run(1)}
@@ -87,10 +87,10 @@ assert.ok(w.effects.some(e=>e.type==='shell'&&e.total>=78));
 console.log('PASS fan lift and falloff, steam and spray, bounded salt melting and long fireworks');
 // v330: two materials in contact must react in pairs.
 load(0);w.paint(90,100,9,ICE);const ice=count(ICE);w.put(90,90,LAVA);run(1);
-assert.equal(count(ICE),ice-1);assert.equal(count(ROCK),1);assert.equal(count(LAVA),0);assert.equal(count(WATER),1);
+assert.equal(count(ICE),ice-1);assert.equal(count(ROCK),0);assert.equal(count(GRAVEL),1);assert.equal(count(LAVA),0);assert.equal(count(WATER),1);
 for(const fluid of [WATER,S.BRINE]){
  load(0);w.put(80,149,fluid);w.put(79,149,ROCK);w.put(81,149,ROCK);w.put(80,148,LAVA);
- run(1);assert.equal(count(ROCK),3);assert.equal(count(S.STEAM),1);assert.equal(count(fluid)+count(LAVA),0);
+ run(1);assert.equal(count(ROCK),2);assert.equal(count(GRAVEL),1);assert.equal(count(S.STEAM),1);assert.equal(count(fluid)+count(LAVA),0);
 }
 function column(){
  load(0);
@@ -208,7 +208,34 @@ for(const salt of [false,true]){
 }
 for(const t of [WATER,S.BRINE]){
  load(0);w.put(50,149,t);w.put(51,149,LAVA);run(1);
- assert.equal(count(ROCK),1);assert.equal(count(S.STEAM),1);assert.equal(events.hiss,1);
+ assert.equal(count(GRAVEL),1);assert.equal(count(S.STEAM),1);assert.equal(events.hiss,1);
 }
-load(11);old=count(ROCK);run(400);assert.ok(events.hiss&&count(ROCK)>old);
+load(11);old=count(ROCK);run(400);assert.ok(events.hiss&&count(ROCK)===old&&count(GRAVEL)>0);
 console.log('PASS fresh vs salty cotton beds, quenching and stone factory');
+// v335: the product of quenching sinks, even in a full column. Its
+// displacement must leave the volume and salinity of the column intact.
+for(const fluid of [WATER,S.BRINE]){
+ column();
+ for(let y=125;y<H;y++)w.put(80,y,fluid,fluid===S.BRINE?1:0);
+ w.put(80,124,LAVA);
+ const walls=count(ROCK);
+ run(1);assert.equal(count(GRAVEL),1);assert.equal(count(fluid),24);
+ run(45);
+ assert.equal(w.grid[149*W+80],GRAVEL);assert.equal(w.attr[149*W+80],0);
+ assert.equal(count(ROCK),walls);assert.equal(count(fluid),24);
+ if(fluid===S.BRINE)assert.ok(w.grid.every((t,i)=>t!==fluid||w.attr[i]===1));
+}
+column();w.put(80,149,SAND,7);w.put(80,148,GRAVEL);run(5);
+assert.equal(w.grid[149*W+80],GRAVEL);assert.equal(w.grid[148*W+80],SAND);
+assert.equal(w.attr[148*W+80],7);
+load(0);w.put(40,70,ROCK);
+for(let y=130;y<H;y++)for(let x=65;x<=115;x++)w.put(x,y,GRAVEL);
+w.tools.push({t:'bomb',x:90,y:123,on:true,life:1,held:true});
+run(10);
+assert.ok(w.grid.slice(0,W*120).includes(GRAVEL));assert.equal(count(GRAVEL),1020);
+run(160);assert.equal(w.grid[70*W+40],ROCK);assert.equal(count(GRAVEL),1020);
+assert.ok(!w.grid.slice(0,W*120).includes(GRAVEL));
+load(11);const base=count(ROCK);run(660);
+assert.equal(count(ROCK),base);
+assert.ok(w.grid.slice(139*W+42,139*W+139).filter(t=>t===GRAVEL).length>10);
+console.log('PASS gravel density, conservation, blast, settling and fixed walls');

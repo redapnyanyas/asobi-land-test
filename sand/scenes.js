@@ -12,7 +12,7 @@ const SandScenes=(()=>{
   {id:8,key:'thunder',name:'かみなり',tool:STORM,tip:'くもを ながおしで かみなり'},
   {id:9,key:'maze',name:'かぜのめいろ',tool:'fan',tip:'みぎうえの かぜで たねを とばそう'},
   {id:10,key:'factory',name:'おはなのこうじょう',tool:'erase',tip:'しおの ふたを けしてから みずを おそう'},
-  {id:11,key:'stone',name:'いしをつくろう',tool:'bomb',tip:'できた いしを ばくだんで くだこう'}
+  {id:11,key:'stone',name:'いしをつくろう',tool:'bomb',tip:'いしの こなを ばくだんで とばそう'}
  ];
  function load(id,sound){
   const w=SandWorld.create(sound);
