@@ -295,7 +295,9 @@ h1:focus{outline:none}
 /* A quiz answer preserves the user's artwork size and its actual drop center. */
 .quiz-example{
  position:absolute;left:50%;top:5px;transform:translateX(-50%);
- width:clamp(25px,6.1dvh,50px);aspect-ratio:1;pointer-events:none;
+ width:min(95%,clamp(52px,12.5dvh,104px));display:flex;gap:2px;pointer-events:none;
+}
+.quiz-example .art{width:calc((100% - 2px)/2);height:auto;aspect-ratio:1;
 }
 .targets .sorted{position:absolute;inset:0;min-height:0;display:block;pointer-events:none;z-index:1}
 .targets .sorted .quiz-placed{position:absolute;display:block;max-width:none;max-height:none;transform:translate(-50%,-50%)}

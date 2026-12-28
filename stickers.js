@@ -10,7 +10,7 @@
    {label:'ごはん',tabArt:'おにぎり',items:[atlas('おにぎり',0,12),atlas('らーめん',7,4),atlas('ぴざ',10,11),{name:'ぎょうざ',file:'sticker-gyoza-ramen-style'},atlas('たまご',2,14),{name:'かれーらいす',file:'sticker-curry-ramen-style'},{name:'かつどん',file:'sticker-katsudon-ramen-style'},StickerArt['えほうまき']]},
    {label:'ぱん',tabArt:'しょくぱん',items:[atlas('ぱん',8,5),atlas('しょくぱん',11,10),{name:'あんぱん',file:'anpan'},{name:'かれーぱん',file:'curry-bread'},{name:'めろんぱん',file:'melon-bread'},{name:'くりーむぱん',file:'cream-bun'},{name:'ろーるぱん',file:'bread-roll'}]},
    {label:'おやつ',tabArt:'ぷりん',shelfKey:'snacks',items:[
-    atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),{name:'どーなつ',asset:'word-art/donut-clear.png'},atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9),
+    atlas('いちご',0,3),atlas('りんご',7,5),atlas('ばなな',9,15),atlas('ぷりん',10,12),atlas('ぜりー',9,5),{name:'どーなつ',asset:'word-art/donut-clear.png'},atlas('けーき',1,8),atlas('ほっとけーき',5,8),atlas('ぱふぇ',20,9),
     ...['かしわもち','ちまき','ひしもち','ふくまめ','りんごあめ','おたんじょうびけーき'].map(name=>StickerArt[name])
    ]},
    {label:'のみもの',tabArt:'みず',items:[{name:'ぎゅうにゅう',asset:'sticker-art/milk-glass.webp'},atlas('じゅーす',12,9),atlas('おちゃ',13,1),{name:'みず',asset:'sticker-art/drinking-water.webp'}]}
@@ -32,7 +32,7 @@
   field:[{label:'はたけ',items:[
    crop('にんじん',3,15,'carrot-in-soil'),crop('だいこん',9,7,'daikon-in-soil'),crop('とまと',3,9,'tomato-plant'),
    crop('なす',3,12,'eggplant-plant'),crop('きゅうり',11,4,'cucumber-vine'),crop('じゃがいも',12,8,'potato-in-soil'),
-   atlas('きゃべつ',11,2),crop('かぼちゃ',20,4,'pumpkin-vine-card'),crop('いちご',0,3,'strawberry-plant'),
+   crop('きゃべつ',11,2,'cabbage-planted'),crop('かぼちゃ',20,4,'pumpkin-vine-card'),crop('いちご',0,3,'strawberry-plant'),
    {name:'さつまいも',asset:'sticker-art/sweet-potato-harvested.webp',planted:'sticker-art/sweet-potato-in-soil.webp',scale:1.14},
    crop('すいか',2,4,'watermelon-vine'),
    {name:'とうもろこし',asset:'sticker-art/corn-harvested.webp',planted:'sticker-art/corn-plant.webp',scale:1.32},
@@ -44,7 +44,7 @@
   ]}],
   orchard:[{label:'かじゅえん',items:[
    fruitTree('りんご',7,5,'apple-tree'),fruitTree('みかん',5,13,'mandarin-tree'),fruitTree('なし',3,13,'pear-tree'),
-   fruitTree('もも',6,6,'peach-tree'),fruitTree('れもん',7,10,'lemon-tree')
+   fruitTree('もも',6,6,'peach-tree'),fruitTree('れもん',7,10,'lemon-tree'),fruitTree('ばなな',9,15,'banana-plant'),fruitTree('ぶどう',10,3,'grape-trellis')
   ]}],
   quiz:[
    {name:'かがみもち',file:'mochi',category:'newyear'},
@@ -52,11 +52,13 @@
    {name:'おせちりょうり',file:'osechi',category:'newyear'},
    {name:'さんたさん',file:'santa',category:'christmas'},
    {name:'かどまつ',file:'kadomatsu-card',category:'newyear'},
-   {name:'くりすますりーす',file:'christmas-wreath-card',category:'christmas'}
+   {name:'くりすますりーす',file:'christmas-wreath-card',category:'christmas'},
+   {...StickerArt['だるま'],category:'newyear'},
+   {...StickerArt['となかい'],category:'christmas'}
   ]
  };
  // Three friendly sizes, not a literal scale model. Unlisted and custom art stays medium.
- const smallStickers=new Set(['いちご','たまご','ぷりん','かに','えび','ひとで','くまのみ','ちょうちょ','てんとうむし','はち','れもん','みかん']);
+ const smallStickers=new Set(['いちご','たまご','ぷりん','ぜりー','かに','えび','ひとで','くまのみ','ちょうちょ','てんとうむし','はち','れもん','みかん']);
  const largeStickers=new Set(['ぱふぇ','ぴざ','ほっとけーき','らーめん','かれーらいす','かつどん','しょくぱん','きりん','ぞう','しろくま','ごりら','いるか','ばす','しょうぼうしゃ','とらっく','しょべるかー','ぶるどーざー','くれーんしゃ']);
  // The dump truck's solid body reads larger than the crane's thin boom.
  const stickerScale=item=>item.data?1:item.scale??(item.name==='だんぷかー'?1.10:smallStickers.has(item.name) ? .72 : largeStickers.has(item.name) ? 1.24 : 1);
@@ -71,12 +73,14 @@
  function newQuizRound(practice=false){
   const quizExamples=Object.fromEntries(Object.keys(categories).map(category=>{
    const names=quizExampleNames[category];
-   // Practice asks about kagami mochi, so it uses a different New Year example.
-   const name=practice?names[category==='newyear'?1:0]:names[Math.floor(Math.random()*names.length)];
-   return [category,pictures.quiz.find(item=>item.category===category&&item.name===name)];
+   const candidates=pictures.quiz.filter(item=>item.category===category&&(!practice||item!==pictures.quiz[0]));
+   // Choose a familiar first example and a different example; never offer either as an answer.
+   const recognizable=candidates.filter(item=>names.includes(item.name));
+   const first=shuffled(recognizable)[0];
+   return [category,[first,shuffled(candidates.filter(item=>item!==first))[0]]];
   }));
   const quiz=practice?pictures.quiz.slice(0,1):shuffled(Object.keys(categories).flatMap(category=>
-   shuffled(pictures.quiz.filter(item=>item.category===category&&item!==quizExamples[category])).slice(0,2)));
+   shuffled(pictures.quiz.filter(item=>item.category===category&&!quizExamples[category].includes(item))).slice(0,2)));
   return {quiz,quizExamples};
  }
  const quizHint='シールを えらんで、あう ほうに はろう';
@@ -773,9 +777,9 @@
    renderedHand=state.quiz;
    for(const b of targets){
     b.querySelector('.sorted').replaceChildren();
-    const item=state.quizExamples[b.dataset.category];
+    const items=state.quizExamples[b.dataset.category];
     const example=b.querySelector('.quiz-example');
-    example.replaceChildren(art(item));
+    example.replaceChildren(...items.map(item=>art(item)));
    }
    wrap.replaceChildren(...state.quiz.map((item,n)=>{
     const tile=document.createElement('button');tile.type='button';tile.className='quiz-card';
@@ -807,7 +811,7 @@
     sticker.style.width=spot.width+'px';sticker.style.height=spot.height+'px';
     layer.append(sticker);
    }
-   b.setAttribute('aria-label',categories[category]+'、みほんは '+state.quizExamples[category].name+
+   b.setAttribute('aria-label',categories[category]+'、みほんは '+state.quizExamples[category].map(item=>item.name).join("、")+
     (finished.length?'、はった シール：'+finished.map(([n])=>state.quiz[n].name).join('、'):''));
   }
   $('quizStatus').textContent=state.note;
@@ -961,7 +965,15 @@
  });
  bind($('freeMode'),()=>show('free'));
  const quizzes=StickerQuizzes({root:$('qNew'),library,art,shuffle:shuffled,speak:speakStickerName,
-  stop:stopStickerName,celebrate:celebrateQuiz,clearEffects:clearQuizCelebration,classic:()=>show('quiz'),practiceExit:()=>endPractice()});
+  stop:stopStickerName,celebrate:celebrateQuiz,clearEffects:clearQuizCelebration,classic:()=>show('quiz'),cars:openCars,practiceExit:()=>endPractice()});
+ function openCars(){
+  quizzes.stopAll();
+  state.scene='town';state.townPart='work';state.custom.active=false;
+  state.pages.town=0;state.chosen.town=null;state.stock.filter.town=true;
+  show('free');
+ }
+ $('carMode').firstElementChild.append(art(pictures.town[0].items[0]));
+ bind($('carMode'),openCars);
  $('quizMode').addEventListener('click',()=>{show('new');quizzes.home(true);});
  $('hideMode').addEventListener('click',()=>{location.href='./hide-find.html?test=hide-v303';});
  bind($('restart'),restartQuiz);

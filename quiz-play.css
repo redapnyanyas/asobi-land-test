@@ -1,6 +1,15 @@
 #modeMenu{overflow:auto;align-content:safe center}
-#hideMode{grid-column:1/-1;min-height:0;display:flex;align-items:center;gap:3%;background:linear-gradient(#f5ffda,#d1efa9)}
-#hideMode img{width:clamp(45px,9vmin,86px);aspect-ratio:1;border-radius:26%}
+#hideMode{background:linear-gradient(#f5ffda,#d1efa9)}
+#hideMode img,.mode-car-art{width:clamp(44px,9vmin,80px);aspect-ratio:1;border-radius:18%}
+#carMode{background:linear-gradient(#ffeac9,#ffbda2)}
+.mode-grid button{min-height:clamp(108px,22dvh,200px)}
+@media(orientation:landscape) and (max-height:500px){
+ #modeMenu{gap:8px}
+ .mode-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .mode-grid b{font-size:clamp(12px,2.4vw,19px);white-space:normal}
+ .mode-grid small{font-size:clamp(10px,1.7vw,14px)}
+}
+
 #quizMode{background:linear-gradient(#e6f5fd,#afdff1)}
 #qNew{overflow:auto;max-width:1160px;margin:auto;width:100%}
 .sq-controls,.sq-tabs,.sq-top,.sq-footer,.sq-pips{display:flex;align-items:center;justify-content:center;gap:5px}
@@ -24,7 +33,10 @@
 .sq-note{font-size:.75em;color:#734e3d}
 .sq-pips i{width:clamp(8px,2.2vmin,18px);aspect-ratio:1;border-radius:50%;border:2px solid #c88654;background:white}
 .sq-pips .sq-filled{background:#f56d41}
-.sq-footer{grid-area:f}
+.sq-footer{grid-area:f;flex-wrap:wrap}
+.sq-cars{background:#ffe1bb}
+.sq-replay:has(.art+.art){display:flex;align-items:center;width:clamp(60px,12vmin,112px);aspect-ratio:2;border-radius:999px}
+.sq-replay .art{width:50%;height:auto;aspect-ratio:1}
 .sq-shelf{grid-area:s;display:grid;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,calc(116dvh / (var(--rows) + 1.5)));justify-self:center;align-self:center;padding-bottom:3px}
 .sq-tile{aspect-ratio:1;touch-action:none;width:100%;padding:3px}
 .sq-tile[aria-pressed=true],.sq-guide:not(.sq-guide-drop) .sq-guide-choice{background:#fff4ae;border-color:#de6515;box-shadow:0 0 0 2px #ffad42}
@@ -66,3 +78,8 @@
 .sq-hill:after{content:"";position:absolute;top:18%;left:16%;width:4cqw;height:2cqw;background:#fff7c0;border-radius:50%;box-shadow:6cqw 5cqh #fff9da,68cqw 9cqh #fff6b2,74cqw 6cqh #fff,15cqw 14cqh #ffefa0}
 #qNew .sq-shelf{max-width:100%}
 @media(max-width:360px){.sq-controls{gap:3px}.sq-controls button{padding-inline:4px}.sq-pips{gap:2px}.sq-sound{min-width:36px}}
+/* Keep the vehicle shortcut visible even when the next-round button appears. */
+@media(orientation:landscape) and (max-height:500px){
+ .sq-footer:has(.sq-cars){flex-wrap:nowrap;gap:3px}
+ .sq-footer:has(.sq-cars) button{flex:1;min-width:0;padding-inline:2px;font-size:clamp(11px,1.65vw,14px);white-space:normal;line-height:1.15}
+}

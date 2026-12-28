@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
 const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
-const newyear=new Set(['かがみもち','おせちりょうり','かどまつ']);
+const newyear=new Set(['かがみもち','おせちりょうり','かどまつ','だるま']);
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
  try{

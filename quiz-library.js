@@ -23,7 +23,7 @@ window.stickerLibrary=function(pictures){
  function add(group,key,title,positive,negative,scene=''){
   const map=names=>[...new Set(list(names))].map(n=>cards.get(n)).filter(Boolean);
   const yes=map(positive),no=map(negative).filter(i=>!yes.includes(i));
-  if(yes.length<3||yes.length+no.length<13)throw Error('クイズのシールがたりません '+key);
+  if(yes.length<3||yes.length+no.length<14)throw Error('クイズのシールがたりません '+key);
   questions.push({group,key,title,yes,no,scene});
  }
  add('living','wear','みにつける もの','ぼうし へるめっと ずきん めがね くつ ずぼん げた てぶくろ べると',dailyNo);

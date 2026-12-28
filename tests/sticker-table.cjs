@@ -70,7 +70,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    await decoded(p.locator('#tray').getByRole('button',{name:'みず',exact:true}).locator('img'),'/drinking-water.webp');
    if(process.env.SCREENSHOTS&&width===393)await p.screenshot({path:'/tmp/table246-final.png'});
    await p.tap('#sceneGarden');await p.tap(width>=750&&height>=600?'[data-garden-shelf="orchard"]':'[data-garden="orchard"]');
-   assert.deepEqual(await tray.evaluateAll(els=>els.map(e=>e.getAttribute('aria-label'))),['りんご','みかん','なし','もも','れもん']);
+   assert.deepEqual(await tray.evaluateAll(els=>els.map(e=>e.getAttribute('aria-label'))),['りんご','みかん','なし','もも','れもん','ばなな','ぶどう']);
    const mandarin=p.locator('#tray').getByRole('button',{name:'みかん',exact:true}).locator('.atlas');
    assert.match(await mandarin.evaluate(e=>e.style.backgroundImage),/words-05\.webp\?v=2/);
    assert.equal(await mandarin.evaluate(e=>e.style.backgroundPosition),'33.3333% 100%');

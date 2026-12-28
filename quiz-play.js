@@ -1,6 +1,6 @@
 'use strict';
 /* The ordinary game stays mounted in memory when we temporarily run a lesson. */
-window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,clearEffects,classic,practiceExit}){
+window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,clearEffects,classic,cars,practiceExit}){
  const {groups,cards,questions}=library;
  const node=(tag,cls,text)=>{
   const n=document.createElement(tag);
@@ -17,10 +17,10 @@ window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,cl
  function save(key,value){try{localStorage.setItem('asobi-sticker:'+key,value);}catch{}}
  let count=Number(read('size','4')),voice=read('auto','on')!=='off';
  if(![4,8,12].includes(count))count=4;
- let view='home',group='all',manual=false,round=null,practice=null,ghost=null,animation=null;
+ let view='home',group='all',manual=false,round=null,practice=null,ghost=null,animations=[];
  const queues=new Map();
  function stopAll(){
-  stop();clearEffects();animation?.cancel();animation=null;ghost?.remove();ghost=null;
+  stop();clearEffects();animations.forEach(a=>a.cancel());animations=[];ghost?.remove();ghost=null;
   if(round)round.drag=null;
  }
  function show(kind,...nodes){
@@ -100,24 +100,25 @@ window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,cl
   return bg;
  }
  function play(problem,lesson=false){
-  const sample=problem.yes[0],n=lesson?4:count;
-  const num=Math.max(n-problem.no.length,Math.min(n/2,problem.yes.length-1));
-  const choices=shuffle([...shuffle(problem.yes.slice(1)).slice(0,num),...shuffle(problem.no).slice(0,n-num)]);
+  const n=lesson?4:count;
+  const samples=problem.yes.slice(0,2);
+  const num=Math.max(n-problem.no.length,Math.min(n/2,problem.yes.length-samples.length));
+  const choices=shuffle([...shuffle(problem.yes.slice(samples.length)).slice(0,num),...shuffle(problem.no).slice(0,n-num)]);
   const game=div('sq-game'),board=node('button','sq-board'),shelf=div('sq-shelf'),top=div('sq-top'),footer=div('sq-footer');
   const scene=problem.scene||problem.group;
   const region=zones[scene]||[0,0,1,1];
-  const example=div('sq-example'),clue=div('sq-clue'),status=node('span','sq-note'),pips=div('sq-pips');
-  const sampleArt=art(sample);example.append(sampleArt);
+  const clue=div('sq-clue'),status=node('span','sq-note'),pips=div('sq-pips');
+  const examples=samples.map(sample=>{const el=div('sq-example');el.append(art(sample));return el;});
   const dots=Array.from({length:num},()=>node('i'));pips.append(...dots);
   const [l,t,r,b]=region;
   function at(el,x,y){el.style.left=100*x+'%';el.style.top=100*y+'%';}
   at(clue,l,t);clue.style.width=(r-l)*100+'%';clue.style.height=(b-t)*100+'%';
-  at(example,l+.27*(r-l),t+.44*(b-t));
+  examples.forEach((el,i)=>at(el,l+(.16+i*.26)*(r-l),t+.44*(b-t)));
   game.dataset.scene=scene;
-  board.type='button';board.setAttribute('aria-label',problem.title+'を はる。おてほんは '+sample.name);
-  board.append(picture(scene),clue,example);
+  board.type='button';board.setAttribute('aria-label',problem.title+'を はる。おてほんは '+samples.map(sample=>sample.name).join('、'));
+  board.append(picture(scene),clue,...examples);
   const again=button('sq-replay','',()=>demo(true));
-  again.append(art(sample));again.setAttribute('aria-label','おてほんを もういちど');
+  again.append(...samples.map(sample=>art(sample)));again.setAttribute('aria-label','おてほんを もういちど');
   status.setAttribute('role','status');
   const prompt=node('strong','',problem.title);
   const promptBox=div('sq-prompt');promptBox.append(prompt,status);
@@ -130,11 +131,14 @@ window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,cl
    status.textContent=text||((lesson?'おてほんの なかま':'なかま')+'を はろう');
   }
   function demo(force){
-   animation?.cancel();
+   animations.forEach(a=>a.cancel());animations=[];
    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const start=again.getBoundingClientRect(),end=example.getBoundingClientRect();
-    const offset='translate('+(start.x+start.width/2-end.x-end.width/2)+'px,'+(start.y+start.height/2-end.y-end.height/2)+'px)';
-    animation=sampleArt.animate([{transform:offset+' scale(.68)'},{offset:.78,transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:880,easing:'ease-in-out'});
+    const start=again.getBoundingClientRect();
+    animations=examples.map(example=>{
+     const end=example.getBoundingClientRect();
+     const offset='translate('+(start.x+start.width/2-end.x-end.width/2)+'px,'+(start.y+start.height/2-end.y-end.height/2)+'px)';
+     return example.firstChild.animate([{transform:offset+' scale(.68)'},{offset:.78,transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:880,easing:'ease-in-out'});
+    });
    }
    if(voice||force)speak(problem.title+'。'+(zones[scene]?'おてほんと おなじ ところに、':'')+'なかまを はろう。');
   }
@@ -145,6 +149,7 @@ window.StickerQuizzes=function({root,library,art,shuffle,speak,stop,celebrate,cl
    }
    if(state.solved===num)footer.append(button('sq-primary','つぎへ',next));
    footer.append(button('',state.solved===num?'もういっかい':'やりなおし',()=>play(problem)),button('','えらぶ',picker));
+   if(problem.group==='rides')footer.append(button('sq-cars','くるまで あそぶ',cars));
   }
   function select(index){
    state.selected=index;

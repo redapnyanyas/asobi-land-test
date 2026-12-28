@@ -82,7 +82,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
   assert.equal(await hand().count(),4);
   for(let n=0;n<4;n++){
    const card=hand().last(),name=(await card.innerText()).trim();
-   const right=['かがみもち','おせちりょうり','かどまつ'].includes(name)?'newyear':'christmas';
+   const right=['かがみもち','おせちりょうり','かどまつ','だるま'].includes(name)?'newyear':'christmas';
    await card.locator('img').evaluate(el=>el.decode());await card.tap();
    if(n===0){
     await target(right==='newyear'?'christmas':'newyear').tap();
