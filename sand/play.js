@@ -20,10 +20,10 @@ const englishTools=['Sand','Soil','Seed','Wood','Rock','Ice','Water','Rain cloud
 const englishColors=['Sand','Red','Orange','Yellow','Lime','Green','Sky blue','Blue','Purple','Pink','White','Black','Rainbow'];
 const scenesEN={
  free:['Free play','Pick a tool and draw!'],house:['House fire','Pour water on the roof.'],
- volcano:['Volcano','Tap the magma chamber.'],ice:['Iceberg','Put lava on the ice.'],
+ volcano:['Volcano','Add lava to the crater.'],ice:['Iceberg','Put lava on the ice.'],
  flowers:['Grow flowers','Pour water into the watering can.'],rainbow:['Rainbow sand','Erase the rock in the middle.'],
  fireworks:['Fireworks','Light the fireworks.'],popcorn:['Popcorn','Light the pink copier.'],
- factory:['Flower factory','Erase the salt gate or tap the water.'],
+ factory:['Flower factory','Open either tank on the right.'],
  stone:['Make rocks','Blast the pile of gravel!'],
  maze:['Wind maze','Tap the top right fan!'],
  thunder:['Thunder','Hold a cloud for lightning.']
@@ -132,7 +132,6 @@ function pack(hex){
 }
 const tones=palette.map(pack),sky=Array.from({length:H},(_,y)=>pack('#b7e6ff')+Math.floor(y*.32)+256*Math.floor(y*.14));
 const shades=['#000000','#ebc285','#4dabfa','#ff9324','#93daf9','#8d8fa0','#9b6237','#bd7243','#6d3926','#ff4821','#ecf9ff','#66687b','#ff3c57','#ffbf18','#ff51bb','#418435','#ff6790','#fff5c2','#f7ffff','#7b777f'].map(pack);
-const strata=['#8d8fa0','#86635c','#ad7860','#705962','#514657'].map(pack);
 const texture=Uint8Array.from({length:W*H},(_,i)=>((i*2654435761)>>>24)%19);
 function render(c,w,id){
  const {grid:g,attr:v,time}=w;
@@ -141,7 +140,6 @@ function render(c,w,id){
   let col=shades[t];
   switch(t){
    case 0:
-    if(id===2&&i%W>=87&&i%W<=93&&i>=48*W&&i<109*W&&g[i-i%W+86]===ROCK&&g[i-i%W+94]===ROCK){col=0xff433344;break}
     col=id===6?0xff52282b:sky[Math.floor(i/W)];break;
    case SAND:col=tones[v[i]]-0x010101*grain;break;
    case SALT:col=0xffffffff;break;
@@ -151,10 +149,7 @@ function render(c,w,id){
    case WATER:col=top?(g[i+W]===WATER?0xfffffadc:0xffed7514):(i+Math.floor(time/3))%31<2?0xb5fab645:0xcaf69016;break;
    case ICE:col=top||((i%W+Math.floor(i/W))%17<2)?0xfffffdf4:0xffffe4a8;break;
    case GRAVEL:col=v[i]?(v[i]>7?0xff319aff:0xff596cc4):0xff898580-grain*0x020202;break;
-   case ROCK:
-    if(id===2&&strata[v[i]])col=strata[v[i]]+(top?0x26201c:0)-grain*0x010101;
-    else col=top?0xffc8c8c6:col-grain*0x10101;
-    break;
+   case ROCK:col=top?0xffc8c8c6:col-grain*0x10101;break;
    case SOIL:col-=grain*0x010101;break;
    case WOOD:col-=((i%W)%7===0?30:grain)*0x010101;break;
    case FIRE:col=v[i]>45?0xff2348fe:(i+time)%6<3?0xff29dfff:0xff1b85ff;break;
@@ -208,60 +203,17 @@ function render(c,w,id){
   c.lineJoin='round';c.strokeStyle='#412e32';c.lineWidth=1.65;
   c.strokeText(text,x,y);c.fillStyle=fill;c.fillText(text,x,y);c.restore();
  }
- if(id===2&&g[124*W+90]===LAVA){
-  // Bright bubbles travel inside the column, never in front of a blockage.
-  c.save();c.fillStyle='#ffdd59';
-  for(let j=0;j<18;j++){
-   const y=134-(time*(w.pressure?1:.28)+j*11)%94;
-   const x=90+(y>110?Math.sin(j*2)*19:Math.sin(j+y*.2)*1.8);
-   if(g[Math.floor(y)*W+Math.floor(x)]===LAVA){
-    c.beginPath();c.arc(x,y,y>110?1.55:1,0,2*Math.PI);c.fill();
-   }
-  }
-  if(!w.pressure){
-   c.strokeStyle='#fff5c4';c.lineWidth=1.1;
-   c.beginPath();c.ellipse(90,124,31,12+Math.sin(time*.13),0,0,Math.PI*2);c.stroke();
-  }
-  c.restore();
-  if(!w.started||w.pressure||!w.surfaced){
-   if(g[80*W+86]===ROCK){
-    c.strokeStyle='#fff6d9';c.lineWidth=.8;c.beginPath();c.moveTo(77,78);c.lineTo(87,78);c.stroke();
-    label(tr('マグマの みち','Conduit'),57,78);
-   }
-   if(!w.surfaced)label(tr('かこう','Crater'),90,32);
-   else label(tr('ようがん','Lava'),140,35,'#ffef8a');
-  }
+ if(!w.started&&id===2){
+  label(tr('かこう','Crater'),90,31);
+  label(tr('マグマの みち','Conduit'),90,78);
   label(tr('マグマだまり','Magma chamber'),90,124);
  }
- if(id===10){
-  for(const x of w.beds){
-   if(g[135*W+x]===SEED)sprite(SEED,x+.5,132,9);
-   if(g[77*W+x]===ROCK){
-    c.fillStyle='#595d74';c.fillRect(x-3,73,7,6);
-    c.fillStyle='#dae1ef';c.fillRect(x-2,74,5,2);
-    c.fillStyle='#384659';c.fillRect(x-1,77,3,2);
-   }
-  }
-  if(!w.flowing){
-   c.beginPath();c.arc(90,14,10+.65*Math.sin(time*.16),0,Math.PI*2);
-   c.fillStyle='#fff';c.fill();c.lineWidth=1.5;c.strokeStyle='#1389d4';c.stroke();
-   c.fillStyle='#128ce9';c.beginPath();c.moveTo(90,6);c.bezierCurveTo(75,25,105,25,90,6);c.fill();
-   c.fillStyle='white';c.beginPath();c.moveTo(88,12);c.lineTo(93,15);c.lineTo(88,18);c.fill();
-   sprite(SALT,153,15,15);label(tr('しお','Salt'),153,25);
-   c.strokeStyle='#ff8d13';c.lineWidth=2;c.strokeRect(137,30,32,4);
-   sprite('erase',153,38+Math.sin(time*.16)*2,12);
-  }else if(time-w.fillAt>65){
-   label(tr('みず','Water'),45,59);
-   label(w.saltOpen?tr('しおみず','Salt water'):tr('みず','Water'),135,59);
-  }
- }
- if(id===9){
-  // Enlarge the travelling seed so it remains visible on small screens.
-  let shown=0;
-  for(let i=g.indexOf(SEED);i>=0&&shown<16;i=g.indexOf(SEED,i+1)){
-   const x=i%W,y=Math.floor(i/W);
-   if(x<103||y>73)continue;
-   shown++;sprite(SEED,x+.5,y-2,7);
+ if(!w.started&&id===10){
+  label(tr('みず','Water'),113,17);
+  label(tr('しおみず','Salt water'),157,17);
+  for(const x of [113,157]){
+   c.strokeStyle='#ff9213';c.lineWidth=1.2;
+   c.beginPath();c.arc(x+.5,30,5.5+Math.sin(time*.14)*.6,0,2*Math.PI);c.stroke();
   }
  }
  if(w===world){
@@ -282,7 +234,13 @@ function render(c,w,id){
     if(t===WATER){c.fillStyle='#268deb';c.beginPath();c.moveTo(x,cy-5);c.bezierCurveTo(x-9,cy+7,x+9,cy+7,x,cy-5);c.fill()}
     else sprite(t,x,cy,r*1.55);
    }
-   if(id===4){badge(WATER,54,29,8);for(const x of [116,129,142])badge(SEED,x,140,5)}
+   if(id===4)badge(WATER,54,29,8);
+   if(id===4||id===9||id===10){
+    let shown=0;
+    for(let i=g.indexOf(SEED);i>=0&&shown<8;i=g.indexOf(SEED,i+1)){
+     badge(SEED,i%W,Math.floor(i/W),5);shown++;
+    }
+   }
    if(id===6||id===7)badge(FIRE,id===7?90:26,id===7?121:120);
    c.restore();
   }
@@ -291,12 +249,9 @@ function render(c,w,id){
   sprite(o.t,o.x,o.y,23);
 
  }
- for(const {x,y,t,life,on,dir,starter} of w.tools){
+ for(const {x,y,t,life,on,dir} of w.tools){
   c.save();c.translate(x,y);
-  if(starter&&!on){
-   c.beginPath();c.arc(0,0,10+Math.sin(time*.16),0,2*Math.PI);
-   c.fillStyle='#fff7b9';c.fill();c.strokeStyle='#ff9725';c.lineWidth=1.3;c.stroke();
-  }else if(!on)c.globalAlpha=.55;
+  if(!on)c.globalAlpha=.55;
   if(t==='bomb'){
    c.scale(.25,.25);drawBomb(c,images.bomb,0,0,53,Math.ceil(life/30));
   }else if(t==='hole'){
@@ -320,7 +275,6 @@ function render(c,w,id){
     c.fillStyle='#ffffff';
     for(let k=-1;k<=1;k++)for(let j=0;j<3;j++){
      const d=14+(time*2+k*4+26)%23+j*23;
-     if(starter&&d>44)continue;
      c.globalAlpha=1-d/87;c.fillRect(d,k*(3+d*.1),6,.85);
     }
     c.globalAlpha=1;
@@ -485,20 +439,6 @@ field.onpointerdown=e=>{
  $('tip').style.opacity=0;
 
  const {x,y}=point(e),t=material;
- if(current===2&&t===LAVA&&((x-90)/34)**2+((y-124)/17)**2<=1&&world.grid[124*W+90]===LAVA){
-  if(world.erupt()){dirty=true;cue('choose');tip(tr('マグマが あがっていくよ','Magma rises.'))}
-  return;
- }
- if(current===10&&!world.flowing){
-  if(x>=132&&x<=174&&y>=6&&y<=46&&t==='erase'){
-   world.openSalt();dirty=true;cue('choose');
-   tip(tr('みぎは しおと みずが まざるよ','Salt mixes with water on the right.'));
-   return;
-  }
-  if(x>=64&&x<=116&&y<=26){
-   world.startWater();dirty=true;cue('choose');return;
-  }
- }
  const obj=world.near(world.tools,x,y),cloud=world.near(world.clouds,x,y);
  dirty=true;
  if(t!=='erase'){
@@ -537,7 +477,7 @@ function release(id){
  const stroke=touches.get(id);
  if(stroke?.grains){world.drop(stroke.grains,stroke.x,stroke.y);dirty=true}
  if(current===5&&stroke?.t==='erase'&&!world.opened&&!world.grid[72*W+90]){
-  world.opened=true;select('fan',false);tip(tr('せんぷうきを おして かぜを おくろう','Tap a fan to blow the sand.'));
+  world.opened=true;tip(tr('せんぷうきを えらんで かぜを おくろう','Choose the fan to blow the sand.'));
  }
  const obj=touches.get(id)?.obj;if(obj)obj.held=false;
  touches.delete(id);syncSounds();
@@ -581,9 +521,7 @@ function loop(now){
      }
     }else if(!p.grains&&!p.obj&&p.t!==RAIN&&p.t!==STORM)mark(p,p.x,p.y);
    }
-   const surfaced=world.surfaced;
    world.tick();
-   if(current===2&&!surfaced&&world.surfaced)tip(tr('そとに でた マグマは ようがんだよ','Magma at the surface is lava.'));
    if(world.time%4===0)syncSounds();dirty=true;
   }
  }

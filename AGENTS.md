@@ -12,6 +12,11 @@
 - Keep intentional differences explicit. For example, kana and ABC practice share celebration, dismissal and timer cleanup, while each language keeps its own spelling and speech rules. Respect requests limited to one screen or device.
 - Check all affected callers after a shared change. Verify both the common behavior and the language, game or device differences that must remain intact.
 
+## ふしぎなすなばのプリセット
+
+- 自由遊びで作れる素材・道具を同じ見た目で配置し、タップ、消しゴム、粒子の移動や反応には共通処理を使う。遊びやすさはまず初期配置で調整する。マップ専用の見た目は文字や一時的な操作ヒントに限る。
+- マップ変更時は `node tests/sand-world.cjs` で自由遊びとの一致を確認する。画面上で最初のタップから通常どおり編集できることも試す。
+
 ## Soft-serve artwork
 
 Before changing the soft-serve renderer or its ingredients, read [SOFTCREAM_ART.md](SOFTCREAM_ART.md) for visual references, previous trials and comparison cases.

@@ -22,7 +22,7 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   const tap=s=>p.locator(s).tap();
   const enterSand=async()=>{
    await tap('#openSand');
-   await p.waitForURL('**/sand.html?v=341',{timeout:6000});
+   await p.waitForURL('**/sand.html?v=342',{timeout:6000});
    await tap('#choices button:first-child');
   };
 
@@ -78,16 +78,20 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
    assert.equal(await p.locator('#scenes img').getAttribute('src'),'sand/'+thumbnails[i]);
    await tap('#reset');assert.equal(await p.locator('#scenes span').textContent(),await p.locator('#choices button').nth(i).textContent());
    if(i===2){
-    await tapCell(90,124);
-    await p.waitForFunction(()=>testScene.surfaced);
-    assert.match(await p.locator('#tip').textContent(),/ようがん/);
+    const lava=()=>p.evaluate(()=>testScene.grid.filter(t=>t===SandWorld.LAVA).length);
+    const n=await lava();await tapCell(90,124);
+    await p.waitForFunction(()=>testScene.time>40);
+    assert.equal(await lava(),n);
    }
    if(i===10){
-    await tapCell(153,32);
-    assert.ok(await p.evaluate(()=>testScene.saltOpen&&testScene.flowing));
-    await tap('#reset');await p.setViewportSize({width:1194,height:834});
-    await p.waitForTimeout(160);await tapCell(90,14);
-    assert.ok(await p.evaluate(()=>!testScene.saltOpen&&testScene.flowing));
+    for(const [width,height,x] of [[393,852,157],[1194,834,113]]){
+     await p.setViewportSize({width,height});await p.waitForTimeout(160);await tap('#reset');
+     const stone=()=>p.evaluate(x=>testScene.grid[29*SandWorld.W+x]===SandWorld.ROCK,x);
+     assert.ok(await stone());await tapCell(x+.5,29.5);
+     assert.ok(!await stone());
+     await p.waitForFunction(()=>testScene.time>45);
+     assert.ok(!await stone());
+    }
     await p.setViewportSize({width:393,height:852});
    }
   }

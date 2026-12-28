@@ -413,8 +413,8 @@ const SandWorld=(()=>{
     if(a!==x){swap(i,i+a-x);return}
    }
   }
-  function blow({x,y,dir,starter}){
-   const [dx,dy]=directions[dir],reach=starter?48:92;
+  function blow({x,y,dir}){
+   const [dx,dy]=directions[dir],reach=92;
    // Process the leading edge first so a gust can lift a layer off a pile.
    for(let d=reach-1;d>=0;d--){
     const radius=11+d*.27,strength=6*(1-d/reach)**1.45;
@@ -456,11 +456,6 @@ const SandWorld=(()=>{
    swap(i,dest);
    p.vx*=.93;p.vy=p.vy*.94+.26;
    if(--p.life>0)flying.set(dest,p);
-  }
-  function eject(x,y,vx,vy){
-   if(!inside(x,y)||grid[y*W+x])return;
-   put(x,y,LAVA);
-   fly(y*W+x,{vx,vy,life:28});
   }
   function blast({x,y}){
    // Collect first, so displaced cells cannot be blasted a second time.
@@ -559,7 +554,7 @@ const SandWorld=(()=>{
     }
    }
   }
-  return {grid,attr,heat,tools,clouds,effects,plants,cloud,near,strike,paint,grab,drop,put,eject,tick,get time(){return time}};
+  return {grid,attr,heat,tools,clouds,effects,plants,cloud,near,strike,paint,grab,drop,put,tick,get time(){return time}};
  }
  return {W,H,create,palette,directions,AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW,GRAVEL};
 })();

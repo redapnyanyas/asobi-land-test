@@ -1,9 +1,9 @@
 const SandScenes=(()=>{
- const {W,H,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,STORM,ROCKET,CORN,COPY,SALT,BRINE,COTTON}=SandWorld;
+ const {W,H,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,STORM,ROCKET,CORN,COPY,SALT,COTTON}=SandWorld;
  const maps=[
   {id:0,key:'free',name:'じゆうあそび',tool:SAND,tip:'すきな ものを えらんで かいてみよう'},
   {id:1,key:'house',name:'かじのおうち',tool:WATER,tip:'やねの ひに みずを かけてみよう'},
-  {id:2,key:'volcano',name:'かざんのしま',tool:LAVA,tip:'やまの したの マグマだまりを おそう'},
+  {id:2,key:'volcano',name:'かざんのしま',tool:LAVA,tip:'かこうに ようがんを たしてみよう'},
   {id:3,key:'ice',name:'こおりのうみ',tool:LAVA,tip:'こおりに ようがんを のせてみよう'},
   {id:4,key:'flowers',name:'おはなをそだてよう',tool:WATER,tip:'じょうろに みずを いれてみよう'},
   {id:5,key:'rainbow',name:'にじいろのすな',tool:'erase',tip:'まんなかの いしを けそう'},
@@ -11,7 +11,7 @@ const SandScenes=(()=>{
   {id:7,key:'popcorn',name:'ポップコーン',tool:FIRE,tip:'ピンクの コピーきに ひを つけよう'},
   {id:8,key:'thunder',name:'かみなり',tool:STORM,tip:'くもを ながおしで かみなり'},
   {id:9,key:'maze',name:'かぜのめいろ',tool:'fan',tip:'みぎうえの かぜで たねを とばそう'},
-  {id:10,key:'factory',name:'おはなのこうじょう',tool:'erase',tip:'しおの ふたを けすか、みずを おそう'},
+  {id:10,key:'factory',name:'おはなのこうじょう',tool:'erase',tip:'みぎの まるを ひとつ けそう'},
   {id:11,key:'stone',name:'いしをつくろう',tool:'bomb',tip:'いしの こなを ばくだんで とばそう'}
  ];
  function load(id,sound){
@@ -37,52 +37,25 @@ const SandScenes=(()=>{
   switch(id){
    case 1:
     rect(0,140,W,10,SOIL);house(90,WOOD);
-    for(let a=0;a<11;a++)rect(90+a,59+a,1,5,FIRE,100);
+    for(let a=0;a<11;a++){rect(90+a,59+a,1,5,0);rect(90+a,59+a,1,5,FIRE)}
     break;
    case 2:{
-    // A cutaway island. The ridges dip towards the vent and the flanks
-    // continue under the sea. Rock attributes only identify strata for drawing.
+    // The conduit and crater contain the same lava as the palette.
     rect(0,82,W,H-82,WATER);
     for(let x=0;x<W;x++){
      const d=Math.abs(x-90);
      const rim=d<13?52-d:39+(d-13)*.89;
      const surface=Math.round(rim+Math.sin(d*.26)*Math.min(1,d/18));
      for(let y=surface;y<H;y++){
-      const depth=y-surface;
-      const layer=y>116?4:1+Math.floor((depth+2*Math.sin(x/8)+4)/(8+d*.03))%3;
-      put(x,y,ROCK,layer);
+      put(x,y,ROCK);
      }
     }
     const vent=48,roof=108;
-    rect(87,vent,7,roof-vent+1,0);
+    rect(87,vent,7,roof-vent+1,LAVA);
+    for(let x=78;x<=102;x++)for(let y=42;y<vent;y++)if(!w.grid[y*W+x])put(x,y,LAVA);
     for(let x=56;x<=124;x++)for(let y=roof;y<=140;y++){
      if(((x-90)/34)**2+((y-124)/16)**2<=1)put(x,y,LAVA);
     }
-    // A pulse of magma supplied from below pushes a continuous column up
-    // the conduit. Never cross a plug or eject from an empty chamber.
-    const tick=w.tick;
-    w.erupt=()=>{
-     if(w.pressure||w.grid[124*W+90]!==LAVA)return false;
-     w.pressure=158;w.surfaced=false;return true;
-    };
-    w.tick=()=>{
-     tick();
-     if(!w.pressure)return;
-     w.pressure--;
-     if(w.grid[124*W+90]!==LAVA){w.pressure=0;return}
-     for(let x=87;x<=93;x++){
-      let y=120;
-      while(y>=32&&w.grid[y*W+x]===LAVA)y--;
-      if(y>=39){
-       if(!w.grid[y*W+x])put(x,y,LAVA);
-       continue;
-      }
-      if(y<32||w.grid[y*W+x])continue;
-      w.surfaced=true;
-      const dx=(x-90)*.48+(Math.random()-.5)*.9;
-      w.eject(x,y,dx,-3.8-Math.random()*1.1);
-     }
-    };
     break;
    }
    case 3:
@@ -134,63 +107,30 @@ const SandScenes=(()=>{
     rect(68,120,44,4,COPY);
     break;
    case 10:{
-    // Two metered hoppers feed separate mixing tanks. The seed beds have
-    // no direct opening to the salt, even while waiting for the water.
-    const beds=[14,34,54,74,106,126,146,166];
-    w.beds=beds;
-    rect(64,3,53,21,ROCK);rect(68,7,45,4,COPY,WATER);
-    rect(68,11,45,10,WATER);
-    rect(88,21,5,129,ROCK);
-    for(const sign of [-1,1]){
-     const X=d=>90+sign*d;
-     line(X(3),24,X(50),50,ROCK,2);
-     const left=Math.min(X(7),X(83));
-     rect(left-3,46,3,32,ROCK);rect(left+77,46,3,32,ROCK);
-     rect(left-3,73,83,5,ROCK);
-     rect(left,71,77,2,WATER);
-     rect(left-3,141,83,5,ROCK);
-     rect(left-3,121,3,20,ROCK);rect(left+77,121,3,20,ROCK);
-     rect(left,136,77,5,COTTON);
+    // A running example on the left. On the right two real stone floors
+    // drain into a perforated trough. Salt dissolves in the right tank.
+    function tank(x,y,width,depth,wall=2){
+     rect(x-2,y,2,depth+wall,ROCK);rect(x+width,y,2,depth+wall,ROCK);
+     rect(x,y+depth,width,wall,ROCK);
     }
-    for(const x of beds)put(x,135,SEED);
-    rect(133,5,40,29,ROCK);rect(137,9,32,5,COPY,SALT);rect(137,14,32,16,SALT);
-    const waterGate=t=>{for(const x of [68,95])rect(x,21,18,3,t)};
-    const saltGate=t=>rect(137,30,32,4,t);
-    w.startWater=()=>{
-     if(w.flowing)return;
-     w.flowing=true;w.fillAt=w.time;waterGate(0);
-    };
-    w.openSalt=()=>{
-     if(w.saltOpen||w.flowing)return;
-     w.saltOpen=true;saltGate(0);w.startWater();
-    };
-    const tick=w.tick;
-    w.tick=()=>{
-     tick();
-     if(!w.flowing)return;
-     const age=w.time-w.fillAt;
-     if(age===23){
-      waterGate(ROCK);
-      if(w.saltOpen)saltGate(ROCK);
+    for(const left of [6,96]){
+     tank(left,57,78,21,3);
+     tank(left,120,78,21,3);
+     rect(left,136,78,5,COTTON);
+     for(let x=left+9;x<left+78;x+=20){
+      rect(x,78,1,3,0);
+      put(x,135,SEED);
      }
-     // Screened outlets draw the denser liquid first, never solid salt.
-     // Both tanks use the same rule, regardless of which gate was opened.
-     if(age<105||age%2||age>280)return;
-     for(const left of [7,97]){
-      const fresh=[],brine=[];
-      for(let y=72;y>=54;y--)for(let x=left;x<left+77;x++){
-       const j=y*W+x;
-       if(w.grid[j]===BRINE)brine.push(j);
-       else if(w.grid[j]===WATER)fresh.push(j);
-      }
-      for(const x of beds){
-       if(x<left||x>=left+77||w.grid[77*W+x]!==ROCK||w.grid[78*W+x])continue;
-       const j=brine.shift()??fresh.shift();
-       if(j===undefined)break;
-       put(x,78,w.grid[j],w.attr[j]);put(j%W,Math.floor(j/W),0);
-      }
-     }
-    };
+    }
+    tank(18,6,54,23);
+    rect(18,16,54,13,WATER);
+    for(let x=25;x<=65;x+=20)rect(x,29,2,2,0);
+    for(const x of [96,140]){
+     tank(x,6,34,23);
+     rect(x,10,34,19,WATER);
+    }
+    rect(140,9,34,5,SALT);
+    for(let y=19;y<29;y+=2)rect(140,y,34,1,SALT);
     break;
    }
    case 11:
@@ -212,10 +152,10 @@ const SandScenes=(()=>{
     // A separate wind chute ends over a shallow pool with soil underneath.
     rect(98,0,3,28,ROCK);rect(101,25,43,3,ROCK);rect(137,28,4,50,ROCK);
     rect(173,4,4,75,ROCK);rect(137,76,40,4,ROCK);
-    rect(141,73,32,3,SOIL);rect(141,69,32,4,WATER);
-    line(174,19,158,31,ROCK,1);
+    rect(141,73,32,3,WATER);
+    line(173,32,162,43,ROCK,1);
     put(135,24,SEED);
-    w.tools.push({x:112,y:16,t:'fan',dir:0,on:false,starter:true});
+    w.tools.push({x:112,y:10,t:'fan',dir:0,on:false});
     rect(9,46,100,4,ROCK);rect(71,90,100,4,ROCK);
     rect(9,147,162,3,ROCK);
     // Stone sleeves leave a five-cell outlet below each circular copier.
