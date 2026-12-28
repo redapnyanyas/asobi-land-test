@@ -62,19 +62,24 @@ h1:focus{outline:none}
  min-height:var(--tap);min-width:44px;white-space:nowrap;padding:2px 7px;
  font-size:clamp(.7rem,2.95vw,1rem)
 }
-.tabs button{min-height:44px}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:2px clamp(4px,1vw,12px);line-height:1.15}
+.tabs .art{width:clamp(32px,4.8vw,42px);height:auto;flex:none}
 .tabs button[aria-pressed=true],.garden-nav button[aria-pressed=true],.shelf-pages button[aria-pressed=true],
 #customToggle[aria-pressed=true],#flipSticker[aria-pressed=true]{background:#ffe0a9;border-color:#c7834e;box-shadow:inset 0 -2px #d49f67}
+@media(max-width:650px) and (orientation:portrait), (max-width:540px){
+ .tabs{display:grid;grid-template-columns:1fr 1.16fr 1.16fr .9fr .9fr;gap:3px}
+ .tabs button{flex-direction:column;gap:0;min-width:0;padding:1px 0 3px;font-size:clamp(10px,3.1vw,14px)}
+ .tabs .art{width:clamp(28px,8.6vw,38px)}
+}
 @media(max-width:540px){
- .tabs{display:grid;grid-template-columns:1fr 1.18fr 1.18fr .62fr .74fr;gap:3px}
- .tabs button{min-width:0;padding-inline:1px;font-size:clamp(.66rem,2.95vw,.83rem)}
- .scene-symbol{display:none}
  .garden-nav button{padding-inline:4px;min-width:0;font-size:clamp(.64rem,2.83vw,.86rem)}
  #aquariumNav{gap:3px}
 }
 @media(orientation:landscape) and (max-height:510px){
  main{--tap:clamp(30px,9.7dvh,40px)}
- .tabs button,.garden-nav button{min-height:var(--tap);padding-inline:4px;font-size:clamp(.64rem,3.1dvh,.82rem)}
+ .garden-nav button{min-height:var(--tap);padding-inline:4px;font-size:clamp(.64rem,3.1dvh,.82rem)}
+ .tabs button{padding-inline:4px;gap:2px;font-size:clamp(11px,3.25dvh,14px)}
+ .tabs .art{width:clamp(27px,8.5dvh,36px)}
 }
 #tableNav button,#zooNav button,#aquariumNav button{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .scenery-thumb{display:inline-block;width:24px;height:16px;border-radius:3px;flex:none;background-repeat:no-repeat}

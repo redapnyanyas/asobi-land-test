@@ -14,7 +14,19 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
     const boxes=await loc(selector).evaluateAll(nodes=>nodes.filter(e=>e.checkVisibility()).map(e=>{const r=e.getBoundingClientRect();return {id:e.id,x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height}}));
     assert.ok(boxes.every(r=>r.x>=-.5&&r.y>=-.5&&r.r<=width+.5&&r.b<=height+.5&&r.w>0&&r.h>0),JSON.stringify({width,height,boxes}));
    };
-   await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await loc('#carMode').waitFor();await within('.mode-grid button');await p.tap('#carMode');
+   await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await loc('#freeMode').waitFor();await within('.mode-grid button');
+   assert.deepEqual(await loc('.mode-grid button').evaluateAll(bs=>bs.map(b=>b.id)),['freeMode','quizMode','hideMode']);
+   await p.tap('#freeMode');await within('.tabs button,.tabs .art');
+   const tabs=await loc('.tabs button').evaluateAll(bs=>Promise.all(bs.map(async b=>{
+    const art=b.querySelector('.art'),r=art.getBoundingClientRect(),box=b.getBoundingClientRect();
+    const img=new Image();img.src=art.style.backgroundImage.slice(5,-2);await img.decode();
+    return b.scrollWidth<=b.clientWidth+1&&box.height>=44&&r.width>=26&&r.top>=box.top&&r.bottom<=box.bottom&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   })));
+   assert.deepEqual(tabs,Array(5).fill(true),JSON.stringify({width,height,tabs}));
+   for(const [id,key] of [['Zoo','zoo'],['Aquarium','aquarium'],['Garden','field'],['Table','table'],['Town','town']]){
+    await p.tap('#scene'+id);assert.equal(await loc('#album').getAttribute('data-scene'),key);
+    assert.equal(await loc('.tabs [aria-pressed=true]').getAttribute('id'),'scene'+id);
+   }
    assert.equal(await loc('#album').getAttribute('data-scene'),'town');assert.ok(await pick('ぱとかー').isVisible());
    await pick('ぱとかー').tap();await loc('#album').tap();assert.equal(await loc('#placed .placed-sticker').count(),1);
    await p.tap('#freeModeBack');await p.tap('#quizMode');await p.getByRole('button',{name:'12まい',exact:true}).tap();await p.getByRole('button',{name:'えらぶ',exact:true}).tap();await p.tap('[data-group=rides]');await p.tap('[data-problem=sirens]');

@@ -137,6 +137,11 @@
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  const library=stickerLibrary(pictures);
+ const sceneTabs=[
+  ['sceneTable','table','ちゃわん'],['sceneZoo','zoo','うさぎ'],
+  ['sceneAquarium','aquarium','さかな'],['sceneTown','town','くるま'],
+  ['sceneGarden','garden','ちゅーりっぷ']
+ ];
  const allStock=Object.fromEntries(sceneKeys.map(key=>[key,pictures[key].flatMap(p=>p.items)]));
  allStock.garden=[...garden].flatMap(key=>allStock[key]);
  for(const tab of pictures.table)if(tab.shelfKey)allStock[tab.shelfKey]=tab.items;
@@ -403,12 +408,9 @@
   const selected=getChoice();
   $('album').dataset.scene=state.scene;
   $('album').classList.toggle('selected',selected!==null);
-  $('sceneTable').setAttribute('aria-pressed',String(state.scene==='table'));
-  $('sceneZoo').setAttribute('aria-pressed',String(state.scene==='zoo'));
-  $('sceneAquarium').setAttribute('aria-pressed',String(state.scene==='aquarium'));
-  $('sceneTown').setAttribute('aria-pressed',String(state.scene==='town'));
-  $('sceneGarden').setAttribute('aria-pressed',String(garden.has(state.scene)));
   const inGarden=garden.has(state.scene);
+  const activeTab=inGarden?'garden':state.scene;
+  for(const [id,scene] of sceneTabs)$(id).setAttribute('aria-pressed',String(scene===activeTab));
   $('gardenNav').hidden=!inGarden||wideMap.matches;
   $('gardenShelf').hidden=!inGarden||!wideMap.matches||state.custom.active;
   $('townNav').hidden=state.scene!=='town'||panorama.matches;
@@ -945,10 +947,11 @@
   });
   $('customPages').append(b);
  }
- bind($('sceneTable'),()=>changeScene('table'));
- bind($('sceneZoo'),()=>changeScene('zoo'));
- bind($('sceneAquarium'),()=>changeScene('aquarium'));
- bind($('sceneTown'),()=>changeScene('town'));
+ for(const [id,scene,picture] of sceneTabs){
+  const tab=$(id);
+  tab.prepend(art(library.cards.get(picture)));
+  bind(tab,()=>changeScene(scene==='garden'?state.gardenLast:scene));
+ }
  for(const b of $('townNav').children)bind(b,()=>{
   if(!Object.hasOwn(townCrops,b.dataset.townPart)||state.scene!=='town'||panorama.matches)return;
   resetPointer();state.townPart=b.dataset.townPart;refreshFree();
@@ -957,7 +960,6 @@
   if(state.scene!==scene||wideMap.matches||!Object.hasOwn(pictureCrops[scene],b.dataset.mapPart))return;
   resetPointer();state.picturePart[scene]=b.dataset.mapPart;refreshFree();
  });
- bind($('sceneGarden'),()=>changeScene(state.gardenLast));
  for(const b of $('gardenNav').children)bind(b,()=>changeScene(b.dataset.garden));
  for(const b of $('gardenShelf').children)bind(b,()=>{
   if(b.hasAttribute('data-wide-all')){showAllStock();return;}
@@ -972,8 +974,6 @@
   state.pages.town=0;state.chosen.town=null;state.stock.filter.town=true;
   show('free');
  }
- $('carMode').firstElementChild.append(art(pictures.town[0].items[0]));
- bind($('carMode'),openCars);
  $('quizMode').addEventListener('click',()=>{show('new');quizzes.home(true);});
  $('hideMode').addEventListener('click',()=>{location.href='./hide-find.html?test=hide-v303';});
  bind($('restart'),restartQuiz);

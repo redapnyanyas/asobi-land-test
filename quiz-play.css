@@ -1,11 +1,11 @@
 #modeMenu{overflow:auto;align-content:safe center}
-#hideMode{background:linear-gradient(#f5ffda,#d1efa9)}
-#hideMode img,.mode-car-art{width:clamp(44px,9vmin,80px);aspect-ratio:1;border-radius:18%}
-#carMode{background:linear-gradient(#ffeac9,#ffbda2)}
+#hideMode{grid-column:1/-1;display:flex;align-items:center;gap:3%;min-height:0;background:linear-gradient(#f5ffda,#d1efa9)}
+#hideMode img{width:clamp(44px,9vmin,80px);aspect-ratio:1;border-radius:18%}
 .mode-grid button{min-height:clamp(108px,22dvh,200px)}
 @media(orientation:landscape) and (max-height:500px){
  #modeMenu{gap:8px}
- .mode-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #hideMode{grid-column:auto;display:grid}
  .mode-grid b{font-size:clamp(12px,2.4vw,19px);white-space:normal}
  .mode-grid small{font-size:clamp(10px,1.7vw,14px)}
 }

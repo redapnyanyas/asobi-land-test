@@ -7,14 +7,14 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=stickers-v336">
+<link rel="stylesheet" href="stickers.css?test=stickers-v338">
 <script src="security.js?v=320" defer></script>
 <script src="word-card-art.js?test=sticker-v268-20261215" defer></script>
-<link rel="stylesheet" href="quiz-play.css?test=stickers-v337">
+<link rel="stylesheet" href="quiz-play.css?test=stickers-v338">
 <script src="sticker-art-catalog.js?test=stickers-v301" defer></script>
 <script src="quiz-library.js?test=stickers-v336" defer></script>
 <script src="quiz-play.js?test=stickers-v337" defer></script>
-<script src="stickers.js?v=337" defer></script>
+<script src="stickers.js?v=338" defer></script>
 <script src="cues.js?v=326"></script></head>
 <body>
 <header>
@@ -36,18 +36,17 @@
   <div class="mode-grid">
    <button type="button" id="freeMode"><span aria-hidden="true">🍽️</span><b>じゆうモード</b><small>すきな ところに はろう</small></button>
    <button type="button" id="quizMode"><span aria-hidden="true">🎄</span><b>クイズモード</b><small>なかまを はろう</small></button>
-   <button type="button" id="carMode"><span class="mode-car-art" aria-hidden="true"></span><b>くるまで あそぶ</b><small>まちで じゆうに はろう</small></button>
    <button type="button" id="hideMode"><img src="hide-park.webp" alt=""><b>かくれんぼ</b><small>こすって さがそう</small></button>
   </div>
  </section>
  <section id="freePlay" hidden aria-labelledby="freeTitle">
   <div class="toolbar">
-   <div class="tabs" aria-label="シールを はる ばしょ">
-    <button type="button" id="sceneTable" aria-pressed="true"><span class="scene-symbol" aria-hidden="true">🍽️ </span>しょくたく</button>
-    <button type="button" id="sceneZoo" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🌳 </span>どうぶつえん</button>
-    <button type="button" id="sceneAquarium" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🐟 </span>すいぞくかん</button>
-    <button type="button" id="sceneTown" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🚗 </span>まち</button>
-    <button type="button" id="sceneGarden" aria-pressed="false"><span class="scene-symbol" aria-hidden="true">🌱 </span>おにわ</button>
+   <div class="tabs" role="group" aria-label="シールを はる ばしょ">
+    <button type="button" id="sceneTable" aria-pressed="true">しょくたく</button>
+    <button type="button" id="sceneZoo" aria-pressed="false">どうぶつえん</button>
+    <button type="button" id="sceneAquarium" aria-pressed="false">すいぞくかん</button>
+    <button type="button" id="sceneTown" aria-pressed="false">まち</button>
+    <button type="button" id="sceneGarden" aria-pressed="false">おにわ</button>
    </div>
   </div>
   <div class="free-layout">
@@ -281,7 +280,7 @@
 <div id="quizEffects" aria-hidden="true"></div>
 <dialog id="helpDialog" aria-labelledby="helpTitle">
  <h2 id="helpTitle">あそびかた</h2>
- <p><b>じゆうモード</b><br>シールを えらんで、えの すきな ところを おして はります。「くるまで あそぶ」で まちに いけます。</p>
+ <p><b>じゆうモード</b><br>シールを えらんで、えの すきな ところを おして はります。くるまは「まち」に あるよ。</p>
  <p><b>クイズモード</b><br>おてほんの なかまを はろう。うえの おてほんを おすと、もういちど きけるよ。</p>
  <p>「えらぶ」から すきな もんだいを えらべるよ。ふたつに わける あそびは「きせつ・ぎょうじ」に あるよ。</p>
  <p><b>かくれんぼ</b><br>ちらっと みえたら こすってみよう。</p>
