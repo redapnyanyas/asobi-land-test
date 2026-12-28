@@ -118,36 +118,23 @@ load(0);w.put(60,80,ICE);w.put(61,80,ROCK);w.put(62,80,SAND,7);
 const hand=w.grab(61,80,3);assert.equal(hand.length,3);run(10);assert.equal(count(SAND),0);
 w.drop(hand,120,60);assert.equal(count(S.SNOW),1);assert.equal(count(SAND),2);assert.equal(w.attr[60*W+121],7);
 console.log('PASS quenching, brine, wicking, cotton germination, ash and grabbing');
-load(9);
-const walls=count(ROCK);
-for(let i=0;i<w.grid.length;i++)if(w.grid[i]===SAND)w.put(i%W,Math.floor(i/W),0);
-const emitted=new Set(),reached=new Set();
-for(const [x,color] of [[47,1],[64,2],[81,3]])assert.equal(w.attr[13*W+x],SAND+256*color);
-// Isolate outlets before the wind can blow a neighbouring color across them.
-const fans=w.tools.filter(o=>o.t==='fan');
-for(const fan of fans)fan.on=false;
-for(let n=0;n<40&&emitted.size<3;n++){
- run(1);
- for(const [x,color] of [[47,1],[64,2],[81,3]])for(let dx=-2;dx<=2;dx++){
-  const i=19*W+x+dx;
-  if(w.grid[i]===SAND){assert.equal(w.attr[i],color);emitted.add(color)}
- }
+// Check that a copier learns and emits each sand colour in free play.
+load(0);
+for(const color of [1,2,3]){
+ const x=40*color;
+ w.put(x,13,COPY);w.paint(x,13,0,SAND,color);
+ assert.equal(w.attr[13*W+x],SAND+256*color);
 }
-for(const fan of fans)fan.on=true;
-for(let n=0;n<850&&reached.size<3;n++){
- run(1);
- for(let y=116;y<=124;y++)for(let x=122;x<=130;x++){
-  if(w.grid[y*W+x]===SAND)reached.add(w.attr[y*W+x]);
- }
+run(60);
+for(const color of [1,2,3]){
+ assert.ok(w.grid.some((t,i)=>t===SAND&&w.attr[i]===color&&Math.abs(i%W-40*color)<10));
 }
-for(const colors of [emitted,reached])assert.deepEqual([...colors].sort(),[1,2,3]);
-assert.equal(count(ROCK),walls);
 load(0);w.tools.push({x:90,y:80,t:'hole',on:true});
 for(const x of [96,110,130])w.put(x,80,SAND);
 run(1);
 const pulled=Array.from(w.grid.keys()).filter(i=>w.grid[i]===SAND).map(i=>i%W).sort((a,b)=>a-b).map((x,i)=>[96,110,130][i]-x);
 assert.ok(pulled[0]>pulled[1]&&pulled[1]>pulled[2]);
-console.log('PASS maze flow from empty path and black hole falloff');
+console.log('PASS coloured copiers and black hole falloff');
 // v331: a narrow brine plume disperses underwater, then levels at the bottom.
 for(const floor of [149,143]){
  load(0);
@@ -190,18 +177,33 @@ for(const material of [SAND,S.SALT,S.SOIL]){
  run(10);assert.equal(count(material),1620);
  assert.ok(w.grid.slice(0,W*118).filter(t=>t===material).length>=10);
 }
-for(const delay of [10,90,300]){
+// The start fan drives two independent routes. Waiting must not start either.
+for(const delay of [1,90,600]){
  load(9);run(delay);
- assert.equal(w.grid[24*W+135],SEED);
+ assert.equal(w.grid[17*W+46],SEED);
+ assert.ok(!events.bloom&&!events.fireworks);
+ const walls=count(ROCK);
  w.tools.find(t=>t.t==='fan'&&!t.on).on=true;
- let splash=false;
- for(let n=0;n<240;n++){
+ let right=false,left=false,splash=0,bloom=0,burst=0;
+ for(let n=1;n<=510;n++){
   run(1);
-  if(w.effects.some(e=>e.type==='splash'))splash=true;
+  const grain=w.grid.indexOf(SEED);
+  if(grain%W>136&&grain<35*W)right=true;
+  if(right&&grain>=35*W&&grain%W<106)left=true;
+  if(!splash&&w.effects.some(e=>e.type==='splash'&&e.x>114&&e.y>130))splash=n;
+  if(!bloom&&events.bloom)bloom=n;
+  if(!burst&&events.fireworks)burst=n;
  }
- assert.ok(splash&&events.bloom===1&&count(PETAL)>0);
+ assert.ok(right&&left&&splash>0&&splash<bloom&&bloom<burst);
+ assert.ok(count(PETAL)>0&&events.fireworks>=3);
+ assert.equal(count(ROCK),walls);
 }
-console.log('PASS stone heat delay, powder lift, seed splash and bloom');
+// Blocking the lava with ordinary rock stops the fireworks alone.
+load(9);
+for(let x=54;x<67;x++)w.put(x,70,ROCK);
+w.tools.find(t=>!t.on).on=true;run(510);
+assert.equal(events.bloom,1);assert.ok(!events.fireworks&&count(S.ROCKET)>0);
+console.log('PASS stone heat delay, powder lift, wind maze journey and independent fireworks');
 // v334: fresh and salty paths use the same growth rules as free play.
 load(0);w.put(90,149,S.COTTON);w.put(90,148,S.BRINE,1);run(2);
 assert.equal(w.attr[149*W+90],2);w.put(90,148,SEED);run(140);assert.equal(count(SEED),1);

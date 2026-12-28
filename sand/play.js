@@ -25,7 +25,7 @@ const scenesEN={
  fireworks:['Fireworks','Light the fireworks.'],popcorn:['Popcorn','Light the pink copier.'],
  factory:['Flower factory','Add water, then salt.'],
  stone:['Make rocks','Blast the pile of gravel!'],
- maze:['Wind maze','Tap the top right fan!'],
+ maze:['Wind maze','Tap the top left fan!'],
  thunder:['Thunder','Hold a cloud for lightning.']
 };
 const sceneName=map=>tr(map.name,scenesEN[map.key][0]);
@@ -135,12 +135,13 @@ const shades=['#000000','#ebc285','#4dabfa','#ff9324','#93daf9','#8d8fa0','#9b62
 const texture=Uint8Array.from({length:W*H},(_,i)=>((i*2654435761)>>>24)%19);
 function render(c,w,id){
  const {grid:g,attr:v,time}=w;
+ const night=id===6||id===9;
  for(let i=0;i<g.length;i++){
   const t=g[i],grain=texture[i],top=!g[i-W];
   let col=shades[t];
   switch(t){
    case 0:
-    col=id===6?0xff52282b:sky[Math.floor(i/W)];break;
+    col=night?0xff52282b:sky[Math.floor(i/W)];break;
    case SAND:col=tones[v[i]]-0x010101*grain;break;
    case SALT:col=0xffffffff;break;
    case BRINE:col=top?0xffecd643:0xffd6bd12;break;
@@ -192,7 +193,7 @@ function render(c,w,id){
  }
  pixels.putImageData(data,0,0);
  c.save();c.scale(c.canvas.width/W,c.canvas.height/H);c.imageSmoothingEnabled=false;
- c.fillStyle=id===6?'#2b2852':'#cfeeff';c.fillRect(0,0,W,H);c.drawImage(raster,0,0);
+ c.fillStyle=night?'#2b2852':'#cfeeff';c.fillRect(0,0,W,H);c.drawImage(raster,0,0);
  c.imageSmoothingEnabled=true;
  function sprite(t,x,y,size){
   const img=images[t];
@@ -247,7 +248,7 @@ function render(c,w,id){
     else sprite(t,x,cy,r*1.55);
    }
    if(id===4)badge(WATER,54,29,8);
-   if(id===4||id===9||id===10){
+   if(id===4||id===10){
     let shown=0;
     for(let i=g.indexOf(SEED);i>=0&&shown<8;i=g.indexOf(SEED,i+1)){
      badge(SEED,i%W,Math.floor(i/W),5);shown++;
@@ -294,6 +295,22 @@ function render(c,w,id){
    c.fillStyle='#096477';c.beginPath();c.moveTo(8,-3.5);c.lineTo(14,0);c.lineTo(8,3.5);c.fill();
   }
   c.restore();
+ }
+ if(id===9){
+  // A temporary callout points at the actual grain, even on a detour.
+  const i=g.indexOf(SEED);
+  if(i>=0&&g.indexOf(SEED,i+1)===-1){
+   const x=i%W+.5,y=Math.floor(i/W)+.5;
+   const cx=x<17?x+12:x-12,cy=Math.max(8,Math.min(H-8,y-2));
+   c.save();c.fillStyle='#fff';c.strokeStyle='#ffc557';c.lineWidth=1.1;
+   c.beginPath();c.arc(cx,cy,6.6,0,2*Math.PI);c.fill();c.stroke();
+   c.beginPath();c.moveTo(cx,cy-3);c.lineTo(x+(cx<x?-1:1),y);c.lineTo(cx,cy+3);c.fill();
+   sprite(SEED,cx,cy,10);c.restore();
+  }
+  if(!w.started){
+   c.beginPath();c.arc(14,19,11.4+Math.sin(time*.15),0,2*Math.PI);
+   c.lineWidth=1.4;c.strokeStyle='#ffdb54';c.stroke();
+  }
  }
  for(const e of w.effects){
   const {x,y,type,life,total,color}=e;

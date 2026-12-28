@@ -74,7 +74,7 @@ function request(name,mode='navigate',method='GET'){
  }
  assert.equal(request('app.js?test=previous','cors'),undefined);
  online=true;assert.ok((await request('index.html')).live);
- for(const dest of ['sand.html?v=343','blocks.html?test=blocks-v330','softcream.html?test=family-v301','stickers.html?test=stickers-v340','kakigori.html?test=play-v202-20261212']){
+ for(const dest of ['sand.html?v=344','blocks.html?test=blocks-v330','softcream.html?test=family-v301','stickers.html?test=stickers-v340','kakigori.html?test=play-v202-20261212']){
   assert.equal((await request(dest)).url,abs(dest));
  }
  assert.ok((await request('sand.html?v=new')).live);

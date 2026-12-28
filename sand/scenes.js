@@ -10,7 +10,7 @@ const SandScenes=(()=>{
   {id:6,key:'fireworks',name:'はなびたいかい',tool:FIRE,tip:'はなびの さきに ひを つけよう'},
   {id:7,key:'popcorn',name:'ポップコーン',tool:FIRE,tip:'ピンクの コピーきに ひを つけよう'},
   {id:8,key:'thunder',name:'かみなり',tool:STORM,tip:'くもを ながおしで かみなり'},
-  {id:9,key:'maze',name:'かぜのめいろ',tool:'fan',tip:'みぎうえの かぜで たねを とばそう'},
+  {id:9,key:'maze',name:'かぜのめいろ',tool:'fan',tip:'ひだりうえの せんぷうきを おそう'},
   {id:10,key:'factory',name:'おはなのこうじょう',tool:'erase',tip:'みずを いれて しおを まぜよう'},
   {id:11,key:'stone',name:'いしをつくろう',tool:'bomb',tip:'いしの こなを ばくだんで とばそう'}
  ];
@@ -151,31 +151,46 @@ const SandScenes=(()=>{
     }
     rect(37,140,107,5,ROCK);
     break;
-   case 9:
-    // Open ends alternate. Only wind and gravity move the copied grains.
-    rect(9,4,4,145,ROCK);rect(167,79,4,70,ROCK);
-    // A separate wind chute ends over a shallow pool with soil underneath.
-    rect(98,0,3,28,ROCK);rect(101,25,43,3,ROCK);rect(137,28,4,50,ROCK);
-    rect(173,4,4,75,ROCK);rect(137,76,40,4,ROCK);
-    rect(141,73,32,3,WATER);
-    line(173,32,162,43,ROCK,1);
-    put(135,24,SEED);
-    w.tools.push({x:112,y:10,t:'fan',dir:0,on:false});
-    rect(9,46,100,4,ROCK);rect(71,90,100,4,ROCK);
-    rect(9,147,162,3,ROCK);
-    // Stone sleeves leave a five-cell outlet below each circular copier.
-    for(const [cx,color] of [[47,1],[64,2],[81,3]]){
-     for(let dx=-7;dx<=7;dx++)for(let dy=-7;dy<=7;dy++){
-      const r2=dx*dx+dy*dy;
-      if(r2<=30)put(cx+dx,13+dy,COPY,SAND+256*color);
-      else if(r2<=51&&(dy<0||Math.abs(dx)>2))put(cx+dx,13+dy,ROCK);
+   case 9:{
+    // One fan starts both journeys. A shelf separates the seed from the lava.
+    const fan=(x,y,dir,on=true)=>w.tools.push({x,y,dir,t:'fan',on});
+    fan(14,19,0,false);
+    rect(28,3,150,3,ROCK);
+    rect(29,18,41,3,ROCK);put(46,17,SEED);
+    rect(29,23,3,11,ROCK);rect(32,31,22,3,ROCK);
+    rect(48,27,3,4,ROCK);
+    rect(32,27,16,4,LAVA);
+    // A slow fall to the fireworks.
+    rect(51,34,3,100,ROCK);rect(67,21,3,113,ROCK);
+    rect(6,144,68,4,ROCK);rect(6,131,3,13,ROCK);rect(71,131,3,13,ROCK);
+    rect(10,138,60,6,ROCKET);
+    // Two long bends and a final descent to the flower bed.
+    // Stone pockets hold the coloured sand under each ledge.
+    function ledge(x,y,width,colors){
+     rect(x,y,width,3,ROCK);
+     for(let k=0;k<colors.length;k++){
+      const middle=x+Math.floor(width*(k+.5)/colors.length);
+      for(let row=0;row<7;row++){
+       const half=6-row;
+       rect(middle-half-1,y+3+row,2*half+3,1,ROCK);
+       if(half>0)rect(middle-half+1,y+3+row,2*half-1,1,SAND,colors[k]);
+      }
      }
     }
-    // A few grains show the path before the first new grains reach the outlet.
-    for(const [x,y,c] of [[46,22,1],[63,22,2],[80,22,3],[97,32,3],[119,46,1],[120,67,2],[96,72,3],[70,79,1],[55,101,2],[60,132,3],[90,131,1],[112,124,2]])rect(x,y,4,2,SAND,c);
-    for(const [x,y,dir] of [[40,43,0],[134,82,2],[43,137,0]])w.tools.push({x,y,dir,t:'fan',on:true});
-    w.tools.push({x:126,y:120,t:'hole',on:true});
+    ledge(70,35,64,[1,2,3,4]);
+    fan(78,12,0);
+    rect(175,4,3,72,ROCK);
+    line(173,14,159,28,ROCK);
+    fan(166,64,2);fan(151,13,1);
+    ledge(106,76,72,[8,7,6,5]);
+    ledge(70,117,56,[9,1,3]);
+    fan(79,109,0);fan(89,59,1);
+    rect(173,88,3,59,ROCK);
+    rect(111,120,3,28,ROCK);
+    rect(111,145,65,3,ROCK);
+    rect(114,142,59,3,SOIL);rect(114,139,59,3,WATER);
     break;
+   }
    case 8:
     rect(0,140,W,10,SOIL);
     house(45,WOOD);house(135,ROCK);

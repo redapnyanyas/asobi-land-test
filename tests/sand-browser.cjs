@@ -22,7 +22,7 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   const tap=s=>p.locator(s).tap();
   const enterSand=async()=>{
    await tap('#openSand');
-   await p.waitForURL('**/sand.html?v=343',{timeout:6000});
+   await p.waitForURL('**/sand.html?v=344',{timeout:6000});
    await tap('#choices button:first-child');
   };
 
@@ -82,6 +82,13 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
     const n=await lava();await tapCell(90,124);
     await p.waitForFunction(()=>testScene.time>40);
     assert.equal(await lava(),n);
+   }
+   if(i===9){
+    assert.equal(await p.evaluate(()=>testScene.tools.filter(t=>!t.on).length),1);
+    await tapCell(14,19);
+    await p.waitForFunction(()=>testScene.grid.indexOf(SandWorld.SEED)%SandWorld.W>90);
+    await tap('#reset');
+    assert.ok(await p.evaluate(()=>testScene.tools.some(t=>!t.on)&&testScene.grid[17*SandWorld.W+46]===SandWorld.SEED));
    }
    if(i===10){
     for(const [width,height] of [[393,852],[1194,834]]){
