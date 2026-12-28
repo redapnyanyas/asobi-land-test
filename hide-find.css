@@ -11,6 +11,7 @@ img,canvas{display:block;object-fit:contain}
 h1,h2,p{margin:0}
 header{display:flex;flex:none;gap:8px;align-items:center;background:linear-gradient(#fa6547,#ee503c);color:white;padding:calc(7px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 7px max(10px,env(safe-area-inset-left))}
 header h1{flex:1;font-size:clamp(16px,4vw,26px);text-align:center}
+@media(max-width:360px){header h1{font-size:13px}}
 header a,header button{display:flex;align-items:center;justify-content:center;background:#fff2c0;color:#7b3425;border:none;border-radius:15px;font-weight:800;min-width:44px}
 #help span{margin-left:.3em}
 @media(max-width:650px),(max-height:500px){

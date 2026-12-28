@@ -15,7 +15,7 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
     assert.ok(boxes.every(r=>r.x>=-.5&&r.y>=-.5&&r.r<=width+.5&&r.b<=height+.5&&r.w>0&&r.h>0),JSON.stringify({width,height,boxes}));
    };
    await p.tap('#openStickers');await p.waitForURL('**/stickers.html?*');await loc('#freeMode').waitFor();await within('.mode-grid button');
-   assert.deepEqual(await loc('.mode-grid button').evaluateAll(bs=>bs.map(b=>b.id)),['freeMode','quizMode','hideMode']);
+   assert.deepEqual(await loc('.mode-grid button').evaluateAll(bs=>bs.map(b=>b.id)),['freeMode','dressMode','quizMode','hideMode']);
    await p.tap('#freeMode');await within('.tabs button,.tabs .art');
    const tabs=await loc('.tabs button').evaluateAll(bs=>Promise.all(bs.map(async b=>{
     const art=b.querySelector('.art'),r=art.getBoundingClientRect(),box=b.getBoundingClientRect();

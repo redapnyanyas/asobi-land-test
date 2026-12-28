@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1536">
+ <defs>
+  <!-- Shared cutting patterns in dress-base coordinates. -->
+  <path id="shirt" d="M448 580 Q503 662 558 580 C644 586 683 608 744 729 L643 790 632 768 656 890 Q503 918 350 890 L374 768 363 790 262 729 C323 608 362 586 448 580Z"/>
+  <path id="shorts" d="M361 843 Q503 869 645 843 Q687 918 689 1141 Q593 1160 518 1140 L503 1021 488 1140 Q413 1160 317 1141 Q319 918 361 843Z"/>
+  <path id="skirt" d="M361 846 Q503 869 645 846 Q687 973 787 1148 Q503 1240 219 1148 Q319 973 361 846Z"/>
+  <path id="strap" d="M361 838 Q503 859 645 838 L656 892 Q503 917 350 892Z"/>
+  <path id="star" d="M0 -69 22 -25 70 -18 34 17 43 66 0 43 -43 66 -34 17 -70 -18 -22 -25Z"/>
+  <g id="flower" stroke-width="7">
+   <path fill="#fffdf0" d="M-22 -32C-35 -85 35 -85 22 -32C72 -68 90 1 40 9C90 39 34 84 0 43C-34 84 -90 39 -40 9C-90 1 -72 -68 -22 -32Z"/>
+   <circle r="23" fill="#ffca36"/>
+  </g>
+  <g id="bow">
+   <path d="M-14 -24 Q-110 -90 -103 -22 L-103 23 Q-110 90 -14 24 H14 Q110 90 103 23 L103 -22 Q110 -90 14 -24Z"/>
+   <path d="M-45 -6 -17 2 -44 11 M45 -6 17 2 44 11" fill="none" stroke-width="6"/>
+   <rect x="-22" y="-29" width="44" height="58" rx="15"/>
+  </g>
+  <g id="shoe">
+   <path d="M337 1401 Q388 1436 464 1409 C507 1509 465 1534 387 1534 Q252 1534 337 1401Z"/>
+   <path d="M319 1491 Q383 1513 474 1491 Q475 1537 388 1535 Q312 1535 319 1491Z" fill="#fff8e1" stroke-width="8"/>
+  </g>
+  <g id="pair"><use href="#shoe"/><use href="#shoe" transform="translate(1006 0) scale(-1 1)"/></g>
+  <g id="laces" stroke="#fff9e3" stroke-width="14"><path d="M365 1437H428 M355 1464H427 M641 1437H578 M651 1464H579"/></g>
+ </defs>
+ <g id="hat0" transform="translate(495 60) scale(1.9)" fill="#ff4356" stroke-width="6">
+  <use href="#bow"/>
+  <path fill="white" stroke="none" d="M-89 -20a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M-70 25a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M89 -20a8 8 0 1 1 -16 0a8 8 0 1 1 16 0M70 25a8 8 0 1 1 -16 0a8 8 0 1 1 16 0"/>
+ </g>
+ <g id="hat1">
+  <path fill="#ffd578" d="M194 174Q218 -95 503 -95Q788 -95 812 174Z"/>
+  <path fill="#27bcb4" d="M210 85Q503 30 796 85L812 168H194Z"/>
+  <path fill="#ffe49a" d="M80 267C62 97 944 97 926 267Q921 319 840 298Q503 173 166 298Q85 319 80 267Z"/>
+  <use href="#flower" transform="translate(730 127) scale(1.23)"/>
+ </g>
+ <g id="hat2">
+  <path fill="#ffcb39" d="M332 115 270 -84 399 -6 503 -126 607 -6 736 -84 674 115Z"/>
+  <path fill="#ffe670" d="M324 67Q503 43 682 67L674 115Q503 96 332 115Z"/>
+  <g fill="#ff8eb9"><circle cx="271" cy="-84" r="22"/><circle cx="735" cy="-84" r="22"/><circle cx="503" cy="-126" r="23"/>
+   <path d="M503 -52 554 7 503 66 452 7Z"/></g>
+  <path d="M378 13H393M613 13H628" stroke="white" stroke-width="15"/>
+ </g>
+ <g id="hat3">
+  <path fill="#4cb8ff" d="M178 242 C178 -105 807 -117 829 233Q503 178 178 242Z"/>
+  <path d="M503 -26Q342 34 347 184M503 -26Q664 34 659 184" fill="none" stroke="#2873c2" stroke-width="8"/>
+  <ellipse cx="503" cy="-23" rx="43" ry="22" fill="#ffac39"/>
+  <use href="#star" transform="translate(503 89) scale(.78)" fill="#fff56e"/>
+  <path d="M178 242Q503 115 829 233Q863 307 705 278Q503 244 301 287Q160 304 178 242Z" fill="#307adb"/>
+ </g>
+ <g id="top0">
+  <use href="#shirt" fill="#fff3cd"/>
+  <path d="M448 580 Q459 634 503 634 Q414 737 391 596Z M558 580 Q547 634 503 634 Q592 737 615 596Z" fill="#fff"/>
+  <path d="M503 723C402 675 438 795 503 815C568 795 604 675 503 723Z" fill="#fc4250" stroke-width="8"/>
+  <path d="M503 701 462 684 479 709 454 725 495 722 503 740 516 722 552 725 527 709 544 684Z" fill="#72bb47" stroke-width="6"/>
+  <path d="M479 749v5m48 -5v5m-24 19v4" stroke="#fff8bc" stroke-width="9"/>
+ </g>
+ <g id="top1">
+  <use href="#shirt" fill="#fafff7"/>
+  <path fill="#39c8bc" d="M387 596L503 739 619 596 558 580Q503 648 448 580Z"/>
+  <path d="M416 606L503 707 590 606" fill="none" stroke="white" stroke-width="9"/>
+  <use href="#bow" fill="#ff6557" transform="translate(503 728) scale(.73)"/>
+  <path stroke="#39b9b1" stroke-width="18" d="M292 714L360 753M714 714L646 753"/>
+ </g>
+ <g id="top2" fill="#ff9eca">
+  <use href="#shirt"/>
+  <path fill="#ffcee1" d="M413 594Q302 567 267 669Q223 756 355 797L389 766Z M593 594Q704 567 739 669Q783 756 651 797L617 766Z"/>
+  <path d="M389 599Q503 769 617 599L558 580Q503 648 448 580Z" fill="#fff9ef"/>
+  <path d="M503 723C397 646 501 624 503 670C505 624 609 646 503 723Z" fill="#ef4482" stroke-width="8"/>
+  <path d="M404 684Q466 760 449 852M602 684Q540 760 557 852" fill="none" stroke="#db568d" stroke-width="8"/>
+ </g>
+ <g id="top3">
+  <use href="#shirt" fill="#ffca3d"/>
+  <path stroke="#fff6db" stroke-width="30" d="M394 707H612M392 773H614"/>
+  <path fill="#52b4fe" d="M400 594Q503 776 606 594L558 580Q503 648 448 580Z"/>
+  <use href="#star" transform="translate(503 751) scale(.8)" fill="#4ab9ff"/>
+ </g>
+ <g id="bottom0">
+  <use href="#skirt" fill="#ff575e"/>
+  <g fill="#fff9e1" stroke="none">
+   <circle cx="375" cy="955" r="20"/><circle cx="503" cy="955" r="20"/><circle cx="631" cy="955" r="20"/>
+   <circle cx="328" cy="1030" r="19"/><circle cx="438" cy="1042" r="20"/><circle cx="568" cy="1042" r="20"/><circle cx="678" cy="1030" r="19"/>
+   <circle cx="301" cy="1111" r="19"/><circle cx="404" cy="1133" r="20"/><circle cx="503" cy="1133" r="20"/><circle cx="602" cy="1133" r="20"/><circle cx="705" cy="1111" r="19"/>
+  </g>
+  <use href="#strap" fill="#df344b"/>
+  <use href="#bow" transform="translate(503 876) scale(.63)" fill="#ffec94"/>
+ </g>
+ <g id="bottom1">
+  <use href="#shorts" fill="#4983c9"/><use href="#strap" fill="#235f9f"/>
+  <path d="M416 908Q403 970 345 974M590 908Q603 970 661 974M325 1098L474 1105M681 1098L532 1105" fill="none" stroke="#fff" stroke-width="9"/>
+  <circle cx="503" cy="878" r="14" fill="#ffde53" stroke-width="6"/>
+ </g>
+ <g id="bottom2">
+  <path d="M357 850Q503 876 649 850Q762 958 798 1164Q762 1227 667 1202Q592 1262 503 1219Q414 1262 339 1202Q244 1227 208 1164Q244 958 357 850Z" fill="#ff95ca"/>
+  <path d="M366 877Q503 926 640 877Q509 1013 742 1174Q503 1260 264 1174Q497 1013 366 877Z" fill="#fff6e6" stroke-width="8"/>
+  <path d="M357 850Q503 876 649 850Q743 964 772 1064Q618 1080 503 907Q388 1080 234 1064Q263 964 357 850Z" fill="#ffcae3"/>
+  <use href="#strap" fill="#ffce50"/><use href="#bow" transform="translate(503 886) scale(.94)" fill="#fd5496"/>
+  <use href="#star" transform="translate(503 1100) scale(.55)" fill="#ffdc63"/>
+ </g>
+ <g id="bottom3">
+  <use href="#shorts" fill="#81c877"/><use href="#strap" fill="#8d5737"/>
+  <rect x="469" y="849" width="68" height="55" rx="8" fill="#ffdc47"/>
+  <path d="M349 971H451V1057L400 1080 349 1057Z M657 971H555V1057L606 1080 657 1057Z" fill="#a5df90" stroke-width="8"/>
+  <path d="M349 997H451 M657 997H555" stroke-width="7"/>
+ </g>
+ <g id="shoe0" fill="#f7474e"><use href="#pair"/><path stroke="#ffe281" stroke-width="18" d="M365 1446H424 M641 1446H582"/></g>
+ <g id="shoe1" fill="#429bf5"><use href="#pair"/><use href="#laces"/></g>
+ <g id="shoe2" fill="#ff7eb3"><use href="#pair"/><use href="#bow" transform="translate(391 1438) scale(.53)" fill="#ffdc4d"/><use href="#bow" transform="translate(615 1438) scale(.53)" fill="#ffdc4d"/></g>
+ <g id="shoe3" fill="#ff902b"><use href="#pair"/><use href="#laces"/></g>
+ <g id="extra0"><use href="#flower" transform="translate(240 272) scale(1.13)"/></g>
+ <g id="extra1" fill="none" stroke-width="15">
+  <path d="M253 370L314 382M753 370L692 382M489 393Q503 382 517 393"/>
+  <g stroke="#146586"><circle cx="401" cy="393" r="86"/><circle cx="605" cy="393" r="86"/></g>
+ </g>
+ <g id="extra2">
+  <path d="M416 595Q503 784 590 595" fill="none" stroke-width="32"/>
+  <path d="M416 595Q503 784 590 595" fill="none" stroke="#fffadf" stroke-width="22" stroke-dasharray="1 24"/>
+  <path d="M503 749 467 696 503 667 539 696Z" fill="#66e2f4"/>
+ </g>
+ <g id="extra3">
+  <path d="M690 1108Q712 988 788 988Q864 988 886 1108" fill="none" stroke-width="19"/>
+  <rect x="643" y="1076" width="290" height="158" rx="43" fill="#ffae39"/>
+  <path d="M647 1090Q790 1234 930 1090" fill="#ffda5a"/>
+  <use href="#star" transform="translate(788 1159) scale(.56)" fill="#ffffff"/>
+ </g>
+</svg>

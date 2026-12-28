@@ -137,6 +137,7 @@
  const sceneKeys=Object.keys(pictures).filter(key=>key!=='quiz');
  const perScene=make=>Object.fromEntries(sceneKeys.map(key=>[key,make()]));
  const library=stickerLibrary(pictures);
+ const pictureCard=(name,planted=false)=>art(library.cards.get(name),false,planted);
  const sceneTabs=[
   ['sceneTable','table','ちゃわん'],['sceneZoo','zoo','うさぎ'],
   ['sceneAquarium','aquarium','さかな'],['sceneTown','town','くるま'],
@@ -191,7 +192,7 @@
  }
  let renderedPages=null,renderedWideStock=null;
  const practiceStep=(kind,step)=>tutorial?.kind===kind&&tutorial.step===step;
- const section={new:$('qNew'),menu:$('modeMenu'),free:$('freePlay'),quiz:$('quizPlay')};
+ const section={new:$('qNew'),menu:$('modeMenu'),dress:$('dressPlay'),free:$('freePlay'),quiz:$('quizPlay')};
  const targets=[...document.querySelectorAll('.sort-target')];
  const help=$('helpDialog');
  // One pointer sequence owns one action. Keyboard and AT keep native click;
@@ -384,6 +385,8 @@
   for(const [key,el] of Object.entries(section))el.hidden=key!==which;
   const free=which==='free',menu=which==='menu';
   $('freeTitle').hidden=!free;
+  $('dressTitle').hidden=which!=='dress';
+  if(which==='dress'&&!$('dressStage').childElementCount)setupDressUp($);
   $('quizTitle').hidden=which!=='quiz'&&which!=='new';
   $('freeModeBack').hidden=menu;
   // Back steps up one level. Keep the direct home link a separate, labelled target.
@@ -397,7 +400,7 @@
   if(free){syncStockCapacity();if(!syncCustomCapacity())renderFree();}
   if(which==='quiz')renderQuiz();
   if(focus){
-   const title=$(menu?'menuTitle':free?'freeTitle':'quizTitle');title.tabIndex=-1;title.focus({preventScroll:true});
+   const title=$(menu?'menuTitle':free?'freeTitle':which==='dress'?'dressTitle':'quizTitle');title.tabIndex=-1;title.focus({preventScroll:true});
   }
  }
  function setFreeStatus(message){
@@ -949,7 +952,7 @@
  }
  for(const [id,scene,picture] of sceneTabs){
   const tab=$(id);
-  tab.prepend(art(library.cards.get(picture)));
+  tab.prepend(pictureCard(picture));
   bind(tab,()=>changeScene(scene==='garden'?state.gardenLast:scene));
  }
  for(const b of $('townNav').children)bind(b,()=>{
@@ -965,6 +968,9 @@
   if(b.hasAttribute('data-wide-all')){showAllStock();return;}
   state.stock.filter.garden=true;changeScene(b.dataset.gardenShelf);
  });
+ $('freeMode').querySelector('.plaza-art').append(pictureCard('りんご',true),pictureCard('おにぎり'),pictureCard('くるま'));
+ $('dressMode').querySelector('.plaza-art').append(...['ずぼん','ぼうし','くつ'].map(name=>pictureCard(name)));
+ $('dressMode').addEventListener('click',()=>show('dress'));
  bind($('freeMode'),()=>show('free'));
  const quizzes=StickerQuizzes({root:$('qNew'),library,art,shuffle:shuffled,speak:speakStickerName,
   stop:stopStickerName,celebrate:celebrateQuiz,clearEffects:clearQuizCelebration,classic:()=>show('quiz'),cars:openCars,practiceExit:()=>endPractice()});
@@ -975,7 +981,7 @@
   show('free');
  }
  $('quizMode').addEventListener('click',()=>{show('new');quizzes.home(true);});
- $('hideMode').addEventListener('click',()=>{location.href='./hide-find.html?test=hide-v303';});
+ $('hideMode').addEventListener('click',()=>{location.href='./hide-find.html?test=hide-v339';});
  bind($('restart'),restartQuiz);
  for(const b of targets)bind(b,(e,keyboard)=>{
   const r=b.getBoundingClientRect();
