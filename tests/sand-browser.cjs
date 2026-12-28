@@ -22,7 +22,7 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
   const tap=s=>p.locator(s).tap();
   const enterSand=async()=>{
    await tap('#openSand');
-   await p.waitForURL('**/sand.html?v=342',{timeout:6000});
+   await p.waitForURL('**/sand.html?v=343',{timeout:6000});
    await tap('#choices button:first-child');
   };
 
@@ -84,13 +84,17 @@ const base=process.env.ASOBI_URL||'http://localhost:8000/';
     assert.equal(await lava(),n);
    }
    if(i===10){
-    for(const [width,height,x] of [[393,852,157],[1194,834,113]]){
+    for(const [width,height] of [[393,852],[1194,834]]){
      await p.setViewportSize({width,height});await p.waitForTimeout(160);await tap('#reset');
-     const stone=()=>p.evaluate(x=>testScene.grid[29*SandWorld.W+x]===SandWorld.ROCK,x);
-     assert.ok(await stone());await tapCell(x+.5,29.5);
-     assert.ok(!await stone());
-     await p.waitForFunction(()=>testScene.time>45);
-     assert.ok(!await stone());
+     assert.ok(await p.evaluate(()=>!testScene.grid.includes(SandWorld.BRINE)));
+     const stone=(x,y)=>p.evaluate(([x,y])=>testScene.grid[y*SandWorld.W+x]===SandWorld.ROCK,[x,y]);
+     for(const [x,y] of [[113,26],[157,26],[124,65]]){
+      if(y===65)await p.waitForFunction(()=>testScene.grid[60*SandWorld.W+124]===SandWorld.BRINE,null,{timeout:25000});
+      assert.ok(await stone(x,y));await tapCell(x+.5,y+.5);
+      assert.ok(!await stone(x,y));
+     }
+     await p.waitForFunction(()=>testScene.grid.includes(SandWorld.BRINE,93*SandWorld.W));
+     assert.ok(!await stone(113,26)&&!await stone(157,26)&&!await stone(124,65));
     }
     await p.setViewportSize({width:393,height:852});
    }

@@ -23,7 +23,7 @@ const scenesEN={
  volcano:['Volcano','Add lava to the crater.'],ice:['Iceberg','Put lava on the ice.'],
  flowers:['Grow flowers','Pour water into the watering can.'],rainbow:['Rainbow sand','Erase the rock in the middle.'],
  fireworks:['Fireworks','Light the fireworks.'],popcorn:['Popcorn','Light the pink copier.'],
- factory:['Flower factory','Open either tank on the right.'],
+ factory:['Flower factory','Add water, then salt.'],
  stone:['Make rocks','Blast the pile of gravel!'],
  maze:['Wind maze','Tap the top right fan!'],
  thunder:['Thunder','Hold a cloud for lightning.']
@@ -208,12 +208,24 @@ function render(c,w,id){
   label(tr('マグマの みち','Conduit'),90,78);
   label(tr('マグマだまり','Magma chamber'),90,124);
  }
- if(!w.started&&id===10){
-  label(tr('みず','Water'),113,17);
-  label(tr('しおみず','Salt water'),157,17);
-  for(const x of [113,157]){
+ if(id===10){
+  // Read the real cells for hints only. No controls, locks or timers.
+  function closed(x,y,width){
+   for(let i=y*W+x;i<y*W+x+width;i++){
+    if(g[i]!==ROCK&&g[i+W]!==ROCK)return false;
+   }
+   return true;
+  }
+  function ring(x,y){
    c.strokeStyle='#ff9213';c.lineWidth=1.2;
-   c.beginPath();c.arc(x+.5,30,5.5+Math.sin(time*.14)*.6,0,2*Math.PI);c.stroke();
+   c.beginPath();c.arc(x+.5,y+1,5.5+Math.sin(time*.14)*.6,0,2*Math.PI);c.stroke();
+  }
+  if(closed(112,65,47)){
+   if(closed(96,26,34)){label(tr('みず','Water'),113,17);ring(113,26)}
+   if(closed(140,26,34)){label(tr('しお','Salt'),157,17);ring(157,26)}
+   if(g[64*W+124]===BRINE&&g[60*W+124]===BRINE){
+    label(tr('しおみず','Salt water'),135,52);ring(124,65);
+   }
   }
  }
  if(w===world){

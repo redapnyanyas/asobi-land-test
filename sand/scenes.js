@@ -11,7 +11,7 @@ const SandScenes=(()=>{
   {id:7,key:'popcorn',name:'ポップコーン',tool:FIRE,tip:'ピンクの コピーきに ひを つけよう'},
   {id:8,key:'thunder',name:'かみなり',tool:STORM,tip:'くもを ながおしで かみなり'},
   {id:9,key:'maze',name:'かぜのめいろ',tool:'fan',tip:'みぎうえの かぜで たねを とばそう'},
-  {id:10,key:'factory',name:'おはなのこうじょう',tool:'erase',tip:'みぎの まるを ひとつ けそう'},
+  {id:10,key:'factory',name:'おはなのこうじょう',tool:'erase',tip:'みずを いれて しおを まぜよう'},
   {id:11,key:'stone',name:'いしをつくろう',tool:'bomb',tip:'いしの こなを ばくだんで とばそう'}
  ];
  function load(id,sound){
@@ -107,30 +107,35 @@ const SandScenes=(()=>{
     rect(68,120,44,4,COPY);
     break;
    case 10:{
-    // A running example on the left. On the right two real stone floors
-    // drain into a perforated trough. Salt dissolves in the right tank.
+    // Perforated trays water the beds. All three plugs are ordinary rock.
     function tank(x,y,width,depth,wall=2){
      rect(x-2,y,2,depth+wall,ROCK);rect(x+width,y,2,depth+wall,ROCK);
      rect(x,y+depth,width,wall,ROCK);
     }
     for(const left of [6,96]){
-     tank(left,57,78,21,3);
-     tank(left,120,78,21,3);
-     rect(left,136,78,5,COTTON);
+     tank(left,74,78,16,3);
+     tank(left,120,78,19,3);
+     rect(left,136,78,3,COTTON);
      for(let x=left+9;x<left+78;x+=20){
-      rect(x,78,1,3,0);
+      rect(x,90,1,3,0);
       put(x,135,SEED);
      }
     }
     tank(18,6,54,23);
     rect(18,16,54,13,WATER);
     for(let x=25;x<=65;x+=20)rect(x,29,2,2,0);
-    for(const x of [96,140]){
-     tank(x,6,34,23);
-     rect(x,10,34,19,WATER);
+    tank(96,5,34,21);
+    rect(96,11,34,15,WATER);
+    tank(140,5,34,21);
+    rect(140,8,34,18,SALT);
+    // A sloping hopper lets loose salt reach the hole in the middle.
+    for(let d=0;d<14;d++){
+     rect(140+d,12+d,1,14-d,ROCK);
+     rect(173-d,12+d,1,14-d,ROCK);
     }
-    rect(140,9,34,5,SALT);
-    for(let y=19;y<29;y+=2)rect(140,y,34,1,SALT);
+    tank(112,41,47,24);
+    line(102,31,121,50,ROCK);
+    line(169,31,149,51,ROCK);
     break;
    }
    case 11:

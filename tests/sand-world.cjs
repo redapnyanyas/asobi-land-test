@@ -206,23 +206,35 @@ console.log('PASS stone heat delay, powder lift, seed splash and bloom');
 load(0);w.put(90,149,S.COTTON);w.put(90,148,S.BRINE,1);run(2);
 assert.equal(w.attr[149*W+90],2);w.put(90,148,SEED);run(140);assert.equal(count(SEED),1);
 for(const salt of [false,true]){
- load(10);run(20);
- const gate=salt?157:113,other=salt?113:157;
- assert.ok(count(S.BRINE)>0);
- // One eraser stroke cuts only the actual stone cells under the brush.
- const floor=29*W+gate;
- assert.equal(w.grid[floor],ROCK);
- w.paint(gate,29,2,0);
- assert.equal(w.grid[floor],S.AIR);
+ load(10);run(90);
+ assert.equal(count(S.BRINE),0);
+ assert.equal(w.grid[17*W+157],S.SALT);
+ function open(x,y){
+  const floor=y*W+x;
+  assert.equal(w.grid[floor],ROCK);
+  w.paint(x,y,2,0);
+  assert.equal(w.grid[floor],S.AIR);
+ }
+ open(113,26);run(50);
+ assert.equal(count(S.BRINE),0);
+ assert.equal(w.grid[26*W+157],ROCK);
+ if(salt)open(157,26);
+ run(200);
+ assert.equal(w.grid[64*W+124],salt?S.BRINE:WATER);
+ assert.equal(w.grid[65*W+124],ROCK);
+ assert.equal(events.bloom,4);assert.equal(count(SEED),4);
+ assert.ok(w.grid.every((t,i)=>i<67*W||i%W<94||![WATER,S.SALT,S.BRINE].includes(t)));
+ open(124,65);
  const remaining=count(ROCK);
  let wet=false;
  for(let step=0;step<45;step++){
   run(10);
   assert.equal(count(ROCK),remaining);
-  assert.notEqual(w.grid[floor],ROCK);
-  assert.equal(w.grid[29*W+other],ROCK);
-  assert.ok(!w.grid.includes(S.SALT,81*W));
-  if(w.grid.some((t,i)=>i>81*W&&i%W>=96&&t===(salt?S.BRINE:WATER)))wet=true;
+  assert.notEqual(w.grid[65*W+124],ROCK);
+  assert.notEqual(w.grid[26*W+113],ROCK);
+  assert.equal(w.grid[26*W+157]===ROCK,!salt);
+  assert.ok(!w.grid.includes(S.SALT,93*W));
+  if(w.grid.some((t,i)=>i>93*W&&i%W>=96&&t===(salt?S.BRINE:WATER)))wet=true;
  }
  assert.ok(wet);assert.equal(events.bloom,salt?4:8);assert.equal(count(SEED),salt?4:0);
  assert.ok(w.grid.some((t,i)=>t===PETAL&&i%W<90));
