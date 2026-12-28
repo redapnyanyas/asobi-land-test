@@ -76,12 +76,11 @@ h1:focus{outline:none}
 .dress-stage{position:relative;min-height:0;min-width:0;border:3px solid white;border-radius:24px;overflow:hidden;
  background:radial-gradient(ellipse 65% 74% at 50% 47%,#fffef7 42%,transparent 99%),radial-gradient(#fff9 2px,transparent 2.5px) 0 0/26px 26px,linear-gradient(#ffdedf,#ffe8ca 88%,#f6cb9d 88%)}
 .dress-stage::before{content:"";position:absolute;bottom:0;left:16%;width:68%;height:10%;border-radius:50%;background:#ffd4d4;border:4px solid #fff4dc}
-#dressPlay svg{display:block;width:100%;height:100%;pointer-events:none}
+#dressPlay :is(button,.dress-stage)>svg{display:block;width:100%;height:100%;pointer-events:none}
 .dress-stage>svg{position:absolute;inset:0}
 .wardrobe{display:grid;gap:clamp(5px,1vmin,12px);grid-template-rows:clamp(54px,8dvh,86px) clamp(90px,17dvh,202px) auto;min-width:0}
 #dressTabs,#dressChoices,.dress-controls{display:grid;gap:clamp(3px,.9vmin,10px);grid-template-columns:repeat(6,minmax(0,1fr))}
 #dressChoices{grid-template-columns:repeat(4,minmax(0,1fr))}
-.dress-controls{grid-template-columns:1fr 1fr}
 .wardrobe button{min-width:0;min-height:44px;font-size:clamp(11px,2.65vw,17px);line-height:1.12;padding:3px 1px;overflow-wrap:anywhere;box-shadow:0 2px 0 #b87c522e}
 .wardrobe [role=group] button{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:100%;gap:3px}
 #dressChoices button{background:#fffef9;border:2px solid #f5c59d;padding:5px 2px}
@@ -412,4 +411,56 @@ dialog .actions button{font-size:.81rem}
 }
 @media(orientation:portrait) and (min-width:571px){
  #freePlay .tray{height:calc(var(--rows)*var(--height) + (var(--rows) - 1)*var(--gap))}
+}
+.dress-field{position:relative;min-height:0;min-width:0}
+.dress-field .dress-stage{position:absolute;inset:0}
+#dressCharacter{min-width:44px;position:absolute;top:6px;left:6px;display:grid;place-items:center;background:#fffdf2;padding:3px 6px;font-size:clamp(12px,2.2vmin,17px);box-shadow:0 2px #ebbc92}
+#dressPlay #dressCharacter>svg{width:clamp(28px,6vmin,54px);height:clamp(30px,6vmin,54px)}
+.dress-controls{grid-template-columns:1fr clamp(44px,9vmin,72px) minmax(36px,11%) clamp(44px,9vmin,72px) 1fr;align-items:stretch}
+#dressPage{align-self:center;text-align:center;white-space:nowrap;font-size:clamp(12px,2.4vmin,18px)}
+#dressPrev,#dressNext{font-size:29px;background:#fff2bb;line-height:1}
+@media(max-width:370px),(max-height:500px){
+ .dress-controls button{font-size:12px}
+ #dressCharacter{font-size:11px;padding:2px;top:3px;left:3px}
+ #dressPlay #dressCharacter>svg{height:27px}
+}
+#dressPicker,#dressEditor{width:min(96vw,660px);max-width:96vw;padding:clamp(6px,1.8vmin,16px);color:#583624}
+.dress-head,.dress-foot{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.dress-head h2{margin:0;font-size:clamp(16px,3vmin,21px)}
+#dressPeople{display:grid;grid-auto-rows:max-content;align-content:start;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0;min-height:0;overflow:auto}
+#dressPeople button{font-size:14px;padding:6px;overflow-wrap:anywhere}
+#dressPeople button>svg{display:block;width:100%;height:clamp(84px,22dvh,155px)}
+#dressPeople [aria-pressed=true]{border-color:#dd5367;background:#ffe0e6;box-shadow:inset 0 0 0 2px #dd5367}
+#dressManage{width:100%;font-size:14px;touch-action:none}
+#dressManage.holding{background:#ffcf75}
+#dressEditor[open]{width:min(96vw,900px);height:min(95dvh,870px);max-height:96dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;overflow:hidden}
+.dress-edit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:8px;min-height:0}
+#dressFit{touch-action:none;cursor:move}
+#dressFit svg{width:100%;height:100%;pointer-events:none}
+#dressForm{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;touch-action:auto;padding:0 6px 12px 0;font-size:14px}
+#dressForm label{display:block;margin:6px 0}
+#dressForm input:not([type=checkbox]),#dressForm select,#dressForm button{width:100%;min-width:0;min-height:44px;font-size:16px;display:block;border:1px solid #dcb48c;border-radius:10px;color:inherit;padding:4px}
+#dressForm input,#dressForm textarea{user-select:text;-webkit-user-select:text}
+#dressForm fieldset{min-width:0;margin:12px 0;padding:8px;border:2px solid #edc693;border-radius:14px}
+#dressForm input[type=range]{margin:0;touch-action:pan-y;accent-color:#e4594f}
+#dressForm label:has(input[type=checkbox]){display:flex;align-items:center;min-height:44px}
+#dressForm input[type=checkbox]{width:22px;height:22px}
+#dressMessage{font-size:13px;line-height:1.25}
+#dressSave{background:#176757;color:white;flex:none}
+#dressForm #dressRemove{color:#a63227}
+@media(orientation:portrait) and (max-width:680px){
+ .dress-edit-grid{grid-template-columns:100%;grid-template-rows:42% minmax(0,1fr)}
+ #dressForm{border-top:2px solid #eddac3;padding-right:0}
+}
+#dressPicker[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
+#dressNotice{grid-row:3;margin:0}
+#dressManage{grid-row:4}
+@media(max-width:535px){
+ #dressPeople{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dressPeople button{font-size:13px}
+}
+@media(max-height:410px){
+ #dressPeople{margin:4px 0}
+ #dressPeople svg{height:77px}
+ #dressPeople button{font-size:12px}
 }

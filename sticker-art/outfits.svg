@@ -121,4 +121,87 @@
   <path d="M647 1090Q790 1234 930 1090" fill="#ffda5a"/>
   <use href="#star" transform="translate(788 1159) scale(.56)" fill="#ffffff"/>
  </g>
+ <!-- Work clothes use the same waist, wrists and shoe positions as the first four outfits. -->
+ <defs>
+  <path id="coat" d="M448 580Q503 647 558 580C679 589 674 648 834 895L742 952 637 786 661 889Q503 919 345 889L369 786 264 952 172 895C332 648 327 589 448 580Z"/>
+  <path id="trousers" d="M354 842Q503 866 652 842Q690 1020 658 1407L538 1410 503 1025 468 1410 348 1407Q316 1020 354 842Z"/>
+  <g id="boots">
+   <path d="M326 1242H475L468 1436H335Z M680 1242H531L538 1436H671Z"/>
+   <use href="#pair"/>
+  </g>
+  <path id="shield" d="M0 -58Q38 -35 66 -36Q70 44 0 77Q-70 44 -66 -36Q-38 -35 0 -58Z" fill="#ffcf43"/>
+ </defs>
+ <g id="hat4">
+  <path d="M180 194Q189 -79 503 -79Q817 -79 826 194Z" fill="#fa4632"/>
+  <path d="M377 174Q386 10 449 -80Q503 -99 557 -80Q620 10 629 174Z" fill="#ff6745"/>
+  <path d="M188 122Q503 57 818 122L828 187Q503 117 178 187Z" fill="#ffea6e"/>
+  <path d="M120 214Q503 95 886 214L863 271Q503 177 143 271Z" fill="#e83524"/>
+  <use href="#shield" transform="translate(503 82) scale(1.22)"/>
+  <path d="M507 34Q528 72 505 82L482 63Q445 124 503 140Q563 124 507 34Z" fill="#ff5024" stroke-width="6"/>
+ </g>
+ <g id="top4" fill="#fa5733">
+  <use href="#coat"/><path d="M433 584L503 666 573 584 615 596 562 692 503 666 444 692 391 596Z" fill="#e73e29"/>
+  <path d="M198 850L289 909 316 867 225 810Z M808 850L717 909 690 867 781 810Z M365 763H641V814H365Z" fill="#ffec63" stroke-width="7"/>
+  <path d="M503 663V850 M404 705H464 M542 705H602"/>
+ </g>
+ <g id="bottom4" fill="#fb5a35"><use href="#trousers"/><use href="#strap" fill="#414552"/><rect x="468" y="848" width="70" height="56" rx="7" fill="#ffdb5f"/>
+  <path d="M341 1156H479V1206H341Z M665 1156H527V1206H665Z" fill="#fff065" stroke-width="7"/>
+ </g>
+ <g id="shoe4" fill="#3d4756"><use href="#boots"/><path d="M329 1286H472M677 1286H534" stroke="#ffde46" stroke-width="34"/></g>
+ <g id="extra4" transform="translate(804 1006)">
+  <path d="M-56 38Q-52 -14 0 -14Q52 -14 56 38V209Q0 230 -56 209Z" fill="#ef352e"/>
+  <path d="M-9 -12V-55H76L0 -36Q-119 -42 -100 127" fill="none" stroke-width="18"/>
+  <path d="M-127 167L-117 104H-85L-73 167Z" fill="#3e4d62"/>
+  <path d="M-55 54H55V138H-55Z" fill="white"/><path d="M0 70V122M-26 96H26" stroke="#e54437" stroke-width="15"/>
+ </g>
+ <g id="hat5">
+  <path d="M207 193L115 49Q503 -204 891 49L799 193Z" fill="#315381"/>
+  <path d="M207 124Q503 58 799 124V189H207Z" fill="#192c50"/>
+  <path d="M188 181Q503 119 818 181Q779 296 503 262Q227 296 188 181Z" fill="#233558"/>
+  <path d="M246 169Q503 125 760 169" stroke="#ffe263" stroke-width="16" fill="none"/>
+  <use href="#shield" transform="translate(503 84)"/><use href="#star" transform="translate(503 92) scale(.6)" fill="#fff29c" stroke-width="9"/>
+ </g>
+ <g id="top5" fill="#97d5ff">
+  <use href="#coat"/>
+  <path d="M376 610L435 591 503 661 571 591 630 610 567 697 503 661 439 697Z" fill="#def5ff"/>
+  <path d="M503 641L539 669 519 705 541 804 503 834 465 804 487 705 467 669Z" fill="#263b64" stroke-width="7"/>
+  <path d="M326 655L376 606 402 633 354 683Z M680 655L630 606 604 633 652 683Z" fill="#304977"/>
+  <use href="#shield" transform="translate(585 736) scale(.51)"/>
+  <path d="M387 732H452V787L421 805 387 787Z" stroke-width="7"/>
+ </g>
+ <g id="bottom5" fill="#334f7a"><use href="#trousers"/><use href="#strap" fill="#243042"/><rect x="467" y="851" width="72" height="51" rx="7" fill="#ffe075"/></g>
+ <g id="shoe5" fill="#29384b"><use href="#pair"/><path d="M363 1450H429M643 1450H577" stroke="#7d94a9"/></g>
+ <g id="extra5" transform="translate(796 1050)">
+  <path d="M-44 -33V-163" stroke-width="21"/>
+  <rect x="-75" y="-57" width="150" height="204" rx="26" fill="#445777"/>
+  <rect x="-53" y="-32" width="106" height="60" rx="9" fill="#a9e6bf"/>
+  <circle cx="-39" cy="59" r="12" fill="#ff6954" stroke-width="6"/>
+  <path d="M-42 91H42M-42 117H42"/>
+ </g>
+ <g id="hat6">
+  <path d="M190 222Q143 -75 503 -75Q863 -75 816 222Q503 154 190 222Z" fill="#fbfeff"/>
+  <path d="M184 140Q503 84 822 140L816 222Q503 154 190 222Z" fill="#9ee6ec"/>
+  <circle cx="503" cy="110" r="123" fill="#d5eaf1"/><circle cx="503" cy="110" r="88" fill="#a9c6db" stroke-width="7"/>
+  <path d="M444 96Q452 61 482 55" fill="none" stroke="white" stroke-width="17"/>
+  <circle cx="503" cy="110" r="24" fill="#475674"/>
+ </g>
+ <g id="top6" fill="#fffef9">
+  <use href="#coat"/><path d="M417 593L503 813 589 593 558 580Q503 643 448 580Z" fill="#5cc7c2"/>
+  <path d="M407 587L374 683 411 686 387 722 503 813Z M599 587L632 683 595 686 619 722 503 813Z" fill="#e5f4fa" stroke-width="7"/>
+  <path d="M557 743H628V808H557Z" stroke-width="6"/>
+  <path d="M570 750V719M596 750V708" stroke="#447fd3" stroke-width="12"/>
+ </g>
+ <g id="bottom6" fill="#63c9c4">
+  <use href="#trousers"/><path d="M349 840Q503 864 657 840L712 1095Q503 1123 294 1095Z" fill="#fffef9"/>
+  <path d="M349 840Q503 864 657 840" stroke="#fffef9" stroke-width="18" fill="none"/>
+  <path d="M503 819V1100 M340 951H446V1030H334 M666 951H560V1030H672" stroke-width="7" fill="none"/>
+  <circle cx="476" cy="894" r="11" fill="#95bace" stroke-width="5"/><circle cx="476" cy="991" r="11" fill="#95bace" stroke-width="5"/>
+ </g>
+ <g id="shoe6" fill="#fbffff"><use href="#pair"/><path d="M361 1450H431M645 1450H575" stroke="#60c5c6" stroke-width="18"/></g>
+ <g id="extra6">
+  <path d="M410 599Q380 598 374 653L374 699Q374 767 429 767Q484 767 484 699L484 655Q484 623 459 619" fill="none" stroke="#3d5d74" stroke-width="18"/>
+  <path d="M429 767C407 895 658 873 605 688" fill="none" stroke="#226380" stroke-width="21"/>
+  <path d="M429 767C407 895 658 873 605 688" fill="none" stroke="#56b4d9" stroke-width="8"/>
+  <circle cx="604" cy="684" r="39" fill="#cde9f2"/><circle cx="604" cy="684" r="21" fill="white" stroke-width="6"/>
+ </g>
 </svg>

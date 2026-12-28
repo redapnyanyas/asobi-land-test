@@ -381,7 +381,7 @@
   span.setAttribute('aria-hidden','true');return span;
  }
  function show(which,focus=true){
-  resetPointer();stopStickerName();clearQuizCelebration();mode=which;
+  cancelHolds();resetPointer();stopStickerName();clearQuizCelebration();mode=which;
   for(const [key,el] of Object.entries(section))el.hidden=key!==which;
   const free=which==='free',menu=which==='menu';
   $('freeTitle').hidden=!free;
@@ -981,7 +981,7 @@
   show('free');
  }
  $('quizMode').addEventListener('click',()=>{show('new');quizzes.home(true);});
- $('hideMode').addEventListener('click',()=>{location.href='./hide-find.html?test=hide-v339';});
+ $('hideMode').addEventListener('click',()=>{location.href='./hide-find.html?test=hide-v340';});
  bind($('restart'),restartQuiz);
  for(const b of targets)bind(b,(e,keyboard)=>{
   const r=b.getBoundingClientRect();

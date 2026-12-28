@@ -7,15 +7,19 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=stickers-v339">
-<script src="security.js?v=320" defer></script>
+<link rel="stylesheet" href="stickers.css?test=stickers-v340">
+<link rel="stylesheet" href="custom-media.css?v=301">
+<script src="security.js?v=340" defer></script>
+<script src="hold.js?v=340" defer></script>
+<script src="custom-media.js?v=340" defer></script>
 <script src="word-card-art.js?test=sticker-v268-20261215" defer></script>
 <link rel="stylesheet" href="quiz-play.css?test=stickers-v339">
 <script src="sticker-art-catalog.js?test=stickers-v301" defer></script>
 <script src="quiz-library.js?test=stickers-v336" defer></script>
 <script src="quiz-play.js?test=stickers-v337" defer></script>
-<script src="dress-up.js?v=339" defer></script>
-<script src="stickers.js?v=339" defer></script>
+<script src="dress-custom.js?v=340" defer></script>
+<script src="dress-up.js?v=340" defer></script>
+<script src="stickers.js?v=340" defer></script>
 <script src="cues.js?v=326"></script></head>
 <body>
 <header>
@@ -43,12 +47,18 @@
   </div>
  </section>
  <section id="dressPlay" hidden aria-labelledby="dressTitle">
-  <div class="dress-stage" id="dressStage"></div>
+  <div class="dress-field">
+   <div class="dress-stage" id="dressStage"></div>
+   <button type="button" id="dressCharacter" aria-haspopup="dialog">キャラ</button>
+  </div>
   <div class="wardrobe">
    <div id="dressTabs" role="group" aria-label="きせかえる ところ"></div>
    <div id="dressChoices" role="group" aria-label="おようふく"></div>
    <div class="dress-controls">
     <button type="button" id="dressUndo" disabled>ひとつ もどす</button>
+    <button type="button" id="dressPrev" aria-label="まえの ページ">‹</button>
+    <span id="dressPage" aria-live="polite"></span>
+    <button type="button" id="dressNext" aria-label="つぎの ページ">›</button>
     <button type="button" id="dressReset" disabled>さいしょから</button>
    </div>
   </div>
@@ -292,10 +302,43 @@
  </section>
 </main>
 <div id="quizEffects" aria-hidden="true"></div>
+<dialog id="dressPicker" aria-labelledby="dressPickerTitle">
+ <div class="dress-head"><h2 id="dressPickerTitle">だれに する？</h2><button type="button" id="dressPickerClose">とじる</button></div>
+ <div id="dressPeople"></div>
+ <p id="dressNotice" role="status"></p>
+ <button type="button" id="dressManage">とうろく・へんしゅう（1びょう おす）</button>
+</dialog>
+<dialog id="dressEditor" aria-labelledby="dressEditTitle">
+ <div class="dress-head"><h2 id="dressEditTitle">キャラの登録</h2><button type="button" id="dressCancel">閉じる</button></div>
+ <div class="dress-edit-grid">
+  <div class="dress-stage" id="dressFit" aria-label="試着プレビュー"></div>
+  <div id="dressForm">
+   <label>登録・編集<select id="dressRecord"></select></label>
+   <button type="button" id="dressDownload">下絵を保存（透過PNG）</button>
+   <p>下絵に合わせて全身を描いた画像を選んでください。この端末にのみ保存します。</p>
+   <label>画像を選ぶ<input id="dressFile" type="file" accept="image/*"></label>
+   <label>名前（かな・英数字、12文字まで）<input id="dressName" maxlength="12" autocomplete="off" placeholder="例　うさぎ"></label>
+   <fieldset id="dressFitting">
+    <legend>試着と位置調整</legend>
+    <label>試着するセット<select id="dressTry"></select></label>
+    <label><input type="checkbox" id="dressGuide"> 下絵を重ねる</label>
+    <label>動かす部分<select id="dressPart"></select></label>
+    <p>試着の絵をドラッグして位置を合わせます。</p>
+    <label>左右<input type="range" id="dressX" min="-360" max="360"></label>
+    <label>上下<input type="range" id="dressY" min="-480" max="480"></label>
+    <label>幅<input type="range" id="dressW" min="50" max="165"></label>
+    <label>高さ<input type="range" id="dressH" min="50" max="165"></label>
+    <button type="button" id="dressFitReset">この部分を元に戻す</button>
+   </fieldset>
+   <button type="button" id="dressRemove" hidden>このキャラを削除</button>
+  </div>
+ </div>
+ <div class="dress-foot"><span id="dressMessage" role="status"></span><button type="button" id="dressSave">保存して使う</button></div>
+</dialog>
 <dialog id="helpDialog" aria-labelledby="helpTitle">
  <h2 id="helpTitle">あそびかた</h2>
  <p><b>ぺたぺたひろば</b><br>シールを えらんで、えの すきな ところを おして はります。くるまは「まち」に あるよ。</p>
- <p><b>きせかえひろば</b><br>「セット」で まとめて きがえよう。ひとつずつ かえることも できるよ。おなじ ふくを もういちど おすと ぬげるよ。</p>
+ <p><b>きせかえひろば</b><br>うえの「キャラ」で きせかえる こを えらぼう。「セット」で まとめて きがえよう。ひとつずつ かえることも できるよ。「‹」「›」で ページを めくろう。おなじ ふくを もういちど おすと ぬげるよ。</p>
  <p><b>くいずひろば</b><br>おてほんの なかまを はろう。うえの おてほんを おすと、もういちど きけるよ。</p>
  <p>「えらぶ」から すきな もんだいを えらべるよ。ふたつに わける あそびは「きせつ・ぎょうじ」に あるよ。</p>
  <p><b>かくれんぼひろば</b><br>ちらっと みえたら こすってみよう。</p>

@@ -18,7 +18,7 @@ function rasterData(v,limit,pixels){
 }
  const storedImage=v=>rasterData(v,maxBytes,maxPixels);
  const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- async function load(file){
+ async function checkFile(file){
   if(!file||!file.size||file.size>maxBytes)throw Error('画像サイズが大きすぎます');
   const b=new Uint8Array(await file.slice(0,32).arrayBuffer());
   const at=(i,s)=>[...s].every((c,j)=>b[i+j]===c.charCodeAt(0));
@@ -31,10 +31,20 @@ function rasterData(v,limit,pixels){
   if(!(png||jpg||gif||webp||heif||bmp))throw Error('対応していない画像です');
   if(png&&b.length>=24){const d=new DataView(b.buffer);if(d.getUint32(16)*d.getUint32(20)>maxPixels)throw Error('画像が大きすぎます')}
   if(gif&&b.length>=10){const d=new DataView(b.buffer);if(d.getUint16(6,true)*d.getUint16(8,true)>maxPixels)throw Error('画像が大きすぎます')}
+ }
+ // Strict img-src pages can decode without a blob: URL.
+ async function bitmap(file){
+  await checkFile(file);
+  const im=await createImageBitmap(file);
+  if(!im.width||!im.height||im.width*im.height>maxPixels){im.close();throw Error('画像が大きすぎます')}
+  return im;
+ }
+ async function load(file){
+  await checkFile(file);
   const url=URL.createObjectURL(file);
   try{return await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{if(!im.naturalWidth||!im.naturalHeight||im.naturalWidth*im.naturalHeight>maxPixels)reject(Error('画像が大きすぎます'));else resolve(im)};im.onerror=()=>reject(Error('画像を開けません'));im.src=url})}finally{URL.revokeObjectURL(url)}
  }
  async function resize(file,size){const im=await load(file),cv=document.createElement('canvas'),k=Math.min(1,size/Math.max(im.width,im.height));cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/png')}
  function records(key,valid){try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a.filter(valid):[]}catch{return []}}
- return {load,resize,storedImage,escapeHTML,records};
+ return {load,bitmap,resize,storedImage,escapeHTML,records};
 })();
