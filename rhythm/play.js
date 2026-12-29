@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id);
-const keys=[...$('keys').children],songs=[...$('songs').children],levels=[...$('levels').children];
+const keys=[...$('keys').children],levels=[...$('levels').children];
 const canvas=$('track'),ctx=canvas.getContext('2d');
 const colors=['#ff1742','#00acff','#ffd000','#92ff00','#cc32ff'];
 // Public-domain melodies in scale degrees, a dash sustains for one pulse.
@@ -12,22 +12,23 @@ const tunes=[
  {tempo:104,line:'1155665-4433221-5544332-5544332-1155665-4433221-',chords:'114141511515151511414151'}
 ];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let song=0,level=0,state='menu',ac,source,lane,startAt,endAt,frame,score,combo,maxCombo,hits,until,beat,lastTap;
+let song=1,fx=true,level=0,state='menu',ac,source,lane,frame,score,hits,until,beat,lastTap,last,elapsed;
 // The previous scoring tables remain untouched on the device.
-const key=()=>'asobi-lights-2-'+song+'-'+level;
+const key=()=>'asobi-gems-v1-'+level;
 function record(){
  try{const n=Number(localStorage.getItem(key()));return Number.isSafeInteger(n)&&n>=0&&n<=999999?n:0}catch{return 0}
 }
 function choose(){
- $('help').textContent=level===4?'ひかりを ひとつずつ\nおなじ いろで うとう':'おなじ いろは いっかいで いいよ\nいろが かわったら おそう';
- [songs,levels].forEach((list,i)=>list.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===(i?level:song)))));
+ levels.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===level)));
  $('best').textContent='ベスト　'+record()+' てん';
+ $('help').textContent=['とまった ひかりを ぜんぶ けそう','ゆっくり くるよ　おなじ いろを おそう','はやく くるよ　おなじ いろを おそう'][level];
+ $('songChoice').textContent='♫　'+['ジングルベル','きらきらぼし','おんがく なし'][song];
+ $('fx').textContent='こうかおん　'+(fx?'あり':'なし');
 }
-songs.forEach((b,i)=>b.onclick=()=>{song=i;choose()});
+$('songChoice').onclick=()=>{song=(song+1)%3;choose()};
+$('fx').onclick=()=>{fx=!fx;choose()};
 levels.forEach((b,i)=>b.onclick=()=>{level=i;choose()});
 choose();
-// Synthesize a short music-box recording once per play. One audio clock
-// governs playback, lamp positions and timing, including after suspension.
 function music(tune){
  const rate=24000,buf=ac.createBuffer(1,Math.ceil((tune.line.length*beat+1)*rate),rate),out=buf.getChannelData(0);
  const hz=d=>392*2**([0,2,4,5,7,9,11][d-1]/12);
@@ -69,15 +70,13 @@ async function unlock(){
  playback(true);
  if(!ac||ac.state==='closed'){
   ac=new (window.AudioContext||window.webkitAudioContext)();
-  ac.onstatechange=()=>{
-   if(state==='playing'&&ac.state!=='running')pause();
-  };
  }
  if(ac.state!=='running')await ac.resume();
  if(ac.state!=='running')throw Error('Audio unavailable');
 }
 const sounds=new Set();
 function sound(t,from,to,duration,volume){
+ if(!fx||ac?.state!=='running')return;
  const o=ac.createOscillator(),g=ac.createGain();
  o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration*.82);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.005);
@@ -87,7 +86,7 @@ function sound(t,from,to,duration,volume){
  o.onended=()=>{sounds.delete(o);o.disconnect();g.disconnect()};
  o.start(t);o.stop(t+duration);
 }
-function click(t=ac.currentTime){sound(t,1250,460,.13,.11)}
+
 function clear(){
  cancelAnimationFrame(frame);GameCues.stop();
  for(const o of sounds)o.stop();
@@ -95,30 +94,23 @@ function clear(){
  if(source){source.stop();source.disconnect();source=null}
  document.querySelectorAll('.spark').forEach(s=>s.remove());
  keys.forEach(k=>k.classList.remove('lit'));
- $('combo').textContent=$('judge').textContent='';
+ $('judge').textContent='';
 }
-async function play(){
- if(state==='loading')return;
- clear();state='loading';
- try{
-  await unlock();
-  if(state!=='loading')return;
-  if(document.hidden){menu();return}
-  const tune=tunes[song];beat=60/tune.tempo;
-  lane=LightLane.song(tune.line.length,beat,level);
-  source=ac.createBufferSource();source.buffer=music(tune);source.connect(ac.destination);
-  endAt=Math.max(source.buffer.duration,lane.end+.25);
-  // Start with the next colours already in view.
-  startAt=ac.currentTime+.025+lane.step*4;
-  for(let i=4;i>0;i--)click(startAt-i*lane.step);
-  source.start(startAt);
- }catch{
-  menu();$('best').textContent='おとが でないよ　もういちど おしてね';return;
- }
- score=combo=maxCombo=hits=until=0;lastTap=-Infinity;
- $('score').textContent='000000';$('name').textContent=songs[song].textContent;
- $('song').className=songs[song].className;
- $('menu').hidden=$('panel').hidden=true;state='playing';tick();
+function audio(){
+ if(song===2&&!fx)return;
+ unlock().catch(()=>playback(false));
+ if(song===2||!ac||ac.state==='closed')return;
+ const tune=tunes[song];beat=60/tune.tempo;
+ source=ac.createBufferSource();source.buffer=music(tune);
+ source.loop=true;source.loopEnd=tune.line.length*beat;
+ source.connect(ac.destination);source.start();
+}
+function play(){
+ clear();playback(false);
+ lane=LightLane.create(level);score=hits=until=elapsed=0;lastTap=-1;
+ $('score').textContent='000000';$('name').textContent=levels[level].textContent;
+ $('menu').hidden=$('panel').hidden=true;
+ state='playing';audio();last=performance.now();tick(last);
 }
 function menu(){
  clear();playback(false);state='menu';$('menu').hidden=false;$('panel').hidden=true;choose();
@@ -129,33 +121,24 @@ function panel(title,stats,paused){
 }
 function pause(){
  if(state!=='playing')return;
- state='paused';cancelAnimationFrame(frame);ac.suspend().catch(()=>{});playback(false);
- panel('ひとやすみ',songs[song].textContent,true);
+ state='paused';cancelAnimationFrame(frame);ac?.suspend().catch(()=>{});playback(false);
+ panel('ひとやすみ',levels[level].textContent,true);
 }
 function finish(){
- state='result';clear();
+ state='result';clear();playback(false);
  const old=record();
  if(score>old)try{localStorage.setItem(key(),String(score))}catch{}
- panel(hits===lane.count?'フルコンボ！':'おしまい！',
-  (score>old?'ベストこうしん！\n':'')+score+' てん\n'+hits+' / '+lane.count+' こ　★　'+maxCombo+' コンボ',false);
- if(hits)GameCues.clear();
+ panel(level?'おしまい！':'ぜんぶ けせたね！',(score>old?'ベストこうしん！\n':'')+score+' てん　★　'+hits+' こ',false);
+ if(!level&&fx)GameCues.clear();
 }
 $('start').onclick=$('retry').onclick=play;
 $('pause').onclick=pause;$('back').onclick=$('select').onclick=menu;
-$('resume').onclick=async()=>{
- if(state!=='paused')return;
- try{await unlock()}catch{
-  playback(false);$('stats').textContent='おとが でないよ　もういちど おしてね';return;
- }
+$('resume').onclick=()=>{
  if(state!=='paused'||document.hidden)return;
- $('panel').hidden=true;state='playing';tick();
+ if(song!==2||fx)unlock().catch(()=>playback(false));
+ $('panel').hidden=true;state='playing';last=performance.now();tick(last);
 };
-document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)return;
- if(state==='loading')menu();
- else pause();
- playback(false);
-});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',menu);
 function burst(el){
  if(reduce.matches)return;
@@ -166,138 +149,125 @@ function burst(el){
  }
 }
 function hit(i){
- if(state!=='playing')return;
- const t=ac.currentTime-startAt;
- if(t-lastTap<.095)return;
- lastTap=t;
- updateLights(t);
- lane.fire(i,t);click();
-}
-function updateLights(t){
- for(const {points,k,at,count,perfect} of lane.advance(t)){
-  if(!points){
-   combo=0;
-   $('combo').textContent=$('judge').textContent='';
-   continue;
-  }
-  award(k,points,at,count,perfect);
- }
-}
-function award(i,pts,t,count,perfect){
- score+=pts;hits+=count;combo+=count;maxCombo=Math.max(combo,maxCombo);
- $('score').textContent=String(score).padStart(6,'0');
- $('combo').textContent=combo>1?combo+'\nコンボ':'';
- if(ac.currentTime-startAt-t>.25)return;
- const label=perfect?'ぴったり！\n':count>1?count+'れんさ！\n':'';
- $('judge').textContent=label+'+'+pts;
- $('judge').classList.toggle('perfect',perfect);
- until=t+.48;
- if(count>1)sound(ac.currentTime,650,1650,.11+(count-1)*LightLane.sweepStep,.055);
- if(perfect)burst(keys[i]);
- keys[i].animate([{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:320});
+ if(state!=='playing'||elapsed-lastTap<.08||!lane.lights.length)return;
+ lastTap=elapsed;lane.fire(i);sound(ac?.currentTime,1250,460,.13,.085);
+ keys[i].animate([{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:240});
 }
 keys.forEach((b,i)=>{
  b.onpointerdown=e=>{if(e.button===0)hit(i)};
  b.onclick=e=>{if(!e.detail&&!e.pointerType)hit(i)};
 });
-function drawLights(t,w,h,r){
- const {goal,launcher}=LightLane;
- const step=h/(launcher+2),x=w/2,y=i=>(i+1)*step;
- const size=Math.min(step*.79,w*.33),width=size*1.36;
- function rect(cy,b,d,fill,stroke){
-  ctx.beginPath();ctx.roundRect(x-b/2,cy-d/2,b,d,Math.min(d*.26,size*.38));
-  if(fill){ctx.fillStyle=fill;ctx.fill()}
-  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(1,size*.055);ctx.stroke()}
+function tick(now){
+ const dt=Math.min(.15,Math.max(0,(now-last)/1000));
+ elapsed+=dt;last=now;
+ for(const {k,count,points} of lane.advance(dt)){
+  score=Math.min(999999,score+points);hits+=count;
+  $('score').textContent=String(score).padStart(6,'0');
+  $('judge').textContent=(count>1?count+'れんさ！ ':'')+'+'+points;
+  until=elapsed+.6;
+  sound(ac?.currentTime,680,1050+count*150,.11+count*.04,.055);
+  if(count>1)burst(keys[k]);
  }
- const shell=ctx.createLinearGradient(x-size*1.45,0,x+size*1.45,0);
- shell.addColorStop(0,'#7879e480');shell.addColorStop(.14,'#212370bb');
- shell.addColorStop(.5,'#100d47df');shell.addColorStop(.86,'#212370bb');shell.addColorStop(1,'#7879e480');
- rect(h/2,size*2.9,h-step*.49,shell,'#c0bbff69');
- const glass=ctx.createLinearGradient(0,0,w,0);
- glass.addColorStop(0,'#5765ab');glass.addColorStop(.5,'#252661');glass.addColorStop(1,'#5765ab');
- for(let i=0;i<=launcher;i++){
-  rect(y(i),width,size,glass,'#adafff50');
-  rect(y(i)-size*.31,width*.76,size*.09,'#ccd6ff35');
- }
- function lamp(index,k,alpha=1,shot=false){
-  const cy=y(index),color=colors[k];
-  ctx.save();ctx.globalAlpha=alpha;
-  ctx.shadowColor=color;ctx.shadowBlur=r*size*.82;
-  rect(cy,width,size,color,color);
-  const light=ctx.createLinearGradient(0,cy-size/2,0,cy+size/2);
-  light.addColorStop(0,'#ffffffd9');light.addColorStop(.2,color);
-  light.addColorStop(.8,color);light.addColorStop(1,'#ffffff80');
-  ctx.shadowBlur=r*size*.4;
-  rect(cy,width,size,light,'#ffffffbb');
-  if(shot)rect(cy,width*.69,size*.38,'white');
-  else rect(cy-size*.28,width*.75,size*.11,'#ffffffae');
-  ctx.restore();
- }
- const lights=lane.visible(t),next=lights[0];
- for(const n of lights)lamp(n.y,n.k);
- // Mark the first lamp that needs a tap, after clearing the previous colour.
- if(next){
-  const cy=y(next.y);
-  for(const side of [-1,1]){
-   ctx.beginPath();ctx.arc(x+side*size*1.01,cy,size*.09,0,2*Math.PI);
-   ctx.fillStyle='#fffbe9';ctx.fill();
-  }
- }
- for(const s of lane.shots){
-  const i=lane.shotRow(s,t);
-  if(i<launcher)lamp(i+1,s.k,.29);
-  lamp(i,s.k,1,true);
- }
- // A quiet fade for a crash. Only successful interceptions make sparks.
- for(const e of lane.effects){
-  // Scoring is immediate. Keep the upper lamps lit until the sweep
-  // reaches them, without obscuring the next colour or a new shot.
-  const age=t-e.at-(e.delay||0);
-  if(e.kind!=='fade'&&age<.055&&
-     !lights.some(n=>n.y===e.y)&&!lane.shots.some(s=>lane.shotRow(s,t)===e.y)){
-   lamp(e.y,e.k,age<0?1:1-age/.055);
-  }
-  if(age<0)continue;
-  if(e.kind==='fade'){
-   if(age<.19&&!lights.some(n=>n.y===e.y))lamp(e.y,e.k,.46*(1-age/.19));
-   continue;
-  }
-  const perfect=e.kind==='perfect',p=age/(perfect?.48:.25);
-  if(p>=1)continue;
-  ctx.save();ctx.globalAlpha=1-p;ctx.shadowColor=perfect?'#ffb710':colors[e.k];
-  ctx.shadowBlur=size*r*.42;ctx.strokeStyle=perfect?'#ffea7c':'#fff';
-  ctx.lineWidth=size*.12;ctx.beginPath();
-  ctx.arc(x,y(e.y),size*(.55+(reduce.matches?0:p*(perfect?1.65:.55))),0,2*Math.PI);ctx.stroke();
-  if(!reduce.matches){
-   const count=perfect?14:5;
-   ctx.fillStyle=perfect?'#fff7b5':'#fff';
-   for(let i=0;i<count;i++){
-    const angle=i*2*Math.PI/count,d=size*(.55+p*(perfect?2.4:1)*(1+i%2*.32));
-    ctx.beginPath();ctx.arc(x+Math.cos(angle)*d,y(e.y)+Math.sin(angle)*d,size*(perfect?.095:.06),0,2*Math.PI);ctx.fill();
-   }
-  }
-  ctx.restore();
- }
- ctx.save();ctx.shadowColor='#ffc062';ctx.shadowBlur=size*r*.45;
- rect(y(goal),width*1.65,step*1.08,null,'#fff6a7');
- rect(y(launcher)+size*.55,width*1.28,size*.14,'#fff8e8');
- ctx.restore();
- keys.forEach((b,i)=>b.classList.toggle('lit',level<3&&next?.k===i&&next.y>=goal-1));
+ if(elapsed>until)$('judge').textContent='';
+ draw();
+ if(lane.done){finish();return}
+ frame=requestAnimationFrame(tick);
 }
-function draw(t){
- const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(2,devicePixelRatio);
+// Sample by arc length so speed and spacing are constant around every bend.
+const path=new Path2D(),points=[];
+let distance=0;
+function add(x,y){
+ const prev=points.at(-1);
+ if(prev){distance+=Math.hypot(x-prev.x,y-prev.y);path.lineTo(x,y)}
+ else path.moveTo(x,y);
+ points.push({x,y,distance});
+}
+add(180,448);add(180,352);
+for(let i=1;i<=80;i++){
+ const u=i/80,v=1-u;
+ add(180+3*v*u*u*37+u**3*76,352*v**3+3*v*v*u*319+3*v*u*u*317+u**3*294);
+}
+for(let i=1;i<=800;i++){
+ const a=.5+13*i/800,radius=158-138*i/800;
+ add(180+Math.sin(a)*radius,155+Math.cos(a)*radius);
+}
+function point(d){
+ const at=Math.min(1,Math.max(0,d/LightLane.length))*distance;
+ let lo=0,hi=points.length-1;
+ while(hi-lo>1){
+  const mid=(lo+hi)>>1;
+  if(points[mid].distance<at)lo=mid;else hi=mid;
+ }
+ const a=points[lo],b=points[hi],u=(at-a.distance)/(b.distance-a.distance);
+ return [a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u];
+}
+function circle(x,y,r,fill){
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+}
+function star(x,y,r,color){
+ ctx.beginPath();
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4,s=i%2?r*.26:r;
+  ctx.lineTo(x+Math.cos(a)*s*.77,y+Math.sin(a)*s);
+ }
+ ctx.closePath();ctx.fillStyle=color;ctx.fill();
+}
+function halo(x,y,r,color){
+ const g=ctx.createRadialGradient(x,y,0,x,y,r);
+ g.addColorStop(0,color+'ee');g.addColorStop(.38,color+'88');g.addColorStop(1,color+'00');
+ circle(x,y,r,g);
+}
+function lamp(d,k,first=false){
+ const [x,y]=point(d),c=colors[k],r=first?10:8.4;
+ halo(x,y,24,c);
+ circle(x,y,r+.7,'#fffaffbb');
+ const g=ctx.createRadialGradient(x-2,y-3,0,x,y,r);
+ g.addColorStop(0,'white');g.addColorStop(.24,c);g.addColorStop(.74,c);g.addColorStop(1,'#19084999');
+ circle(x,y,r,g);circle(x-2.3,y-3.5,1.9,'white');
+ if(first){
+  ctx.strokeStyle='#fff5b3';ctx.lineWidth=2.2;ctx.beginPath();
+  ctx.arc(x,y,14+(reduce.matches?0:Math.sin(elapsed*5)),0,Math.PI*2);ctx.stroke();
+  star(x+11,y-10,6,'white');
+ }
+}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(3,devicePixelRatio);
+ if(!w||!h)return;
  if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){
   canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);
  }
- ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);
- drawLights(t,w,h,r);
+ const scale=Math.min(w/360,h/472)*r;
+ ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.setTransform(scale,0,0,scale,canvas.width/2-180*scale,canvas.height/2-236*scale);
+ ctx.lineCap=ctx.lineJoin='round';
+ for(const [width,color] of [[36,'#6446f938'],[31,'#b4caffbc'],[29,'#353075'],[26,'#6469ae'],[23,'#181551'],[18,'#0c0e39']]){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(path);
+ }
+ for(let i=0;i<30;i++){
+  const x=180+Math.sin(i*7.1)*(70+i%8*15),y=166+Math.cos(i*7.1)*(70+i%8*15);
+  star(x,y,2+i%4,'#fff6ccbb');
+ }
+ halo(180,448,27,'#ffb13b');star(180,448,15,'#fff4ab');
+ for(const [i,n] of lane.lights.entries())lamp(n.d,n.k,i===0);
+ for(const s of lane.shots){
+  for(let j=15;j>=0;j--){
+   ctx.globalAlpha=1-j/16;
+   circle(...point(s.d-j*.085),9-j*.44,colors[s.k]);
+  }
+  halo(...point(s.d),28,colors[s.k]);star(...point(s.d),13,'white');
+ }
+ for(const e of lane.effects){
+  if(e.age<0){lamp(e.d,e.k);continue}
+  const p=e.age/.55,[x,y]=point(e.d);
+  if(p>=1)continue;
+  ctx.globalAlpha=1-p;halo(x,y,32,colors[e.k]);
+  for(let i=0;i<7;i++){
+   const a=i*2.4+e.d,l=reduce.matches?6:Math.sqrt(p)*(19+i*3);
+   star(x+l*Math.cos(a),y+l*Math.sin(a),7-p*4,i%2?'white':'#ffe99c');
+  }
+  ctx.globalAlpha=1;
+ }
+ keys.forEach((b,i)=>b.classList.toggle('lit',!level&&lane.lights[0]?.k===i));
 }
-function tick(){
- const t=ac.currentTime-startAt;
- updateLights(t);
- if(t>=endAt){finish();return}
- if(t>until)$('judge').textContent='';
- $('time').value=Math.max(0,t/endAt);draw(t);
- frame=requestAnimationFrame(tick);
-}
+new ResizeObserver(()=>{if(lane&&state==='paused')draw()}).observe(canvas);
 })();

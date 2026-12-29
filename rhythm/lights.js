@@ -1,87 +1,52 @@
 'use strict';
-// Row 0 is the entrance. An on-beat shot and its target meet at the
-// centre of the frame after the shot has crossed the five lower lamps.
+// Distance along the tube, measured in light spacings from the launcher.
 const LightLane=(()=>{
- const goal=10,launcher=15,clearFrom=goal-5,flight=.15,sweepStep=.035;
- const speed=(launcher-goal)/flight;
- // Each pattern fills 16 or 32 lamps so both songs end on a complete run.
- const patterns=[
-  [4,6,6,8,4,4],
-  [3,5,4,4],
-  [2,3,4,3,2,2],
-  [1,2,3,2,1,3,2,2],
-  [1]
- ];
- function song(length,beat,level){
-  const pattern=patterns[level],order=[0,2,1,4,3,1,0,4,3,2];
-  const division=level>=3?2:1,step=beat/division;
-  const chart=[];
-  for(let group=0;chart.length<length*division;group++){
-   const k=order[group%order.length];
-   for(let i=0;i<pattern[group%pattern.length];i++)chart.push({t:chart.length*step,k});
-  }
-  return create(chart,step,level!==4);
- }
- function create(chart,step,chain=true){
-  const shots=[],effects=[];
-  let first=0;
-  const position=(note,t)=>goal+(t-note.t-flight)/step;
-  // Half-cell transitions must round identically across simultaneous lights.
-  const row=(note,t)=>Math.round(position(note,t)+1e-9);
-  const shotRow=(s,t)=>Math.round(launcher-(t-s.t)*speed);
-  const arrival=note=>note.t+flight+(launcher-goal-.5)*step;
-  function advance(now){
-   const results=[];
-   // Both streams stay in order. Resolve crossings at their true time
-   // even when a slow frame skips a lamp or two.
-   while(first<chart.length){
-    const note=chart[first],s=shots[0];
-    const crash=arrival(note);
-    const meet=s ? s.t+(launcher-position(note,s.t))/(speed+1/step) : Infinity;
-    if(s&&meet>s.t+launcher/speed){
-     if(now<s.t+launcher/speed)break;
-     shots.shift();continue;
+ const length=43;
+ function create(level){
+  const lights=[],shots=[],effects=[];
+  let tail=level?9:1,previous=-1,left=0,elapsed=0,done=false;
+  function fill(){
+   while(tail<=length){
+    if(!left){
+     previous=previous<0?Math.floor(Math.random()*5):(previous+1+Math.floor(Math.random()*4))%5;
+     left=1+Math.floor(Math.random()**1.6*5);
     }
-    if(Math.min(meet,crash)>now)break;
-    if(crash<=meet){
-     shots.length=0;
-     // Clear the visible rows, not a fixed number of notes. Never move
-     // the remaining notes or change their timestamps.
-     while(first<chart.length&&row(chart[first],crash)>=clearFrom){
-      const n=chart[first++];
-      effects.push({at:crash,y:row(n,crash),k:n.k,kind:'fade'});
+    lights.push({d:tail++,k:previous});
+    left--;
+   }
+  }
+  fill();
+  function fire(k){
+   if(!done&&lights.length&&shots.length<8)shots.push({k,d:0});
+  }
+  function advance(dt){
+   const awards=[];
+   // Small steps preserve crossing order on slower devices.
+   while(dt>0&&!done){
+    const step=Math.min(dt,1/120);
+    dt-=step;elapsed+=step;
+    const speed=level===0?0:level===1?Math.min(3,1+elapsed/80):Math.min(6,2.5+elapsed/45);
+    for(const e of effects)e.age+=step;
+    while(effects[0]?.age>.55)effects.shift();
+    for(const n of lights)n.d-=step*speed;
+    tail-=step*speed;
+    if(level)fill();
+    for(const s of shots)s.d+=step*90;
+    if(lights[0]?.d<=0){done=true;break}
+    while(shots.length&&(!lights.length||shots[0].d>=lights[0].d)){
+     const {k}=shots.shift();
+     if(lights[0]?.k!==k)continue;
+     let count=0;
+     while(lights[0]?.k===k){
+      effects.push({...lights.shift(),age:-.055*count++});
      }
-     results.push({at:crash,points:0});
-    }else{
-     shots.shift();
-     if(s.k!==note.k)continue;
-     // Consume the whole run at impact, including any tail still above
-     // the entrance. Only visible lamps produce sparks.
-     const start=first,perfect=row(note,meet)===goal;
-     do{
-      const y=row(chart[first],meet);
-      if(y>=0)effects.push({at:meet,delay:(first-start)*sweepStep,y,k:s.k,kind:first===start&&perfect?'perfect':'hit'});
-      first++;
-     }while(chain&&chart[first]?.k===s.k);
-     const count=first-start;
-     results.push({at:meet,k:s.k,count,perfect,points:count*100+(perfect?200:0)});
+     awards.push({k,count,points:5*count*(count+1)});
     }
+    if(!lights.length&&!level&&!effects.length)done=true;
    }
-   while(shots.length&&shotRow(shots[0],now)<0)shots.shift();
-   while(effects.length&&now-effects[0].at>.5)effects.shift();
-   return results;
+   return awards;
   }
-  function fire(k,t){shots.push({k,t})}
-  function visible(t){
-   const lights=[];
-   for(let i=first;i<chart.length;i++){
-    const n=chart[i],y=row(n,t);
-    if(y<0)break;
-    lights.push({y,k:n.k});
-   }
-   return lights;
-  }
-  return {advance,fire,visible,shots,shotRow,effects,step,count:chart.length,end:arrival(chart[chart.length-1])};
+  return {lights,shots,effects,fire,advance,get done(){return done}};
  }
- return {create,song,goal,launcher,clearFrom,sweepStep};
+ return {length,create};
 })();
