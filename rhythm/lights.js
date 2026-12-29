@@ -2,12 +2,17 @@
 // Distance along the tube, measured in light spacings from the launcher.
 const LightLane=(()=>{
  const length=43,limit=40;
- // v9 used a third of real time. Both flight and cancellation now use half.
- function fly(shot,step){
-  shot.age+=step/2;
-  shot.d=shot.age*(4+31*shot.age);
- }
- function create(level){
+ function create(level,straightEnd){
+  // v15 distance at time t was u*(4+31*u), with u=t/2. Split the
+  // clock exactly at the bend, even for frames that straddle it.
+  const straightRate=1.5,curveRate=1.25;
+  const bendTime=(Math.sqrt(4+31*straightEnd)-2)/15.5/straightRate;
+  function fly(shot,step){
+   shot.age+=step;
+   const straight=Math.min(shot.age,bendTime);
+   const u=(straight*straightRate+(shot.age-straight)*curveRate)/2;
+   shot.d=u*(4+31*u);
+  }
   const lights=[],shots=[],effects=[];
   let tail=level?9:1,group=0,previous=-1,left=0,elapsed=0,done=false,won=false;
   function fill(){

@@ -108,7 +108,7 @@ function audio(){
 }
 function play(){
  clear();playback(false);
- lane=LightLane.create(level);score=hits=until=elapsed=0;lastTap=-1;
+ lane=LightLane.create(level,straightEnd);score=hits=until=elapsed=0;lastTap=-1;
  $('score').textContent='000000';$('name').textContent=levels[level].textContent;
  timer.max=LightLane.limit;$('journey').hidden=!level;
  $('menu').hidden=$('panel').hidden=true;
@@ -193,6 +193,7 @@ function add(x,y){
  points.push({x,y,distance});
 }
 add(180,448);add(180,352);
+const straightDistance=distance;
 for(let i=1;i<=80;i++){
  const u=i/80,v=1-u;
  add(180+3*v*u*u*37+u**3*76,352*v**3+3*v*v*u*319+3*v*u*u*317+u**3*294);
@@ -201,6 +202,7 @@ for(let i=1;i<=800;i++){
  const a=.5+13*i/800,radius=158-138*i/800;
  add(180+Math.sin(a)*radius,155+Math.cos(a)*radius);
 }
+const straightEnd=LightLane.length*straightDistance/distance;
 function point(d){
  const at=Math.min(1,Math.max(0,d/LightLane.length))*distance;
  let lo=0,hi=points.length-1;
