@@ -1,7 +1,7 @@
 'use strict';
 // Distance along the tube, measured in light spacings from the launcher.
 const LightLane=(()=>{
- const length=43,limit=40,fade=.32;
+ const length=43,limit=40;
  // v9 used a third of real time. Both flight and cancellation now use half.
  function fly(shot,step){
   shot.age+=step/2;
@@ -14,7 +14,9 @@ const LightLane=(()=>{
    while(tail<=length){
     if(!left){
      group++;
-     previous=previous<0||Math.random()<.2?Math.floor(Math.random()*5):(previous+1+Math.floor(Math.random()*4))%5;
+     // A repeated colour still starts a distinct, separately hittable tube.
+     if(previous<0)previous=Math.floor(Math.random()*5);
+     else if(Math.random()>=.25)previous=(previous+1+Math.floor(Math.random()*4))%5;
      left=1+Math.floor(Math.random()**1.6*5);
     }
     lights.push({d:tail++,k:previous,group});
@@ -39,7 +41,7 @@ const LightLane=(()=>{
      if(e.shot.d<e.end){
       fly(e.shot,step);
       e.end-=speed*step;
-     }else if((e.age+=step)>=fade)effects.splice(i,1);
+     }else if((e.age+=step)>=e.duration)effects.splice(i,1);
     }
     for(const n of lights)n.d-=step*speed;
     tail-=step*speed;
@@ -54,7 +56,7 @@ const LightLane=(()=>{
      while(lights[count]?.group===group)count++;
      const end=lights[count-1].d;
      lights.splice(0,count);
-     effects.push({shot,start,end,age:0});
+     effects.push({shot,start,end,age:0,count,duration:count>1 ? .62 : .32});
      awards.push({k,count,points:5*count*(count+1)});
     }
     if(level?elapsed>=limit-1e-9:!lights.length&&!effects.length){
@@ -66,5 +68,5 @@ const LightLane=(()=>{
   return {lights,shots,effects,fire,advance,get done(){return done},get won(){return won},
    get remaining(){return level?(won?0:limit-elapsed):null}};
  }
- return {length,limit,fade,create};
+ return {length,limit,create};
 })();

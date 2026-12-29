@@ -246,12 +246,12 @@ const blooms=colors.map(color=>{
  return sprite;
 });
 const phases=new WeakMap();
-function lamp(n,first=false){
+function drawShot(n){
  const [x,y]=point(n.d);
  if(!phases.has(n))phases.set(n,Math.random()*Math.PI*2);
  const angle=phases.get(n),t=reduce.matches?0:elapsed;
  const pulse=(1+Math.sin(t*2.8+angle))*.5;
- const size=(first?87:69)+7*pulse;
+ const size=69+7*pulse;
  ctx.save();ctx.translate(x,y);ctx.rotate(angle+.55*t);
  ctx.drawImage(blooms[n.k],-size/2,-size/2,size,size);
  ctx.restore();
@@ -260,7 +260,7 @@ function lamp(n,first=false){
   const r=10+j*3+shine*3;
   circle(x+r*Math.cos(a),y+r*Math.sin(a),.35+shine**3*1.05,'#fffef5cf');
  }
- if(first)markTarget(n,pulse);
+
 }
 function markTarget(n,pulse){
  const [x,y]=point(n.d),[u,v]=point(n.d+.01>LightLane.length?n.d-.1:n.d+.01);
@@ -272,12 +272,18 @@ function markTarget(n,pulse){
 }
 // Trace the tube by distance, including around bends. Separate runs can
 // share a colour, but only the run touched by the shot dissolves.
+// A diffuse outer glow, saturated silicone sleeve and even luminous core.
+const neon=colors.map(c=>[
+ [53,c+'09'],[44,c+'10'],[37,c+'19'],[31,c+'23'],[26,c+'37'],
+ [21,c+'56'],[17,c+'99'],[14,c],[11,'#ffffff26'],[8,'#ffffff53'],
+ [6,'#ffffff66'],[4,'#ffffff99']
+]);
 function ribbon(start,end,k){
- const line=new Path2D(),c=colors[k];
+ const line=new Path2D();
  line.moveTo(...point(start));
- for(let d=start+.1;d<end;d+=.1)line.lineTo(...point(d));
+ for(let d=start+.08;d<end;d+=.08)line.lineTo(...point(d));
  line.lineTo(...point(end));
- for(const [w,tint] of [[46,c+'18'],[37,c+'30'],[29,c+'55'],[22,c+'88'],[17,c],[12,c],[9,'#ffffff32'],[5,'#ffffff55'],[2,'#ffffff88']]){
+ for(const [w,tint] of neon[k]){
   ctx.strokeStyle=tint;ctx.lineWidth=w;ctx.stroke(line);
  }
 }
@@ -287,31 +293,48 @@ function drawRuns(){
   const n=lights[i];
   let j=i+1;
   while(j<lights.length&&lights[j].group===n.group)j++;
-  if(j===i+1)lamp(n,i===0);
-  else{
-   const end=lights[j-1].d;
-   ribbon(n.d,end,n.k);
-   const t=reduce.matches?0:elapsed;
-   for(let m=0;m<j-i;m++){
-    const d=n.d+(end-n.d)*(.5+.48*Math.sin(m*2.4+t*1.7));
-    const [x,y]=point(d);
-    ctx.globalAlpha=.38;halo(x,y,8,'#ffffff');ctx.globalAlpha=1;
-    circle(x+12*Math.cos(m*4+t),y+12*Math.sin(m*4+t),1,'#ffffffe0');
-   }
-   if(i===0)markTarget(n,.5);
-  }
+  // Short lights use the same rounded neon profile as long ones.
+  if(j===i+1)ribbon(Math.max(0,n.d-.12),Math.min(LightLane.length,n.d+.12),n.k);
+  else ribbon(n.d,lights[j-1].d,n.k);
   i=j;
  }
 }
+// A single expanding cloud of light when the sweep reaches the far end.
+function bloomAtEnd(x,y,k,count,p,seed){
+ const tint=colors[k],reach=51+count*8;
+ const spread=1-(1-p)**3;
+ const radius=23+reach*spread;
+ const intensity=Math.min(1,p*9)*(1-p)**1.6;
+ ctx.save();
+ ctx.globalCompositeOperation='lighter';
+ ctx.globalAlpha=intensity;
+ halo(x,y,radius,tint);
+ halo(x,y,radius*.64,tint);
+ halo(x,y,13+radius*.23,'#fff9ed');
+ // Taper the rays as they fly out, leaving only soft drifting specks.
+ for(let i=0;i<12+count*2;i++){
+  const a=seed+i*2.39996,dx=Math.cos(a),dy=Math.sin(a);
+  const r=(.52+.46*Math.sin(i*17+seed)**2)*reach*spread;
+  const size=1+i%3;
+  const tail=r*(.48+.51*spread);
+  ctx.globalAlpha=intensity*.76;
+  ctx.beginPath();ctx.moveTo(x+tail*dx,y+tail*dy);ctx.lineTo(x+r*dx,y+r*dy);
+  ctx.lineWidth=size*(1-p);ctx.strokeStyle=i%3?tint:'#ffedb2';ctx.stroke();
+  ctx.globalAlpha=(1-p)*Math.min(1,p*10);
+  halo(x+r*dx,y+r*dy,4+size,tint);
+  circle(x+r*dx,y+r*dy,size*.72*(1-p),'#fff9da');
+ }
+ ctx.restore();
+}
 // One moving edge per ribbon, with a soft wake that follows the bends.
-function drawSweep({shot,start,end,age}){
+function drawSweep({shot,start,end,age,duration,count}){
  const tip=Math.min(shot.d,end),k=shot.k;
  if(tip<end)ribbon(tip,end,k);
- const fade=1-age/LightLane.fade;
+ const fade=Math.max(0,1-age/.32);
  ctx.save();
  ctx.globalAlpha=fade;
  const trail=Math.min(1.45,tip);
- if(trail>0){
+ if(trail>0&&fade>0){
   const wake=new Path2D();
   wake.moveTo(...point(tip-trail));
   for(let i=1;i<=16;i++)wake.lineTo(...point(tip-trail*(1-i/16)));
@@ -321,14 +344,8 @@ function drawSweep({shot,start,end,age}){
  }
  const [x,y]=point(tip);
  halo(x,y,33,colors[k]);halo(x,y,15,'#ffffee');
- // A single soft puff at the far end, never one burst per former lamp.
- if(age>0&&!reduce.matches){
-  for(let i=0;i<7;i++){
-   const a=i*2.4+start,l=(1-fade)*(21+i*3);
-   halo(x+l*Math.cos(a),y+l*Math.sin(a),2+fade*3,i%2?'#ffffff':'#ffe99c');
-  }
- }
  ctx.restore();
+ if(count>1&&age>0&&!reduce.matches)bloomAtEnd(x,y,k,count,age/duration,start);
 }
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(3,devicePixelRatio);
@@ -340,7 +357,7 @@ function draw(){
  ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height);
  ctx.setTransform(scale,0,0,scale,canvas.width/2-180*scale,canvas.height/2-236*scale);
  ctx.lineCap=ctx.lineJoin='round';
- for(const [width,color] of [[36,'#6446f938'],[31,'#b4caffbc'],[29,'#353075'],[26,'#6469ae'],[23,'#181551'],[18,'#0c0e39']]){
+ for(const [width,color] of [[29,'#7973ea36'],[24,'#bcbcff73'],[22,'#211d57'],[17,'#0c0d38']]){
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(path);
  }
  drawRuns();
@@ -350,9 +367,10 @@ function draw(){
    ctx.globalAlpha=.64*(1-j/16);
    halo(...point(s.d-j*.085),15-j*.65,colors[s.k]);
   }
-  ctx.globalAlpha=1;lamp(s);halo(...point(s.d),8,'#ffffff');
+  ctx.globalAlpha=1;drawShot(s);halo(...point(s.d),8,'#ffffff');
  }
  for(const effect of lane.effects)drawSweep(effect);
+ if(lane.lights.length)markTarget(lane.lights[0],.5);
  keys.forEach((b,i)=>b.classList.toggle('lit',!level&&lane.lights[0]?.k===i));
 }
 new ResizeObserver(()=>{if(lane&&state==='paused')draw()}).observe(canvas);
