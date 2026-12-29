@@ -53,7 +53,22 @@ function music(tune){
  return buf;
 }
 // As in blocks/sound.js, request media playback only for the game.
-let previousType;
+let previousType,cheerTimer,cheerId=0;
+function stopCheer(keepPlayback=false){
+ cheerId++;
+ clearTimeout(cheerTimer);
+ GameCues.stop();
+ if(!keepPlayback)playback(false);
+}
+async function celebrate(){
+ const id=cheerId;
+ playback(true);
+ // GameCues resolves once the clip is decoded and scheduled. Keep playback
+ // active through the shared 140 ms lead-in and the five-second fade.
+ try{await GameCues.clear()}finally{
+  if(id===cheerId)cheerTimer=setTimeout(()=>playback(false),5300);
+ }
+}
 function playback(on){
  try{
   const session=navigator.audioSession;
@@ -88,8 +103,8 @@ function sound(t,from,to,duration,volume){
  o.start(t);o.stop(t+duration);
 }
 
-function clear(){
- cancelAnimationFrame(frame);GameCues.stop();
+function clear(keepPlayback=false){
+ cancelAnimationFrame(frame);stopCheer(keepPlayback);
  for(const o of sounds)o.stop();
  sounds.clear();
  if(source){source.stop();source.disconnect();source=null}
@@ -108,7 +123,7 @@ function audio(){
 }
 let introDuration=0;
 function play(){
- clear();playback(false);
+ clear();
  introDuration=reduce.matches ? .85 : 2.25;
  lane=LightLane.create(level,straightEnd);score=hits=until=elapsed=0;lastTap=-1;
  $('score').textContent='000000';$('name').textContent=levels[level].textContent;
@@ -117,7 +132,7 @@ function play(){
  state='playing';audio();last=performance.now();tick(last);
 }
 function menu(){
- clear();playback(false);state='menu';$('journey').hidden=true;$('menu').hidden=false;$('panel').hidden=true;choose();
+ clear();state='menu';$('journey').hidden=true;$('menu').hidden=false;$('panel').hidden=true;choose();
 }
 function panel(title,stats,paused){
  $('title').textContent=title;$('stats').textContent=stats;$('resume').hidden=!paused;
@@ -129,12 +144,12 @@ function pause(){
  panel('ひとやすみ',levels[level].textContent,true);
 }
 function finish(){
- state='result';clear();playback(false);
+ state='result';clear(lane.won&&fx);
  const old=record();
  if(score>old)try{localStorage.setItem(key(),String(score))}catch{}
  const title=!level?'ぜんぶ けせたね！':lane.won?LightLane.limit+'びょう まもれたね！':'おしまい！';
  panel(title,(score>old?'ベストこうしん！\n':'')+score+' てん　★　'+hits+' こ',false);
- if(lane.won&&fx)GameCues.clear();
+ if(lane.won&&fx)celebrate();
 }
 $('start').onclick=$('retry').onclick=play;
 $('pause').onclick=pause;$('back').onclick=$('select').onclick=menu;
@@ -143,7 +158,11 @@ $('resume').onclick=()=>{
  if(song!==2||fx)unlock().catch(()=>playback(false));
  $('panel').hidden=true;state='playing';last=performance.now();tick(last);
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)return;
+ if(state==='result')stopCheer();
+ else pause();
+});
 window.addEventListener('pagehide',menu);
 function burst(el){
  if(reduce.matches)return;
@@ -429,6 +448,29 @@ function drawSweep({shot,end,age,group}){
  ctx.restore();
 
 }
+// Scatter the incoming colour back towards the launcher. Keep the
+// target clear of fragments so the next try is immediately readable.
+function drawMiss({d,k,age}){
+ const [x,y]=point(d),[u,v]=point(d-.15);
+ const back=Math.atan2(v-y,u-x),p=age/.4;
+ const spread=reduce.matches ? .32 : 1-(1-p)**3;
+ const tint=colors[k];
+ ctx.save();
+ ctx.globalAlpha=1-p;
+ halo(x+8*Math.cos(back),y+8*Math.sin(back),24*(1-p),tint);
+ for(let i=0;i<12;i++){
+  const angle=back+(i/11-.5)*Math.PI*1.12;
+  const r=7+spread*(26+(i*13)%23);
+  const dx=Math.cos(angle),dy=Math.sin(angle);
+  const px=x+dx*r,py=y+dy*r;
+  halo(px,py,8+i%4,tint);
+  ctx.beginPath();ctx.moveTo(px,py);
+  ctx.lineTo(px-dx*8*(1-p),py-dy*8*(1-p));
+  ctx.lineWidth=(4+i%3)*(1-p);ctx.strokeStyle=tint;ctx.stroke();
+  circle(px,py,1.3*(1-p),'#fffdf4');
+ }
+ ctx.restore();
+}
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(3,devicePixelRatio);
  if(!w||!h)return;
@@ -456,6 +498,7 @@ function draw(){
   ctx.globalAlpha=1;drawShot(s);halo(...point(s.d),8,'#ffffff');
  }
  for(const effect of lane.effects)drawSweep(effect);
+ for(const miss of lane.misses)drawMiss(miss);
  // Scoring removes a whole run at impact. Follow the visible edge until
  // the shot reaches the end, ignoring the afterglow of earlier runs.
  const sweeping=lane.effects.find(e=>e.shot.d<e.end);

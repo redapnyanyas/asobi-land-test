@@ -13,7 +13,7 @@ const LightLane=(()=>{
    const u=(straight*straightRate+(shot.age-straight)*curveRate)/2;
    shot.d=u*(4+31*u);
   }
-  const lights=[],shots=[],effects=[];
+  const lights=[],shots=[],effects=[],misses=[];
   let tail=level?9:1,group=0,previous=-1,left=0,elapsed=0,done=false,won=false;
   function fill(){
    while(tail<=length){
@@ -48,6 +48,8 @@ const LightLane=(()=>{
       e.end-=speed*step;
      }else if((e.age+=step)>=e.duration)effects.splice(i,1);
     }
+    for(const miss of misses)miss.age+=step;
+    while(misses[0]?.age>=.4)misses.shift();
     for(const n of lights)n.d-=step*speed;
     tail-=step*speed;
     if(level)fill();
@@ -55,7 +57,11 @@ const LightLane=(()=>{
     if(lights[0]?.d<=0){done=true;break}
     while(shots.length&&(!lights.length||shots[0].d>=lights[0].d)){
      const shot=shots.shift(),k=shot.k;
-     if(lights[0]?.k!==k)continue;
+     if(!lights.length)continue;
+     if(lights[0].k!==k){
+      misses.push({k,d:lights[0].d,age:0});
+      continue;
+     }
      const {group,d:start}=lights[0];
      let count=1;
      while(lights[count]?.group===group)count++;
@@ -70,7 +76,7 @@ const LightLane=(()=>{
    }
    return awards;
   }
-  return {lights,shots,effects,fire,advance,get growing(){return level>0&&left>0},get done(){return done},get won(){return won},
+  return {lights,shots,effects,misses,fire,advance,get growing(){return level>0&&left>0},get done(){return done},get won(){return won},
    get remaining(){return level?(won?0:limit-elapsed):null}};
  }
  return {length,limit,create};
