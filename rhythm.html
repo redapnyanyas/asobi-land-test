@@ -5,12 +5,16 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>きらきらほうせき｜あそびランド</title>
-<link rel="stylesheet" href="rhythm/style.css?v=10">
+<link rel="stylesheet" href="rhythm/style.css?v=11">
 <script defer src="cues.js?v=326"></script>
 <script defer src="rhythm/lights.js?v=10"></script>
-<script defer src="rhythm/play.js?v=10"></script>
+<script defer src="rhythm/play.js?v=11"></script>
 <main>
- <header><button id="back">← もどる</button><div id="song"><span id="name"></span><progress id="timer" aria-label="のこりじかん" hidden></progress></div><strong id="score">000000</strong><button id="pause" aria-label="いちじていし">Ⅱ</button></header>
+ <header><button id="back">← もどる</button><div id="song"><span id="name"></span></div><strong id="score">000000</strong><button id="pause" aria-label="いちじていし">Ⅱ</button></header>
+ <div id="journey" hidden>
+  <progress id="timer" aria-label="クリアまでの すすみぐあい" value="0"></progress>
+  <div id="stars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ </div>
  <div id="field">
   <canvas id="track" aria-hidden="true"></canvas>
   <aside id="judge"></aside>

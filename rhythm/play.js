@@ -2,6 +2,7 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const keys=[...$('keys').children],levels=[...$('levels').children];
+const stars=[...$('stars').children],timer=$('timer');
 const canvas=$('track'),ctx=canvas.getContext('2d');
 const colors=['#ff1742','#00acff','#ffd000','#92ff00','#cc32ff'];
 // Public-domain melodies in scale degrees, a dash sustains for one pulse.
@@ -109,12 +110,12 @@ function play(){
  clear();playback(false);
  lane=LightLane.create(level);score=hits=until=elapsed=0;lastTap=-1;
  $('score').textContent='000000';$('name').textContent=levels[level].textContent;
- $('timer').max=LightLane.limit;$('timer').hidden=!level;
+ timer.max=LightLane.limit;$('journey').hidden=!level;
  $('menu').hidden=$('panel').hidden=true;
  state='playing';audio();last=performance.now();tick(last);
 }
 function menu(){
- clear();playback(false);state='menu';$('menu').hidden=false;$('panel').hidden=true;choose();
+ clear();playback(false);state='menu';$('journey').hidden=true;$('menu').hidden=false;$('panel').hidden=true;choose();
 }
 function panel(title,stats,paused){
  $('title').textContent=title;$('stats').textContent=stats;$('resume').hidden=!paused;
@@ -171,9 +172,11 @@ function tick(now){
   if(count>1)burst(keys[k]);
  }
  if(level){
-  const seconds='あと '+Math.ceil(lane.remaining)+' びょう';
+  const seconds='あと '+Math.ceil(lane.remaining-1e-9)+' びょう';
   if($('name').textContent!==seconds)$('name').textContent=seconds;
-  $('timer').value=lane.remaining;
+  const progress=LightLane.limit-lane.remaining;
+  timer.value=progress;
+  stars.forEach((star,i)=>star.classList.toggle('earned',progress+1e-9>=(i+1)*LightLane.limit/stars.length));
  }
  if(elapsed>until)$('judge').textContent='';
  draw();

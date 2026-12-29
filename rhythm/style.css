@@ -6,10 +6,22 @@ button:active{transform:translateY(3px)}
 header{display:flex;align-items:center;gap:2%;padding:0 2%;height:7%;min-height:48px}
 #back{font-size:.9em;padding:.3em .6em}
 #song{flex:1;min-width:0;text-align:center;color:#fff1ab;font-variant-numeric:tabular-nums}
-#timer{display:block;appearance:none;-webkit-appearance:none;width:100%;max-width:14em;height:.36em;margin:.28em auto 0;border:none;border-radius:1em;overflow:hidden;background:#403e83}
+#journey{position:relative;flex:none;margin:0 6%;height:clamp(30px,4.6dvh,54px);display:grid;align-items:center;z-index:1;pointer-events:none}
+#timer{appearance:none;-webkit-appearance:none;display:block;width:100%;height:48%;border-radius:2em;border:2px solid #adb8ff;background:#171448;overflow:hidden;box-shadow:0 0 8px #8e8bff88,inset 0 2px 5px #05042f;--fill:linear-gradient(#eeffff,#6ffff4 25%,#11d9f0 62%,#098cde)}
 #timer::-webkit-progress-bar{background:transparent}
-#timer::-webkit-progress-value{background:linear-gradient(90deg,#78e8fb,#fff1a0);border-radius:1em}
-#timer::-moz-progress-bar{background:linear-gradient(90deg,#78e8fb,#fff1a0);border-radius:1em}
+#timer::-webkit-progress-value{background:var(--fill);border-radius:2em;box-shadow:0 0 8px #66fffa}
+#timer::-moz-progress-bar{background:var(--fill);border-radius:2em;box-shadow:0 0 8px #66fffa}
+#stars{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center}
+#stars:before{content:"";width:0}
+#stars i{position:relative;width:0;height:72%;filter:drop-shadow(0 2px 2px #09083f)}
+#stars i:last-child{height:100%}
+#stars i:before,#stars i:after{content:"";position:absolute;height:100%;aspect-ratio:1;transform:translateX(-50%);clip-path:polygon(50% 0,65% 32%,100% 38%,75% 63%,81% 98%,50% 81%,19% 98%,25% 63%,0 38%,35% 32%);background:#dddfff}
+#stars i:after{transform:translateX(-50%) scale(.73);background:linear-gradient(#8887cb,#393374)}
+#stars i:last-child:before{background:#ffe078}
+#stars i.earned{filter:drop-shadow(0 0 6px #ffb620)}
+#stars i.earned:before{background:#fff9d3}
+#stars i.earned:after{background:linear-gradient(#fff897,#ffd834 50%,#ff9206)}
+@media(orientation:landscape) and (max-height:480px){#journey{height:25px;margin:0 4%}}
 #score{font:900 1.26em system-ui;font-variant-numeric:tabular-nums}
 #pause{padding:0;color:#ffe9b9;font-size:1.45em;background:none;box-shadow:none}
 #field{flex:1;position:relative;touch-action:none}
@@ -70,3 +82,4 @@ main:has(#menu:not([hidden])) header,main:has(#menu:not([hidden])) #field{visibi
 #showcase i:nth-child(4){left:83%;top:78%}
 @media(orientation:landscape){#showcase{width:min(100%,70vh)}}
 @media(orientation:portrait) and (max-height:680px){#menu{gap:1.5vh}#showcase{height:19vh}}
+@media(orientation:landscape) and (max-height:410px){#journey:not([hidden])~#panel{padding-top:72px;gap:1.3vh}}
