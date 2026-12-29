@@ -50,14 +50,48 @@ function music(tune){
  });
  return buf;
 }
-function click(){
- const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
- o.frequency.setValueAtTime(1250,t);o.frequency.exponentialRampToValueAtTime(460,t+.06);
- g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
- o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13);
+// As in blocks/sound.js, request media playback only for the game.
+let previousType;
+function playback(on){
+ try{
+  const session=navigator.audioSession;
+  if(!session)return;
+  if(on){
+   previousType??=session.type;
+   session.type='playback';
+  }else if(previousType!==undefined){
+   if(session.type==='playback')session.type=previousType;
+   previousType=undefined;
+  }
+ }catch{} // Browsers without session control still support Web Audio.
 }
+async function unlock(){
+ playback(true);
+ if(!ac||ac.state==='closed'){
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  ac.onstatechange=()=>{
+   if(state==='playing'&&ac.state!=='running')pause();
+  };
+ }
+ if(ac.state!=='running')await ac.resume();
+ if(ac.state!=='running')throw Error('Audio unavailable');
+}
+const sounds=new Set();
+function sound(t,from,to,duration,volume){
+ const o=ac.createOscillator(),g=ac.createGain();
+ o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration*.82);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.005);
+ g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ o.connect(g).connect(ac.destination);
+ sounds.add(o);
+ o.onended=()=>{sounds.delete(o);o.disconnect();g.disconnect()};
+ o.start(t);o.stop(t+duration);
+}
+function click(t=ac.currentTime){sound(t,1250,460,.13,.11)}
 function clear(){
  cancelAnimationFrame(frame);GameCues.stop();
+ for(const o of sounds)o.stop();
+ sounds.clear();
  if(source){source.stop();source.disconnect();source=null}
  document.querySelectorAll('.spark').forEach(s=>s.remove());
  keys.forEach(k=>k.classList.remove('lit'));
@@ -67,15 +101,16 @@ async function play(){
  if(state==='loading')return;
  clear();state='loading';
  try{
-  ac??=new (window.AudioContext||window.webkitAudioContext)();
-  await ac.resume();
+  await unlock();
   if(state!=='loading')return;
+  if(document.hidden){menu();return}
   const tune=tunes[song];beat=60/tune.tempo;
   lane=LightLane.song(tune.line.length,beat,level);
   source=ac.createBufferSource();source.buffer=music(tune);source.connect(ac.destination);
   endAt=Math.max(source.buffer.duration,lane.end+.25);
   // Start with the next colours already in view.
-  startAt=ac.currentTime+lane.step*4;
+  startAt=ac.currentTime+.025+lane.step*4;
+  for(let i=4;i>0;i--)click(startAt-i*lane.step);
   source.start(startAt);
  }catch{
   menu();$('best').textContent='おとが でないよ　もういちど おしてね';return;
@@ -86,7 +121,7 @@ async function play(){
  $('menu').hidden=$('panel').hidden=true;state='playing';tick();
 }
 function menu(){
- clear();state='menu';$('menu').hidden=false;$('panel').hidden=true;choose();
+ clear();playback(false);state='menu';$('menu').hidden=false;$('panel').hidden=true;choose();
 }
 function panel(title,stats,paused){
  $('title').textContent=title;$('stats').textContent=stats;$('resume').hidden=!paused;
@@ -94,7 +129,7 @@ function panel(title,stats,paused){
 }
 function pause(){
  if(state!=='playing')return;
- state='paused';cancelAnimationFrame(frame);ac.suspend();
+ state='paused';cancelAnimationFrame(frame);ac.suspend().catch(()=>{});playback(false);
  panel('ひとやすみ',songs[song].textContent,true);
 }
 function finish(){
@@ -109,11 +144,18 @@ $('start').onclick=$('retry').onclick=play;
 $('pause').onclick=pause;$('back').onclick=$('select').onclick=menu;
 $('resume').onclick=async()=>{
  if(state!=='paused')return;
- await ac.resume();
- if(state!=='paused')return;
+ try{await unlock()}catch{
+  playback(false);$('stats').textContent='おとが でないよ　もういちど おしてね';return;
+ }
+ if(state!=='paused'||document.hidden)return;
  $('panel').hidden=true;state='playing';tick();
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)return;
+ if(state==='loading')menu();
+ else pause();
+ playback(false);
+});
 window.addEventListener('pagehide',menu);
 function burst(el){
  if(reduce.matches)return;
@@ -150,6 +192,7 @@ function award(i,pts,t,count,perfect){
  $('judge').textContent=label+'+'+pts;
  $('judge').classList.toggle('perfect',perfect);
  until=t+.48;
+ if(count>1)sound(ac.currentTime,650,1650,.11+(count-1)*LightLane.sweepStep,.055);
  if(perfect)burst(keys[i]);
  keys[i].animate([{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:320});
 }
@@ -207,7 +250,13 @@ function drawLights(t,w,h,r){
  }
  // A quiet fade for a crash. Only successful interceptions make sparks.
  for(const e of lane.effects){
-  const age=t-e.at;
+  // Scoring is immediate. Keep the upper lamps lit until the sweep
+  // reaches them, without obscuring the next colour or a new shot.
+  const age=t-e.at-(e.delay||0);
+  if(e.kind!=='fade'&&age<.055&&
+     !lights.some(n=>n.y===e.y)&&!lane.shots.some(s=>lane.shotRow(s,t)===e.y)){
+   lamp(e.y,e.k,age<0?1:1-age/.055);
+  }
   if(age<0)continue;
   if(e.kind==='fade'){
    if(age<.19&&!lights.some(n=>n.y===e.y))lamp(e.y,e.k,.46*(1-age/.19));

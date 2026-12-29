@@ -61,7 +61,14 @@ for(const [tempo,length] of [[136,64],[104,48]]){
    assert.equal(result[0].count,size);
    assert.equal(result[0].points,size*100+200);
    assert.equal(result[0].perfect,true);
-   assert.equal(laneGame.effects.filter(e=>e.at===result[0].at).length,size);
+   const sweep=laneGame.effects.filter(e=>e.at===result[0].at);
+   assert.equal(sweep.length,size);
+   assert.equal(sweep[0].delay,0);
+   for(let j=1;j<size;j++){
+    assert.equal(sweep[j].y,sweep[j-1].y-1);
+    assert.ok(sweep[j].delay>sweep[j-1].delay);
+   }
+   assert.ok(sweep.at(-1).delay<.26);
    assert.equal(laneGame.shots.length,0);
    assert.ok(Math.abs(result[0].at-t-.15)<1e-6);
    i+=size;

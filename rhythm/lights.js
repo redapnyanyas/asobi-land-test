@@ -2,7 +2,7 @@
 // Row 0 is the entrance. An on-beat shot and its target meet at the
 // centre of the frame after the shot has crossed the five lower lamps.
 const LightLane=(()=>{
- const goal=10,launcher=15,clearFrom=goal-5,flight=.15;
+ const goal=10,launcher=15,clearFrom=goal-5,flight=.15,sweepStep=.035;
  const speed=(launcher-goal)/flight;
  // Each pattern fills 16 or 32 lamps so both songs end on a complete run.
  const patterns=[
@@ -60,7 +60,7 @@ const LightLane=(()=>{
      const start=first,perfect=row(note,meet)===goal;
      do{
       const y=row(chart[first],meet);
-      if(y>=0)effects.push({at:meet,y,k:s.k,kind:first===start&&perfect?'perfect':'hit'});
+      if(y>=0)effects.push({at:meet,delay:(first-start)*sweepStep,y,k:s.k,kind:first===start&&perfect?'perfect':'hit'});
       first++;
      }while(chain&&chart[first]?.k===s.k);
      const count=first-start;
@@ -83,5 +83,5 @@ const LightLane=(()=>{
   }
   return {advance,fire,visible,shots,shotRow,effects,step,count:chart.length,end:arrival(chart[chart.length-1])};
  }
- return {create,song,goal,launcher,clearFrom};
+ return {create,song,goal,launcher,clearFrom,sweepStep};
 })();
