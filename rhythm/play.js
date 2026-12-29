@@ -279,14 +279,40 @@ const neon=colors.map(c=>[
  [21,c+'56'],[17,c+'99'],[14,c],[11,'#ffffff26'],[8,'#ffffff53'],
  [6,'#ffffff66'],[4,'#ffffff99']
 ]);
-function ribbon(start,end,k){
+// The group keeps its own phase while moving. Only the light changes,
+// so the gaps between hits and the physical ends of a run stay fixed.
+function ribbon(start,end,k,group){
  const line=new Path2D();
  line.moveTo(...point(start));
  for(let d=start+.08;d<end;d+=.08)line.lineTo(...point(d));
  line.lineTo(...point(end));
+ const phase=group*2.39996;
+ const quiet=reduce.matches;
+ const t=elapsed*(quiet ? .52 : 1);
+ const wave=.5+.34*Math.sin(t*1.74+phase)+.16*Math.sin(t*2.32+phase*.47);
+ const breath=quiet ? .46+.14*wave : wave;
+ ctx.save();
  for(const [w,tint] of neon[k]){
-  ctx.strokeStyle=tint;ctx.lineWidth=w;ctx.stroke(line);
+  const outer=w>14;
+  ctx.globalAlpha=outer ? .58+.42*breath : 1;
+  ctx.lineWidth=outer?14+(w-14)*(.78+.62*breath):w;
+  ctx.strokeStyle=tint;ctx.stroke(line);
  }
+ // A broad reflection drifts along the actual curve, with a soft spill
+ // outside the tube. Never move a separate point that looks like a shot.
+ if(!quiet){
+  const u=.5+.46*Math.sin(t*1.35+phase+.24*Math.sin(t+phase));
+  const [x,y]=point(start+(end-start)*u);
+  ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=.12+.44*breath;
+  halo(x,y,28+20*breath,colors[k]);
+  const glow=ctx.createRadialGradient(x,y,0,x,y,24+14*breath);
+  glow.addColorStop(0,'#fffde8d9');
+  glow.addColorStop(.5,'#ffffff50');
+  glow.addColorStop(1,'#ffffff00');
+  ctx.strokeStyle=glow;ctx.lineWidth=10;ctx.stroke(line);
+ }
+ ctx.restore();
 }
 function drawRuns(){
  const lights=lane.lights;
@@ -295,8 +321,8 @@ function drawRuns(){
   let j=i+1;
   while(j<lights.length&&lights[j].group===n.group)j++;
   // Short lights use the same rounded neon profile as long ones.
-  if(j===i+1)ribbon(Math.max(0,n.d-.12),Math.min(LightLane.length,n.d+.12),n.k);
-  else ribbon(n.d,lights[j-1].d,n.k);
+  if(j===i+1)ribbon(Math.max(0,n.d-.12),Math.min(LightLane.length,n.d+.12),n.k,n.group);
+  else ribbon(n.d,lights[j-1].d,n.k,n.group);
   i=j;
  }
 }
@@ -351,10 +377,10 @@ function drawBloom({shot,end,count,age,duration,start}){
  ctx.restore();
 }
 // One moving edge per ribbon, with a soft wake that follows the bends.
-function drawSweep({shot,end,age}){
+function drawSweep({shot,end,age,group}){
  if(age>=.32)return;
  const tip=Math.min(shot.d,end),k=shot.k;
- if(tip<end)ribbon(tip,end,k);
+ if(tip<end)ribbon(tip,end,k,group);
  const fade=Math.max(0,1-age/.32);
  ctx.save();
  ctx.globalAlpha=fade;
