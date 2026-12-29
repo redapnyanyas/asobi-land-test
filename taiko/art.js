@@ -147,10 +147,11 @@ const TaikoArt=(()=>{
  }
  // All the performers share the music clock. A step rocks about the feet,
  // followed by a short lift and landing, with no change of card size.
+ const danceAmount=.6; // Scale the dance only. Keep entrances and the music clock unchanged.
  function groove(phase,i,car=false){
   const dir=i%2?-1:1,slow=reduced.matches;
   const p=phase-(car?.12*i:0);
-  const sway=Math.sin(Math.PI*p),lift=Math.max(0,Math.sin(Math.PI*(p-Math.floor(p))))**2;
+  const sway=danceAmount*Math.sin(Math.PI*p),lift=danceAmount*Math.max(0,Math.sin(Math.PI*(p-Math.floor(p))))**2;
   if(slow)return {turn:.06*Math.sin(phase*Math.PI*.5),lift:0,step:0};
   return {turn:dir*sway*(car?.31:.44),lift,step:sway*(car?.05:.14)};
  }
@@ -164,7 +165,7 @@ const TaikoArt=(()=>{
   const {turn,lift,step}=groove(p,i);
   const accent=(1+dir*Math.sin(Math.PI*p))*.5;
   const hop=lift*(.25+pairs*(accent*.32-.15)+wave*.1+(combo>=5?.05:0));
-  const bounce=reduced.matches?0:hop+cheer*.18;
+  const bounce=reduced.matches?0:hop+cheer*.18*danceAmount;
   let rise=bounce,tilt=turn*(1+.22*pairs),travel=step;
   if(entry>0){
    // Start completely behind the floor. Rise, land, rebound, then join the beat.
