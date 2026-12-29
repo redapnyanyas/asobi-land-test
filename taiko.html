@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'">
+<title>どんどんたいこ｜あそびランド</title>
+<link rel="stylesheet" href="taiko/game.css?v=1">
+<script defer src="security.js?v=340"></script>
+<script defer src="word-card-art.js?test=sticker-v268-20261215"></script>
+<script defer src="cues.js?v=326"></script>
+<script defer src="taiko/beat.js?v=1"></script>
+<script defer src="taiko/art.js?v=1"></script>
+<script defer src="taiko/game.js?v=1"></script>
+<main>
+<canvas id="snow" aria-hidden="true"></canvas>
+<section id="menu">
+ <div class="poster">
+  <h1><span>どんどん</span>たいこ</h1>
+  <canvas id="band" aria-hidden="true"></canvas>
+  <div id="songs" aria-label="きょくを えらぶ"></div>
+ </div>
+ <div class="paper" id="choices">
+  <h2>むずかしさ</h2>
+  <div id="levels"><button>はじめて</button><button>かんたん</button><button>ふつう</button><button>むずかしい</button></div>
+  <h2>ごほうび</h2>
+  <div id="gifts"><button>くるま</button><button>おかし</button><button>キラキラ</button></div>
+  <div class="row"><button id="friends"><span>おどる なかま<small>ながめに おしてね</small></span><span id="preview"></span></button><button class="volume" aria-label="おとの おおきさ">♫</button></div>
+  <button id="start" class="primary" disabled>あそぶ ▶</button>
+ </div>
+</section>
+<section id="play" hidden>
+ <header><button id="back">‹ もどる</button><div><b id="song"></b><progress id="time" max="1" value="0"></progress></div><span id="earned"></span><strong id="points"></strong><button id="pause" aria-label="ひとやすみ">Ⅱ</button></header>
+ <canvas id="stage" aria-hidden="true"></canvas>
+ <div id="pad"><canvas id="drum" aria-hidden="true"></canvas>
+ <button id="don" aria-label="どん"></button><button id="ka" aria-label="かっ"></button></div>
+</section>
+<section id="result" class="paper" hidden>
+ <h2 id="win"></h2><strong id="prizes"></strong>
+ <canvas id="pile" aria-hidden="true"></canvas>
+ <div id="stats"></div>
+ <div class="row"><button id="select">きょくを えらぶ</button><button id="retry" class="primary">もういちど</button></div>
+</section>
+<p id="status" role="status" hidden></p>
+</main>
+<dialog id="rest" class="paper"><h2>ひとやすみ</h2>
+ <button id="continue" class="primary">つづける ▶</button>
+ <button id="again">はじめから</button><button class="volume">♫ おとの おおきさ</button><button id="quit">きょくを えらぶ</button>
+</dialog>
+<dialog id="sound" class="paper"><h2>おとの おおきさ</h2>
+ <label>おんがく<input id="bgm" type="range" min="0" max="100"></label>
+ <label>たいこ<input id="se" type="range" min="0" max="100"></label>
+ <button id="done">とじる</button>
+</dialog>
+<dialog id="picker" class="paper">
+ <h2>おどる なかま</h2>
+ <div class="row"><button id="cards">えカード</button><button id="stamps">スタンプ</button><button id="auto">おまかせ</button></div>
+ <div id="library"></div>
+ <div id="amount"></div>
+ <div class="row"><button id="cancel">やめる</button><button id="save" class="primary">きめた</button></div>
+</dialog>
+</html>

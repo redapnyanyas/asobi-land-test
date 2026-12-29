@@ -1,0 +1,101 @@
+*{box-sizing:border-box}
+:root{--ink:#573423;--red:#d83b2c;--gap:clamp(5px,1.3vmin,15px);--size:clamp(15px,2.35vmin,22px);--pad:clamp(9px,2.4vmin,26px)}
+body{margin:0;background:#267a90;color:var(--ink);font:800 var(--size)/1.25 "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans CJK JP",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+main{height:100vh;height:100dvh;display:grid;place-items:center;padding:max(env(safe-area-inset-top),6px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),8px) max(env(safe-area-inset-left),10px);overflow:hidden;grid-template:100% /100%;isolation:isolate}
+canvas{display:block;width:100%;height:100%;min-height:0;min-width:0;pointer-events:none}
+#snow{position:fixed;inset:0;z-index:-1}
+button{font:inherit;color:inherit;min-width:0;border:2px solid #e4be8d;box-shadow:0 3px #dcb17a;background:#fffefa;border-radius:clamp(14px,2.5vmin,22px);min-height:44px;cursor:pointer;touch-action:manipulation;padding:4px 8px;position:relative;white-space:nowrap}
+button:active{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.6}
+button:focus-visible{outline:4px solid #2384ce;outline-offset:2px}
+button[aria-pressed=true]{border-color:#e9861f;background:#fff0b2;box-shadow:0 3px #d98221,inset 0 0 0 2px #fff9de}
+button[aria-pressed=true]::after{content:'✓';position:absolute;display:grid;place-items:center;top:-5px;right:-5px;background:#147e64;color:white;border:2px solid white;width:1.25em;height:1.25em;font-size:.86em;border-radius:50%}
+.primary{background:#ef503a;border:2px solid #bb3223;color:white;box-shadow:0 4px #ab3426,inset 0 3px #ffffff4a;font-size:1.25em;text-shadow:0 2px #b63723;border-radius:40px;letter-spacing:.06em}
+.paper{background:#fffae9;border:3px solid #895133;border-radius:clamp(19px,4vmin,38px);box-shadow:0 5px 0 #78452a,0 9px 16px #27435332,inset 0 0 0 4px #ffe6b3;color:var(--ink);padding:var(--pad) var(--pad) calc(var(--pad) + 4px)}
+#menu{width:min(100%,1360px);height:min(96%,860px);display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(15px,4vw,70px);padding:0 2%}
+.poster{display:grid;grid-template-rows:auto minmax(0,1fr) minmax(74px,25%);min-height:0;text-align:center;align-self:stretch;padding:8% 0 3%}
+h1,h2,p{margin:0}
+h1{color:#fff6dc;font-size:clamp(30px,min(6.7vw,10vh),94px);font-weight:1000;letter-spacing:.035em;line-height:1.23;paint-order:stroke fill;-webkit-text-stroke:.14em #663621;text-shadow:0 .1em #663621,0 .16em #29434f50;transform:rotate(-4deg)}
+h1 span{display:block;color:#ffcf42}
+#songs{overflow-y:auto;padding:6px;align-content:center;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+#songs button{flex:none;display:flex;align-items:center;text-align:left;gap:4%;width:100%;padding:4px 7%;font-size:1.2em;min-height:60px;height:min(100%,110px);border:3px solid #84452a;background:#fff9e3;box-shadow:0 4px #864731}
+#songs button:first-child{margin-top:auto}#songs button:last-child{margin-bottom:auto}
+#songs canvas{width:25%;height:96%}
+small{font-size:.72em;display:block;color:#865338;margin-top:3px}
+#choices{min-height:0;display:grid;grid-template-rows:auto minmax(94px,1.55fr) auto minmax(68px,1.3fr) minmax(48px,.8fr) minmax(44px,.76fr);gap:var(--gap);overflow:auto}
+h2{text-align:center;font-size:1em;color:#88431f}
+#choices h2{display:flex;justify-content:center;align-items:center;gap:12px}
+#choices h2:before,#choices h2:after{content:'';width:16%;border-top:2px dashed #e7b676}
+#levels,#gifts,.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--gap) + 2px)}
+#levels button:before{display:block;color:#188764;letter-spacing:.07em;font-size:.78em;content:'★'}
+#levels button:nth-child(2):before{content:'★★';color:#127ab3}
+#levels button:nth-child(3):before{content:'★★★';color:#d57b1f}
+#levels button:nth-child(4):before{content:'★★★★';color:#d74a3e}
+#gifts{grid-template-columns:repeat(3,1fr)}
+#gifts button{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:2px;padding:4px}
+#choices .row{grid-template-columns:1fr 17%}
+#friends{display:flex;align-items:center;justify-content:space-around;touch-action:none}
+#friends.hold{background:#ffdb82}
+#preview{height:100%;width:45%;display:flex}
+#preview canvas{flex:1;width:0}
+#choices .volume{font-size:1.45em;color:#137869}
+#play{width:100%;height:100%;display:grid;grid-template-rows:clamp(44px,7vmin,62px) minmax(0,1fr) 49%;justify-items:center;touch-action:none}
+header{width:100%;display:flex;align-items:center;gap:2%;color:white;text-shadow:0 2px 3px #154358}
+header>div{flex:1;max-width:33%;margin-right:auto}
+header button{height:100%;border-color:#7c482c;box-shadow:0 2px #7c482c}
+progress{display:block;width:100%;height:10px;accent-color:#ffcd3d}
+#earned{display:flex;align-items:center;height:100%;gap:4px;font-size:1.25em}#earned canvas{width:2em}
+#pause{min-width:46px}#points{font-size:1.23em}
+#pad{width:min(79%,109vh);height:100%;position:relative;touch-action:none}
+#pad button{position:absolute;inset:0;opacity:0;width:100%;height:100%;touch-action:none}
+#pad #don{inset:25% 20%;width:60%;height:50%;z-index:1}
+#pad:focus-within:has(:focus-visible){outline:3px solid white}
+#result{width:min(94%,950px);height:min(93%,810px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto minmax(48px,12%);gap:var(--gap);text-align:center}
+#win{color:#c84229;font-size:1.6em}
+#prizes{font-size:1.35em}
+#stats{white-space:pre-line}
+dialog{width:min(94vw,460px);max-height:94dvh;text-align:center}
+dialog::backdrop{background:#16344888}
+dialog[open]{display:grid;gap:12px}
+dialog label{display:flex;align-items:center;gap:12px}
+input{height:44px;flex:1;min-width:0;accent-color:#dd482e}
+#picker{width:min(96vw,800px);height:min(94dvh,760px);grid-template-rows:auto auto minmax(65px,1fr) auto auto}
+#picker .row:first-of-type{grid-template-columns:repeat(3,1fr)}
+#library{display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:10px;align-content:start;overflow:auto;padding:7px}
+#library p{grid-column:1/-1}
+#library img{display:block;width:100%;height:68px;object-fit:contain}
+#library span{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis}
+#status{position:fixed;top:4%;max-width:90%;padding:12px;border-radius:18px;background:#fff7da;color:#a53023}
+@media(orientation:portrait){
+ #menu{grid-template-columns:1fr;grid-template-rows:minmax(135px,37%) minmax(0,1fr);gap:10px;height:99%;max-width:680px;padding:0}
+ .poster{padding:0;grid-template-rows:auto minmax(0,1fr) minmax(72px,28%)}
+ h1{font-size:clamp(28px,10vw,69px);transform:rotate(-3deg)}h1 span{display:inline}
+ #pad{width:100%;height:min(100%,78vw);align-self:center}
+ #play{grid-template-rows:48px minmax(0,1fr) min(43%,84vw)}
+ header{font-size:.83em;gap:5px}header>div{max-width:27%}
+ #result{height:82%}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #menu{height:100%;padding:0;gap:2.5vw;grid-template-columns:1fr 1.15fr}
+ #choices{grid-template-rows:auto minmax(94px,1fr) auto minmax(63px,.9fr) minmax(46px,.6fr) minmax(44px,.58fr);gap:6px}
+ #levels{gap:6px}#levels button{padding:1px 3px}
+ .poster{padding:5% 0 0}
+ #picker{gap:6px}
+}
+@media(max-height:350px) and (orientation:landscape){
+ #choices h2{display:none}#choices{grid-template-rows:94px minmax(60px,1fr) 46px 44px}
+ #levels button:before{display:none}
+}
+@media(max-width:380px){#choices{gap:6px}#stats,.row{font-size:.9em}header button{padding:2px 5px}}
+header{background:#11435bbd;border-radius:16px;padding:0 6px}
+header button{color:var(--ink);text-shadow:none}
+#earned{padding-right:3px}
+#pad #ka{inset:0;width:100%;height:100%}
+#rest[open]{grid-template-columns:1fr 1fr}
+#rest h2,#continue,#quit{grid-column:1/-1}
+#rest .volume{font-size:.9em}
+@media(max-width:360px){#points{font-size:1em}#earned{font-size:1.08em}header>div{font-size:.92em}#rest .volume{font-size:.77em}}
+@media(max-height:640px) and (orientation:portrait){#menu{grid-template-rows:minmax(133px,32%) minmax(0,1fr)}}
+@media(max-height:375px) and (orientation:landscape){#choices h2{display:none}#choices{grid-template-rows:94px minmax(60px,1fr) 46px 44px}}
+@media(max-width:365px){header>div{max-width:23%}#song{display:block;font-size:10px;white-space:nowrap}header{gap:2px;padding:0 2px}#earned canvas{width:1.5em}}
