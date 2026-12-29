@@ -16,7 +16,7 @@ const LightLane=(()=>{
      group++;
      // A repeated colour still starts a distinct, separately hittable tube.
      if(previous<0)previous=Math.floor(Math.random()*5);
-     else if(Math.random()>=.25)previous=(previous+1+Math.floor(Math.random()*4))%5;
+     else if(Math.random()>=.125)previous=(previous+1+Math.floor(Math.random()*4))%5;
      left=1+Math.floor(Math.random()**1.6*5);
     }
     lights.push({d:tail++,k:previous,group});

@@ -300,33 +300,43 @@ function drawRuns(){
   i=j;
  }
 }
-// Expand once at the far end. Keep a soft coloured glow even with
-// reduced motion, without moving the wave or emitting particles.
-function bloomAtEnd({shot,end,count,age,duration,start}){
- if(count<=1||age<=0)return;
- const [x,y]=point(end),tint=colors[shot.k],p=age/duration;
- const peak=Math.min(1,p/.12),fade=1-Math.max(0,(p-.23)/.77);
- const reach=85+count*10;
- ctx.save();
- ctx.globalCompositeOperation='lighter';
- ctx.globalAlpha=peak*fade;
- if(reduce.matches){
-  halo(x,y,reach*.65,tint);halo(x,y,26,'#fff3d8');
-  ctx.restore();return;
- }
- const spread=1-(1-p)**3;
- const radius=22+reach*spread;
- // Soft blast with a brighter advancing rim, followed by drifting embers.
+// The same soft rim follows the erasing edge and opens up at the end.
+function glowWave(x,y,radius,tint){
  const wave=ctx.createRadialGradient(x,y,0,x,y,radius);
  for(const [offset,color] of [[0,'#fff8dfbb'],[.26,tint+'b0'],[.52,tint+'54'],
   [.65,tint+'95'],[.71,'#ffecc6a6'],[.75,tint+'ad'],[1,tint+'00']]){
   wave.addColorStop(offset,color);
  }
  circle(x,y,radius,wave);
+}
+function drawBloom({shot,end,count,age,duration,start}){
+ if(count<=1)return;
+ const [x,y]=point(Math.min(shot.d,end)),tint=colors[shot.k];
+ ctx.save();
+ ctx.globalCompositeOperation='lighter';
+ // Grow one faint halo smoothly along the whole run, not per segment.
+ if(age<.12){
+  const travel=Math.min(1,Math.max(0,(shot.d-start)/(count-1)));
+  ctx.globalAlpha=.3*(1-age/.12);
+  const size=reduce.matches?42:32+22*Math.sin(travel*Math.PI/2);
+  if(!reduce.matches)glowWave(x,y,size,tint);
+  halo(x,y,size,tint);
+ }
+ if(age<=0){ctx.restore();return}
+ const p=age/duration,peak=.78*Math.min(1,p/.12),fade=1-Math.max(0,(p-.23)/.77);
+ const reach=72+count*8;
+ ctx.globalAlpha=peak*fade;
+ if(reduce.matches){
+  halo(x,y,reach*.65,tint);halo(x,y,23,'#fff3d8');
+  ctx.restore();return;
+ }
+ const spread=1-(1-p)**3;
+ const radius=22+reach*spread;
+ glowWave(x,y,radius,tint);
  ctx.globalAlpha=peak*fade*fade;
  halo(x,y,radius*.77,tint);
- halo(x,y,18+35*spread,'#fff9ed');
- for(let i=0;i<18+count*2;i++){
+ halo(x,y,16+28*spread,'#fff9ed');
+ for(let i=0;i<14+count*2;i++){
   const a=start+i*2.39996,dx=Math.cos(a),dy=Math.sin(a);
   const r=(.55+.58*Math.sin(i*17+start)**2)*reach*spread;
   const size=1+i%3;
@@ -376,7 +386,7 @@ function draw(){
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(path);
  }
  // The next colour and both guide lights stay readable over the glow.
- for(const effect of lane.effects)bloomAtEnd(effect);
+ for(const effect of lane.effects)drawBloom(effect);
  drawRuns();
  for(const s of lane.shots){
   for(let j=15;j>=0;j--){
