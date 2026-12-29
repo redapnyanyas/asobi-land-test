@@ -109,7 +109,7 @@ function audio(){
 let introDuration=0;
 function play(){
  clear();playback(false);
- introDuration=level?0:(reduce.matches ? .65 : 1.85);
+ introDuration=reduce.matches ? .85 : 2.25;
  lane=LightLane.create(level,straightEnd);score=hits=until=elapsed=0;lastTap=-1;
  $('score').textContent='000000';$('name').textContent=levels[level].textContent;
  timer.max=LightLane.limit;$('journey').hidden=!level;
@@ -165,8 +165,10 @@ keys.forEach((b,i)=>{
 });
 function tick(now){
  const dt=Math.max(0,(now-last)/1000);
+ // Count only playable time, including a frame spanning the end of entry.
+ const active=Math.max(0,dt-Math.max(0,introDuration-elapsed));
  elapsed+=dt;last=now;
- for(const {k,count,points} of lane.advance(level?dt:Math.min(dt,.15))){
+ for(const {k,count,points} of lane.advance(level?active:Math.min(active,.15))){
   score=Math.min(999999,score+points);hits+=count;
   $('score').textContent=String(score).padStart(6,'0');
   $('judge').textContent=(count>1?count+'れんさ！ ':'')+'+'+points;
@@ -286,7 +288,7 @@ const neon=colors.map(c=>[
 ]);
 // The group keeps its own phase while moving. Only the light changes,
 // so the gaps between hits and the physical ends of a run stay fixed.
-function ribbon(start,end,k,group){
+function ribbon(start,end,k,group,reveal=1){
  const line=new Path2D();
  line.moveTo(...point(start));
  for(let d=start+.08;d<end;d+=.08)line.lineTo(...point(d));
@@ -299,8 +301,8 @@ function ribbon(start,end,k,group){
  ctx.save();
  for(const [w,tint] of neon[k]){
   const outer=w>14;
-  ctx.globalAlpha=outer ? .58+.42*breath : 1;
-  ctx.lineWidth=outer?14+(w-14)*(.78+.62*breath):w;
+  ctx.globalAlpha=reveal*(outer ? .58+.42*breath : 1);
+  ctx.lineWidth=(.24+.76*reveal)*(outer?14+(w-14)*(.78+.62*breath):w);
   ctx.strokeStyle=tint;ctx.stroke(line);
  }
  // A broad reflection drifts along the actual curve, with a soft spill
@@ -309,38 +311,49 @@ function ribbon(start,end,k,group){
   const u=.5+.46*Math.sin(t*1.35+phase+.24*Math.sin(t+phase));
   const [x,y]=point(start+(end-start)*u);
   ctx.globalCompositeOperation='lighter';
-  ctx.globalAlpha=.12+.44*breath;
+  ctx.globalAlpha=reveal*(.12+.44*breath);
   halo(x,y,28+20*breath,colors[k]);
   const glow=ctx.createRadialGradient(x,y,0,x,y,24+14*breath);
   glow.addColorStop(0,'#fffde8d9');
   glow.addColorStop(.5,'#ffffff50');
   glow.addColorStop(1,'#ffffff00');
-  ctx.strokeStyle=glow;ctx.lineWidth=10;ctx.stroke(line);
+  ctx.strokeStyle=glow;ctx.lineWidth=10*reveal;ctx.stroke(line);
  }
  ctx.restore();
 }
-// Slide the preselected easy board out of the centre. Only rendering
-// is offset, so rotation, skipping and replay never rearrange targets.
+// Reveal the initial layout without moving any hit targets or spending
+// play time. In timed rounds a partially emitted run continues to grow
+// right up to the source, even between arrivals of its logical cells.
 function drawRuns(progress){
- const offset=reduce.matches?0:(1-progress)*(LightLane.length-1);
- const front=1+(1-progress)*(LightLane.length-1);
- if(progress<1){
-  const [x,y]=point(LightLane.length);
+ const lights=lane.lights,limit=LightLane.length;
+ const entering=progress<1;
+ const front=entering?(limit-lights[0].d)*(1-progress):0;
+ const offset=reduce.matches?0:front;
+ const clip=entering&&reduce.matches?Math.max(0,lights[0].d+front-progress*1.4):0;
+ if(entering){
+  const [x,y]=point(limit);
   ctx.save();
-  ctx.globalAlpha=Math.min(1,4*(1-progress));
+  ctx.globalAlpha=Math.min(1,5*(1-progress));
   halo(x,y,40,'#97caff');halo(x,y,16,'#fff7da');
   ctx.restore();
  }
- const lights=lane.lights;
  for(let i=0;i<lights.length;){
   const n=lights[i];
   let j=i+1;
   while(j<lights.length&&lights[j].group===n.group)j++;
-  // Short lights use the same rounded neon profile as long ones.
-  const cap=j===i+1 ? .12 : 0;
-  const start=Math.max(progress<1?front:0,n.d+offset-cap);
-  const end=Math.min(LightLane.length,lights[j-1].d+offset+cap);
-  if(end>start)ribbon(start,end,n.k,n.group);
+  const growing=j===lights.length&&lane.growing;
+  const cap=j===i+1&&!growing ? .12 : 0;
+  const start=Math.max(clip,n.d+offset-cap);
+  const end=growing?limit:Math.min(limit,lights[j-1].d+offset+cap);
+  if(end>start){
+   // Feather each new tip. The last fixed light must reach full opacity.
+   const settle=!level?Math.max(0,1-front/1.6):0;
+   const visible=entering&&reduce.matches
+    ? Math.min(limit-n.d+cap,limit-clip,lights[j-1].d+cap-clip+.3)
+    : limit-start;
+   const t=Math.min(1,Math.max(settle,visible/1.2));
+   ribbon(start,end,n.k,n.group,t*t*(3-2*t));
+  }
   i=j;
  }
 }

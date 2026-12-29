@@ -70,7 +70,7 @@ const LightLane=(()=>{
    }
    return awards;
   }
-  return {lights,shots,effects,fire,advance,get done(){return done},get won(){return won},
+  return {lights,shots,effects,fire,advance,get growing(){return level>0&&left>0},get done(){return done},get won(){return won},
    get remaining(){return level?(won?0:limit-elapsed):null}};
  }
  return {length,limit,create};
