@@ -30,7 +30,7 @@
   $('preview').replaceChildren(...cast.slice(0,3).map(icon));menuArt();
  }
  function resize(){
-  art.snow($('snow'));menuArt();
+  menuArt();
   if(state==='paused')art.stage($('stage'),$('drum'),g,g.t);
   if(state==='result')art.result($('pile'),g,(performance.now()-g.finish)/1000);
   if(!$('play').hidden)art.icon($('earned').firstChild,art.themes[g.gift][0]);
@@ -179,7 +179,7 @@
   if(e.button!==0)return;
   e.preventDefault();
   const b=$('pad').getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
-  strike(Math.hypot((x-.5)/.335,(y-.391)/.255)>1,x,y,e.timeStamp);
+  strike(art.rimHit(x,y),x,y,e.timeStamp);
  };
  for(const k of ['don','ka'])$(k).onclick=e=>{if(!e.detail&&!e.pointerType)strike(k==='ka',k==='ka'?.9:.5,.4,e.timeStamp)};
  function pause(){
@@ -204,10 +204,12 @@
   $('stats').textContent=(record?'ベストこうしん！'+(innerWidth<500?'\n':'　'):'')+score+'てん　'+max+' コンボ';
   if(g.items.length)GameCues.clear();
   g.finish=performance.now();
+  let restored=false,last=-1;
   function animate(){
    const t=(performance.now()-g.finish)/1000;
-   art.result($('pile'),g,t);
-   if(t<5)frame=requestAnimationFrame(animate);else sound.session(false);
+   if(t>=5&&!restored){sound.session(false);restored=true}
+   if(t-last>1/32){art.result($('pile'),g,t);last=t}
+   if(t<5||!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(animate);
   }
   animate();
  }
