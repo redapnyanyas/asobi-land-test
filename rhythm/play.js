@@ -262,12 +262,13 @@ function drawShot(n){
  }
 
 }
-function markTarget(n,pulse){
+function markTarget(n){
  const [x,y]=point(n.d),[u,v]=point(n.d+.01>LightLane.length?n.d-.1:n.d+.01);
  const a=Math.atan2(y-v,x-u)+Math.PI/2;
  for(const side of [-1,1]){
   const dx=x+side*18*Math.cos(a),dy=y+side*18*Math.sin(a);
-  halo(dx,dy,9,'#ffb632');halo(dx,dy,4+pulse,'#fffde4');
+  circle(dx,dy,4,'#321453bc');
+  halo(dx,dy,10,'#ffb632');circle(dx,dy,2.5,'#fffde4');
  }
 }
 // Trace the tube by distance, including around bends. Separate runs can
@@ -299,35 +300,49 @@ function drawRuns(){
   i=j;
  }
 }
-// A single expanding cloud of light when the sweep reaches the far end.
-function bloomAtEnd(x,y,k,count,p,seed){
- const tint=colors[k],reach=51+count*8;
- const spread=1-(1-p)**3;
- const radius=23+reach*spread;
- const intensity=Math.min(1,p*9)*(1-p)**1.6;
+// Expand once at the far end. Keep a soft coloured glow even with
+// reduced motion, without moving the wave or emitting particles.
+function bloomAtEnd({shot,end,count,age,duration,start}){
+ if(count<=1||age<=0)return;
+ const [x,y]=point(end),tint=colors[shot.k],p=age/duration;
+ const peak=Math.min(1,p/.12),fade=1-Math.max(0,(p-.23)/.77);
+ const reach=85+count*10;
  ctx.save();
  ctx.globalCompositeOperation='lighter';
- ctx.globalAlpha=intensity;
- halo(x,y,radius,tint);
- halo(x,y,radius*.64,tint);
- halo(x,y,13+radius*.23,'#fff9ed');
- // Taper the rays as they fly out, leaving only soft drifting specks.
- for(let i=0;i<12+count*2;i++){
-  const a=seed+i*2.39996,dx=Math.cos(a),dy=Math.sin(a);
-  const r=(.52+.46*Math.sin(i*17+seed)**2)*reach*spread;
+ ctx.globalAlpha=peak*fade;
+ if(reduce.matches){
+  halo(x,y,reach*.65,tint);halo(x,y,26,'#fff3d8');
+  ctx.restore();return;
+ }
+ const spread=1-(1-p)**3;
+ const radius=22+reach*spread;
+ // Soft blast with a brighter advancing rim, followed by drifting embers.
+ const wave=ctx.createRadialGradient(x,y,0,x,y,radius);
+ for(const [offset,color] of [[0,'#fff8dfbb'],[.26,tint+'b0'],[.52,tint+'54'],
+  [.65,tint+'95'],[.71,'#ffecc6a6'],[.75,tint+'ad'],[1,tint+'00']]){
+  wave.addColorStop(offset,color);
+ }
+ circle(x,y,radius,wave);
+ ctx.globalAlpha=peak*fade*fade;
+ halo(x,y,radius*.77,tint);
+ halo(x,y,18+35*spread,'#fff9ed');
+ for(let i=0;i<18+count*2;i++){
+  const a=start+i*2.39996,dx=Math.cos(a),dy=Math.sin(a);
+  const r=(.55+.58*Math.sin(i*17+start)**2)*reach*spread;
   const size=1+i%3;
-  const tail=r*(.48+.51*spread);
-  ctx.globalAlpha=intensity*.76;
+  const tail=r*(.32+.68*spread);
+  ctx.globalAlpha=peak*fade*.85;
   ctx.beginPath();ctx.moveTo(x+tail*dx,y+tail*dy);ctx.lineTo(x+r*dx,y+r*dy);
-  ctx.lineWidth=size*(1-p);ctx.strokeStyle=i%3?tint:'#ffedb2';ctx.stroke();
-  ctx.globalAlpha=(1-p)*Math.min(1,p*10);
-  halo(x+r*dx,y+r*dy,4+size,tint);
-  circle(x+r*dx,y+r*dy,size*.72*(1-p),'#fff9da');
+  ctx.lineWidth=size*fade;ctx.strokeStyle=i%3?tint:'#ffedb2';ctx.stroke();
+  ctx.globalAlpha=peak*fade;
+  halo(x+r*dx,y+r*dy,6+size,tint);
+  circle(x+r*dx,y+r*dy,size*.9*fade,'#fff9da');
  }
  ctx.restore();
 }
 // One moving edge per ribbon, with a soft wake that follows the bends.
-function drawSweep({shot,start,end,age,duration,count}){
+function drawSweep({shot,end,age}){
+ if(age>=.32)return;
  const tip=Math.min(shot.d,end),k=shot.k;
  if(tip<end)ribbon(tip,end,k);
  const fade=Math.max(0,1-age/.32);
@@ -345,7 +360,7 @@ function drawSweep({shot,start,end,age,duration,count}){
  const [x,y]=point(tip);
  halo(x,y,33,colors[k]);halo(x,y,15,'#ffffee');
  ctx.restore();
- if(count>1&&age>0&&!reduce.matches)bloomAtEnd(x,y,k,count,age/duration,start);
+
 }
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(3,devicePixelRatio);
@@ -360,6 +375,8 @@ function draw(){
  for(const [width,color] of [[29,'#7973ea36'],[24,'#bcbcff73'],[22,'#211d57'],[17,'#0c0d38']]){
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(path);
  }
+ // The next colour and both guide lights stay readable over the glow.
+ for(const effect of lane.effects)bloomAtEnd(effect);
  drawRuns();
  for(const s of lane.shots){
   for(let j=15;j>=0;j--){
@@ -370,7 +387,11 @@ function draw(){
   ctx.globalAlpha=1;drawShot(s);halo(...point(s.d),8,'#ffffff');
  }
  for(const effect of lane.effects)drawSweep(effect);
- if(lane.lights.length)markTarget(lane.lights[0],.5);
+ // Scoring removes a whole run at impact. Follow the visible edge until
+ // the shot reaches the end, ignoring the afterglow of earlier runs.
+ const sweeping=lane.effects.find(e=>e.shot.d<e.end);
+ const target=sweeping?.shot??lane.lights[0];
+ if(target)markTarget(target);
  keys.forEach((b,i)=>b.classList.toggle('lit',!level&&lane.lights[0]?.k===i));
 }
 new ResizeObserver(()=>{if(lane&&state==='paused')draw()}).observe(canvas);
