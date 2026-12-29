@@ -143,7 +143,7 @@ window.addEventListener('pagehide',menu);
 function burst(el){
  if(reduce.matches)return;
  for(let i=0;i<9;i++){
-  const s=document.createElement('span');s.className='spark';s.textContent='✦';el.append(s);
+  const s=document.createElement('span');s.className='spark';s.textContent='•';el.append(s);
   const a=i*2.4,r=el.clientWidth*(.72+.24*(i%2));
   s.animate([{transform:'translate(-50%,-50%) scale(.3)'},{transform:'translate(calc(-50% + '+r*Math.cos(a)+'px),calc(-50% + '+r*Math.sin(a)+'px)) scale(1.2)',opacity:0}],{duration:510,easing:'ease-out'}).onfinish=()=>s.remove();
  }
@@ -204,14 +204,6 @@ function point(d){
 function circle(x,y,r,fill){
  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
 }
-function star(x,y,r,color){
- ctx.beginPath();
- for(let i=0;i<8;i++){
-  const a=i*Math.PI/4,s=i%2?r*.26:r;
-  ctx.lineTo(x+Math.cos(a)*s*.77,y+Math.sin(a)*s);
- }
- ctx.closePath();ctx.fillStyle=color;ctx.fill();
-}
 function halo(x,y,r,color){
  const g=ctx.createRadialGradient(x,y,0,x,y,r);
  g.addColorStop(0,color+'ee');g.addColorStop(.38,color+'88');g.addColorStop(1,color+'00');
@@ -258,13 +250,47 @@ function lamp(n,first=false){
   const r=10+j*3+shine*3;
   circle(x+r*Math.cos(a),y+r*Math.sin(a),.35+shine**3*1.05,'#fffef5cf');
  }
- if(first){
-  // Two glints mark the target across the tube, clear of its neighbours.
-  const [u,v]=point(n.d-.1),a=Math.atan2(y-v,x-u)+Math.PI/2;
-  for(const side of [-1,1]){
-   const dx=x+side*18*Math.cos(a),dy=y+side*18*Math.sin(a);
-   halo(dx,dy,9,'#ffb632');halo(dx,dy,4+pulse,'#fffde4');
+ if(first)markTarget(n,pulse);
+}
+function markTarget(n,pulse){
+ const [x,y]=point(n.d),[u,v]=point(n.d+.01>LightLane.length?n.d-.1:n.d+.01);
+ const a=Math.atan2(y-v,x-u)+Math.PI/2;
+ for(const side of [-1,1]){
+  const dx=x+side*18*Math.cos(a),dy=y+side*18*Math.sin(a);
+  halo(dx,dy,9,'#ffb632');halo(dx,dy,4+pulse,'#fffde4');
+ }
+}
+// Trace the tube by distance, including around bends. Separate runs can
+// share a colour, but only the run touched by the shot dissolves.
+function ribbon(start,end,k){
+ const line=new Path2D(),c=colors[k];
+ line.moveTo(...point(start));
+ for(let d=start+.1;d<end;d+=.1)line.lineTo(...point(d));
+ line.lineTo(...point(end));
+ for(const [w,tint] of [[46,c+'18'],[37,c+'30'],[29,c+'55'],[22,c+'88'],[17,c],[12,c],[9,'#ffffff32'],[5,'#ffffff55'],[2,'#ffffff88']]){
+  ctx.strokeStyle=tint;ctx.lineWidth=w;ctx.stroke(line);
+ }
+}
+function drawRuns(){
+ const lights=lane.lights;
+ for(let i=0;i<lights.length;){
+  const n=lights[i];
+  let j=i+1;
+  while(j<lights.length&&lights[j].group===n.group)j++;
+  if(j===i+1)lamp(n,i===0);
+  else{
+   const end=lights[j-1].d;
+   ribbon(n.d,end,n.k);
+   const t=reduce.matches?0:elapsed;
+   for(let m=0;m<j-i;m++){
+    const d=n.d+(end-n.d)*(.5+.48*Math.sin(m*2.4+t*1.7));
+    const [x,y]=point(d);
+    ctx.globalAlpha=.38;halo(x,y,8,'#ffffff');ctx.globalAlpha=1;
+    circle(x+12*Math.cos(m*4+t),y+12*Math.sin(m*4+t),1,'#ffffffe0');
+   }
+   if(i===0)markTarget(n,.5);
   }
+  i=j;
  }
 }
 function draw(){
@@ -280,12 +306,7 @@ function draw(){
  for(const [width,color] of [[36,'#6446f938'],[31,'#b4caffbc'],[29,'#353075'],[26,'#6469ae'],[23,'#181551'],[18,'#0c0e39']]){
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(path);
  }
- for(let i=0;i<30;i++){
-  const x=180+Math.sin(i*7.1)*(70+i%8*15),y=166+Math.cos(i*7.1)*(70+i%8*15);
-  star(x,y,2+i%4,'#fff6ccbb');
- }
- halo(180,448,27,'#ffb13b');star(180,448,15,'#fff4ab');
- for(const [i,n] of lane.lights.entries())lamp(n,i===0);
+ drawRuns();
  for(const s of lane.shots){
   for(let j=15;j>=0;j--){
    if(j*.085>s.d)continue;
@@ -294,14 +315,18 @@ function draw(){
   }
   ctx.globalAlpha=1;lamp(s);halo(...point(s.d),8,'#ffffff');
  }
- for(const e of lane.effects){
-  if(e.age<0){lamp(e);continue}
+ for(const [index,e] of lane.effects.entries()){
+  const next=lane.effects[index+1];
+  if(next?.group===e.group&&next.age<0){
+   ribbon(e.d+Math.max(0,e.age/.09),next.d,e.k);
+  }
+  if(e.age<0)continue;
   const p=e.age/.55,[x,y]=point(e.d);
   if(p>=1)continue;
   ctx.globalAlpha=1-p;halo(x,y,32,colors[e.k]);
   for(let i=0;i<7;i++){
    const a=i*2.4+e.d,l=reduce.matches?6:Math.sqrt(p)*(19+i*3);
-   star(x+l*Math.cos(a),y+l*Math.sin(a),7-p*4,i%2?'white':'#ffe99c');
+   halo(x+l*Math.cos(a),y+l*Math.sin(a),5-p*3,i%2?'#ffffff':'#ffe99c');
   }
   ctx.globalAlpha=1;
  }

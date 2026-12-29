@@ -4,14 +4,15 @@ const LightLane=(()=>{
  const length=43;
  function create(level){
   const lights=[],shots=[],effects=[];
-  let tail=level?9:1,previous=-1,left=0,elapsed=0,done=false;
+  let tail=level?9:1,group=0,previous=-1,left=0,elapsed=0,done=false;
   function fill(){
    while(tail<=length){
     if(!left){
-     previous=previous<0?Math.floor(Math.random()*5):(previous+1+Math.floor(Math.random()*4))%5;
+     group++;
+     previous=previous<0||Math.random()<.2?Math.floor(Math.random()*5):(previous+1+Math.floor(Math.random()*4))%5;
      left=1+Math.floor(Math.random()**1.6*5);
     }
-    lights.push({d:tail++,k:previous});
+    lights.push({d:tail++,k:previous,group});
     left--;
    }
   }
@@ -33,16 +34,17 @@ const LightLane=(()=>{
     if(level)fill();
     // Ease out of the launcher, then gather speed on the long spiral.
     for(const s of shots){
-     s.age+=step;
+     s.age+=step/3;
      s.d=s.age*(4+31*s.age);
     }
     if(lights[0]?.d<=0){done=true;break}
     while(shots.length&&(!lights.length||shots[0].d>=lights[0].d)){
      const {k}=shots.shift();
      if(lights[0]?.k!==k)continue;
+     const group=lights[0].group;
      let count=0;
-     while(lights[0]?.k===k){
-      effects.push({...lights.shift(),age:-.055*count++});
+     while(lights[0]?.group===group){
+      effects.push({...lights.shift(),age:-.09*count++});
      }
      awards.push({k,count,points:5*count*(count+1)});
     }
