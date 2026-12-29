@@ -144,7 +144,7 @@
    await sound.unlock();
    if(roundId!==token||document.hidden)return;
    volume();
-   g={level,gift,cast,round:TaikoBeat.round(song,level),items:[],judgeAt:-10,tapAt:-10,...sound.start(song)};
+   g={level,gift,cast,round:TaikoBeat.round(song,level),items:[],joined:[-10],partyAt:-10,judgeAt:-10,tapAt:-10,...sound.start(song)};
    $('song').textContent=song.name;$('earned').replaceChildren(icon(art.themes[gift][0]),document.createTextNode('0'));
    screen('play');state='playing';resize();tick();
   }catch{menu();notice('おとが でないよ　もういちど おしてね')}
@@ -167,8 +167,10 @@
   const hit=g.round.tap(t,rim);
   if(hit){
    g.judge=hit.roll?hit.count+' れんだ！':['ぴったり！','いいね！','おしい！'][hit.rank];
-   g.judgeAt=t;
-   const list=art.themes[gift];g.items.push({key:list[Math.floor(Math.random()*list.length)],t});
+   g.judgeAt=t;g.rank=hit.rank;
+   while(g.joined.length<art.dancers(g.cast,g.round))g.joined.push(t);
+   if(hit.count===1&&g.round.stats().combo%5===0)g.partyAt=t;
+   const list=art.themes[gift];g.items.push({key:list[Math.floor(Math.random()*list.length)],t,rank:hit.rank});
    $('earned').lastChild.textContent=g.items.length;
   }
   $('points').textContent=g.round.stats().score+'てん';

@@ -167,53 +167,151 @@ const TaikoArt=(()=>{
   if(rim)oval(c,x,y,r*.46,r*.46,'#fff8e3',dark,r*.085);
   else oval(c,x-r*.28,y-r*.33,r*.23,r*.15,'#ffb59a');
  }
+ function capacity(cast){
+  return Math.min(cast.length,Math.min(innerWidth,innerHeight)>=600?8:5);
+ }
  function dancers(cast,round){
-  const limit=Math.min(cast.length,Math.min(innerWidth,innerHeight)>=600?8:5);
+  const limit=capacity(cast);
   return Math.min(limit,1+Math.floor(round.stats().hits/round.notes.length*limit));
+ }
+ const clamp=x=>Math.min(1,Math.max(0,x));
+ // Reserve space for the final cast and the road from the first beat.
+ // The current score never participates in sizing the pictures.
+ function layout(cast,w,base){
+  const limit=capacity(cast),two=base>w*.46&&limit>3;
+  const cols=two?Math.ceil(limit/2):limit;
+  const side=!two&&base*cols<.84*w;
+  const size=Math.min(w/(cols*1.1+.28),base*(two?.292:side?.62:.5),w*.3);
+  const textY=side?base*.39:base*(two?.09:.134);
+  const textSize=Math.min(base*(side?.29:.195),w*.052);
+  return {cols,size,textY,textSize};
+ }
+ // Alternate steps, mirrored hops and a travelling wave every four beats.
+ function dance(c,key,i,x,floor,s,phase,combo,cheer,entry){
+  const move=!reduced.matches,dir=i%2?-1:1;
+  const bar=Math.floor(phase/4)%3;
+  const p=phase-(bar===2?i*.17:0);
+  const sway=Math.sin(p*Math.PI),lift=(1-Math.cos(tau*p))/2;
+  const hop=bar===0?.105:bar===1?.21:.16;
+  const bounce=move?Math.min(.31,lift*(hop+(combo>=5?.035:0))+cheer*.12+entry*.18):0;
+  const dx=move?(bar===1?.036*dir:.076)*sway:0;
+  const tilt=move?(bar===1?dir*(lift-.35)*.42:sway*(bar===2?.31:.2))+entry*.32*dir:0;
+  const cx=x+s*dx,cy=floor-s*(.51+bounce);
+  oval(c,cx,floor-s*.04,s*(.32-bounce*.3),s*.052,'#17405740');
+  draw(c,key,cx,cy,s,tilt);
+  if(!move)return;
+  if(cheer>.15||entry>.1){
+   const f=Math.max(cheer,entry);
+   star(c,cx-dir*s*.4,cy-s*.32,s*.115*f,'#fff28d');
+   star(c,cx+dir*s*.43,cy-s*.08,s*.075*f,'#fffce4');
+  }
+  if((i+Math.floor(phase/2))%3===0){
+   const a=phase/2-Math.floor(phase/2);
+   c.save();c.globalAlpha=Math.sin(a*Math.PI);
+   label(c,i%2?'♫':'♪',cx+dir*s*.39,cy-s*(.17+.32*a),s*.25,i%2?'#ffcae0':'#ffe078');
+   c.restore();
+  }
+ }
+ function concert(c,w,base,g,t,phase,layout){
+  const {items,gift,cast,round}=g,{size,cols}=layout;
+  const count=dancers(cast,round),{combo}=round.stats(),motion=!reduced.matches;
+  const road=gift===0,ground=base-size*.285;
+  const last=items[items.length-1],age=last?t-last.t:10;
+  const cheer=last?.rank===0?Math.sin(Math.PI*clamp(age/.36)):0;
+  // Keep rewards below the dancers' feet. New items never resize the older ones.
+  if(road){
+   box(c,0,ground,w,base-ground,0,'#527586');
+   for(let i=0;i<w;i+=34)box(c,i,ground+size*.14,18,2,1,'#ffecc5');
+   const n=Math.min(items.length,12,Math.floor(w/(size*.46)));
+   for(let i=0;i<n;i++){
+    const x=(w+size*.4)*(1-((motion?(t+4)*.135:0)+i/n)%1)-size*.2;
+    draw(c,items[items.length-1-i].key,x,ground+size*.1,size*.39);
+   }
+  }else{
+   const d=Math.min(size*.31,w/15);
+   for(let i=0;i<Math.min(14,items.length);i++){
+    const item=items[items.length-1-i],x=w/2+(i%2?-1:1)*(.5+Math.floor(i/2))*d;
+    draw(c,item.key,x,base-d*.51,d,(i%3-1)*.14);
+   }
+   for(let i=items.length-1;i>=0;i--){
+    const it=items[i],a=clamp((t-it.t)/1.24);
+    if(a>=1)break;
+    if(!motion)continue;
+    const x=w*(.08+.84*((i+1)*.618%1))+Math.sin(tau*a)*size*.12;
+    const y=ground*a*a;
+    c.save();c.globalAlpha=Math.min(1,(1-a)*6,a*7);
+    draw(c,it.key,x,y,size*.46,a*3);
+    if(gift===2)star(c,x+size*.19,y-size*.1,size*.1,'#fff9a6');
+    c.restore();
+   }
+  }
+  for(let i=count-1;i>=0;i--){
+   const row=Math.floor(i/cols),col=i%cols,len=Math.min(cols,count-row*cols);
+   const join=g.joined[i]??-10;
+   const entry=motion?1-clamp((t-join)/.39):0;
+   // Slide the row sideways to welcome each newcomer.
+   const latest=g.joined[row*cols+len-1]??-10;
+   const slide=motion&&len>1?1-clamp((t-latest)/.35):0;
+   const x=w/2+(col-(len-1)/2+(col<len-1?.5:0)*slide**2)*size*1.065;
+   c.save();c.globalAlpha=1-entry**3;
+   dance(c,cast[i],i,x,ground-row*size*1.21,size,phase,combo,cheer,entry);
+   c.restore();
+  }
+  if(!motion)return;
+  const f=clamp((t-g.partyAt)/1.12);
+  if(f<1){
+   c.save();c.globalAlpha=1-f*f;
+   for(let i=0;i<32;i++){
+    const side=i%2?1:-1,travel=w*(.04+.45*f*(.5+i%7/8));
+    const y=ground*(1-(3.7+i%5*.19)*f*(1-f))+(i%3)*size*.08;
+    c.save();c.translate(side===1?travel:w-travel,y);c.rotate(i+f*9);
+    box(c,-size*.022,-size*.06,size*.044,size*.12,1,['#ffb242','#fff8aa','#ff8598','#9affdd'][i%4]);
+    c.restore();
+   }
+   c.restore();
+  }
+ }
+ // Draw below the upcoming notes: even a fast next beat stays readable.
+ function hitArt(c,x,y,r,g,t){
+  const age=t-g.judgeAt;
+  if(age<0||age>.48)return;
+  const best=g.rank===0,good=g.rank===1;
+  const color=best?'#ffcb31':good?'#65efff':'#ffcdab';
+  const f=reduced.matches?.24:clamp(age/.48),e=1-(1-f)**3;
+  c.save();c.translate(x,y);c.globalAlpha=1-f*f;
+  if(best){
+   const rays=16;
+   c.beginPath();
+   for(let i=0;i<rays*2;i++){
+    const a=tau*i/(rays*2)+e*.16,d=r*(i%2?.89:1.3+.55*e);
+    c.lineTo(d*Math.cos(a),d*Math.sin(a));
+   }
+   c.closePath();shape(c,'#ffab26','#fff083',r*.063);
+   oval(c,0,0,r*.94,r*.94,'#fff6ae','#fff',r*.09);
+   star(c,0,0,r*.78,'#ff8c19',5);star(c,0,0,r*.5,'#fffad8',5);
+   for(let i=0;i<9;i++){
+    const a=tau*i/9,d=r*(1.1+e*(1+i%3*.32));
+    star(c,Math.cos(a)*d,Math.sin(a)*d,r*(.31-f*.19),i%2?'#fffce3':'#ffcf3c',i%2?4:5);
+   }
+  }else if(good){
+   oval(c,0,0,r*.95,r*.95,'#057fa6','#b9faff',r*.11);
+   oval(c,0,0,r*(1.05+e*.68),r*(1.05+e*.68),null,color,r*.09);
+   label(c,'♪',0,-r*.08,r*1.28,'white',null);
+   for(let i=0;i<6;i++){
+    const a=tau*i/6,d=r*(1.22+e*.84);
+    oval(c,Math.cos(a)*d,Math.sin(a)*d,r*.13,r*.13,'#98faff','#fff',r*.045);
+   }
+  }else oval(c,0,0,r*(.75+.48*e),r*(.75+.48*e),null,color,r*.12);
+  c.restore();
  }
  function stage(el,pad,g,t){
   const [c,w,h]=surface(el),{round,beat,level,cast,items,gift}=g;
   const {combo}=round.stats(),motion=!reduced.matches;
-  const laneH=Math.min(h*.43,w*.23),base=h-laneH,mid=base+laneH*.5;
+  const laneH=Math.min(h*.37,w*.23),base=h-laneH,mid=base+laneH*.5;
   const goal=Math.max(laneH*.65,w*.17),speed=(w-goal)/round.travel;
   const r=Math.min(laneH*.36,beat*speed*(level<2?.78:.43)),phase=t/beat;
-  const count=dancers(cast,round);
-  const busy=count*base*.82>w*.52;
-  const size=Math.min(base*(busy?.61:.82),w/(count+1),w*.30);
-  const textY=base*(busy?.158:.46),textSize=base*(busy?.22:.32);
-  const road=gift===0&&items.length;
-  if(gift&&items.length){
-   const n=Math.min(14,items.length),d=Math.min(base*.29,w*.047,(w-size*count)/13);
-   for(let i=0;i<n;i++){
-    const x=i%2?w-d*(.58+Math.floor(i/2)*.86):d*(.58+Math.floor(i/2)*.86);
-    draw(c,items[items.length-n+i].key,x,base-d*.5,d,(i%3-1)*.15);
-   }
-  }
-  if(road){
-   box(c,0,base-size*.27,w,size*.27,0,'#587883');
-   for(let i=0;i<w;i+=34)box(c,i,base-size*.155,18,2,1,'#ffecc5');
-  }
-  for(let i=0;i<count;i++){
-   const x=w/2+(i-(count-1)/2)*size;
-   const y=base-size*(road?.63:.48),jump=motion?Math.abs(Math.sin(phase*Math.PI))*(combo>=5?.15:.08):0;
-   oval(c,x,y+size*.425,size*.31,size*.05,'#1f435d3b');
-   draw(c,cast[i],x,y-jump*size,size*(road?.85:1),motion?.12*Math.sin(Math.PI*phase+i):0);
-  }
-  if(road){
-   const n=Math.min(items.length,Math.min(12,Math.floor(w/(size*.46))));
-   for(let i=0;i<n;i++){
-    const x=(w+size*.42)*(1-((motion?(t+4)*.135:0)+i/n)%1)-size*.21;
-    draw(c,items[items.length-1-i].key,x,base-size*.17,size*.42);
-   }
-  }else for(const [i,it] of items.entries()){
-   const age=t-it.t;
-   if(age>1.4)continue;
-   const x=w*(.05+.9*((i+1)*.618%1)),y=motion?(age/1.4)*base:base*.45;
-   c.globalAlpha=Math.min(1,(1.4-age)*4);
-   draw(c,it.key,x,y,size*.43,motion?age*2:0);
-   if(gift===2)star(c,x+size*.19,y-size*.1,size*.08,'#fff9a6');
-   c.globalAlpha=1;
-  }
+  const plan=layout(cast,w,base),{textY,textSize}=plan;
+  concert(c,w,base,g,t,phase,plan);
   box(c,2,base+2,w-4,laneH-4,laneH*.28,'#413045','#723d23',4);
   box(c,5,base+5,w-10,laneH-10,laneH*.24,null,'#ffcd73',2);
   for(let i=goal+speed*beat*(Math.ceil(phase)-phase);i<w-10;i+=speed*beat)
@@ -221,6 +319,7 @@ const TaikoArt=(()=>{
   const until=round.notes.find(n=>!n.done)?.at-t,soon=until<.24&&until>-.14;
   oval(c,goal,mid,r*1.18,r*1.18,soon?'#ffe07a':'#776368','#ffec97',3);
   oval(c,goal,mid,r*.84,r*.84,null,'#ffe98a',2);
+  hitArt(c,goal,mid,r,g,t);
   c.save();c.beginPath();c.rect(7,base+4,w-14,laneH-8);c.clip();
   for(const n of round.notes){
    if(n.done)continue;
@@ -232,22 +331,19 @@ const TaikoArt=(()=>{
    }else note(c,x,mid,r,n.rim);
   }
   c.restore();
-  if(t<-.17)label(c,String(Math.min(4,Math.ceil(-phase))),goal,textY,Math.min(w*.12,textSize*1.6),'#fff7c8');
-  else if(t-g.judgeAt<.47){
-   const f=(t-g.judgeAt)/.47;
-   label(c,g.judge,Math.max(goal,w*.17),textY,Math.min(w*.054,textSize),'#ffec84');
-   if(motion)for(let i=0;i<10;i++){
-    const a=tau*i/10,d=r*(1+f*1.45);
-    star(c,goal+d*Math.cos(a),mid+d*Math.sin(a),r*.28*(1-f),'#fff3a0');
-   }
+  if(t<-.17&&g.judgeAt< -1)label(c,String(Math.min(4,Math.ceil(-phase))),goal,textY,Math.min(w*.12,textSize*1.35),'#fff7c8');
+  else if(t-g.judgeAt<.48){
+   const pop=motion?Math.sin(Math.PI*clamp((t-g.judgeAt)/.32)):0;
+   const color=['#ffeb60','#abfaff','#ffdfbd'][g.rank];
+   label(c,g.judge,Math.max(goal,w*.17),textY,textSize*(g.rank===0?1.03+.13*pop:.91+.07*pop),color,g.rank===1?'#145472':'#753611');
   }
   if(combo>=2)label(c,combo+' コンボ',w*.845,textY,Math.min(w*.046,textSize*.92),'#fff9e9');
   const [d,pw,ph]=surface(pad);
-  const pulse=Math.max(0,1-(t-g.tapAt)/.15);
+  const pulse=clamp(1-(t-g.tapAt)/.15);
   drum(d,pw/2,ph/2,pw,ph,level>=2,pulse,g.rim);
   if(soon&&level<2)oval(d,pw*.5,ph*.39,pw*.39,ph*.27,null,'#fff993',Math.min(ph*.035,10));
   if(t-g.tapAt<.24&&motion){
-   const f=(t-g.tapAt)/.24;
+   const f=clamp((t-g.tapAt)/.24);
    oval(d,g.x*pw,g.y*ph,8+ph*.28*f,8+ph*.2*f,null,'rgba(255,255,245,'+(1-f)+')',5);
   }
  }
@@ -255,11 +351,11 @@ const TaikoArt=(()=>{
   const [c,w,h]=surface(el),{gift,items,cast,round}=g,n=items.length;
   const t=reduced.matches?6:seconds;
   const cols=Math.max(1,Math.ceil(Math.sqrt(n*w/h))),rows=Math.ceil(n/cols);
-  const s=Math.min(h/(rows+1.4),w*.91/cols,w*.25,h*.42);
+  const s=Math.min(h*.61/Math.max(1,rows),w*.91/cols,w*.25,h*.35);
   const floor=h*.94,base=floor-s*rows;
   const cnt=dancers(cast,round);
-  const animal=Math.min(base*.86,w/(cnt+1),h*.43);
-  for(let i=0;i<cnt;i++)draw(c,cast[i],w/2+(i-(cnt-1)/2)*animal,base*.5,animal,Math.sin(t*7+i)*.14);
+  const animal=Math.min(h*.235,w/(capacity(cast)*1.09+.3));
+  for(let i=0;i<cnt;i++)dance(c,cast[i],i,w/2+(i-(cnt-1)/2)*animal*1.08,base*.52+animal*.55,animal,t/g.beat,round.stats().max,0,0);
   if(gift===0){
    box(c,w*.025,base,w*.95,rows*s+4,10,'#607880');
    for(let j=0;j<rows;j++)for(let i=0;i<=cols;i++)
@@ -286,5 +382,5 @@ const TaikoArt=(()=>{
   if(gift===2){box(c,w*.46,h*.83,w*.08,h*.14,5,'#ffcd42',ink,2);oval(c,w*.5,h*.89,4,5,ink)}
   if(round.stats().full)for(let i=0;i<32;i++)star(c,w*(i*.618%1),h*((i*.371+t*.4)%1),Math.min(w,h)*.036,['#ffbb27','#f87047','#42bcac'][i%3],5);
  }
- return {init,custom,icon,snow,poster,stage,result,defaults,themes};
+ return {dancers,init,custom,icon,snow,poster,stage,result,defaults,themes};
 })();
