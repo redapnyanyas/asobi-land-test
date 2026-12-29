@@ -217,17 +217,53 @@ function halo(x,y,r,color){
  g.addColorStop(0,color+'ee');g.addColorStop(.38,color+'88');g.addColorStop(1,color+'00');
  circle(x,y,r,g);
 }
-function lamp(d,k,first=false){
- const [x,y]=point(d),c=colors[k],r=first?10:8.4;
- halo(x,y,24,c);
- circle(x,y,r+.7,'#fffaffbb');
- const g=ctx.createRadialGradient(x-2,y-3,0,x,y,r);
- g.addColorStop(0,'white');g.addColorStop(.24,c);g.addColorStop(.74,c);g.addColorStop(1,'#19084999');
- circle(x,y,r,g);circle(x-2.3,y-3.5,1.9,'white');
+// Cache the soft bloom and tapered diffraction rays at high resolution.
+const blooms=colors.map(color=>{
+ const sprite=document.createElement('canvas');
+ sprite.width=sprite.height=192;
+ const g=sprite.getContext('2d');
+ g.translate(96,96);g.scale(3,3);
+ function glow(w,h,tint,alpha){
+  g.save();g.scale(w,h);
+  const light=g.createRadialGradient(0,0,0,0,0,1);
+  for(const [offset,a] of [[0,1],[.2,.87],[.4,.48],[.63,.17],[1,0]]){
+   light.addColorStop(offset,tint+Math.round(255*a*alpha).toString(16).padStart(2,'0'));
+  }
+  g.fillStyle=light;g.fillRect(-1,-1,2,2);g.restore();
+ }
+ glow(31,31,color,.62);
+ glow(18,19,color,1);
+ glow(12,13,color,1);
+ for(let i=0;i<4;i++){
+  const length=[17,10,22,10][i];
+  glow(length,3.7,color,.95);
+  glow(length,1.15,'#ffffff',i%2?.46:.94);
+  g.rotate(Math.PI/4);
+ }
+ glow(4,5,'#ffffff',1);
+ return sprite;
+});
+const phases=new WeakMap();
+function lamp(n,first=false){
+ const [x,y]=point(n.d);
+ if(!phases.has(n))phases.set(n,Math.random()*Math.PI*2);
+ const angle=phases.get(n),t=reduce.matches?0:elapsed;
+ const pulse=(1+Math.sin(t*3.6+angle))*.5;
+ const size=first?77:59+6*pulse;
+ ctx.drawImage(blooms[n.k],x-size/2,y-size/2,size,size);
+ star(x,y,(first?10:5)+pulse**4*6,'#ffffffef');
+ for(let j=0;j<3;j++){
+  const a=angle+j*2.1,shine=(1+Math.sin(t*4+a))*.5;
+  const radius=10+j*3;
+  star(x+radius*Math.cos(a),y+radius*Math.sin(a),.65+shine**5*4.5,'#fffdeb');
+ }
  if(first){
-  ctx.strokeStyle='#fff5b3';ctx.lineWidth=2.2;ctx.beginPath();
-  ctx.arc(x,y,14+(reduce.matches?0:Math.sin(elapsed*5)),0,Math.PI*2);ctx.stroke();
-  star(x+11,y-10,6,'white');
+  // Two glints mark the target across the tube, clear of its neighbours.
+  const [u,v]=point(n.d-.1),a=Math.atan2(y-v,x-u)+Math.PI/2;
+  for(const side of [-1,1]){
+   const dx=x+side*18*Math.cos(a),dy=y+side*18*Math.sin(a);
+   halo(dx,dy,8,'#ffb632');star(dx,dy,5+pulse*2,'#fffbd5');
+  }
  }
 }
 function draw(){
@@ -248,16 +284,16 @@ function draw(){
   star(x,y,2+i%4,'#fff6ccbb');
  }
  halo(180,448,27,'#ffb13b');star(180,448,15,'#fff4ab');
- for(const [i,n] of lane.lights.entries())lamp(n.d,n.k,i===0);
+ for(const [i,n] of lane.lights.entries())lamp(n,i===0);
  for(const s of lane.shots){
   for(let j=15;j>=0;j--){
    ctx.globalAlpha=1-j/16;
-   circle(...point(s.d-j*.085),9-j*.44,colors[s.k]);
+   halo(...point(s.d-j*.085),15-j*.65,colors[s.k]);
   }
-  halo(...point(s.d),28,colors[s.k]);star(...point(s.d),13,'white');
+  lamp(s);star(...point(s.d),15,'white');
  }
  for(const e of lane.effects){
-  if(e.age<0){lamp(e.d,e.k);continue}
+  if(e.age<0){lamp(e);continue}
   const p=e.age/.55,[x,y]=point(e.d);
   if(p>=1)continue;
   ctx.globalAlpha=1-p;halo(x,y,32,colors[e.k]);
