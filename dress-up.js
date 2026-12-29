@@ -1,16 +1,42 @@
 'use strict';
-// Each column is a complete outfit. All layers share the original 1024×1536
-// registration, so the chooser and the stage use the exact same artwork.
+// One row per outfit, in the same order as the numbered layers in outfits.svg.
+// The stage, picker and custom fitting share the same 1024×1536 drawing.
 function setupDressUp($){
- const slots=[
-  {key:'set',title:'セット',names:['いちご','おでかけ','おひめさま','たんけん','しょうぼうし','けいさつかん','おいしゃさん']},
-  {key:'hat',title:'ぼうし',boxes:['255 -84 480 290','60 -130 900 480','208 -165 590 310','145 -90 716 420','90 -120 830 450','85 -120 840 435','140 -130 725 420'],names:['りぼん','むぎわらぼうし','おうかん','きゃっぷ','へるめっと','せいぼう','がくたいきょう']},
-  {key:'top',title:'うえ',box:'184 550 642 370',names:['いちごの しゃつ','せーらーふく','どれすの うえ','ほしの しゃつ','ぼうかふく','せいふく','はくい']},
-  {key:'bottom',title:'した',box:'190 830 626 414',names:['みずたま','あおい ずぼん','どれすの した','みどりの ずぼん','ぼうかずぼん','こんいろの ずぼん','はくいの すそ']},
-  {key:'shoe',title:'くつ',box:'252 1315 502 246',names:['あかい くつ','あおい くつ','りぼんの くつ','すにーかー','ながぐつ','くろい くつ','しろい くつ']},
-  {key:'extra',title:'かざり',names:['はなの ぴん','めがね','ねっくれす','かばん','しょうかき','むせんき','ちょうしんき'],
-   boxes:['148 180 185 185','224 270 560 240','350 550 305 218','608 950 351 300','638 915 286 362','695 864 200 365','330 556 365 350']}
+ const outfits=[
+  {set:'いちご',hat:'りぼん',top:'いちごの しゃつ',bottom:'みずたま',shoe:'あかい くつ',extra:'はなの ぴん',
+   hatBox:'255 -84 480 290',extraBox:'148 180 185 185',anchor:'hat'},
+  {set:'おでかけ',hat:'むぎわらぼうし',top:'せーらーふく',bottom:'あおい ずぼん',shoe:'あおい くつ',extra:'めがね',
+   hatBox:'60 -130 900 480',extraBox:'224 270 560 240',anchor:'face'},
+  {set:'おひめさま',hat:'おうかん',top:'どれすの うえ',bottom:'どれすの した',shoe:'りぼんの くつ',extra:'ねっくれす',
+   hatBox:'208 -165 590 310',extraBox:'350 550 305 218',anchor:'top'},
+  {set:'たんけん',hat:'きゃっぷ',top:'ほしの しゃつ',bottom:'みどりの ずぼん',shoe:'すにーかー',extra:'かばん',
+   hatBox:'145 -90 716 420',extraBox:'608 950 351 300',anchor:'hand'},
+  {set:'しょうぼうし',hat:'へるめっと',top:'ぼうかふく',bottom:'ぼうかずぼん',shoe:'ながぐつ',extra:'しょうかき',
+   hatBox:'90 -120 830 450',extraBox:'638 915 286 362',anchor:'hand',long:['top','bottom','shoe']},
+  {set:'けいさつかん',hat:'せいぼう',top:'せいふく',bottom:'こんいろの ずぼん',shoe:'くろい くつ',extra:'むせんき',
+   hatBox:'85 -120 840 435',extraBox:'695 864 200 365',anchor:'hand',long:['top','bottom','shoe']},
+  {set:'おいしゃさん',hat:'がくたいきょう',top:'はくい',bottom:'はくいの すそ',shoe:'しろい くつ',extra:'ちょうしんき',
+   hatBox:'140 -130 725 420',extraBox:'330 556 365 350',anchor:'top',long:['top','bottom']},
+  {set:'にんじゃ',hat:'ずきん',top:'にんじゃふく',bottom:'あかい おび',shoe:'たび',extra:'まきもの',
+   hatBox:'110 -110 888 670',extraBox:'638 835 310 374',anchor:'hand',long:['top','bottom','shoe']},
+  {set:'くるま',hat:'きいろい ぼうし',top:'くるまの しゃつ',bottom:'じーんず',shoe:'あかい くつひも',extra:'はた',
+   hatBox:'100 -95 804 435',extraBox:'708 624 316 486',anchor:'hand'},
+  {set:'さっかー',hat:'はちまき',top:'ゆにふぉーむ',bottom:'しろい ずぼん',shoe:'すぱいく',extra:'ぼーる',
+   hatBox:'118 95 780 218',extraBox:'632 894 344 344',anchor:'hand',long:['shoe']},
+  {set:'きょうりゅう',hat:'きょうりゅう',top:'ぱーかー',bottom:'みずたまずぼん',shoe:'つめの くつ',extra:'たまご',
+   hatBox:'112 -155 782 564',extraBox:'633 869 348 391',anchor:'hand',long:['top']},
+  {set:'でんしゃ',hat:'みどりの ぼうし',top:'しましま',bottom:'つりずぼん',shoe:'みどりの くつ',extra:'でんしゃかばん',
+   hatBox:'110 -110 786 436',bottomBox:'264 557 478 880',extraBox:'622 925 374 336',anchor:'hand',long:['bottom']}
  ];
+ const slots=[
+  {key:'set',title:'セット'},
+  {key:'hat',title:'ぼうし'},
+  {key:'top',title:'うえ',box:'184 550 642 370',longBox:'140 554 726 420'},
+  {key:'bottom',title:'した',box:'190 830 626 414',longBox:'267 795 470 645'},
+  {key:'shoe',title:'くつ',box:'252 1315 502 246',longBox:'244 1200 520 360'},
+  {key:'extra',title:'かざり'}
+ ];
+ for(const slot of slots)slot.names=outfits.map(o=>o[slot.key]);
  const tabs=$('dressTabs'),choices=$('dressChoices'),stage=$('dressStage');
  const undo=$('dressUndo'),reset=$('dressReset'),history=[];
  const parts=slots.slice(1);
@@ -24,7 +50,6 @@ function setupDressUp($){
  // Registration anchors in the original drawing. Face and hair accessories
  // follow the head, a bag follows the hand and a necklace follows the shirt.
  const anchors={body:[503,768],hat:[503,90],face:[503,393],top:[503,708],bottom:[503,856],shoe:[503,1440],hand:[807,984]};
- const accessory=['hat','face','top','hand','hand','hand','top'];
  function transform(node,who,key){
   if(!who.fit)return node;
   const [x,y]=anchors[key],[dx,dy,w,h]=who.fit[key];
@@ -37,7 +62,7 @@ function setupDressUp($){
   return node;
  }
  function layer(slot,index){
-  return svg('use',{stroke:'#59321d','stroke-width':11,'stroke-linejoin':'round','stroke-linecap':'round',href:'sticker-art/outfits.svg?v=340#'+slot.key+index});
+  return svg('use',{stroke:'#59321d','stroke-width':11,'stroke-linejoin':'round','stroke-linecap':'round',href:'sticker-art/outfits.svg?v=345#'+slot.key+index});
  }
  function doll(items,who=person,guide=false){
   const figure=svg('svg',{viewBox:'0 -155 1024 1725','aria-hidden':'true'});
@@ -55,15 +80,16 @@ function setupDressUp($){
   }
   items.forEach((v,i)=>{
    if(v===null)return;
-   const slot=parts[i],key=slot.key==='extra'?accessory[v]:slot.key;
+   const slot=parts[i],key=slot.key==='extra'?outfits[v].anchor:slot.key;
    figure.append(transform(layer(slot,v),who,key));
   });
   return figure;
  }
  function preview(slot,index){
   if(slot.key==='set')return doll(outfit(index));
-  const long=index>=4&&{top:'140 554 726 420',bottom:'267 795 470 645',shoe:'244 1200 520 360'}[slot.key];
-  const image=svg('svg',{viewBox:long||slot.box||slot.boxes[index],'aria-hidden':'true'});
+  const item=outfits[index];
+  const viewBox=item[slot.key+'Box']||(item.long?.includes(slot.key)?slot.longBox:slot.box);
+  const image=svg('svg',{viewBox,'aria-hidden':'true'});
   image.append(layer(slot,index));
   return image;
  }

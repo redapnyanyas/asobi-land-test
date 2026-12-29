@@ -31,13 +31,28 @@ const origin=process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/';
    assert.ok(await p.locator('#freeMode img[src$="apple-tree.webp"]').count());
    await p.tap('#dressMode');await check('#dressPlay button');
    assert.deepEqual(await layers(),[]);
-   for(let i=0;i<4;i++){
-    await choose(i);
+   for(let i=0;i<12;i++){
+    if(i===4||i===8){await p.tap('#dressNext');await check('#dressPlay button')}
+    await choose(i%4);
     await p.waitForFunction(()=>[...document.querySelectorAll('#dressStage use')].every(u=>u.getBBox().width>50));
     assert.deepEqual(await layers(),['hat','top','bottom','shoe','extra'].map(k=>k+i));
    }
+   assert.ok(await p.isDisabled('#dressNext'));
+   await p.tap('#dressPrev');await p.tap('#dressPrev');
+   assert.ok(await p.isDisabled('#dressPrev'));
    for(let i=1;i<=5;i++){
     await tab(i);await check('#dressPlay button');
+    for(let page=2;page<=3;page++){
+     await p.tap('#dressNext');await check('#dressPlay button');
+     await p.waitForFunction(()=>[...document.querySelectorAll('#dressChoices use')].every(n=>n.getBBox().width>0));
+     assert.deepEqual(await p.locator('#dressChoices svg').evaluateAll(nodes=>nodes.filter(svg=>{
+      const v=svg.viewBox.baseVal,b=svg.getBBox();
+      return !b.width||!b.height||b.x<v.x||b.y<v.y||b.x+b.width>v.x+v.width||b.y+b.height>v.y+v.height;
+     }).map(svg=>svg.parentNode.textContent)),[]);
+    }
+    await choose(3);assert.equal((await layers()).length,4);
+    await p.tap('#dressUndo');assert.ok((await layers())[i-1].endsWith('11'));
+    await p.tap('#dressPrev');await p.tap('#dressPrev');
     await choose(0);assert.equal((await layers())[i-1].at(-1),'0');
     await choose(0);assert.equal((await layers()).length,4);
     await p.tap('#dressUndo');assert.equal((await layers()).length,5);

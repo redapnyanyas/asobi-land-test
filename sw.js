@@ -1,4 +1,4 @@
-const CACHE='asobi-v344-test-sand-20261229';
+const CACHE='asobi-v345-test-stickers-20261229';
 const ASSETS=[
  './cues/popcorn.mp3',
  './sand/map-free.webp',
@@ -91,7 +91,7 @@ const ASSETS=[
  './quiz-play.js?test=stickers-v337',
  './quiz-play.css?test=stickers-v339',
  './sticker-art-catalog.js?test=stickers-v301',
- './hide-find.html?test=hide-v340',
+ './hide-find.html?test=hide-v345',
  './hide-places.js?test=hide-v313',
  './hide-find.js?v=326',
  './hide-find.css?v=339',
@@ -125,14 +125,14 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp?v=293',
- './stickers.html?test=stickers-v340',
+ './stickers.html?test=stickers-v345',
  './stickers.css?test=stickers-v340',
- './stickers.js?v=340',
+ './stickers.js?v=345',
  './dress-custom.js?v=340',
- './dress-up.js?v=340',
+ './dress-up.js?v=345',
  './sticker-art/dress-base.webp',
  './sticker-art/dress-faces.webp',
- './sticker-art/outfits.svg?v=340',
+ './sticker-art/outfits.svg?v=345',
  './sticker-art/quiz-bear.webp',
  './sticker-art/hide-bunny.webp',
  './word-art/kadomatsu-card.webp',
