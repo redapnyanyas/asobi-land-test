@@ -106,8 +106,10 @@ function audio(){
  source.loop=true;source.loopEnd=tune.line.length*beat;
  source.connect(ac.destination);source.start();
 }
+let introDuration=0;
 function play(){
  clear();playback(false);
+ introDuration=level?0:(reduce.matches ? .65 : 1.85);
  lane=LightLane.create(level,straightEnd);score=hits=until=elapsed=0;lastTap=-1;
  $('score').textContent='000000';$('name').textContent=levels[level].textContent;
  timer.max=LightLane.limit;$('journey').hidden=!level;
@@ -153,6 +155,7 @@ function burst(el){
 }
 function hit(i){
  if(state!=='playing'||elapsed-lastTap<.08||!lane.lights.length)return;
+ introDuration=0; // An early tap finishes the entrance and still fires.
  lastTap=elapsed;lane.fire(i);sound(ac?.currentTime,1250,460,.13,.085);
  keys[i].animate([{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:240});
 }
@@ -316,15 +319,28 @@ function ribbon(start,end,k,group){
  }
  ctx.restore();
 }
-function drawRuns(){
+// Slide the preselected easy board out of the centre. Only rendering
+// is offset, so rotation, skipping and replay never rearrange targets.
+function drawRuns(progress){
+ const offset=reduce.matches?0:(1-progress)*(LightLane.length-1);
+ const front=1+(1-progress)*(LightLane.length-1);
+ if(progress<1){
+  const [x,y]=point(LightLane.length);
+  ctx.save();
+  ctx.globalAlpha=Math.min(1,4*(1-progress));
+  halo(x,y,40,'#97caff');halo(x,y,16,'#fff7da');
+  ctx.restore();
+ }
  const lights=lane.lights;
  for(let i=0;i<lights.length;){
   const n=lights[i];
   let j=i+1;
   while(j<lights.length&&lights[j].group===n.group)j++;
   // Short lights use the same rounded neon profile as long ones.
-  if(j===i+1)ribbon(Math.max(0,n.d-.12),Math.min(LightLane.length,n.d+.12),n.k,n.group);
-  else ribbon(n.d,lights[j-1].d,n.k,n.group);
+  const cap=j===i+1 ? .12 : 0;
+  const start=Math.max(progress<1?front:0,n.d+offset-cap);
+  const end=Math.min(LightLane.length,lights[j-1].d+offset+cap);
+  if(end>start)ribbon(start,end,n.k,n.group);
   i=j;
  }
 }
@@ -415,7 +431,9 @@ function draw(){
  }
  // The next colour and both guide lights stay readable over the glow.
  for(const effect of lane.effects)drawBloom(effect);
- drawRuns();
+ const entering=elapsed<introDuration;
+ const progress=entering ? (1-Math.cos(Math.PI*elapsed/introDuration))/2 : 1;
+ drawRuns(progress);
  for(const s of lane.shots){
   for(let j=15;j>=0;j--){
    if(j*.085>s.d)continue;
@@ -429,8 +447,8 @@ function draw(){
  // the shot reaches the end, ignoring the afterglow of earlier runs.
  const sweeping=lane.effects.find(e=>e.shot.d<e.end);
  const target=sweeping?.shot??lane.lights[0];
- if(target)markTarget(target);
- keys.forEach((b,i)=>b.classList.toggle('lit',!level&&lane.lights[0]?.k===i));
+ if(target&&!entering)markTarget(target);
+ keys.forEach((b,i)=>b.classList.toggle('lit',!entering&&!level&&lane.lights[0]?.k===i));
 }
 new ResizeObserver(()=>{if(lane&&state==='paused')draw()}).observe(canvas);
 })();
