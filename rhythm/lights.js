@@ -17,7 +17,7 @@ const LightLane=(()=>{
   }
   fill();
   function fire(k){
-   if(!done&&lights.length&&shots.length<8)shots.push({k,d:0});
+   if(!done&&lights.length&&shots.length<8)shots.push({k,d:0,age:0});
   }
   function advance(dt){
    const awards=[];
@@ -31,7 +31,11 @@ const LightLane=(()=>{
     for(const n of lights)n.d-=step*speed;
     tail-=step*speed;
     if(level)fill();
-    for(const s of shots)s.d+=step*90;
+    // Ease out of the launcher, then gather speed on the long spiral.
+    for(const s of shots){
+     s.age+=step;
+     s.d=s.age*(4+31*s.age);
+    }
     if(lights[0]?.d<=0){done=true;break}
     while(shots.length&&(!lights.length||shots[0].d>=lights[0].d)){
      const {k}=shots.shift();
