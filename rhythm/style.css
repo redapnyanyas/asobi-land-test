@@ -31,8 +31,8 @@ aside{position:absolute;top:35%;width:31%;text-align:center;white-space:pre-line
 section{position:absolute;inset:0;background:#09063783;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center}
 h1,p{margin:0;text-shadow:0 2px 6px #361473,0 0 12px #713dfd}
 h1{font-size:2.1em;color:#fff3c1}
-#styles,#songs,#levels{display:flex;justify-content:center;gap:.6em;flex-wrap:wrap;width:94%}
-#styles button,#songs button,#levels button{color:white;background:#2c216dce;border:2px solid #8980da;box-shadow:none}
+#songs,#levels{display:flex;justify-content:center;gap:.6em;flex-wrap:wrap;width:94%}
+#songs button,#levels button{color:white;background:#2c216dce;border:2px solid #8980da;box-shadow:none}
 #songs button{width:85%;font-size:1.3em}
 #levels button{font-size:.92em}
 button[aria-pressed=true]{border-color:#fff3b6!important;box-shadow:0 0 12px #ffda4c,inset 0 0 18px #ffc84866!important;background:#6140b4!important}
@@ -56,10 +56,6 @@ main:has(#menu:not([hidden])) header,main:has(#menu:not([hidden])) #field{visibi
 @media(orientation:portrait) and (max-width:360px){header{font-size:13px}#pause{min-width:44px}#back{padding:.25em}}
 @media(prefers-reduced-motion:reduce){#keys button{transition:none}}
 
-#styles{gap:0}
-#styles button{width:38%;max-width:10em}
-#styles button:first-child{border-radius:2em 0 0 2em}
-#styles button:last-child{border-radius:0 2em 2em 0}
 #judge.perfect{color:#fffce5;text-shadow:0 0 3px #b83c00,0 0 8px #ffa708,0 0 18px #ffdf38}
 #menu{overflow-y:auto;justify-content:safe center;padding:6px 0;gap:min(1.8vh,20px)}
 #menu>*{flex:none}

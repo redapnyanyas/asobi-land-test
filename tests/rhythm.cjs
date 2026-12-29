@@ -22,7 +22,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   window.release=()=>{delete window.music.currentTime;window.clock=now.call(window.music)};
  });
  await p.goto((process.env.ASOBI_TEST_ORIGIN||'http://localhost:8000/')+'rhythm.html');
- assert.equal(await p.getAttribute('#styles button','aria-pressed'),'true');
+ assert.equal(await p.locator('#styles').count(),0);
+ await p.evaluate(()=>localStorage.setItem('asobi-lights-1-0-0','4242'));
  const seek=async t=>p.evaluate(v=>window.seek(v),t);
  const points=n=>p.waitForFunction(v=>Number(document.getElementById('score').textContent)===v,n);
  for(const [w,h] of [[320,568],[568,320],[393,852],[852,393],[834,1194],[1194,834]]){
@@ -41,35 +42,35 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   assert.equal(await p.innerText('#score'),'000000');
   await seek(.19);await points(300);
   await p.tap('#pause');await p.tap('#resume');await p.waitForSelector('#panel',{state:'hidden'});
-  await p.evaluate(()=>window.seek(window.lengthSec+1));await p.waitForSelector('#retry');
-  assert.match(await p.innerText('#stats'),/300 てん/);
+  const beat=60/(w%2?104:136);
+  await seek(beat+.17);await points(400);
+  await seek(3*beat+.17);await points(600);
+  await seek(4*beat+.17);assert.equal(await p.innerText('#score'),'000600');
+  await p.evaluate(()=>window.seek(window.lengthSec+3));await p.waitForSelector('#retry');
+  assert.match(await p.innerText('#stats'),/600 てん/);
   await p.evaluate(()=>window.release());await p.tap('#select');
-  assert.match(await p.innerText('#best'),/300/);
+  assert.match(await p.innerText('#best'),/600/);
  }
- // The third incoming lamp reaches the launcher. Cleared lights score
- // nothing. The next surviving light can still be intercepted on its beat.
+ // Early red starts a chain. Missing the next colour clears just the
+ // bottom eleven lamps. The sixteenth light is still playable on time.
  await p.tap('#songs button');await p.tap('#start');
- const period=4*60/136;
- await seek(-.8);await p.tap('#keys button');await seek(-.3);await points(100);
- await seek(period);await p.tap('#keys button');await seek(period+.2);await points(400);
- assert.match(await p.innerText('#combo'),/2/);
- await seek(period*2+2);await p.waitForFunction(()=>!document.getElementById('combo').textContent);
+ const beat=60/136;
+ await seek(-.8);await p.tap('#keys button');await seek(-.5);await points(100);
+ await seek(3*beat);await points(400);
+ assert.match(await p.innerText('#combo'),/4/);
+ await seek(9*beat);await p.waitForFunction(()=>!document.getElementById('combo').textContent);
  assert.equal(await p.innerText('#score'),'000400');
- await seek(period*5);await p.locator('#keys button').nth(1).tap();await seek(period*5+.2);await points(700);
+ await seek(15*beat);await p.locator('#keys button').nth(1).tap();await seek(15*beat+.2);await points(700);
  await p.tap('#back');await p.evaluate(()=>window.release());
- await p.locator('#styles button').last().tap();
- assert.match(await p.innerText('#best'),/　0/);
- await p.tap('#start');await seek(0);await p.tap('#keys button');await points(100);
- await p.tap('#back');await p.evaluate(()=>window.release());
- await p.tap('#styles button');
  for(let i=0;i<5;i++){
   await p.locator('#levels button').nth(i).tap();await p.tap('#start');
   await p.evaluate(()=>window.seek(0));await p.locator('#keys button').last().tap();
-  await seek(.2);
+  await seek(.29);
   assert.equal(await p.innerText('#score'),'000000');
-  await p.tap('#keys button');await seek(.4);await points(i===0?300:100);
+  await p.tap('#keys button');await seek(.47);await points(100);
   await p.tap('#back');await p.evaluate(()=>window.release());
  }
+ assert.equal(await p.evaluate(()=>localStorage.getItem('asobi-lights-1-0-0')),'4242');
  assert.deepEqual(errors,[]);console.log('PASS two songs, five levels, six viewports, scoring, pause and personal best');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

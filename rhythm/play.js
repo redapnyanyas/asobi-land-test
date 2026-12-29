@@ -11,22 +11,18 @@ const tunes=[
  {tempo:136,line:'333-333-35123---4444433332325---333-333-35123---44444333355421--',chords:'1111415511114151'},
  {tempo:104,line:'1155665-4433221-5544332-5544332-1155665-4433221-',chords:'114141511515151511414151'}
 ];
-const modes=[[4,.4,4],[3,.3,2],[2.5,.2,1],[2,.15,1],[1.5,.1,.5]];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let song=0,level=0,state='menu',ac,source,chart,startAt,endAt,frame,score,combo,maxCombo,hits,until,beat,travel,tolerance,lastTap;
-const styles=[...$('styles').children];
-let intercept=true,lane;
-const key=()=>(intercept?'asobi-lights-1-':'asobi-rhythm-1-')+song+'-'+level;
+let song=0,level=0,state='menu',ac,source,lane,startAt,endAt,frame,score,combo,maxCombo,hits,until,beat,lastTap;
+// The previous scoring tables remain untouched on the device.
+const key=()=>'asobi-lights-2-'+song+'-'+level;
 function record(){
  try{const n=Number(localStorage.getItem(key()));return Number.isSafeInteger(n)&&n>=0&&n<=999999?n:0}catch{return 0}
 }
 function choose(){
- styles.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(intercept?0:1))));
- $('help').textContent=intercept?'おなじ いろの ほうせきで\nひかりを とばそう':'ひかりが わくに きたら\nおなじ いろの ほうせきを おそう';
+ $('help').textContent=level===4?'ひかりを ひとつずつ\nおなじ いろで うとう':'おなじ いろは いっかいで いいよ\nいろが かわったら おそう';
  [songs,levels].forEach((list,i)=>list.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===(i?level:song)))));
  $('best').textContent='ベスト　'+record()+' てん';
 }
-styles.forEach((b,i)=>b.onclick=()=>{intercept=i===0;choose()});
 songs.forEach((b,i)=>b.onclick=()=>{song=i;choose()});
 levels.forEach((b,i)=>b.onclick=()=>{level=i;choose()});
 choose();
@@ -60,16 +56,6 @@ function click(){
  g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13);
 }
-function makeChart(length,step){
- const events=[],order=[0,2,1,4,3,1,0,4,3,2];
- let n=0;
- for(let i=0;i<length;i+=step){
-  if(level===3&&i%4===2)events.push({t:(i-.5)*beat,k:order[(n+4)%10]});
-  const k=order[level===0?Math.floor(n/2)%10:(n*(level>=3?3:1))%10];
-  events.push({t:i*beat,k});n++;
- }
- return events;
-}
 function clear(){
  cancelAnimationFrame(frame);GameCues.stop();
  if(source){source.stop();source.disconnect();source=null}
@@ -85,11 +71,11 @@ async function play(){
   await ac.resume();
   if(state!=='loading')return;
   const tune=tunes[song];beat=60/tune.tempo;
-  [travel,tolerance]=modes[level];
-  chart=makeChart(tune.line.length,modes[level][2]);
-  lane=intercept?LightLane.create(chart,travel):null;
+  lane=LightLane.song(tune.line.length,beat,level);
   source=ac.createBufferSource();source.buffer=music(tune);source.connect(ac.destination);
-  endAt=Math.max(source.buffer.duration,lane?lane.end+.25:0);startAt=ac.currentTime+travel+.1;
+  endAt=Math.max(source.buffer.duration,lane.end+.25);
+  // Start with the next colours already in view.
+  startAt=ac.currentTime+lane.step*4;
   source.start(startAt);
  }catch{
   menu();$('best').textContent='おとが でないよ　もういちど おしてね';return;
@@ -115,8 +101,8 @@ function finish(){
  state='result';clear();
  const old=record();
  if(score>old)try{localStorage.setItem(key(),String(score))}catch{}
- panel(hits===chart.length?'フルコンボ！':'おしまい！',
-  (score>old?'ベストこうしん！\n':'')+score+' てん\n'+hits+' / '+chart.length+' こ　★　'+maxCombo+' コンボ',false);
+ panel(hits===lane.count?'フルコンボ！':'おしまい！',
+  (score>old?'ベストこうしん！\n':'')+score+' てん\n'+hits+' / '+lane.count+' こ　★　'+maxCombo+' コンボ',false);
  if(hits)GameCues.clear();
 }
 $('start').onclick=$('retry').onclick=play;
@@ -142,38 +128,28 @@ function hit(i){
  const t=ac.currentTime-startAt;
  if(t-lastTap<.095)return;
  lastTap=t;
- if(lane){
-  updateLights(t);
-  lane.fire(i,t);
-  click();
-  return;
- }
- const e=chart.find(n=>!n.done&&Math.abs(n.t-t)<=tolerance);
- if(!e)return;
- e.done=true;
- if(e.k!==i){combo=0;$('combo').textContent='';return}
- const d=Math.abs(t-e.t)/tolerance,pts=d<=.38?100:d<=.76?70:30;
- award(i,pts,t,pts===100?'ぴったり！':pts===70?'いいね！':'おしい！');
+ updateLights(t);
+ if(lane.fire(i,t))click();
 }
 function updateLights(t){
- for(const {points,k,at} of lane.advance(t)){
+ for(const {points,k,at,auto} of lane.advance(t)){
   if(!points){
    combo=0;
    $('combo').textContent=$('judge').textContent='';
    continue;
   }
-  award(k,points,at,points===300?'ぴったり！\n+300':'+100');
+  award(k,points,at,auto);
  }
 }
-function award(i,pts,t,label){
+function award(i,pts,t,auto){
  score+=pts;hits++;combo++;maxCombo=Math.max(combo,maxCombo);
  $('score').textContent=String(score).padStart(6,'0');
  $('combo').textContent=combo>1?combo+'\nコンボ':'';
- $('judge').textContent=label;
+ if(ac.currentTime-startAt-t>.25)return;
+ $('judge').textContent=pts===300?'ぴったり！\n+300':auto?'れんさ！\n+100':'+100';
  $('judge').classList.toggle('perfect',pts===300);
  until=t+.48;
- if(!lane)click();
- if(!lane||pts===300)burst(keys[i]);
+ if(pts===300)burst(keys[i]);
  keys[i].animate([{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:320});
 }
 keys.forEach((b,i)=>{
@@ -213,9 +189,18 @@ function drawLights(t,w,h,r){
   else rect(cy-size*.28,width*.75,size*.11,'#ffffffae');
   ctx.restore();
  }
- const lights=lane.visible(t),next=lights[0];
- for(const n of lights)lamp(n.y,n.k);
+ const lights=lane.visible(t),next=lights.find(n=>!n.auto);
+ for(const n of lights)lamp(n.y,n.k,n.auto?.66:1);
+ // Mark the first lamp that needs a tap, even during a chain.
+ if(next){
+  const cy=y(next.y);
+  for(const side of [-1,1]){
+   ctx.beginPath();ctx.arc(x+side*size*1.01,cy,size*.09,0,2*Math.PI);
+   ctx.fillStyle='#fffbe9';ctx.fill();
+  }
+ }
  for(const s of lane.shots){
+  if(s.t>t)break;
   const i=lane.shotRow(s,t);
   if(i<launcher)lamp(i+1,s.k,.29);
   lamp(i,s.k,1,true);
@@ -256,52 +241,12 @@ function draw(t){
   canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);
  }
  ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);
- if(lane)return drawLights(t,w,h,r);
- const step=h/12,x=w/2,a=Math.min(w*.245,step*.66),line=a*.55;
- function box(y,width,height,radius,fill,stroke){
-  ctx.beginPath();ctx.roundRect(x-width/2,y,width,height,radius);
-  if(fill){ctx.fillStyle=fill;ctx.fill()}
-  ctx.strokeStyle=stroke;ctx.lineWidth=1.6;ctx.stroke();
- }
- const gradient=ctx.createLinearGradient(0,0,0,h);
- gradient.addColorStop(0,'#5041c797');gradient.addColorStop(.5,'#0b1554df');gradient.addColorStop(1,'#51259abb');
- box(3,a*4.6,h-6,a*1.2,gradient,'#aca5ff55');
- function arrow(y,c,p){
-  ctx.save();ctx.globalAlpha=p;ctx.lineJoin=ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(x-a,y-a*.36);ctx.lineTo(x,y+a*.4);ctx.lineTo(x+a,y-a*.36);
-  ctx.strokeStyle=c;ctx.lineWidth=line;
-  if(p>.1&&c!=='#889dda'){
-   ctx.shadowColor=c;ctx.shadowBlur=a*r;ctx.lineWidth=line*1.6;ctx.stroke();ctx.stroke();
-   ctx.shadowBlur=a*r*.42;ctx.strokeStyle='#fff';ctx.lineWidth=line;ctx.stroke();
-   ctx.strokeStyle=c;ctx.lineWidth=line*.72;ctx.stroke();
-   if(p>.6){ctx.strokeStyle='white';ctx.lineWidth=line*.54}
-  }
-  ctx.stroke();ctx.restore();
- }
- for(let j=1;j<=11;j++)arrow(step*j,'#889dda',.26);
- let light=-1;
- for(const e of chart){
-  const dt=e.t-t;
-  if(dt>travel)break;
-  if(e.done)continue;
-  const y=step*(11-10*Math.max(0,dt)/travel);
-  const c=colors[e.k];
-  if(level<3&&y>step*2)arrow(y-step,c,.16);
-  arrow(y,c,1);
-  if(dt<=(level<3?tolerance+.23:0)&&light<0)light=e.k;
- }
- ctx.shadowColor=colors[light]||'#fc94ff';ctx.shadowBlur=12*r;
- box(11*step-.53*step,a*3.7,step*1.06,a*.38,null,'#fff6fc');ctx.shadowBlur=0;
- keys.forEach((k,i)=>k.classList.toggle('lit',i===light));
+ drawLights(t,w,h,r);
 }
 function tick(){
  const t=ac.currentTime-startAt;
- if(lane)updateLights(t);
+ updateLights(t);
  if(t>=endAt){finish();return}
- if(!lane)for(const e of chart){
-  if(e.t+tolerance>=t)break;
-  if(!e.done){e.done=true;combo=0;$('combo').textContent=''}
- }
  if(t>until)$('judge').textContent='';
  $('time').value=Math.max(0,t/endAt);draw(t);
  frame=requestAnimationFrame(tick);
