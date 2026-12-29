@@ -382,4 +382,162 @@
   </g>
   <g fill="#344263"><circle cx="722" cy="1199" r="31"/><circle cx="892" cy="1199" r="31"/></g>
  </g>
+ <!-- Independent pieces use the same patterns and anchors as the sets. -->
+ <defs>
+  <path id="heart" d="M0 -22 C-34 -77 -110 -14 0 58 C110 -14 34 -77 0 -22Z"/>
+  <g id="cub" fill="#d99752" stroke-width="9">
+   <circle cx="-66" cy="-46" r="33"/><circle cx="66" cy="-46" r="33"/>
+   <g fill="#ffd195" stroke="none"><circle cx="-66" cy="-46" r="17"/><circle cx="66" cy="-46" r="17"/></g>
+   <path d="M0 -66 C-111 -66 -132 75 0 75 C132 75 111 -66 0 -66Z"/>
+   <ellipse cy="29" rx="41" ry="32" stroke="none" fill="#ffe8bf"/>
+   <path d="M-37 -5V1 M37 -5V1 M-6 18H6" stroke-width="15"/>
+   <path d="M0 22V30Q-9 46 -20 35M0 30Q9 46 20 35" stroke-width="6" fill="none"/>
+  </g>
+ </defs>
+ <g id="beret" transform="rotate(-10 503 88)">
+  <path fill="#c82e44" d="M480 -47L466 -108Q488 -128 521 -117L524 -42Z"/>
+  <path fill="#fa4251" d="M222 171C-39 -57 862 -199 856 45Q856 140 769 171Z"/>
+  <path fill="#c02b41" d="M206 158Q496 47 790 153L775 213Q496 127 226 217Z"/>
+  <path fill="none" d="M288 68Q337 30 410 20" stroke="#ff9692" stroke-width="23"/>
+  <circle cx="703" cy="147" r="33" fill="#ffcd45"/>
+ </g>
+ <g id="cat">
+  <path fill="#61506a" d="M214 191 Q131 -103 190 -86 Q299 -70 414 83Z M792 191 Q875 -103 816 -86 Q707 -70 592 83Z"/>
+  <path fill="#ffabbc" stroke-width="8" d="M252 135L224 -22Q304 8 350 70Z M754 135L782 -22Q702 8 656 70Z"/>
+  <path fill="#f996bf" d="M174 250C208 -50 798 -50 832 250L781 267C708 13 298 13 225 267Z"/>
+  <use href="#bow" transform="translate(731 143) rotate(27) scale(.8)" fill="#ff547c"/>
+ </g>
+ <g id="knit">
+  <path fill="#59baf2" d="M198 187Q225 -62 503 -62Q781 -62 808 187Z"/>
+  <path fill="none" d="M265 87Q503 -19 741 87" stroke="#e4faff" stroke-width="34"/>
+  <circle cx="503" cy="-76" r="66" fill="#ffce46"/>
+  <path fill="#327bd4" d="M179 151Q503 30 827 151L842 249Q503 150 164 249Z"/>
+  <path d="M230 165L223 214M307 144L302 195M385 128L382 181M464 120V174M542 120V174M621 128L624 181M699 144L704 195M776 165L783 214" stroke="#6fc8ff" stroke-width="19"/>
+ </g>
+ <g id="garland">
+  <path fill="#72c76c" d="M206 202Q125 211 126 86Q208 82 245 136Q503 -12 761 136Q798 82 880 86Q881 211 800 202L795 255Q503 11 211 255Z"/>
+  <g>
+   <use href="#flower" transform="translate(228 184) scale(1.15)"/>
+   <use href="#flower" transform="translate(778 184) scale(1.15)"/>
+   <use href="#flower" transform="translate(354 104) scale(1.22)"/>
+   <use href="#flower" transform="translate(652 104) scale(1.22)"/>
+   <use href="#flower" transform="translate(503 74) scale(1.38)"/>
+  </g>
+ </g>
+ <g id="cardigan">
+  <use href="#coat" fill="#ef485a"/>
+  <path d="M218 851L286 893 M788 851L720 893" stroke="#ffd3c1" stroke-width="24"/>
+  <path d="M503 636V845" fill="none" stroke-width="8"/>
+  <path fill="#fff9e8" d="M448 580Q503 647 558 580L615 592C618 684 531 693 503 633C475 693 388 684 391 592Z"/>
+  <g fill="#ffd553" stroke-width="7"><circle cx="503" cy="715" r="18"/><circle cx="503" cy="791" r="18"/></g>
+ </g>
+ <g id="rainbow">
+  <use href="#shirt" fill="#a9e9ff"/>
+  <path d="M444 606Q503 683 562 606M299 711L358 747M707 711L648 747" stroke="#fffdf5" stroke-width="20" fill="none"/>
+  <g fill="none" stroke-width="25">
+   <path d="M401 787A102 102 0 0 1 605 787" stroke="#fa576a"/>
+   <path d="M425 787A78 78 0 0 1 581 787" stroke="#ffcb3e"/>
+   <path d="M449 787A54 54 0 0 1 557 787" stroke="#1fb99b"/>
+  </g>
+  <path id="puff" fill="#fff" stroke-width="6" d="M389 813C353 812 361 764 392 768C402 725 458 733 460 771C493 767 497 813 464 813Z"/>
+  <use href="#puff" transform="translate(1006 0) scale(-1 1)"/>
+ </g>
+ <g id="bear">
+  <use href="#coat" fill="#ffda55"/>
+  <path d="M218 851L286 893 M788 851L720 893 M443 603Q503 674 563 603" fill="none" stroke="#f78a34" stroke-width="26"/>
+  <use href="#cub" transform="translate(503 748) scale(1.06)"/>
+ </g>
+ <g id="blouse">
+  <use href="#shirt" fill="#fff9ee"/>
+  <path id="sleeve" d="M378 598Q320 598 279 659Q222 747 323 766L369 788 401 701" fill="#c7adff"/>
+  <use href="#sleeve" transform="translate(1006 0) scale(-1 1)"/>
+  <path fill="#a57fe5" d="M280 746L298 711 384 758 363 795Z M726 746L708 711 622 758 643 795Z"/>
+  <path fill="#d6bdff" d="M448 580Q503 655 558 580L606 594Q598 680 503 637Q408 680 400 594Z"/>
+  <use href="#bow" fill="#9964d7" transform="translate(503 675) scale(.8)"/>
+  <path d="M503 764V766M503 807V809" stroke="#9561cb" stroke-width="21"/>
+ </g>
+ <g id="pleats">
+  <use href="#skirt" fill="#3f6296"/>
+  <path fill="none" stroke="#263f68" d="M412 900L328 1174M474 900L448 1192M532 900L558 1192M594 900L678 1174"/>
+  <path d="M258 1114Q503 1191 748 1114" stroke="#fff8e5" stroke-width="20" fill="none"/>
+  <use href="#strap" fill="#2c4877"/>
+  <circle cx="503" cy="879" r="16" fill="#ffd759" stroke-width="6"/>
+ </g>
+ <g id="cargo">
+  <use href="#shorts" fill="#eaba78"/>
+  <use href="#strap" fill="#b48050"/>
+  <rect x="467" y="850" width="72" height="54" rx="9" fill="#ffe57b"/>
+  <g id="pocket" stroke-width="8">
+   <rect x="314" y="958" width="131" height="137" rx="22" fill="#f9d794"/>
+   <path fill="#d29c5e" d="M310 955H449V995L380 1023 310 995Z"/>
+   <circle cx="380" cy="988" r="10" fill="#ffebbc"/>
+  </g>
+  <use href="#pocket" transform="translate(1006 0) scale(-1 1)"/>
+ </g>
+ <g id="frills">
+  <path fill="#ff90b1" d="M362 865H644L807 1176Q762 1244 690 1203Q642 1267 566 1226Q503 1274 440 1226Q364 1267 316 1203Q244 1244 199 1176Z"/>
+  <path fill="#ffe0df" d="M365 855H641L774 1095Q730 1162 668 1124Q623 1182 563 1142Q503 1190 443 1142Q383 1182 338 1124Q276 1162 232 1095Z"/>
+  <path fill="#ff7098" d="M361 846H645L728 1024Q688 1075 644 1045Q598 1097 551 1063Q503 1102 455 1063Q408 1097 362 1045Q318 1075 278 1024Z"/>
+  <use href="#strap" fill="#ed4777"/>
+  <use href="#bow" transform="translate(503 895) scale(.88)" fill="#fff0dc"/>
+ </g>
+ <g id="lilac">
+  <use href="#trousers" fill="#bda6ef"/>
+  <use href="#strap" fill="#9577cd"/>
+  <path fill="none" d="M432 907Q419 978 353 979 M574 907Q587 978 653 979 M503 912V967" stroke-width="8"/>
+  <circle cx="503" cy="875" r="15" fill="#ffe086" stroke-width="7"/>
+  <path d="M330 1330L479 1337 474 1410 336 1408Z M676 1330L527 1337 532 1410 670 1408Z" fill="#e6daff"/>
+ </g>
+ <g id="rainboots" fill="#ffca30">
+  <use href="#boots"/>
+  <path fill="#ff8b28" d="M314 1232H486V1293H314Z M692 1232H520V1293H692Z"/>
+  <path d="M362 1325V1383 M644 1325V1383" stroke="#fff3ac" stroke-width="17"/>
+ </g>
+ <g id="hearts" fill="#fd5472">
+  <use href="#pair"/>
+  <g fill="#fff0e9" stroke-width="9">
+   <use href="#heart" transform="translate(399 1457) scale(.69)"/>
+   <use href="#heart" transform="translate(607 1457) scale(.69)"/>
+  </g>
+ </g>
+ <g id="trainers" fill="#2c98df">
+  <path d="M334 1365H469V1449H334Z M672 1365H537V1449H672Z"/>
+  <use href="#pair"/>
+  <path d="M355 1390H448M651 1390H558" stroke="#aaf5ee" stroke-width="17"/>
+  <use href="#laces"/>
+ </g>
+ <g id="daisies" fill="#a878e3">
+  <use href="#pair"/>
+  <use href="#flower" transform="translate(397 1445) scale(.85)"/>
+  <use href="#flower" transform="translate(609 1445) scale(.85)"/>
+ </g>
+ <g id="bowtie" transform="translate(503 633) scale(.78) translate(-503 -647)">
+  <use href="#bow" fill="#1fc4ba" transform="translate(503 647) scale(1.16)"/>
+  <rect x="479" y="615" width="48" height="64" rx="15" fill="#ffdb4b" stroke-width="9"/>
+ </g>
+ <g id="wand" transform="rotate(15 807 984)">
+  <rect x="787" y="749" width="40" height="322" rx="20" fill="#b581fa"/>
+  <path fill="#ff76aa" d="M807 815L760 919 731 889 688 900 771 794Z M807 815L854 919 883 889 926 900 843 794Z"/>
+  <use href="#star" transform="translate(807 717) scale(1.5)" stroke-width="8" fill="#ffd643"/>
+  <use href="#heart" transform="translate(807 730) scale(.76)" stroke="none" fill="#fff9dc"/>
+ </g>
+ <g id="shades" stroke-width="18">
+  <path d="M249 355L313 369M757 355L693 369M474 380Q503 358 532 380" fill="none"/>
+  <g fill="#304876" stroke="#1cbdb1">
+   <path id="lens" d="M292 334Q380 313 483 341Q486 470 392 471Q291 468 292 334Z"/>
+   <use href="#lens" transform="translate(1006 0) scale(-1 1)"/>
+  </g>
+  <path d="M339 392L368 363M369 421L415 375M567 392L596 363M597 421L643 375" stroke="#accff6" stroke-width="15"/>
+ </g>
+ <g id="teddy" transform="translate(807 1022) rotate(-12)">
+  <g fill="#d99752">
+   <ellipse cy="114" rx="89" ry="106"/>
+   <ellipse cy="132" rx="53" ry="66" fill="#ffe8bf" stroke="none"/>
+   <ellipse cx="-103" cy="91" rx="41" ry="69" transform="rotate(44 -103 91)"/>
+   <ellipse cx="103" cy="91" rx="41" ry="69" transform="rotate(-44 103 91)"/>
+   <ellipse cx="-73" cy="195" rx="54" ry="57"/><ellipse cx="73" cy="195" rx="54" ry="57"/>
+  </g>
+  <use href="#cub" transform="scale(1.25)"/>
+  <use href="#bow" fill="#ff5962" transform="translate(0 94) scale(.64)"/>
+ </g>
 </svg>

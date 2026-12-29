@@ -28,6 +28,39 @@ function setupDressUp($){
   {set:'でんしゃ',hat:'みどりの ぼうし',top:'しましま',bottom:'つりずぼん',shoe:'みどりの くつ',extra:'でんしゃかばん',
    hatBox:'110 -110 786 436',bottomBox:'264 557 478 880',extraBox:'622 925 374 336',anchor:'hand',long:['bottom']}
  ];
+ // Separate IDs keep single pieces independent of the numbered sets.
+ const separates={
+  hat:[
+   {id:'beret',name:'べれーぼう',box:'105 -170 800 475'},
+   {id:'cat',name:'ねこみみ',box:'125 -135 756 445'},
+   {id:'knit',name:'にっとぼう',box:'125 -155 756 440'},
+   {id:'garland',name:'はなかんむり',box:'100 -65 806 355'}
+  ],
+  top:[
+   {id:'cardigan',name:'かーでぃがん',long:true},
+   {id:'rainbow',name:'にじの ふく'},
+   {id:'bear',name:'くまの ふく',long:true},
+   {id:'blouse',name:'ぶらうす'}
+  ],
+  bottom:[
+   {id:'pleats',name:'ひだすかーと'},
+   {id:'cargo',name:'ぽけっとずぼん'},
+   {id:'frills',name:'ふりるすかーと',box:'163 806 680 470'},
+   {id:'lilac',name:'むらさきずぼん',long:true}
+  ],
+  shoe:[
+   {id:'rainboots',name:'きいろい ぶーつ',long:true},
+   {id:'hearts',name:'はーとの くつ'},
+   {id:'trainers',name:'ひもぐつ'},
+   {id:'daisies',name:'はなの くつ'}
+  ],
+  extra:[
+   {id:'bowtie',name:'ちょうねくたい',box:'355 550 296 196',anchor:'top'},
+   {id:'wand',name:'ほしの つえ',box:'710 580 335 530',anchor:'hand'},
+   {id:'shades',name:'さんぐらす',box:'211 265 584 256',anchor:'face'},
+   {id:'teddy',name:'ぬいぐるみ',box:'618 883 370 437',anchor:'hand'}
+  ]
+ };
  const slots=[
   {key:'set',title:'セット'},
   {key:'hat',title:'ぼうし'},
@@ -36,13 +69,18 @@ function setupDressUp($){
   {key:'shoe',title:'くつ',box:'252 1315 502 246',longBox:'244 1200 520 360'},
   {key:'extra',title:'かざり'}
  ];
- for(const slot of slots)slot.names=outfits.map(o=>o[slot.key]);
+ for(const slot of slots){
+  const {key}=slot;
+  slot.items=outfits.map((o,i)=>({
+   id:key+i,name:o[key],box:o[key+'Box'],long:o.long?.includes(key),anchor:o.anchor
+  })).concat(separates[key]||[]);
+ }
  const tabs=$('dressTabs'),choices=$('dressChoices'),stage=$('dressStage');
  const undo=$('dressUndo'),reset=$('dressReset'),history=[];
  const parts=slots.slice(1);
  const outfit=index=>parts.map(()=>index);
  const pageSize=4,pages=slots.map(()=>0);
- const base={id:0,name:'おんなのこ１',data:'sticker-art/dress-base.webp'};
+ const base={id:0,name:'おんなのこ１',data:'sticker-art/dress-base.webp?v=346'};
  const presets=[base,...['おとこのこ１','おんなのこ２','おとこのこ２'].map((name,i)=>({
   ...base,id:-1-i,name,face:[372,1086,1814][i]
  }))];
@@ -62,7 +100,7 @@ function setupDressUp($){
   return node;
  }
  function layer(slot,index){
-  return svg('use',{stroke:'#59321d','stroke-width':11,'stroke-linejoin':'round','stroke-linecap':'round',href:'sticker-art/outfits.svg?v=345#'+slot.key+index});
+  return svg('use',{stroke:'#59321d','stroke-width':11,'stroke-linejoin':'round','stroke-linecap':'round',href:'sticker-art/outfits.svg?v=346#'+slot.items[index].id});
  }
  function doll(items,who=person,guide=false){
   const figure=svg('svg',{viewBox:'0 -155 1024 1725','aria-hidden':'true'});
@@ -80,15 +118,15 @@ function setupDressUp($){
   }
   items.forEach((v,i)=>{
    if(v===null)return;
-   const slot=parts[i],key=slot.key==='extra'?outfits[v].anchor:slot.key;
+   const slot=parts[i],key=slot.key==='extra'?slot.items[v].anchor:slot.key;
    figure.append(transform(layer(slot,v),who,key));
   });
   return figure;
  }
  function preview(slot,index){
   if(slot.key==='set')return doll(outfit(index));
-  const item=outfits[index];
-  const viewBox=item[slot.key+'Box']||(item.long?.includes(slot.key)?slot.longBox:slot.box);
+  const item=slot.items[index];
+  const viewBox=item.box||(item.long?slot.longBox:slot.box);
   const image=svg('svg',{viewBox,'aria-hidden':'true'});
   image.append(layer(slot,index));
   return image;
@@ -99,7 +137,7 @@ function setupDressUp($){
   b.addEventListener('click',action);return b;
  }
  function refresh(){
-  const labels=wearing.flatMap((v,i)=>v===null?[]:[parts[i].names[v]]);
+  const labels=wearing.flatMap((v,i)=>v===null?[]:[parts[i].items[v].name]);
   stage.replaceChildren(doll(wearing));
   stage.setAttribute('aria-label',person.name+'、'+(labels.join('、')||'さいしょの ふく'));
   [...choices.children].forEach((b,n)=>{
@@ -122,10 +160,10 @@ function setupDressUp($){
   [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   const slot=slots[index];
   choices.setAttribute('aria-label',slot.title);
-  const start=pages[index]*pageSize,total=Math.ceil(slot.names.length/pageSize);
+  const start=pages[index]*pageSize,total=Math.ceil(slot.items.length/pageSize);
   $('dressPage').textContent=(pages[index]+1)+' / '+total;
   $('dressPrev').disabled=!start;$('dressNext').disabled=pages[index]+1===total;
-  choices.replaceChildren(...slot.names.slice(start,start+pageSize).map((name,n)=>{
+  choices.replaceChildren(...slot.items.slice(start,start+pageSize).map(({name},n)=>{
    const i=start+n;
    return button(name,preview(slot,i),()=>{
     if(!index)return change(outfit(i));
@@ -147,7 +185,7 @@ function setupDressUp($){
   $('dressCharacter').replaceChildren(icon,document.createTextNode('キャラ'));
  }
  characterIcon();
- setupDressCharacters($,{base,presets,anchors,sets:slots[0].names,
+ setupDressCharacters($,{base,presets,anchors,sets:outfits.map(o=>o.set),
   draw:(who,index,guide)=>doll(outfit(index),who,guide),
   current:()=>person,
   choose:who=>{person=who;characterIcon();select(category);}
