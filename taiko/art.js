@@ -152,26 +152,40 @@ const TaikoArt=(()=>{
   const p=phase-(car?.12*i:0);
   const sway=Math.sin(Math.PI*p),lift=Math.max(0,Math.sin(Math.PI*(p-Math.floor(p))))**2;
   if(slow)return {turn:.06*Math.sin(phase*Math.PI*.5),lift:0,step:0};
-  return {turn:dir*sway*(car?.24:.32),lift,step:sway*(car?.034:.078)};
+  return {turn:dir*sway*(car?.31:.44),lift,step:sway*(car?.05:.14)};
  }
+ // Four beats together, four alternating jumps, then a wave along the row.
  function dance(c,key,i,x,floor,s,phase,combo,cheer,entry){
   const dir=i%2?-1:1;
-  const section=(phase%12+12)%12;
-  const waveStep=clamp(Math.min(section-8,12-section));
-  const highStep=clamp(Math.min(section-4,8-section));
-  const p=phase-waveStep*i*.16;
+  const bar=(phase%12+12)%12;
+  const wave=clamp(Math.min(bar-8,12-bar));
+  const pairs=clamp(Math.min(bar-4,8-bar));
+  const p=phase-wave*i*.135;
   const {turn,lift,step}=groove(p,i);
-  const bounce=reduced.matches?0:Math.min(.265,lift*((.11+.085*highStep)+(combo>=5?.045:0))+cheer*.14+entry*.2);
-  const tilt=turn*(1-.25*highStep)+entry*.3*dir;
-  const cx=x+s*step,cy=floor-s*(.51+bounce);
-  oval(c,cx,floor-s*.04,s*(.32-bounce*.3),s*.052,'#17405740');
+  const accent=(1+dir*Math.sin(Math.PI*p))*.5;
+  const hop=lift*(.25+pairs*(accent*.32-.15)+wave*.1+(combo>=5?.05:0));
+  const bounce=reduced.matches?0:hop+cheer*.18;
+  let rise=bounce,tilt=turn*(1+.22*pairs),travel=step;
+  if(entry>0){
+   // Start completely behind the floor. Rise, land, rebound, then join the beat.
+   const t=1-entry,up=clamp(t/.36),down=clamp((t-.36)/.32);
+   const rebound=clamp((t-.68)/.32);
+   rise=1.74*up*(2-up)-1.22-.52*down*down+.15*Math.sin(rebound*Math.PI)+bounce*rebound;
+   tilt=dir*(.36*Math.sin(t*tau)-.12)*(1-rebound)+tilt*rebound;
+   travel*=rebound;
+   c.save();c.beginPath();c.rect(x-s,0,s*2,floor);c.clip();
+  }
+  const cx=x+s*travel,cy=Math.max(s*.57,floor-s*(.52+rise));
+  const shadow=clamp((floor-cy)/s-.52);
+  oval(c,cx,floor-s*.035,s*(.33-shadow*.32),s*.05,'#17405740');
   draw(c,key,cx,cy,s,tilt);
-  if(reduced.matches)return;
-  const f=Math.max(cheer,entry);
-  if(f>0){
+  const f=Math.max(cheer,Math.sin(entry*Math.PI));
+  if(!reduced.matches&&f>0){
    star(c,cx-dir*s*(.32+.15*f),cy-s*.32,s*.115*f,'#fff28d');
    star(c,cx+dir*s*(.4+.12*f),cy-s*.08,s*.075*f,'#fffce4');
   }
+  if(entry>0)c.restore();
+  if(reduced.matches||entry>.72)return;
   const a=(phase*.5+i*.45)%1;
   if(a>0){
    c.save();c.globalAlpha*=Math.sin(a*Math.PI)**2;
@@ -181,7 +195,7 @@ const TaikoArt=(()=>{
  }
  function prize(c,key,i,x,y,s,phase,car){
   const {turn,lift,step}=groove(phase,i,car);
-  draw(c,key,x+step*s*.55,y-lift*s*(car?.145:.085),s,turn*(car?1:.72));
+  draw(c,key,x+step*s*.55,y-lift*s*(car?.21:.12),s,turn*(car?1:.72));
  }
  function parade(c,w,base,g,phase,size){
   const {items,beat}=g;
@@ -232,14 +246,14 @@ const TaikoArt=(()=>{
   for(let i=count-1;i>=0;i--){
    const row=Math.floor(i/cols),col=i%cols,len=Math.min(cols,count-row*cols);
    const join=g.joined[i]??-10;
-   const entry=motion?1-clamp((t-join)/.39):0;
+   const entry=motion?1-clamp((t-join-.065)/.585):0;
    // Slide the row sideways to welcome each newcomer.
    const latest=g.joined[row*cols+len-1]??-10;
-   const slide=motion&&len>1?1-clamp((t-latest)/.35):0;
-   const x=w/2+(col-(len-1)/2+(col<len-1?.5:0)*slide**2)*size*1.065;
-   c.save();c.globalAlpha=1-entry**3;
+   const slide=motion&&len>1?1-clamp((t-latest)/.26):0;
+   const offset=col<len-1?.5*slide**3:0;
+   const x=w/2+(col-(len-1)/2+offset)*size*1.065;
+   if(entry===1)continue;
    dance(c,cast[i],i,x,ground-row*size*1.21,size,phase,combo,cheer,entry);
-   c.restore();
   }
   if(!motion)return;
   const f=clamp((t-g.partyAt)/1.12);

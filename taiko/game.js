@@ -134,7 +134,7 @@
   token++;cancelAnimationFrame(frame);sound.stop();release();
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
  }
- function screen(name){for(const key of ['play','result','menu'])$(key).hidden=key!==name}
+ function screen(name){document.querySelector('main').dataset.view=name;for(const key of ['play','result','menu'])$(key).hidden=key!==name}
  function menu(){stop();state='menu';screen('menu');choose();$('start').disabled=!ready}
  async function start(){
   if(!ready||state==='loading')return;
@@ -144,7 +144,8 @@
    await sound.unlock();
    if(roundId!==token||document.hidden)return;
    volume();
-   g={level,gift,cast,round:TaikoBeat.round(song,level),items:[],joined:[-10],partyAt:-10,judgeAt:-10,tapAt:-10,...sound.start(song)};
+   g={level,gift,cast,round:TaikoBeat.round(song,level),items:[],joined:[],partyAt:-10,judgeAt:-10,tapAt:-10,...sound.start(song)};
+   g.joined.push(sound.now()-g.at);
    $('song').textContent=song.name;$('earned').replaceChildren(icon(art.themes[gift][0]),document.createTextNode('0'));
    screen('play');state='playing';resize();tick();
   }catch{menu();notice('おとが でないよ　もういちど おしてね')}
