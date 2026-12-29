@@ -5,9 +5,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ほしぞらリズム｜あそびランド</title>
-<link rel="stylesheet" href="rhythm/style.css">
+<link rel="stylesheet" href="rhythm/style.css?v=2">
 <script defer src="cues.js?v=326"></script>
-<script defer src="rhythm/play.js"></script>
+<script defer src="rhythm/lights.js?v=2"></script>
+<script defer src="rhythm/play.js?v=2"></script>
 <main>
  <header><button id="back">← もどる</button><div id="song"><span id="name"></span><progress id="time" max="1" value="0"></progress></div><strong id="score">000000</strong><button id="pause" aria-label="いちじていし">Ⅱ</button></header>
  <div id="field">
@@ -20,10 +21,11 @@
  <section id="menu">
   <h1>ほしぞらリズム</h1>
   <div id="songs"><button class="bells">ジングルベル</button><button class="star">きらきらぼし</button></div>
+  <div id="styles" role="group" aria-label="あそびかた"><button>ひかり</button><button>リズム</button></div>
   <div id="levels"><button>はじめて</button><button>かんたん</button><button>ふつう</button><button>むずかしい</button><button>たつじん</button></div>
   <p id="best"></p>
   <button id="start" class="gold">あそぶ ▶</button>
-  <p id="help">ひかりが わくに きたら<br>おなじ いろの ほうせきを おそう</p>
+  <p id="help">おなじ いろの ほうせきで<br>ひかりを とばそう</p>
  </section>
  <section id="panel" hidden>
   <h1 id="title"></h1><p id="stats"></p>

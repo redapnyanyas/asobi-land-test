@@ -14,14 +14,19 @@ const tunes=[
 const modes=[[4,.4,4],[3,.3,2],[2.5,.2,1],[2,.15,1],[1.5,.1,.5]];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let song=0,level=0,state='menu',ac,source,chart,startAt,endAt,frame,score,combo,maxCombo,hits,until,beat,travel,tolerance,lastTap;
-const key=()=>'asobi-rhythm-1-'+song+'-'+level;
+const styles=[...$('styles').children];
+let intercept=true,lane;
+const key=()=>(intercept?'asobi-lights-1-':'asobi-rhythm-1-')+song+'-'+level;
 function record(){
  try{const n=Number(localStorage.getItem(key()));return Number.isSafeInteger(n)&&n>=0&&n<=999999?n:0}catch{return 0}
 }
 function choose(){
+ styles.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(intercept?0:1))));
+ $('help').textContent=intercept?'おなじ いろの ほうせきで\nひかりを とばそう':'ひかりが わくに きたら\nおなじ いろの ほうせきを おそう';
  [songs,levels].forEach((list,i)=>list.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===(i?level:song)))));
  $('best').textContent='ベスト　'+record()+' てん';
 }
+styles.forEach((b,i)=>b.onclick=()=>{intercept=i===0;choose()});
 songs.forEach((b,i)=>b.onclick=()=>{song=i;choose()});
 levels.forEach((b,i)=>b.onclick=()=>{level=i;choose()});
 choose();
@@ -82,8 +87,9 @@ async function play(){
   const tune=tunes[song];beat=60/tune.tempo;
   [travel,tolerance]=modes[level];
   chart=makeChart(tune.line.length,modes[level][2]);
+  lane=intercept?LightLane.create(chart,travel):null;
   source=ac.createBufferSource();source.buffer=music(tune);source.connect(ac.destination);
-  endAt=source.buffer.duration;startAt=ac.currentTime+travel+.1;
+  endAt=Math.max(source.buffer.duration,lane?lane.end+.25:0);startAt=ac.currentTime+travel+.1;
   source.start(startAt);
  }catch{
   menu();$('best').textContent='おとが でないよ　もういちど おしてね';return;
@@ -136,28 +142,121 @@ function hit(i){
  const t=ac.currentTime-startAt;
  if(t-lastTap<.095)return;
  lastTap=t;
+ if(lane){
+  updateLights(t);
+  lane.fire(i,t);
+  click();
+  return;
+ }
  const e=chart.find(n=>!n.done&&Math.abs(n.t-t)<=tolerance);
  if(!e)return;
  e.done=true;
  if(e.k!==i){combo=0;$('combo').textContent='';return}
  const d=Math.abs(t-e.t)/tolerance,pts=d<=.38?100:d<=.76?70:30;
+ award(i,pts,t,pts===100?'ぴったり！':pts===70?'いいね！':'おしい！');
+}
+function updateLights(t){
+ for(const {points,k,at} of lane.advance(t)){
+  if(!points){
+   combo=0;
+   $('combo').textContent=$('judge').textContent='';
+   continue;
+  }
+  award(k,points,at,points===300?'ぴったり！\n+300':'+100');
+ }
+}
+function award(i,pts,t,label){
  score+=pts;hits++;combo++;maxCombo=Math.max(combo,maxCombo);
  $('score').textContent=String(score).padStart(6,'0');
  $('combo').textContent=combo>1?combo+'\nコンボ':'';
- $('judge').textContent=pts===100?'ぴったり！':pts===70?'いいね！':'おしい！';
- until=t+.48;click();burst(keys[i]);
+ $('judge').textContent=label;
+ $('judge').classList.toggle('perfect',pts===300);
+ until=t+.48;
+ if(!lane)click();
+ if(!lane||pts===300)burst(keys[i]);
  keys[i].animate([{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:320});
 }
 keys.forEach((b,i)=>{
  b.onpointerdown=e=>{if(e.button===0)hit(i)};
  b.onclick=e=>{if(!e.detail&&!e.pointerType)hit(i)};
 });
+function drawLights(t,w,h,r){
+ const {goal,launcher}=LightLane;
+ const step=h/(launcher+2),x=w/2,y=i=>(i+1)*step;
+ const size=Math.min(step*.79,w*.33),width=size*1.36;
+ function rect(cy,b,d,fill,stroke){
+  ctx.beginPath();ctx.roundRect(x-b/2,cy-d/2,b,d,Math.min(d*.26,size*.38));
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(1,size*.055);ctx.stroke()}
+ }
+ const shell=ctx.createLinearGradient(x-size*1.45,0,x+size*1.45,0);
+ shell.addColorStop(0,'#7879e480');shell.addColorStop(.14,'#212370bb');
+ shell.addColorStop(.5,'#100d47df');shell.addColorStop(.86,'#212370bb');shell.addColorStop(1,'#7879e480');
+ rect(h/2,size*2.9,h-step*.49,shell,'#c0bbff69');
+ const glass=ctx.createLinearGradient(0,0,w,0);
+ glass.addColorStop(0,'#5765ab');glass.addColorStop(.5,'#252661');glass.addColorStop(1,'#5765ab');
+ for(let i=0;i<=launcher;i++){
+  rect(y(i),width,size,glass,'#adafff50');
+  rect(y(i)-size*.31,width*.76,size*.09,'#ccd6ff35');
+ }
+ function lamp(index,k,alpha=1,shot=false){
+  const cy=y(index),color=colors[k];
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.shadowColor=color;ctx.shadowBlur=r*size*.82;
+  rect(cy,width,size,color,color);
+  const light=ctx.createLinearGradient(0,cy-size/2,0,cy+size/2);
+  light.addColorStop(0,'#ffffffd9');light.addColorStop(.2,color);
+  light.addColorStop(.8,color);light.addColorStop(1,'#ffffff80');
+  ctx.shadowBlur=r*size*.4;
+  rect(cy,width,size,light,'#ffffffbb');
+  if(shot)rect(cy,width*.69,size*.38,'white');
+  else rect(cy-size*.28,width*.75,size*.11,'#ffffffae');
+  ctx.restore();
+ }
+ const lights=lane.visible(t),next=lights[0];
+ for(const n of lights)lamp(n.y,n.k);
+ for(const s of lane.shots){
+  const i=lane.shotRow(s,t);
+  if(i<launcher)lamp(i+1,s.k,.29);
+  lamp(i,s.k,1,true);
+ }
+ // A quiet fade for a crash. Only successful interceptions make sparks.
+ for(const e of lane.effects){
+  const age=t-e.at;
+  if(age<0)continue;
+  if(e.kind==='fade'){
+   if(age<.19&&!lights.some(n=>n.y===e.y))lamp(e.y,e.k,.46*(1-age/.19));
+   continue;
+  }
+  const perfect=e.kind==='perfect',p=age/(perfect?.48:.25);
+  if(p>=1)continue;
+  ctx.save();ctx.globalAlpha=1-p;ctx.shadowColor=perfect?'#ffb710':colors[e.k];
+  ctx.shadowBlur=size*r*.42;ctx.strokeStyle=perfect?'#ffea7c':'#fff';
+  ctx.lineWidth=size*.12;ctx.beginPath();
+  ctx.arc(x,y(e.y),size*(.55+(reduce.matches?0:p*(perfect?1.65:.55))),0,2*Math.PI);ctx.stroke();
+  if(!reduce.matches){
+   const count=perfect?14:5;
+   ctx.fillStyle=perfect?'#fff7b5':'#fff';
+   for(let i=0;i<count;i++){
+    const angle=i*2*Math.PI/count,d=size*(.55+p*(perfect?2.4:1)*(1+i%2*.32));
+    ctx.beginPath();ctx.arc(x+Math.cos(angle)*d,y(e.y)+Math.sin(angle)*d,size*(perfect?.095:.06),0,2*Math.PI);ctx.fill();
+   }
+  }
+  ctx.restore();
+ }
+ ctx.save();ctx.shadowColor='#ffc062';ctx.shadowBlur=size*r*.45;
+ rect(y(goal),width*1.65,step*1.08,null,'#fff6a7');
+ rect(y(launcher)+size*.55,width*1.28,size*.14,'#fff8e8');
+ ctx.restore();
+ keys.forEach((b,i)=>b.classList.toggle('lit',level<3&&next?.k===i&&next.y>=goal-1));
+}
 function draw(t){
  const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(2,devicePixelRatio);
  if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){
   canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);
  }
  ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);
+ if(lane)return drawLights(t,w,h,r);
  const step=h/12,x=w/2,a=Math.min(w*.245,step*.66),line=a*.55;
  function box(y,width,height,radius,fill,stroke){
   ctx.beginPath();ctx.roundRect(x-width/2,y,width,height,radius);
@@ -197,8 +296,9 @@ function draw(t){
 }
 function tick(){
  const t=ac.currentTime-startAt;
+ if(lane)updateLights(t);
  if(t>=endAt){finish();return}
- for(const e of chart){
+ if(!lane)for(const e of chart){
   if(e.t+tolerance>=t)break;
   if(!e.done){e.done=true;combo=0;$('combo').textContent=''}
  }
