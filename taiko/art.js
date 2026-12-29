@@ -28,12 +28,10 @@ const TaikoArt=(()=>{
   return el;
  }
  async function init(){
-  const skin=load('taiko/drum.webp?v=3');
-  await Promise.all([skin,...Object.entries(cards).map(async ([key,[sheet,k]])=>{
+  await Promise.all(Object.entries(cards).map(async ([key,[sheet,k]])=>{
    const src=sheet==='s'?'sticker-art-01.webp':'word-art/words-'+String(sheet).padStart(2,'0')+'.webp?v=2';
    pics.set(key,tile(await load(src),k));
-  })]);
-  pics.set('drum',await skin);
+  }));
   for(const [name,color] of [['blue','#148df2'],['green','#00ac85'],['pink','#cc4cdd']]){
    const el=tile(pics.get('ruby')),c=el.getContext('2d');
    c.globalCompositeOperation='color';c.fillStyle=color;c.fillRect(0,0,232,232);
@@ -81,13 +79,64 @@ const TaikoArt=(()=>{
  }
  // Match the touch region, drum labels and ripples to the painted drumhead.
  const head={x:.5,y:.393,rx:.334,ry:.245};
- function rimHit(x,y){return Math.hypot((x-head.x)/head.rx,(y-head.y)/head.ry)>1}
+ // Fit a single view of the drum inside the full, forgiving touch area.
+ const aspect=1.9;
+ function drumFit(w,h){
+  const width=Math.min(w,h*aspect),height=width/aspect;
+  return {width,height,left:(w-width)/2,top:(h-height)/2};
+ }
+ function rimHit(x,y,w,h){
+  const {width,height,left,top}=drumFit(w,h);
+  const u=(x*w-left)/width,v=(y*h-top)/height;
+  return Math.hypot((u-head.x)/head.rx,(v-head.y)/head.ry)>1;
+ }
+ // Project every circular edge using the same axes as the playable drumhead.
+ // Keep the shell in a separate canvas so only taps and labels change per frame.
+ const shell=document.createElement('canvas');
+ shell.width=shell.height=0;
+ function drumShell(w,h){
+  const scale=Math.min(2,devicePixelRatio),width=Math.round(w*scale),height=Math.round(h*scale);
+  if(shell.width===width&&shell.height===height)return shell;
+  shell.width=width;shell.height=height;
+  const c=shell.getContext('2d');
+  c.setTransform(scale,0,0,scale,w*head.x*scale,h*head.y*scale);
+  c.lineJoin='round';
+  const rx=w*head.rx*1.44,ry=h*head.ry*1.44,depth=h*.21,line=h*.014;
+  // The lower hoop and the red shell follow the same front arc as the rim.
+  function band(y,color){
+   c.beginPath();
+   c.ellipse(0,y,rx,ry,0,0,Math.PI);
+   c.lineTo(-rx,0);c.lineTo(rx,0);c.closePath();
+   shape(c,color,ink,line);
+  }
+  band(depth,'#ffbf36');
+  band(depth*.78,'#ed4033');
+  for(let i=-3;i<=3;i++){
+   const a=i*.316;
+   c.save();
+   c.translate(rx*Math.sin(a),ry*Math.cos(a)+depth*.39);
+   c.transform(Math.cos(a),-ry/rx*Math.sin(a),0,1,0,0);
+   if(i%2){
+    star(c,0,0,h*.069,'#ffda40',5);
+    c.lineWidth=line*.65;c.strokeStyle=ink;c.stroke();
+   }else oval(c,0,0,h*.024,h*.024,'#fff7df');
+   c.restore();
+  }
+  oval(c,0,0,rx,ry,'#23b6c6',ink,line);
+  oval(c,0,0,rx*.847,ry*.847,'#fff5df','#eb4433',line);
+  for(let i=0;i<12;i++){
+   const a=i*tau/12,x=rx*.922*Math.cos(a),y=ry*.922*Math.sin(a),r=h*.021;
+   oval(c,x,y,r,r,'#ffc22e',ink,line*.56);
+   oval(c,x-r*.26,y-r*.28,r*.28,r*.28,'#fffae0');
+  }
+  return shell;
+ }
  function drum(c,x,y,w,h,dual,pulse=0,rim=false,poster=false){
   c.save();c.translate(x,y);
   const top=-h*.5,cy=top+head.y*h;
   oval(c,0,h*.4,w*.406,h*.095,'#315f782c');
   c.translate(0,h*pulse*.018);
-  c.drawImage(pics.get('drum'),-w*.538,top,w*1.076,h);
+  c.drawImage(drumShell(w,h),-w*.5,top,w,h);
   if(poster){
    star(c,0,cy,h*.192,'#f34f3c',5);
    for(const side of [-1,1]){
@@ -117,7 +166,7 @@ const TaikoArt=(()=>{
    draw(c,cast[side===-1?0:1]||'deer',x,h*.88-s*.47,s,-side*.13);
    label(c,'♪',x+side*s*.38,h*.22,s*.24,'#ffce52');
   }
-  drum(c,w/2,h*.88-s*.35,s*1.32,s*.74,false,0,false,true);
+  drum(c,w/2,h*.88-s*.35,s*1.32,s*1.32/aspect,false,0,false,true);
  }
  function note(c,x,y,r,rim){
   const dark=rim?'#195478':'#86291d',color=rim?'#4acce9':'#ff583e';
@@ -359,7 +408,9 @@ const TaikoArt=(()=>{
    c.restore();
   }
   if(combo>=2)label(c,combo+' コンボ',w*.845,textY,Math.min(w*.046,textSize*.92),'#fff9e9');
-  const [d,pw,ph]=surface(pad);
+  const [d,areaW,areaH]=surface(pad);
+  const {width:pw,height:ph,left,top}=drumFit(areaW,areaH);
+  d.save();d.translate(left,top);
   const pulse=clamp(1-(t-g.tapAt)/.15);
   drum(d,pw/2,ph/2,pw,ph,level>=2,pulse,g.rim);
   if(level<2&&Math.abs(until)<.28){
@@ -374,9 +425,10 @@ const TaikoArt=(()=>{
    wave(d,pw*head.x,ph*head.y,pw*.46,ph*.36,f,it.rank,true);
   }
   label(d,'どん',pw*head.x,ph*(head.y+pulse*.018),Math.min(pw*.153,ph*.244),'#d83b2c',null);
+  d.restore();
   if(t-g.tapAt<.24&&motion){
    const f=clamp((t-g.tapAt)/.24);
-   oval(d,g.x*pw,g.y*ph,8+ph*.28*f,8+ph*.2*f,null,'rgba(255,255,245,'+(1-f)+')',5);
+   oval(d,g.x*areaW,g.y*areaH,8+ph*.28*f,8+ph*.2*f,null,'rgba(255,255,245,'+(1-f)+')',5);
   }
  }
  function result(el,g,seconds){

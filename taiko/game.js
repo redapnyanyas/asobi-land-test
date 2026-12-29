@@ -180,7 +180,7 @@
   if(e.button!==0)return;
   e.preventDefault();
   const b=$('pad').getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
-  strike(art.rimHit(x,y),x,y,e.timeStamp);
+  strike(art.rimHit(x,y,b.width,b.height),x,y,e.timeStamp);
  };
  for(const k of ['don','ka'])$(k).onclick=e=>{if(!e.detail&&!e.pointerType)strike(k==='ka',k==='ka'?.9:.5,.4,e.timeStamp)};
  function pause(){
