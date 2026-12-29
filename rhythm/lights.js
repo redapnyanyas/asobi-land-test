@@ -1,10 +1,15 @@
 'use strict';
 // Distance along the tube, measured in light spacings from the launcher.
 const LightLane=(()=>{
- const length=43;
+ const length=43,limit=40,fade=.32;
+ // v9 used a third of real time. Both flight and cancellation now use half.
+ function fly(shot,step){
+  shot.age+=step/2;
+  shot.d=shot.age*(4+31*shot.age);
+ }
  function create(level){
   const lights=[],shots=[],effects=[];
-  let tail=level?9:1,group=0,previous=-1,left=0,elapsed=0,done=false;
+  let tail=level?9:1,group=0,previous=-1,left=0,elapsed=0,done=false,won=false;
   function fill(){
    while(tail<=length){
     if(!left){
@@ -24,35 +29,42 @@ const LightLane=(()=>{
    const awards=[];
    // Small steps preserve crossing order on slower devices.
    while(dt>0&&!done){
-    const step=Math.min(dt,1/120);
+    const step=Math.min(dt,1/120,level?limit-elapsed:Infinity);
     dt-=step;elapsed+=step;
     const speed=level===0?0:level===1?Math.min(3,1+elapsed/80):Math.min(6,2.5+elapsed/45);
-    for(const e of effects)e.age+=step;
-    while(effects[0]?.age>.55)effects.shift();
+    // The same projectile keeps travelling through the rest of the run.
+    // Its far end still approaches at the lane speed until the two meet.
+    for(let i=effects.length-1;i>=0;i--){
+     const e=effects[i];
+     if(e.shot.d<e.end){
+      fly(e.shot,step);
+      e.end-=speed*step;
+     }else if((e.age+=step)>=fade)effects.splice(i,1);
+    }
     for(const n of lights)n.d-=step*speed;
     tail-=step*speed;
     if(level)fill();
-    // Ease out of the launcher, then gather speed on the long spiral.
-    for(const s of shots){
-     s.age+=step/3;
-     s.d=s.age*(4+31*s.age);
-    }
+    for(const shot of shots)fly(shot,step);
     if(lights[0]?.d<=0){done=true;break}
     while(shots.length&&(!lights.length||shots[0].d>=lights[0].d)){
-     const {k}=shots.shift();
+     const shot=shots.shift(),k=shot.k;
      if(lights[0]?.k!==k)continue;
-     const group=lights[0].group;
-     let count=0;
-     while(lights[0]?.group===group){
-      effects.push({...lights.shift(),age:-.09*count++});
-     }
+     const {group,d:start}=lights[0];
+     let count=1;
+     while(lights[count]?.group===group)count++;
+     const end=lights[count-1].d;
+     lights.splice(0,count);
+     effects.push({shot,start,end,age:0});
      awards.push({k,count,points:5*count*(count+1)});
     }
-    if(!lights.length&&!level&&!effects.length)done=true;
+    if(level?elapsed>=limit-1e-9:!lights.length&&!effects.length){
+     won=true;done=true;
+    }
    }
    return awards;
   }
-  return {lights,shots,effects,fire,advance,get done(){return done}};
+  return {lights,shots,effects,fire,advance,get done(){return done},get won(){return won},
+   get remaining(){return level?(won?0:limit-elapsed):null}};
  }
- return {length,create};
+ return {length,limit,fade,create};
 })();

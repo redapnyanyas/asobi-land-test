@@ -5,7 +5,11 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;min-height:44px;min
 button:active{transform:translateY(3px)}
 header{display:flex;align-items:center;gap:2%;padding:0 2%;height:7%;min-height:48px}
 #back{font-size:.9em;padding:.3em .6em}
-#song{flex:1;text-align:center;color:#fff1ab}
+#song{flex:1;min-width:0;text-align:center;color:#fff1ab;font-variant-numeric:tabular-nums}
+#timer{display:block;appearance:none;-webkit-appearance:none;width:100%;max-width:14em;height:.36em;margin:.28em auto 0;border:none;border-radius:1em;overflow:hidden;background:#403e83}
+#timer::-webkit-progress-bar{background:transparent}
+#timer::-webkit-progress-value{background:linear-gradient(90deg,#78e8fb,#fff1a0);border-radius:1em}
+#timer::-moz-progress-bar{background:linear-gradient(90deg,#78e8fb,#fff1a0);border-radius:1em}
 #score{font:900 1.26em system-ui;font-variant-numeric:tabular-nums}
 #pause{padding:0;color:#ffe9b9;font-size:1.45em;background:none;box-shadow:none}
 #field{flex:1;position:relative;touch-action:none}

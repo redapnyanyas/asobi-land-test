@@ -14,14 +14,14 @@ const tunes=[
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let song=1,fx=true,level=0,state='menu',ac,source,lane,frame,score,hits,until,beat,lastTap,last,elapsed;
 // The previous scoring tables remain untouched on the device.
-const key=()=>'asobi-gems-v1-'+level;
+const key=()=>level?'asobi-gems-timed-'+LightLane.limit+'-'+level:'asobi-gems-v1-0';
 function record(){
  try{const n=Number(localStorage.getItem(key()));return Number.isSafeInteger(n)&&n>=0&&n<=999999?n:0}catch{return 0}
 }
 function choose(){
  levels.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===level)));
  $('best').textContent='ベスト　'+record()+' てん';
- $('help').textContent=['とまった ひかりを ぜんぶ けそう','ゆっくり くるよ　おなじ いろを おそう','はやく くるよ　おなじ いろを おそう'][level];
+ $('help').textContent=level?(level===1?'ゆっくり':'はやく')+' くるよ　'+LightLane.limit+'びょう まもろう':'とまった ひかりを ぜんぶ けそう';
  $('songChoice').textContent='♫　'+['ジングルベル','きらきらぼし','おんがく なし'][song];
  $('fx').textContent='こうかおん　'+(fx?'あり':'なし');
 }
@@ -109,6 +109,7 @@ function play(){
  clear();playback(false);
  lane=LightLane.create(level);score=hits=until=elapsed=0;lastTap=-1;
  $('score').textContent='000000';$('name').textContent=levels[level].textContent;
+ $('timer').max=LightLane.limit;$('timer').hidden=!level;
  $('menu').hidden=$('panel').hidden=true;
  state='playing';audio();last=performance.now();tick(last);
 }
@@ -128,8 +129,9 @@ function finish(){
  state='result';clear();playback(false);
  const old=record();
  if(score>old)try{localStorage.setItem(key(),String(score))}catch{}
- panel(level?'おしまい！':'ぜんぶ けせたね！',(score>old?'ベストこうしん！\n':'')+score+' てん　★　'+hits+' こ',false);
- if(!level&&fx)GameCues.clear();
+ const title=!level?'ぜんぶ けせたね！':lane.won?LightLane.limit+'びょう まもれたね！':'おしまい！';
+ panel(title,(score>old?'ベストこうしん！\n':'')+score+' てん　★　'+hits+' こ',false);
+ if(lane.won&&fx)GameCues.clear();
 }
 $('start').onclick=$('retry').onclick=play;
 $('pause').onclick=pause;$('back').onclick=$('select').onclick=menu;
@@ -158,15 +160,20 @@ keys.forEach((b,i)=>{
  b.onclick=e=>{if(!e.detail&&!e.pointerType)hit(i)};
 });
 function tick(now){
- const dt=Math.min(.15,Math.max(0,(now-last)/1000));
+ const dt=Math.max(0,(now-last)/1000);
  elapsed+=dt;last=now;
- for(const {k,count,points} of lane.advance(dt)){
+ for(const {k,count,points} of lane.advance(level?dt:Math.min(dt,.15))){
   score=Math.min(999999,score+points);hits+=count;
   $('score').textContent=String(score).padStart(6,'0');
   $('judge').textContent=(count>1?count+'れんさ！ ':'')+'+'+points;
   until=elapsed+.6;
   sound(ac?.currentTime,680,1050+count*150,.11+count*.04,.055);
   if(count>1)burst(keys[k]);
+ }
+ if(level){
+  const seconds='あと '+Math.ceil(lane.remaining)+' びょう';
+  if($('name').textContent!==seconds)$('name').textContent=seconds;
+  $('timer').value=lane.remaining;
  }
  if(elapsed>until)$('judge').textContent='';
  draw();
@@ -293,6 +300,33 @@ function drawRuns(){
   i=j;
  }
 }
+// One moving edge per ribbon, with a soft wake that follows the bends.
+function drawSweep({shot,start,end,age}){
+ const tip=Math.min(shot.d,end),k=shot.k;
+ if(tip<end)ribbon(tip,end,k);
+ const fade=1-age/LightLane.fade;
+ ctx.save();
+ ctx.globalAlpha=fade;
+ const trail=Math.min(1.45,tip);
+ if(trail>0){
+  const wake=new Path2D();
+  wake.moveTo(...point(tip-trail));
+  for(let i=1;i<=16;i++)wake.lineTo(...point(tip-trail*(1-i/16)));
+  const g=ctx.createLinearGradient(...point(tip-trail),...point(tip));
+  g.addColorStop(0,colors[k]+'00');g.addColorStop(.65,colors[k]+'99');g.addColorStop(1,'#fffef0');
+  ctx.strokeStyle=g;ctx.lineWidth=9*fade;ctx.stroke(wake);
+ }
+ const [x,y]=point(tip);
+ halo(x,y,33,colors[k]);halo(x,y,15,'#ffffee');
+ // A single soft puff at the far end, never one burst per former lamp.
+ if(age>0&&!reduce.matches){
+  for(let i=0;i<7;i++){
+   const a=i*2.4+start,l=(1-fade)*(21+i*3);
+   halo(x+l*Math.cos(a),y+l*Math.sin(a),2+fade*3,i%2?'#ffffff':'#ffe99c');
+  }
+ }
+ ctx.restore();
+}
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(3,devicePixelRatio);
  if(!w||!h)return;
@@ -315,21 +349,7 @@ function draw(){
   }
   ctx.globalAlpha=1;lamp(s);halo(...point(s.d),8,'#ffffff');
  }
- for(const [index,e] of lane.effects.entries()){
-  const next=lane.effects[index+1];
-  if(next?.group===e.group&&next.age<0){
-   ribbon(e.d+Math.max(0,e.age/.09),next.d,e.k);
-  }
-  if(e.age<0)continue;
-  const p=e.age/.55,[x,y]=point(e.d);
-  if(p>=1)continue;
-  ctx.globalAlpha=1-p;halo(x,y,32,colors[e.k]);
-  for(let i=0;i<7;i++){
-   const a=i*2.4+e.d,l=reduce.matches?6:Math.sqrt(p)*(19+i*3);
-   halo(x+l*Math.cos(a),y+l*Math.sin(a),5-p*3,i%2?'#ffffff':'#ffe99c');
-  }
-  ctx.globalAlpha=1;
- }
+ for(const effect of lane.effects)drawSweep(effect);
  keys.forEach((b,i)=>b.classList.toggle('lit',!level&&lane.lights[0]?.k===i));
 }
 new ResizeObserver(()=>{if(lane&&state==='paused')draw()}).observe(canvas);
