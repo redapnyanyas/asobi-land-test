@@ -129,27 +129,28 @@ function hit(i){
  if(t-lastTap<.095)return;
  lastTap=t;
  updateLights(t);
- if(lane.fire(i,t))click();
+ lane.fire(i,t);click();
 }
 function updateLights(t){
- for(const {points,k,at,auto} of lane.advance(t)){
+ for(const {points,k,at,count,perfect} of lane.advance(t)){
   if(!points){
    combo=0;
    $('combo').textContent=$('judge').textContent='';
    continue;
   }
-  award(k,points,at,auto);
+  award(k,points,at,count,perfect);
  }
 }
-function award(i,pts,t,auto){
- score+=pts;hits++;combo++;maxCombo=Math.max(combo,maxCombo);
+function award(i,pts,t,count,perfect){
+ score+=pts;hits+=count;combo+=count;maxCombo=Math.max(combo,maxCombo);
  $('score').textContent=String(score).padStart(6,'0');
  $('combo').textContent=combo>1?combo+'\nコンボ':'';
  if(ac.currentTime-startAt-t>.25)return;
- $('judge').textContent=pts===300?'ぴったり！\n+300':auto?'れんさ！\n+100':'+100';
- $('judge').classList.toggle('perfect',pts===300);
+ const label=perfect?'ぴったり！\n':count>1?count+'れんさ！\n':'';
+ $('judge').textContent=label+'+'+pts;
+ $('judge').classList.toggle('perfect',perfect);
  until=t+.48;
- if(pts===300)burst(keys[i]);
+ if(perfect)burst(keys[i]);
  keys[i].animate([{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:320});
 }
 keys.forEach((b,i)=>{
@@ -189,9 +190,9 @@ function drawLights(t,w,h,r){
   else rect(cy-size*.28,width*.75,size*.11,'#ffffffae');
   ctx.restore();
  }
- const lights=lane.visible(t),next=lights.find(n=>!n.auto);
- for(const n of lights)lamp(n.y,n.k,n.auto?.66:1);
- // Mark the first lamp that needs a tap, even during a chain.
+ const lights=lane.visible(t),next=lights[0];
+ for(const n of lights)lamp(n.y,n.k);
+ // Mark the first lamp that needs a tap, after clearing the previous colour.
  if(next){
   const cy=y(next.y);
   for(const side of [-1,1]){
@@ -200,7 +201,6 @@ function drawLights(t,w,h,r){
   }
  }
  for(const s of lane.shots){
-  if(s.t>t)break;
   const i=lane.shotRow(s,t);
   if(i<launcher)lamp(i+1,s.k,.29);
   lamp(i,s.k,1,true);

@@ -24,22 +24,7 @@ const LightLane=(()=>{
  }
  function create(chart,step,chain=true){
   const shots=[],effects=[];
-  let first=0,autoEnd=0;
-  function follow(k,fired,meet){
-   // Replace taps queued against this colour with one guaranteed shot
-   // per lamp, on the music clock. Stop before the next colour.
-   if(!chain||chart[first]?.k!==k)return;
-   shots.length=0;
-   // On a late hit, don't wait another full beat if the next pulse
-   // passed during the shot's flight. Release it as soon as we connect.
-   const base=meet>=chart[first].t?fired:meet;
-   const pulse=Math.floor(base/step+1e-9)+1;
-   autoEnd=first;
-   while(chart[autoEnd]?.k===k){
-    shots.push({k,t:Math.max(meet,(pulse+autoEnd-first)*step),auto:true});
-    autoEnd++;
-   }
-  }
+  let first=0;
   const position=(note,t)=>goal+(t-note.t-flight)/step;
   // Half-cell transitions must round identically across simultaneous lights.
   const row=(note,t)=>Math.round(position(note,t)+1e-9);
@@ -59,7 +44,6 @@ const LightLane=(()=>{
     }
     if(Math.min(meet,crash)>now)break;
     if(crash<=meet){
-     autoEnd=0;
      shots.length=0;
      // Clear the visible rows, not a fixed number of notes. Never move
      // the remaining notes or change their timestamps.
@@ -71,28 +55,29 @@ const LightLane=(()=>{
     }else{
      shots.shift();
      if(s.k!==note.k)continue;
-     first++;
-     const y=row(note,meet),perfect=!s.auto&&y===goal;
-     if(!s.auto)follow(s.k,s.t,meet);
-     effects.push({at:meet,y,k:s.k,kind:perfect?'perfect':'hit'});
-     results.push({at:meet,k:s.k,points:perfect?300:100,auto:!!s.auto});
+     // Consume the whole run at impact, including any tail still above
+     // the entrance. Only visible lamps produce sparks.
+     const start=first,perfect=row(note,meet)===goal;
+     do{
+      const y=row(chart[first],meet);
+      if(y>=0)effects.push({at:meet,y,k:s.k,kind:first===start&&perfect?'perfect':'hit'});
+      first++;
+     }while(chain&&chart[first]?.k===s.k);
+     const count=first-start;
+     results.push({at:meet,k:s.k,count,perfect,points:count*100+(perfect?200:0)});
     }
    }
    while(shots.length&&shotRow(shots[0],now)<0)shots.shift();
    while(effects.length&&now-effects[0].at>.5)effects.shift();
    return results;
   }
-  function fire(k,t){
-   // Allow the next colour as soon as the final automatic shot is away.
-   if(first<autoEnd&&(first+1<autoEnd||shots[0].t>t))return false;
-   shots.push({k,t});return true;
-  }
+  function fire(k,t){shots.push({k,t})}
   function visible(t){
    const lights=[];
    for(let i=first;i<chart.length;i++){
     const n=chart[i],y=row(n,t);
     if(y<0)break;
-    lights.push({y,k:n.k,auto:i<autoEnd});
+    lights.push({y,k:n.k});
    }
    return lights;
   }

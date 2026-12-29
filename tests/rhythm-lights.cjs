@@ -42,26 +42,29 @@ for(const [tempo,length] of [[136,64],[104,48]]){
   const {step,count}=laneGame;
   const bounds=[[4,8],[3,5],[2,4],[1,3],[1,1]][level];
   assert.equal(count,length*(level>=3?2:1));
-  let group=0,manual=0,previous=-1;
+  let manual=0,previous=-1;
   const colors=new Set();
-  for(let i=0;i<count;i++){
+  for(let i=0;i<count;){
    const t=i*step;
    assert.equal(laneGame.advance(t).length,0);
-   const lamps=laneGame.visible(t);
-   assert.ok(lamps.length);
+   const lamps=laneGame.visible(t),k=lamps[0].k;
+   assert.notEqual(k,previous);
    for(let j=1;j<lamps.length;j++)assert.equal(lamps[j-1].y-lamps[j].y,1);
-   const {k,auto}=lamps[0];
-   assert.equal(auto,k===previous);
-   if(!auto){
-    assert.ok(!group||(group>=bounds[0]&&group<=bounds[1]));
-    manual++;group=0;colors.add(k);
-    assert.ok(laneGame.fire(k,t));
-   }
-   previous=k;group++;
-   const result=laneGame.advance(t+.17);
+   const group=lamps.findIndex(n=>n.k!==k);
+   const size=group<0?lamps.length:group;
+   assert.ok(size>=bounds[0]&&size<=bounds[1]);
+   manual++;colors.add(k);previous=k;
+   laneGame.fire(k,t);
+   assert.equal(laneGame.advance(t+.14).length,0);
+   const result=laneGame.advance(t+.16);
    assert.equal(result.length,1);
-   assert.equal(result[0].points,auto?100:300);
+   assert.equal(result[0].count,size);
+   assert.equal(result[0].points,size*100+200);
+   assert.equal(result[0].perfect,true);
+   assert.equal(laneGame.effects.filter(e=>e.at===result[0].at).length,size);
+   assert.equal(laneGame.shots.length,0);
    assert.ok(Math.abs(result[0].at-t-.15)<1e-6);
+   i+=size;
   }
   assert.equal(colors.size,5);
   assert.equal(laneGame.advance(laneGame.end).length,0);
@@ -69,23 +72,24 @@ for(const [tempo,length] of [[136,64],[104,48]]){
  }
 }
 const run=lane.create([note(0),note(.4),note(.8),note(1.2,1),note(1.6)],.4);
-run.fire(0,0);assert.equal(run.advance(.2)[0].points,300);
-assert.equal(run.fire(0,.25),false);
-assert.deepEqual(Array.from(run.advance(1.5),n=>n.points),[100,100]);
-assert.equal(run.visible(1.5)[0].k,1);
+run.fire(0,-.5);
+const hit=run.advance(0)[0];
+assert.equal(hit.count,3);assert.equal(hit.points,300);assert.equal(hit.perfect,false);
+assert.equal(run.advance(1.5).length,0);
+assert.deepEqual(Array.from(run.visible(1.5),n=>n.k),[1,0]);
 const pro=lane.create([note(0),note(.4)],.4,false);
 pro.fire(0,0);
 assert.equal(pro.advance(1).length,1);
 assert.equal(pro.visible(1).length,1);
 
-// A late but successful tap must not lose its chain when the next beat
-// occurs while the initial shot is still in flight.
+// All eight lamps clear as one event even on early taps or skipped frames.
 for(const step of [60/136,60/104,30/136,30/104]){
  const chart=Array.from({length:8},(_,i)=>note(i*step));
  for(let t=-4*step;t<.15+4.5*step;t+=.001){
   const game=lane.create(chart,step);
   game.fire(0,t);
   const results=game.advance(game.end);
-  if(results[0].points)assert.equal(results.filter(n=>n.points).length,8);
+  assert.equal(results.length,1);
+  if(results[0].points)assert.equal(results[0].count,8);
  }
 }
