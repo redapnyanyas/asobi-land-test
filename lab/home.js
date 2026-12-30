@@ -1,3 +1,4 @@
+import {prism,jewel} from './prism.js?v=1';
 'use strict';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 (()=>{
@@ -53,9 +54,9 @@ document.querySelectorAll('nav canvas').forEach((el,k)=>{
  for(let i=1;i<88;i++)dot((i*73)%331,(i*i*31)%191,i%7?.65:1.25,'#ffffff65');
  c.globalCompositeOperation='lighter';
  if(k===0){
-  ['#fa0015','#00ec15','#001dfb'].forEach((color,i)=>{
-   const x=[165,127,203][i],y=i?116:59;
-   c.shadowBlur=12;c.shadowColor=color;dot(x,y,51,color);
+  const gem=prism(0);
+  ['#ef001a','#00db15','#0021ed'].forEach((color,i)=>{
+   jewel(c,gem,[165,129,201][i],i?115:74,.62,color,true);
   });
  }
  if(k===1){

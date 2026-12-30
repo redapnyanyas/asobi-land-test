@@ -1,139 +1,60 @@
-// Each string is a solved layer. Equal letters belong to one movable piece.
-// 1 red, 2 green, 4 blue. A complete cell has all three bits.
-const levels=[
- [[1,'aa/aa'],[2,'bb/bb'],[4,'cc/cc']],
- [[1,'aa/ab'],[6,'cc/dd']],
- [[3,'.a./aaa/.b.'],[4,'.c./dce/.c.']],
- [[1,'aab/abb'],[2,'ccc/ddd'],[4,'eef/eff']],
- [[5,'aa./abb/.bc'],[2,'dd./eef/.ff']],
- [[1,'.aa./aabb/.bb.'],[2,'.cd./ccdd/.cd.'],[4,'.ee./ffee/.ff.']]
-];
-// Normalize local coordinates after each quarter turn.
-function normal(cells){
- const x=Math.min(...cells.map(p=>p[0])),y=Math.min(...cells.map(p=>p[1]));
- return cells.map(([a,b])=>[a-x,b-y]);
+import {prism,jewel} from './prism.js?v=1';
+
+const lightColors=['#1c2044','#ff2844','#0aef71','#ffec29','#246bff','#fa40ed','#27e9ff','#ffffff'];
+const paintColors=['#222641','#e8444c','#f9d735','#ff8830','#317bd7','#974bbb','#359b60'];
+const names=['','あか','きいろ','オレンジ','あお','むらさき','みどり'];
+const lightNames=['','あか','みどり','きいろ','あお','マゼンタ','シアン'];
+const inks=[1,2,4],slot=i=>70+i*130;
+const forms=Array.from({length:6},(_,i)=>prism(i));
+
+function backdrop(c){
+ for(let i=1;i<90;i++){
+  const x=i*137%399,y=i*i*31%510;
+  c.fillStyle=i%6?'#adcaff46':'#e3ffff9a';
+  c.fillRect(x,y,1.4,1.4);
+  if(!(i%6)){c.fillRect(x-2,y,5,1);c.fillRect(x,y-2,1,5)}
+ }
+ const g=c.createLinearGradient(14,0,386,0);
+ g.addColorStop(0,'#919ffe00');g.addColorStop(.5,'#919ffe88');g.addColorStop(1,'#919ffe00');
+ c.fillStyle=g;c.fillRect(14,352,372,1);
 }
-function rotate(cells){return normal(cells.map(([x,y])=>[-y,x]))}
-const width=cells=>1+Math.max(...cells.map(p=>p[0]));
-const height=cells=>1+Math.max(...cells.map(p=>p[1]));
-const colors=['#161d3b','#ff354f','#23f585','#ffed38','#3475ff','#fc55ed','#36efff','#ffffff'];
-function shapes({c,ring,win,say}){
- let pieces,board,side,left,top,drag,focus;
- const key=(x,y)=>x+10*y;
- function start(n){
-  pieces=[];board=new Map();drag=focus=null;
-  const layers=levels[n],rows=layers[0][1].split('/');
-  side=Math.min(83,232/rows.length,310/rows[0].length);
-  left=200-side*rows[0].length/2;top=144-side*rows.length/2;
-  for(const [color,s] of layers){
-   const parts=new Map();
-   s.split('/').forEach((line,y)=>[...line].forEach((ch,x)=>{
-    if(ch==='.')return;
-    board.set(key(x,y),{x,y,mask:0});
-    if(!parts.has(ch))parts.set(ch,[]);
-    parts.get(ch).push([x,y]);
-   }));
-   for(const shape of parts.values()){
-    let cells=normal(shape);
-    if(n>0&&(pieces.length+n)%2)cells=rotate(cells);
-    pieces.push({color,cells,at:null});
-   }
-  }
-  pieces.forEach((p,i)=>{
-   const cols=Math.min(3,pieces.length-i+i%3);
-   p.x=200+126*(i%3-(cols-1)/2);p.y=pieces.length>3?338+109*Math.floor(i/3):377;
-  });
-  update();
-  return n?'タップで まわす ・ わくに はこんで しろにしよう':'３つの いろを うえの わくに かさねよう';
- }
- function update(){
-  for(const b of board.values())b.mask=0;
-  for(const p of pieces)if(p.at)for(const [x,y] of p.cells)board.get(key(x+p.at[0],y+p.at[1])).mask|=p.color;
-  const done=[...board.values()].filter(b=>b.mask===7).length;
-  say('しろ　'+done+' / '+board.size);
-  if(done===board.size)win();
- }
- function down(x,y){
-  let p=pieces.find(p=>Math.abs(x-p.x)<59&&Math.abs(y-p.y)<51),dx=0,dy=0;
-  if(!p){
-   const gx=Math.floor((x-left)/side),gy=Math.floor((y-top)/side);
-   p=[...pieces].reverse().find(p=>p.at&&p.cells.some(([a,b])=>a+p.at[0]===gx&&b+p.at[1]===gy));
-   if(!p)return;
-   dx=left+(p.at[0]+width(p.cells)/2)*side-x;dy=top+(p.at[1]+height(p.cells)/2)*side-y;
-  }
-  drag={p,x,y,dx,dy,old:p.at,moved:false};focus=p;p.at=null;update();ring(330+p.color*25,.16);
- }
- function move(x,y){
-  if(!drag)return;
-  const d=drag,p=d.p;
-  if(!d.moved&&Math.hypot(x-d.x,y-d.y)<6)return;
-  d.moved=true;d.cx=x+d.dx;d.cy=y+d.dy;
-  const a=Math.round((d.cx-left)/side-width(p.cells)/2),b=Math.round((d.cy-top)/side-height(p.cells)/2);
-  d.at=p.cells.every(([i,j])=>{
-   const cell=board.get(key(i+a,j+b));
-   return cell&&cell.x===i+a&&cell.y===j+b&&!(cell.mask&p.color);
-  })?[a,b]:null;
- }
- function up(x,y){
-  if(!drag)return;
-  move(x,y);
-  const {p,moved,at}=drag;
-  if(!moved)p.cells=rotate(p.cells);
-  else if(at){p.at=at;ring(524+p.color*45,.64)}
-  else ring(220,.23);
-  drag=null;update();
- }
- function cancel(){if(drag)drag.p.at=drag.old;drag=null;update()}
- function tile(x,y,s,m){
-  c.beginPath();c.roundRect(x+1.5,y+1.5,s-3,s-3,Math.min(7,s*.18));
-  c.fillStyle=colors[m];c.fill();c.strokeStyle=m?'#ffffff80':'#8894c9';c.lineWidth=1.4;c.stroke();
- }
- function piece(p,x,y,s){
-  for(const [a,b] of p.cells)tile(x+(a-width(p.cells)/2)*s,y+(b-height(p.cells)/2)*s,s,p.color);
- }
- function draw(){
-  for(const b of board.values()){
-   let m=b.mask;
-   if(drag?.at&&drag.p.cells.some(([x,y])=>x+drag.at[0]===b.x&&y+drag.at[1]===b.y))m|=drag.p.color;
-   c.shadowBlur=m?28:0;c.shadowColor=colors[m];tile(left+b.x*side,top+b.y*side,side,m);
-  }
-  c.shadowBlur=0;
-  for(const p of pieces){
-   c.beginPath();c.roundRect(p.x-58,p.y-50,116,100,15);
-   c.fillStyle='#20264a';c.fill();c.strokeStyle=p===focus?colors[p.color]:'#424973';c.stroke();
-   c.globalAlpha=(p.at||(drag?.p===p&&drag.moved)) ? .33 : 1;
-   piece(p,p.x,p.y,Math.min(38,94/width(p.cells),80/height(p.cells)));
-   c.globalAlpha=1;
-   if(p.at){c.fillStyle='white';c.font='bold 18px sans-serif';c.fillText('✓',p.x+34,p.y-24)}
-  }
-  if(drag?.moved&&!drag.at){c.globalAlpha=.78;piece(drag.p,drag.cx,drag.cy,side)}
- }
- return {name:'ひかりあわせ',height:510,count:levels.length,start,draw,down,move,up,cancel};
+function label(c,x,y,text){
+ c.fillStyle='white';c.font='bold 18px sans-serif';c.textAlign='center';c.fillText(text,x,y);
+}
+function frame(c,form,x,y,scale,color){
+ c.save();c.translate(x,y);c.scale(scale,scale);c.translate(-form.x,-form.y);
+ c.lineJoin='round';c.strokeStyle=color;c.lineWidth=4;
+ c.shadowColor=color;c.shadowBlur=24;c.stroke(form.path);
+ c.restore();
 }
 
-// The first six puzzles use single portions, combined in either order.
+// A partly overlapping shape shows exactly where the two colours mix.
+function overlap(c,form,x,y,scale,color,mixed,light){
+ jewel(c,form,x,y,scale,color,light);
+ c.save();
+ c.translate(x-scale*form.x,y-scale*form.y);c.scale(scale,scale);c.clip(form.path);
+ c.scale(1/scale,1/scale);c.translate(scale*form.x-x,scale*form.y-y);
+ jewel(c,form,200,232,1,mixed,false);c.restore();
+}
 export function mix(api){
- const {c,circle,ring,win,say}=api,puzzle=shapes(api);
- const paint=['#222641','#e8444c','#f9d735','#ff8830','#317bd7','#974bbb','#359b60'];
- const names=['','あか','きいろ','オレンジ','あお','むらさき','みどり'];
- const lightNames=['','あか','みどり','きいろ','あお','マゼンタ','シアン'];
- let light=false,current,target,base,value,held,point;
- const inks=[1,2,4],slot=i=>70+i*130;
- const palette=()=>light?colors:paint;
+ const {c,ring,win,say}=api,puzzle=shapes(api);
+ let light=false,current,target,base,value,held,point,form,flight;
+ const palette=()=>light?lightColors:paintColors;
  const nameOf=m=>(light?lightNames:names)[m];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function start(n){
-  current=n;
+  current=n;held=point=flight=null;
   if(n>=6)return puzzle.start(n-6);
-  target=[6,3,5][n%3];
+  form=forms[n];target=[6,3,5][n%3];
   base=n<3?[2,1,4][n]:0;
-  value=base;held=point=null;
+  value=base;
   say('おてほんは '+nameOf(target));
   return n<3?'あと １いろ！ いろを おしてね':'２つの いろで おてほんを つくろう';
  }
  function down(x,y){
   if(current>=6)return puzzle.down(x,y);
   const i=inks.findIndex((_,i)=>Math.hypot(x-slot(i),y-417)<62);
-  if(i>=0){held=inks[i];point=[x,y];ring(330,.15)}
+  if(i>=0){held=inks[i];point=[x,y];flight=null;ring(330,.15)}
  }
  function move(x,y){
   if(current>=6)return puzzle.move(x,y);
@@ -143,35 +64,152 @@ export function mix(api){
   if(current>=6)return puzzle.cancel();
   held=point=null;
  }
+ function layer(){return base||((value&target)===value?value:0)}
  function up(x,y){
   if(current>=6)return puzzle.up(x,y);
   if(!held)return;
   const ink=held;cancel();
-  if(Math.hypot(x-slot(inks.indexOf(ink)),y-417)>65&&Math.hypot(x-200,y-239)>122)return;
-  if(!base&&(value&target)!==value)value=0;
-  value=(base||value)|ink;
+  const from=slot(inks.indexOf(ink)),tap=Math.hypot(x-from,y-417)<=65;
+  if(!tap&&Math.hypot(x-200,y-232)>126)return;
+  const before=layer();
+  value=before|ink;
+  if(!reduced.matches)flight={ink,before,x:tap?from:x,y:tap?417:y,time:0,duration:tap ? .32 : .16};
   if(value===target)return win();
   ring(390+ink*55);
   say(nameOf(value)+((value&target)===value?'　あと １いろ':'　ほかの いろも ためそう'));
  }
- function draw(...args){
-  if(current>=6)return puzzle.draw(...args);
-  const pal=palette();
-  function label(x,y,s){
-   c.fillStyle='white';c.font='bold 18px sans-serif';c.textAlign='center';c.fillText(s,x,y);
+ function draw(dt,t,done){
+  if(current>=6)return puzzle.draw(dt,t,done);
+  if(flight&&(flight.time+=dt)>=flight.duration)flight=null;
+  const pal=palette(),drag=point&&point[1]<365;
+  backdrop(c);
+  label(c,200,27,'おてほん');
+  jewel(c,form,200,76,.39,pal[target],light);
+  frame(c,form,200,232,1.09,pal[target]);
+  const shown=flight?flight.before:drag?layer():value;
+  jewel(c,form,200,232,1,pal[shown],light&&!!shown);
+  if(!shown&&!drag&&!flight)label(c,200,239,'？');
+  inks.forEach((m,i)=>{
+   c.save();if((drag&&held===m)||flight?.ink===m)c.globalAlpha=.32;
+   jewel(c,form,slot(i),416,.46,pal[m],light);
+   c.restore();label(c,slot(i),491,nameOf(m));
+  });
+  if(drag)overlap(c,form,...point,.85,pal[held],pal[shown|held],light);
+  if(flight){
+   const f=flight;
+   const u=1-Math.pow(1-Math.min(1,f.time/f.duration),3);
+   overlap(c,form,f.x+(200-f.x)*u,f.y+(232-f.y)*u,.46+.54*u,pal[f.ink],pal[value],light);
   }
-  function disk(x,y,r,m){
-   c.shadowColor=pal[m];c.shadowBlur=light?54:0;
-   circle(x,y,r,pal[m]);c.shadowBlur=0;circle(x,y,r,'#ffffffba',2);
-  }
-  label(200,28,'おてほん');disk(200,82,42,target);
-  circle(200,239,99,pal[target],7);
-  disk(200,239,86,value);
-  if(!value)label(200,245,'？');
-  inks.forEach((m,i)=>{disk(slot(i),417,46,m);label(slot(i),490,nameOf(m))});
-  if(point&&point[1]<360)disk(...point,30,held);
  }
- return {name:puzzle.name,height:510,get count(){return light?6+puzzle.count:6},
+ return {name:'ひかりあわせ',height:510,get count(){return light?6+forms.length:6},
   label:i=>i<=3?'かんたん '+i:i<=6?'ふつう '+(i-3):'パズル '+(i-6),
-  mode:id=>{light=id==='light'},start,draw,down,move,up,cancel};
+  animating:()=>!!flight,mode:id=>{light=id==='light'},start,draw,down,move,up,cancel};
+}
+
+// A layer wraps once around the outline. Each extra index adds a cut.
+// The layers always cover the entire figure once in each RGB channel.
+const puzzles=[
+ [3,[ [1,0],[2,0],[4,0] ]],
+ [1,[ [1,0,6],[6,3,9] ]],
+ [0,[ [3,0,4],[4,1,5,8] ]],
+ [2,[ [1,0,8],[2,4,12],[4,2,9] ]],
+ [4,[ [5,2,10,18],[2,0,6,16] ]],
+ [5,[ [1,0,5],[2,3,7],[4,1,8] ]]
+];
+function shapes({c,win,say,ring}){
+ let pieces,form,drag,focus,ox,oy,rotate;
+ function start(n){
+  const [id,layers]=puzzles[n];
+  rotate=n>=2;pieces=[];form=forms[id];drag=focus=null;
+  ox=200-form.x;oy=142-form.y;
+  for(const [color,...cuts] of layers){
+   cuts.forEach((a,i)=>{
+    const b=cuts[i+1]??cuts[0]+form.size;
+    const shape=cuts.length===1?form:prism(id,a,b);
+    const turn=n<2?0:(pieces.length+n)%3===0?3:0;
+    pieces.push({color,shape,turn,at:false,tx:ox+shape.x,ty:oy+shape.y});
+   });
+  }
+  pieces.forEach((p,i)=>{
+   const cols=Math.min(3,pieces.length-i+i%3);
+   p.x=200+126*(i%3-(cols-1)/2);p.y=pieces.length>3?331+113*Math.floor(i/3):380;
+  });
+  update();
+  return n<2?'わくに かさねて しろにしよう':'タップで まわす ・ かさねて しろにしよう';
+ }
+ function update(){
+  const count=pieces.filter(p=>p.at).length;
+  say('ピース　'+count+' / '+pieces.length);
+  if(count===pieces.length)win();
+ }
+ function down(x,y){
+  let p=pieces.find(p=>Math.abs(x-p.x)<61&&Math.abs(y-p.y)<55);
+  const tray=!!p;
+  if(!p){
+   c.save();c.resetTransform();
+   p=[...pieces].reverse().find(q=>q.at&&c.isPointInPath(q.shape.path,x-ox,y-oy));
+   c.restore();
+  }
+  if(!p)return;
+  drag={p,x,y,dx:tray?0:p.tx-x,dy:tray?0:p.ty-y,old:p.at,moved:false};
+  focus=p;p.at=false;update();ring(330+p.color*25,.16);
+ }
+ function move(x,y){
+  if(!drag)return;
+  const d=drag,p=d.p;
+  if(!d.moved&&Math.hypot(x-d.x,y-d.y)<7)return;
+  d.moved=true;d.cx=x+d.dx;d.cy=y+d.dy;
+  d.near=Math.hypot(d.cx-p.tx,d.cy-p.ty)<60;
+  d.snap=d.near&&p.turn===0;
+  if(d.near&&p.turn)say('タップで まわしてね');
+  else update();
+ }
+ function up(x,y){
+  if(!drag)return;
+  move(x,y);
+  const {p,moved,snap,near}=drag;
+  if(!moved){if(rotate)p.turn=(p.turn+1)%4}
+  else if(snap){p.at=true;ring(524+p.color*45,.64)}
+  else ring(220,.23);
+  drag=null;update();
+  if(near&&p.turn)say('タップで まわしてね');
+ }
+ function cancel(){if(drag)drag.p.at=drag.old;drag=null;update()}
+ function draw(dt,t,done){
+  c.save();c.translate(0,-83);backdrop(c);c.restore();
+  frame(c,form,200,142,1.025,done?'#ffffff':'#b9dfff');
+  const masks=new Array(form.size).fill(0);
+  for(const p of pieces){
+   if(p.at||(drag?.snap&&drag.p===p)){
+    for(let i=p.shape.first;i<p.shape.end;i++)masks[i%form.size]|=p.color;
+   }
+  }
+  c.save();c.translate(ox,oy);c.lineJoin='round';
+  c.fillStyle='#1b2146';c.fill(form.path);
+  form.facets.forEach((f,i)=>{
+   c.fillStyle=c.strokeStyle=lightColors[masks[i]];c.lineWidth=.85;c.fill(f);c.stroke(f);
+   c.fillStyle=['#ffffff24','#ffffff0a','#12174410'][i%3];c.fill(f);
+  });
+  c.strokeStyle='#ffffff5a';c.lineWidth=1.15;
+  for(const p of pieces)c.stroke(p.shape.path);
+  if(drag?.moved){
+   c.strokeStyle='white';c.lineWidth=2.4;c.setLineDash([5,4]);c.stroke(drag.p.shape.path);
+  }
+  c.restore();
+  for(const p of pieces){
+   const color=lightColors[p.color];
+   c.save();
+   if(p.at||(drag?.p===p&&drag.moved))c.globalAlpha=.24;
+   jewel(c,p.shape,p.x,p.y,88/p.shape.span,color,true,p.turn);
+   c.restore();
+   if(p.at)label(c,p.x+41,p.y-29,'✓');
+   else if(rotate&&(p===focus||p.turn))label(c,p.x+43,p.y-29,'↻');
+  }
+  if(drag?.moved&&!drag.snap){
+   const {p,cx,cy}=drag;
+   c.globalAlpha=.82;c.globalCompositeOperation='lighter';
+   jewel(c,p.shape,cx,cy,1,lightColors[p.color],true,p.turn);
+  }
+ }
+ return {start,draw,down,move,up,cancel};
 }

@@ -1,8 +1,8 @@
-import {mix} from './mix.js?v=2';
+import {mix} from './mix.js?v=3';
 import {flow} from './flow.js?v=1';
 const $=q=>document.querySelector(q),canvas=$('canvas'),c=canvas.getContext('2d');
 const menu=$('select'),next=$('#next'),sound=$('#sound'),message=$('output');
-let ac,master,enabled=true,frame,last,pointer,solved=false;
+let ac,master,enabled=true,frame,last,pointer,dirty=true,solved=false;
 function unlock(){
  if(!enabled)return;
  try{
@@ -57,7 +57,7 @@ if(game.mode){
  $('#paint').click();
 }else stages();
 function reset(){
- pointer=null;solved=false;next.hidden=true;message.textContent='';
+ dirty=true;pointer=null;solved=false;next.hidden=true;message.textContent='';
  $('main').classList.remove('won');
  $('p').textContent=game.start(menu.selectedIndex);
 }
@@ -75,17 +75,20 @@ function xy(e){
 }
 canvas.onpointerdown=e=>{
  if(pointer!=null||solved||e.button!==0)return;
- unlock();pointer=e.pointerId;canvas.setPointerCapture(pointer);game.down(...xy(e));
+ dirty=true;unlock();pointer=e.pointerId;canvas.setPointerCapture(pointer);game.down(...xy(e));
 };
-canvas.onpointermove=e=>{if(pointer===e.pointerId)game.move(...xy(e))};
+canvas.onpointermove=e=>{if(pointer===e.pointerId){dirty=true;game.move(...xy(e))}};
 canvas.onpointerup=e=>{
  if(pointer!==e.pointerId)return;
- pointer=null;game.up(...xy(e));
+ dirty=true;pointer=null;game.up(...xy(e));
 };
-function cancel(){if(pointer!=null)game.cancel();pointer=null}
+function cancel(){dirty=true;if(pointer!=null)game.cancel();pointer=null}
 canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(pointer===e.pointerId)cancel()};
 function tick(t){
  const dt=Math.min(.055,(t-last)/1000);last=t;
+ frame=requestAnimationFrame(tick);
+ if(!dirty&&!solved&&game.animating&&!game.animating())return;
+ dirty=false;
  c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,400,game.height);
  c.save();game.draw(dt,t/1000,solved);c.restore();
  if(solved){
@@ -94,7 +97,6 @@ function tick(t){
    circle(200+Math.cos(a)*r,game.height*.42+Math.sin(a)*r,1.6,'#ffffff88');
   }
  }
- frame=requestAnimationFrame(tick);
 }
 function pause(){cancel();cancelAnimationFrame(frame);ac?.suspend().catch(()=>{})}
 function resume(){
