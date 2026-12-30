@@ -71,7 +71,7 @@ const LightLane=(()=>{
      while(lights[count]?.group===group)count++;
      const end=lights[count-1].d;
      lights.splice(0,count);
-     effects.push({shot,start,end,group,age:0,count,duration:count>1 ? .94 : .32});
+     effects.push({shot,start,end,group,age:0,count,duration:.94});
      awards.push({k,count,points:5*count*(count+1)});
     }
     if(level?elapsed>=limit-1e-9:!lights.length&&!effects.length){

@@ -207,7 +207,7 @@ function tick(now){
   $('judge').textContent=(count>1?count+'れんさ！ ':'')+'+'+points;
   until=elapsed+.6;
 
-  if(count>1)burst(keys[k]);
+  burst(keys[k]);
  }
  if(level){
   const seconds='あと '+Math.ceil(lane.remaining-1e-9)+' びょう';
@@ -400,13 +400,12 @@ function glowWave(x,y,radius,tint){
  circle(x,y,radius,wave);
 }
 function drawBloom({shot,end,count,age,duration,start}){
- if(count<=1)return;
  const [x,y]=point(Math.min(shot.d,end)),tint=colors[shot.k];
  ctx.save();
  ctx.globalCompositeOperation='lighter';
  // Grow one faint halo smoothly along the whole run, not per segment.
  if(age<.12){
-  const travel=Math.min(1,Math.max(0,(shot.d-start)/(count-1)));
+  const travel=count===1?1:Math.min(1,Math.max(0,(shot.d-start)/(count-1)));
   ctx.globalAlpha=.3*(1-age/.12);
   const size=reduce.matches?42:32+22*Math.sin(travel*Math.PI/2);
   if(!reduce.matches)glowWave(x,y,size,tint);
@@ -414,7 +413,7 @@ function drawBloom({shot,end,count,age,duration,start}){
  }
  if(age<=0){ctx.restore();return}
  const p=age/duration,peak=.78*Math.min(1,p/.12),fade=1-Math.max(0,(p-.23)/.77);
- const reach=72+count*8;
+ const reach=96;
  ctx.globalAlpha=peak*fade;
  if(reduce.matches){
   halo(x,y,reach*.65,tint);halo(x,y,23,'#fff3d8');
@@ -426,7 +425,7 @@ function drawBloom({shot,end,count,age,duration,start}){
  ctx.globalAlpha=peak*fade*fade;
  halo(x,y,radius*.77,tint);
  halo(x,y,16+28*spread,'#fff9ed');
- for(let i=0;i<14+count*2;i++){
+ for(let i=0;i<20;i++){
   const a=start+i*2.39996,dx=Math.cos(a),dy=Math.sin(a);
   const r=(.55+.58*Math.sin(i*17+start)**2)*reach*spread;
   const size=1+i%3;
