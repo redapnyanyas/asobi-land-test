@@ -464,3 +464,40 @@ dialog .actions button{font-size:.81rem}
  #dressPeople svg{height:77px}
  #dressPeople button{font-size:12px}
 }
+
+/* Keep the die clear of both the headwear and the clothing picker. */
+#dressRandom{
+ position:absolute;right:8px;bottom:9px;display:grid;justify-items:center;
+ min-width:48px;min-height:48px;padding:3px 7px 5px;line-height:1.2;
+ background:#fff5ba;border:2px solid #df9a45;box-shadow:0 3px #ce813c;
+ font-size:clamp(11px,2vmin,17px)
+}
+#dressPlay #dressRandom>svg{width:clamp(29px,6.5vmin,56px);height:clamp(29px,6.5vmin,56px)}
+#dressRandom:active{transform:translateY(2px);box-shadow:0 1px #ce813c}
+@media(max-height:500px),(max-width:370px){
+ #dressRandom{right:5px;bottom:6px;padding:1px 4px 3px}
+}
+
+/* Four columns fit all current sets in three rows and separates in four. */
+#dressPlay.dress-tablet{gap:clamp(7px,1vmin,12px)}
+.dress-tablet .wardrobe{
+ min-height:0;grid-template-rows:clamp(56px,6dvh,78px) clamp(268px,38dvh,530px) 50px;
+ gap:clamp(5px,.85vmin,10px)
+}
+.dress-tablet #dressTabs,.dress-tablet #dressChoices{gap:clamp(4px,.78vmin,9px);min-height:0}
+.dress-tablet #dressTabs{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:100%}
+.dress-tablet #dressTabs button{
+ grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;
+ font-size:clamp(12px,1.9vmin,17px);gap:2px
+}
+.dress-tablet #dressChoices{
+ grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(0,1fr)
+}
+.dress-tablet #dressChoices button{
+ padding:3px 2px;gap:2px;font-size:clamp(12px,1.85vmin,17px)
+}
+.dress-tablet .dress-controls:has(#dressPage[hidden]){grid-template-columns:1fr 1fr}
+@media(min-aspect-ratio:9/10){
+ #dressPlay.dress-tablet{grid-template-columns:minmax(0,1fr) 54%;grid-template-rows:minmax(0,1fr)}
+ .dress-tablet .wardrobe{grid-template-rows:clamp(56px,9dvh,86px) minmax(0,1fr) 50px}
+}

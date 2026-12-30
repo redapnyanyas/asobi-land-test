@@ -79,7 +79,9 @@ function setupDressUp($){
  const undo=$('dressUndo'),reset=$('dressReset'),history=[];
  const parts=slots.slice(1);
  const outfit=index=>parts.map(()=>index);
- const pageSize=4,pages=slots.map(()=>0);
+ const tablet=matchMedia('(min-width:600px) and (min-height:600px)');
+ const pages=slots.map(()=>0);
+ let pageSize=4;
  const base={id:0,name:'おんなのこ１',data:'sticker-art/dress-base.webp?v=346'};
  const presets=[base,...['おとこのこ１','おんなのこ２','おとこのこ２'].map((name,i)=>({
   ...base,id:-1-i,name,face:[372,1086,1814][i]
@@ -145,21 +147,39 @@ function setupDressUp($){
   b.type='button';b.append(icon,document.createTextNode(name));
   b.addEventListener('click',action);return b;
  }
+ function selectedIndex(index){
+  if(index)return wearing[index-1];
+  const first=wearing[0];
+  return first!==null&&first<outfits.length&&wearing.every(v=>v===first)?first:null;
+ }
  function refresh(){
   const labels=wearing.flatMap((v,i)=>v===null?[]:[parts[i].items[v].name]);
   stage.replaceChildren(doll(wearing));
   stage.setAttribute('aria-label',person.name+'、'+(labels.join('、')||'さいしょの ふく'));
+  const selected=selectedIndex(category);
   [...choices.children].forEach((b,n)=>{
    const i=n+pages[category]*pageSize;
-   const selected=category?wearing[category-1]===i:wearing.every(v=>v===i);
-   b.setAttribute('aria-pressed',String(selected));
+   b.setAttribute('aria-pressed',String(selected===i));
   });
   undo.disabled=!history.length;reset.disabled=!labels.length;
  }
- function change(next){
+ // Keep ordinary browsing on its current page. A shuffle reveals the new pieces.
+ function syncPages(previousSize=pageSize){
+  pages.forEach((page,i)=>{
+   pages[i]=Math.floor((selectedIndex(i)??page*previousSize)/pageSize);
+  });
+ }
+ function showOutfit(next,follow){
+  wearing=next;
+  const previous=pages[category];
+  if(follow)syncPages();
+  if(pages[category]!==previous)select(category);
+  else refresh();
+ }
+ function change(next,follow=false){
   if(wearing.every((v,i)=>v===next[i]))return;
-  history.push(wearing);if(history.length>40)history.shift();
-  wearing=next;refresh();
+  history.push({wearing,follow});if(history.length>40)history.shift();
+  showOutfit(next,follow);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
    stage.firstElementChild.animate?.([{transform:'translateY(0)'},{transform:'translateY(-1%)'},{transform:'translateY(0)'}],{duration:230});
   }
@@ -170,6 +190,7 @@ function setupDressUp($){
   const slot=slots[index];
   choices.setAttribute('aria-label',slot.title);
   const start=pages[index]*pageSize,total=Math.ceil(slot.items.length/pageSize);
+  $('dressPage').hidden=$('dressPrev').hidden=$('dressNext').hidden=total===1;
   $('dressPage').textContent=(pages[index]+1)+' / '+total;
   $('dressPrev').disabled=!start;$('dressNext').disabled=pages[index]+1===total;
   choices.replaceChildren(...slot.items.slice(start,start+pageSize).map(({name},n)=>{
@@ -187,7 +208,15 @@ function setupDressUp($){
  $('dressNext').onclick=()=>{pages[category]++;select(category);};
  stage.setAttribute('role','img');
  slots.forEach((slot,i)=>tabs.append(button(slot.title,preview(slot,[2,1,0,0,1,1][i]),()=>select(i))));
- undo.addEventListener('click',()=>{if(history.length){wearing=history.pop();refresh();}});
+ $('dressRandom').addEventListener('click',()=>{
+  const next=parts.map(slot=>Math.floor(Math.random()*slot.items.length));
+  if(next.every((v,i)=>v===wearing[i]))next[0]=(next[0]+1)%parts[0].items.length;
+  change(next,true);
+ });
+ undo.addEventListener('click',()=>{
+  const prior=history.pop();
+  if(prior)showOutfit(prior.wearing,prior.follow);
+ });
  reset.addEventListener('click',()=>change(outfit(null)));
  function characterIcon(){
   const icon=doll(outfit(null));icon.setAttribute('viewBox','110 -15 785 636');
@@ -199,5 +228,13 @@ function setupDressUp($){
   current:()=>person,
   choose:who=>{person=who;characterIcon();select(category);}
  });
- select(0);
+ function layout(){
+  $('dressPlay').classList.toggle('dress-tablet',tablet.matches);
+  const previousSize=pageSize;
+  pageSize=tablet.matches?16:4;
+  syncPages(previousSize);
+  select(category);
+ }
+ tablet.addEventListener('change',layout);
+ layout();
 }

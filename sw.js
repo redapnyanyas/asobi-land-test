@@ -1,4 +1,4 @@
-const CACHE='asobi-v347-test-dress-20261230';
+const CACHE='asobi-v348-test-dress-20261230';
 const ASSETS=[
  './cues/popcorn.mp3',
  './sand/map-free.webp',
@@ -91,7 +91,7 @@ const ASSETS=[
  './quiz-play.js?test=stickers-v337',
  './quiz-play.css?test=stickers-v339',
  './sticker-art-catalog.js?test=stickers-v301',
- './hide-find.html?test=hide-v347',
+ './hide-find.html?test=hide-v348',
  './hide-places.js?test=hide-v313',
  './hide-find.js?v=326',
  './hide-find.css?v=339',
@@ -125,11 +125,11 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp?v=293',
- './stickers.html?test=stickers-v347',
- './stickers.css?test=stickers-v340',
- './stickers.js?v=347',
+ './stickers.html?test=stickers-v348',
+ './stickers.css?test=stickers-v348',
+ './stickers.js?v=348',
  './dress-custom.js?v=340',
- './dress-up.js?v=347',
+ './dress-up.js?v=348',
  './sticker-art/dress-base.webp?v=346',
  './sticker-art/dress-faces.webp',
  './sticker-art/outfits.svg?v=347',

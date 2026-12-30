@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=stickers-v340">
+<link rel="stylesheet" href="stickers.css?test=stickers-v348">
 <link rel="stylesheet" href="custom-media.css?v=301">
 <script src="security.js?v=340" defer></script>
 <script src="hold.js?v=340" defer></script>
@@ -18,8 +18,8 @@
 <script src="quiz-library.js?test=stickers-v336" defer></script>
 <script src="quiz-play.js?test=stickers-v337" defer></script>
 <script src="dress-custom.js?v=340" defer></script>
-<script src="dress-up.js?v=347" defer></script>
-<script src="stickers.js?v=347" defer></script>
+<script src="dress-up.js?v=348" defer></script>
+<script src="stickers.js?v=348" defer></script>
 <script src="cues.js?v=326"></script></head>
 <body>
 <header>
@@ -50,6 +50,21 @@
   <div class="dress-field">
    <div class="dress-stage" id="dressStage"></div>
    <button type="button" id="dressCharacter" aria-haspopup="dialog">キャラ</button>
+   <button type="button" id="dressRandom" aria-label="ランダムに きせかえる">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+     <g stroke="#623922" stroke-width="3.5" stroke-linejoin="round">
+      <path fill="#fff9ed" d="M6 17 33 7 58 17V46L32 58 6 46Z"/>
+      <path fill="#ffda60" d="M6 17 33 7 58 17 32 29Z"/>
+      <path fill="#83d9ef" d="M32 29 58 17V46L32 58Z"/>
+     </g>
+     <ellipse fill="#ed4540" cx="19" cy="37" rx="6.5" ry="8" transform="rotate(-21 19 37)"/>
+     <g fill="#623922">
+      <ellipse cx="24" cy="18" rx="4.5" ry="2.8"/><ellipse cx="41" cy="18" rx="4.5" ry="2.8"/>
+      <circle cx="39" cy="46" r="3.6"/><circle cx="45" cy="37" r="3.6"/><circle cx="51" cy="28" r="3.6"/>
+     </g>
+    </svg>
+    ランダム
+   </button>
   </div>
   <div class="wardrobe">
    <div id="dressTabs" role="group" aria-label="きせかえる ところ"></div>
