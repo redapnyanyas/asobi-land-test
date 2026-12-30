@@ -84,7 +84,7 @@ const TaikoBeat=(()=>{
  function audio(){
   let ac,music,fx,clips,previous,buf,songKey;
   const active=new Set();
-  const rimClip=gameClip('taiko/taikofuti.mp3');
+  const drums=['taiko/taiko.mp3','taiko/taikofuti.mp3'].map(gameClip);
   function session(on){
    try{
     const s=navigator.audioSession;if(!s)return;
@@ -101,7 +101,9 @@ const TaikoBeat=(()=>{
     music.connect(ac.destination);fx.connect(ac.destination);
     clips=[0,1,2].map(k=>drum(ac,k));
     const bank=clips;
-    rimClip(ac).then(sample=>{if(sample)bank[1]=sample}).catch(()=>{});
+    drums.forEach((load,i)=>{
+     load(ac).then(sample=>{if(sample)bank[i]=sample}).catch(()=>{});
+    });
    }
    if(ac.state!=='running')await ac.resume();
    if(ac.state!=='running')throw Error('audio');
