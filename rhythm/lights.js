@@ -2,7 +2,7 @@
 // Distance along the tube, measured in light spacings from the launcher.
 const LightLane=(()=>{
  const length=43,limit=40;
- function create(level,straightEnd){
+ function create(level,straightEnd,onImpact=()=>{}){
   // v15 distance at time t was u*(4+31*u), with u=t/2. Split the
   // clock exactly at the bend, even for frames that straddle it.
   const straightRate=1.5,curveRate=1.25;
@@ -30,7 +30,10 @@ const LightLane=(()=>{
   }
   fill();
   function fire(k){
-   if(!done&&lights.length&&shots.length<8)shots.push({k,d:0,age:0});
+   if(done||!lights.length||shots.length>=8)return null;
+   const shot={k,d:0,age:0};
+   shots.push(shot);
+   return shot;
   }
   function advance(dt){
    const awards=[];
@@ -57,6 +60,7 @@ const LightLane=(()=>{
     if(lights[0]?.d<=0){done=true;break}
     while(shots.length&&(!lights.length||shots[0].d>=lights[0].d)){
      const shot=shots.shift(),k=shot.k;
+     onImpact(shot,lights.length?lights[0].k===k?'match':'miss':null);
      if(!lights.length)continue;
      if(lights[0].k!==k){
       misses.push({k,d:lights[0].d,age:0});

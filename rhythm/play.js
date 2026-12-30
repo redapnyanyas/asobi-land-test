@@ -90,23 +90,46 @@ async function unlock(){
  if(ac.state!=='running')await ac.resume();
  if(ac.state!=='running')throw Error('Audio unavailable');
 }
-const sounds=new Set();
-function sound(t,from,to,duration,volume){
- if(!fx||ac?.state!=='running')return;
- const o=ac.createOscillator(),g=ac.createGain();
- o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration*.82);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.005);
- g.gain.exponentialRampToValueAtTime(.0001,t+duration);
- o.connect(g).connect(ac.destination);
- sounds.add(o);
- o.onended=()=>{sounds.delete(o);o.disconnect();g.disconnect()};
- o.start(t);o.stop(t+duration);
+const sounds=new Set(),flights=new Map();
+const clips={
+ flight:{load:gameClip('rhythm/flash04-1.mp3'),gain:.32},
+ match:{load:gameClip('rhythm/syakiin04-2.mp3'),gain:.48},
+ miss:{load:gameClip('rhythm/impact17-1.mp3'),gain:.34}
+};
+function prepareEffects(){
+ for(const clip of Object.values(clips)){
+  if(!clip.buffer)clip.load(ac).then(buffer=>{clip.buffer=buffer}).catch(()=>{});
+ }
 }
-
+function playClip(key,shot){
+ const clip=clips[key];
+ if(!fx||!clip?.buffer||!ac||ac.state==='closed')return;
+ const node=ac.createBufferSource(),gain=ac.createGain();
+ node.buffer=clip.buffer;
+ gain.gain.value=clip.gain;
+ node.connect(gain).connect(ac.destination);
+ sounds.add(node);
+ if(shot)flights.set(shot,{node,gain});
+ node.onended=()=>{
+  sounds.delete(node);if(shot)flights.delete(shot);
+  node.disconnect();gain.disconnect();
+ };
+ node.start();
+}
+function impact(shot,key){
+ const flight=flights.get(shot);
+ if(flight){
+  const {node,gain}=flight,t=ac.currentTime;
+  gain.gain.setValueAtTime(gain.gain.value,t);
+  gain.gain.linearRampToValueAtTime(0,t+.035);
+  node.stop(t+.04);flights.delete(shot);
+ }
+ if(key)playClip(key);
+}
 function clear(keepPlayback=false){
  cancelAnimationFrame(frame);stopCheer(keepPlayback);
  for(const o of sounds)o.stop();
- sounds.clear();
+ sounds.clear();flights.clear();
  if(source){source.stop();source.disconnect();source=null}
  document.querySelectorAll('.spark').forEach(s=>s.remove());
  keys.forEach(k=>k.classList.remove('lit'));
@@ -115,6 +138,7 @@ function clear(keepPlayback=false){
 function audio(){
  if(song===2&&!fx)return;
  unlock().catch(()=>playback(false));
+ if(fx&&ac)prepareEffects();
  if(song===2||!ac||ac.state==='closed')return;
  const tune=tunes[song];beat=60/tune.tempo;
  source=ac.createBufferSource();source.buffer=music(tune);
@@ -125,7 +149,7 @@ let introDuration=0;
 function play(){
  clear();
  introDuration=reduce.matches ? .85 : 2.25;
- lane=LightLane.create(level,straightEnd);score=hits=until=elapsed=0;lastTap=-1;
+ lane=LightLane.create(level,straightEnd,impact);score=hits=until=elapsed=0;lastTap=-1;
  $('score').textContent='000000';$('name').textContent=levels[level].textContent;
  timer.max=LightLane.limit;$('journey').hidden=!level;
  $('menu').hidden=$('panel').hidden=true;
@@ -175,7 +199,9 @@ function burst(el){
 function hit(i){
  if(state!=='playing'||elapsed-lastTap<.08||!lane.lights.length)return;
  introDuration=0; // An early tap finishes the entrance and still fires.
- lastTap=elapsed;lane.fire(i);sound(ac?.currentTime,1250,460,.13,.085);
+ const shot=lane.fire(i);
+ if(!shot)return;
+ lastTap=elapsed;playClip('flight',shot);
  keys[i].animate([{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:240});
 }
 keys.forEach((b,i)=>{
@@ -192,7 +218,7 @@ function tick(now){
   $('score').textContent=String(score).padStart(6,'0');
   $('judge').textContent=(count>1?count+'れんさ！ ':'')+'+'+points;
   until=elapsed+.6;
-  sound(ac?.currentTime,680,1050+count*150,.11+count*.04,.055);
+
   if(count>1)burst(keys[k]);
  }
  if(level){
