@@ -496,8 +496,26 @@ dialog .actions button{font-size:.81rem}
 .dress-tablet #dressChoices button{
  padding:3px 2px;gap:2px;font-size:clamp(12px,1.85vmin,17px)
 }
-.dress-tablet .dress-controls:has(#dressPage[hidden]){grid-template-columns:1fr 1fr}
+.dress-controls:has(#dressPage[hidden]){grid-template-columns:1fr 1fr}
 @media(min-aspect-ratio:9/10){
  #dressPlay.dress-tablet{grid-template-columns:minmax(0,1fr) 54%;grid-template-rows:minmax(0,1fr)}
  .dress-tablet .wardrobe{grid-template-rows:clamp(56px,9dvh,86px) minmax(0,1fr) 50px}
+}
+
+.dress-shelf{display:flex;flex-direction:column;min-height:0;min-width:0;gap:5px}
+.dress-shelf #dressChoices{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+#dressExtraTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#dressExtraTabs button{
+ grid-template-columns:36px auto;grid-template-rows:36px;
+ align-items:center;justify-content:center;gap:5px;font-size:clamp(13px,3.7vmin,17px);
+ background:#fff4dc;border:2px solid #e6b883;padding:2px
+}
+@media(orientation:portrait){
+ .wardrobe:has(#dressExtraTabs:not([hidden])){grid-template-rows:clamp(54px,8dvh,86px) clamp(136px,17dvh,202px) auto}
+}
+@media(orientation:landscape) and (max-height:380px){
+ #dressExtraTabs:not([hidden])+#dressChoices{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+}
+#dressExtraTabs:not([hidden])+#dressChoices:has(> :nth-child(3):last-child){
+ grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)
 }

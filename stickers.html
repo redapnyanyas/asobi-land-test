@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#ed6653">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'">
 <title>シールあそび｜あそびランド</title>
-<link rel="stylesheet" href="stickers.css?test=stickers-v348">
+<link rel="stylesheet" href="stickers.css?test=stickers-v349">
 <link rel="stylesheet" href="custom-media.css?v=301">
 <script src="security.js?v=340" defer></script>
 <script src="hold.js?v=340" defer></script>
@@ -18,8 +18,8 @@
 <script src="quiz-library.js?test=stickers-v336" defer></script>
 <script src="quiz-play.js?test=stickers-v337" defer></script>
 <script src="dress-custom.js?v=340" defer></script>
-<script src="dress-up.js?v=348" defer></script>
-<script src="stickers.js?v=348" defer></script>
+<script src="dress-up.js?v=349" defer></script>
+<script src="stickers.js?v=349" defer></script>
 <script src="cues.js?v=326"></script></head>
 <body>
 <header>
@@ -68,7 +68,10 @@
   </div>
   <div class="wardrobe">
    <div id="dressTabs" role="group" aria-label="きせかえる ところ"></div>
-   <div id="dressChoices" role="group" aria-label="おようふく"></div>
+   <div class="dress-shelf">
+    <div id="dressExtraTabs" role="group" aria-label="かざる ところ" hidden></div>
+    <div id="dressChoices" role="group" aria-label="おようふく"></div>
+   </div>
    <div class="dress-controls">
     <button type="button" id="dressUndo" disabled>ひとつ もどす</button>
     <button type="button" id="dressPrev" aria-label="まえの ページ">‹</button>
