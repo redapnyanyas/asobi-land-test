@@ -1,0 +1,10 @@
+#lab{display:none}
+main:has(#menu:not([hidden])) #lab:target{
+ display:grid;place-items:center;position:fixed;z-index:10;
+ top:max(4px,env(safe-area-inset-top));left:max(4px,env(safe-area-inset-left));
+ width:44px;height:44px;border-radius:50%;background:#101431dd;border:1px solid #ffffff8a;
+ color:white;text-decoration:none;font:32px/1 sans-serif;
+}
+@media (orientation:portrait){
+ main:has(#lab:target) #menu h1{padding-inline:42px;font-size:min(7.6vw,2em)}
+}

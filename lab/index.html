@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0d22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>あそびらんど実験場</title>
+<link rel="stylesheet" href="lab.css?v=1">
+<script defer src="../home-status.js?v=lab1"></script>
+<script defer src="home.js?v=1"></script>
+<div id="launchStatus" role="status" hidden></div>
+<main id="home">
+ <header><div class="brand"><i></i>ASOBI LAB</div>
+ <h1>あそびらんど<span>実験場</span></h1></header>
+ <nav>
+  <a href="play.html?mix"><canvas width="660" height="380" aria-hidden="true"></canvas><strong>ひかりあわせ</strong><small>いろを かさねて しろに</small></a>
+  <a href="play.html?flow"><canvas width="660" height="380" aria-hidden="true"></canvas><strong>おとのながれ</strong><small>ひかりを みちびいて えんそう</small></a>
+  <a href="../taiko.html?from=lab#lab"><canvas width="660" height="380" aria-hidden="true"></canvas><strong>どんどんたいこ</strong><small>リズムに あわせて たたこう</small></a>
+  <a href="../rhythm.html?from=lab#lab"><canvas width="660" height="380" aria-hidden="true"></canvas><strong>きらきらほうせき</strong><small>うずまきの ひかりを けそう</small></a>
+ </nav>
+ <footer>
+  <div><span id="siteUpdated">Git更新：確認中…</span><span id="pagesUpdated" aria-live="polite">ページ反映：確認中…</span><span id="installed"></span></div>
+  <button id="appUpdate">↻　さいしんばんに こうしん</button>
+  <small id="updateStatus" role="status"></small>
+ </footer>
+ <a class="home" href="../">あそびらんどへ ↗</a>
+</main>
+</html>
