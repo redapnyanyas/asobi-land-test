@@ -15,14 +15,34 @@
    <path d="M-45 -6 -17 2 -44 11 M45 -6 17 2 44 11" fill="none" stroke-width="6"/>
    <rect x="-22" y="-29" width="44" height="58" rx="15"/>
   </g>
+  <!-- Shoe openings follow the ankles. The toe turns slightly outwards.
+       All uppers meet the same sole at (303,1494) and (470,1494). -->
+  <path id="sole" fill="#fff7e4" stroke-width="10" d="M303 1494C317 1526 456 1518 470 1494C470 1527 433 1540 379 1540C333 1540 302 1527 303 1494Z"/>
   <g id="shoe">
-   <path d="M337 1401 Q388 1436 464 1409 C507 1509 465 1534 387 1534 Q252 1534 337 1401Z"/>
-   <path d="M319 1491 Q383 1513 474 1491 Q475 1537 388 1535 Q312 1535 319 1491Z" fill="#fff8e1" stroke-width="8"/>
+   <path d="M303 1494C301 1458 339 1454 343 1411Q345 1390 358 1398C374 1409 421 1415 442 1399Q458 1389 460 1414C461 1442 471 1462 470 1494C448 1531 318 1532 303 1494Z"/>
+   <use href="#sole"/>
   </g>
   <g id="pair"><use href="#shoe"/><use href="#shoe" transform="translate(1006 0) scale(-1 1)"/></g>
-  <g id="laces" stroke="#fff9e3" stroke-width="14"><path d="M365 1437H428 M355 1464H427 M641 1437H578 M651 1464H579"/></g>
+  <g id="sneaker">
+   <path d="M303 1494C301 1458 337 1458 339 1397Q340 1379 355 1386L374 1394Q402 1379 429 1394L444 1386Q461 1379 462 1396C462 1436 471 1451 470 1494C448 1531 318 1532 303 1494Z"/>
+   <path d="M345 1466Q351 1413 374 1394M429 1394Q449 1415 441 1462" fill="none" stroke-width="7"/>
+   <path d="M303 1494C310 1458 460 1447 470 1494C452 1527 313 1528 303 1494Z" fill="#fff" fill-opacity=".38" stroke-width="7"/>
+   <use href="#sole"/>
+  </g>
+  <g id="sneakers"><use href="#sneaker"/><use href="#sneaker" transform="translate(1006 0) scale(-1 1)"/></g>
+  <path id="tie" fill="none" d="M374 1416Q401 1420 427 1416M365 1443Q397 1449 429 1443"/>
+  <g id="laces" stroke="#fff9e3" stroke-width="13"><use href="#tie"/><use href="#tie" transform="translate(1006 0) scale(-1 1)"/></g>
+  <g id="boot">
+   <path d="M303 1494C302 1454 335 1458 331 1396L323 1251Q324 1238 339 1241Q405 1251 472 1241Q486 1239 486 1253L480 1378C479 1433 470 1434 470 1494C448 1531 318 1532 303 1494Z"/>
+   <use href="#sole"/>
+  </g>
+  <g id="boots"><use href="#boot"/><use href="#boot" transform="translate(1006 0) scale(-1 1)"/></g>
+  <path id="cuff" d="M318 1247Q318 1231 333 1234Q405 1245 476 1234Q492 1231 492 1247V1282Q492 1293 481 1295Q405 1308 329 1295Q318 1293 318 1282Z"/>
+  <g id="cuffs"><use href="#cuff"/><use href="#cuff" transform="translate(1006 0) scale(-1 1)"/></g>
+  <path id="strap-shoe" d="M358 1440Q394 1450 434 1442" fill="none"/>
+  <g id="straps" stroke-width="19"><use href="#strap-shoe"/><use href="#strap-shoe" transform="translate(1006 0) scale(-1 1)"/></g>
  </defs>
- <g id="hat0" transform="translate(495 60) scale(1.9)" fill="#ff4356" stroke-width="6">
+ <g id="hat0" transform="translate(503 82) scale(1.82)" fill="#ff4356" stroke-width="6">
   <use href="#bow"/>
   <path fill="white" stroke="none" d="M-89 -20a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M-70 25a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M89 -20a8 8 0 1 1 -16 0a8 8 0 1 1 16 0M70 25a8 8 0 1 1 -16 0a8 8 0 1 1 16 0"/>
  </g>
@@ -32,14 +52,14 @@
   <path fill="#ffe49a" d="M80 267C62 97 944 97 926 267Q921 319 840 298Q503 173 166 298Q85 319 80 267Z"/>
   <use href="#flower" transform="translate(730 127) scale(1.23)"/>
  </g>
- <g id="hat2">
+ <g id="hat2" transform="translate(0 22)">
   <path fill="#ffcb39" d="M332 115 270 -84 399 -6 503 -126 607 -6 736 -84 674 115Z"/>
   <path fill="#ffe670" d="M324 67Q503 43 682 67L674 115Q503 96 332 115Z"/>
   <g fill="#ff8eb9"><circle cx="271" cy="-84" r="22"/><circle cx="735" cy="-84" r="22"/><circle cx="503" cy="-126" r="23"/>
    <path d="M503 -52 554 7 503 66 452 7Z"/></g>
   <path d="M378 13H393M613 13H628" stroke="white" stroke-width="15"/>
  </g>
- <g id="hat3">
+ <g id="hat3" transform="translate(0 -20)">
   <path fill="#4cb8ff" d="M178 242 C178 -105 807 -117 829 233Q503 178 178 242Z"/>
   <path d="M503 -26Q342 34 347 184M503 -26Q664 34 659 184" fill="none" stroke="#2873c2" stroke-width="8"/>
   <ellipse cx="503" cy="-23" rx="43" ry="22" fill="#ffac39"/>
@@ -101,11 +121,17 @@
   <path d="M349 971H451V1057L400 1080 349 1057Z M657 971H555V1057L606 1080 657 1057Z" fill="#a5df90" stroke-width="8"/>
   <path d="M349 997H451 M657 997H555" stroke-width="7"/>
  </g>
- <g id="shoe0" fill="#f7474e"><use href="#pair"/><path stroke="#ffe281" stroke-width="18" d="M365 1446H424 M641 1446H582"/></g>
- <g id="shoe1" fill="#429bf5"><use href="#pair"/><use href="#laces"/></g>
- <g id="shoe2" fill="#ff7eb3"><use href="#pair"/><use href="#bow" transform="translate(391 1438) scale(.53)" fill="#ffdc4d"/><use href="#bow" transform="translate(615 1438) scale(.53)" fill="#ffdc4d"/></g>
- <g id="shoe3" fill="#ff902b"><use href="#pair"/><use href="#laces"/></g>
- <g id="extra0"><use href="#flower" transform="translate(240 272) scale(1.13)"/></g>
+ <g id="shoe0" fill="#f7474e">
+  <use href="#pair"/><use href="#straps" stroke="#ffe281"/>
+ </g>
+ <g id="shoe1" fill="#429bf5">
+  <use href="#sneakers"/><use href="#laces"/>
+ </g>
+ <g id="shoe2" fill="#ff7eb3"><use href="#pair"/><use href="#bow" transform="translate(391 1448) scale(.48)" fill="#ffdc4d"/><use href="#bow" transform="translate(615 1448) scale(.48)" fill="#ffdc4d"/></g>
+ <g id="shoe3" fill="#ff902b">
+  <use href="#sneakers"/><use href="#laces"/>
+ </g>
+ <g id="extra0"><use href="#flower" transform="translate(258 258) scale(1.07)"/></g>
  <g id="extra1" fill="none" stroke-width="15">
   <path d="M253 370L314 382M753 370L692 382M489 393Q503 382 517 393"/>
   <g stroke="#146586"><circle cx="401" cy="393" r="86"/><circle cx="605" cy="393" r="86"/></g>
@@ -125,10 +151,6 @@
  <defs>
   <path id="coat" d="M448 580Q503 647 558 580C679 589 674 648 834 895L742 952 637 786 661 889Q503 919 345 889L369 786 264 952 172 895C332 648 327 589 448 580Z"/>
   <path id="trousers" d="M354 842Q503 866 652 842Q690 1020 658 1407L538 1410 503 1025 468 1410 348 1407Q316 1020 354 842Z"/>
-  <g id="boots">
-   <path d="M326 1242H475L468 1436H335Z M680 1242H531L538 1436H671Z"/>
-   <use href="#pair"/>
-  </g>
   <path id="shield" d="M0 -58Q38 -35 66 -36Q70 44 0 77Q-70 44 -66 -36Q-38 -35 0 -58Z" fill="#ffcf43"/>
  </defs>
  <g id="hat4">
@@ -147,14 +169,16 @@
  <g id="bottom4" fill="#fb5a35"><use href="#trousers"/><use href="#strap" fill="#414552"/><rect x="468" y="848" width="70" height="56" rx="7" fill="#ffdb5f"/>
   <path d="M341 1156H479V1206H341Z M665 1156H527V1206H665Z" fill="#fff065" stroke-width="7"/>
  </g>
- <g id="shoe4" fill="#3d4756"><use href="#boots"/><path d="M329 1286H472M677 1286H534" stroke="#ffde46" stroke-width="34"/></g>
+ <g id="shoe4" fill="#3d4756">
+  <use href="#boots"/><use href="#cuffs" fill="#ffde46"/>
+ </g>
  <g id="extra4" transform="translate(804 1006)">
   <path d="M-56 38Q-52 -14 0 -14Q52 -14 56 38V209Q0 230 -56 209Z" fill="#ef352e"/>
   <path d="M-9 -12V-55H76L0 -36Q-119 -42 -100 127" fill="none" stroke-width="18"/>
   <path d="M-127 167L-117 104H-85L-73 167Z" fill="#3e4d62"/>
   <path d="M-55 54H55V138H-55Z" fill="white"/><path d="M0 70V122M-26 96H26" stroke="#e54437" stroke-width="15"/>
  </g>
- <g id="hat5">
+ <g id="hat5" transform="translate(0 -12)">
   <path d="M207 193L115 49Q503 -204 891 49L799 193Z" fill="#315381"/>
   <path d="M207 124Q503 58 799 124V189H207Z" fill="#192c50"/>
   <path d="M188 181Q503 119 818 181Q779 296 503 262Q227 296 188 181Z" fill="#233558"/>
@@ -170,7 +194,9 @@
   <path d="M387 732H452V787L421 805 387 787Z" stroke-width="7"/>
  </g>
  <g id="bottom5" fill="#334f7a"><use href="#trousers"/><use href="#strap" fill="#243042"/><rect x="467" y="851" width="72" height="51" rx="7" fill="#ffe075"/></g>
- <g id="shoe5" fill="#29384b"><use href="#pair"/><path d="M363 1450H429M643 1450H577" stroke="#7d94a9"/></g>
+ <g id="shoe5" fill="#29384b">
+  <use href="#pair"/><use href="#straps" stroke="#829bb9"/>
+ </g>
  <g id="extra5" transform="translate(796 1050)">
   <path d="M-44 -33V-163" stroke-width="21"/>
   <rect x="-75" y="-57" width="150" height="204" rx="26" fill="#445777"/>
@@ -179,8 +205,8 @@
   <path d="M-42 91H42M-42 117H42"/>
  </g>
  <g id="hat6">
-  <path d="M190 222Q143 -75 503 -75Q863 -75 816 222Q503 154 190 222Z" fill="#fbfeff"/>
-  <path d="M184 140Q503 84 822 140L816 222Q503 154 190 222Z" fill="#9ee6ec"/>
+  <path d="M205 234C184 29 312 -43 503 -43S822 29 801 234Q503 156 205 234Z" fill="#fbfeff"/>
+  <path d="M201 153Q503 85 805 153L808 226Q808 246 789 240Q503 174 217 240Q198 246 198 226Z" fill="#9ee6ec"/>
   <circle cx="503" cy="110" r="123" fill="#d5eaf1"/><circle cx="503" cy="110" r="88" fill="#a9c6db" stroke-width="7"/>
   <path d="M444 96Q452 61 482 55" fill="none" stroke="white" stroke-width="17"/>
   <circle cx="503" cy="110" r="24" fill="#475674"/>
@@ -197,7 +223,9 @@
   <path d="M503 819V1100 M340 951H446V1030H334 M666 951H560V1030H672" stroke-width="7" fill="none"/>
   <circle cx="476" cy="894" r="11" fill="#95bace" stroke-width="5"/><circle cx="476" cy="991" r="11" fill="#95bace" stroke-width="5"/>
  </g>
- <g id="shoe6" fill="#fbffff"><use href="#pair"/><path d="M361 1450H431M645 1450H575" stroke="#60c5c6" stroke-width="18"/></g>
+ <g id="shoe6" fill="#fbffff">
+  <use href="#pair"/><use href="#straps" stroke="#60c5c6"/>
+ </g>
  <g id="extra6">
   <path d="M410 599Q380 598 374 653L374 699Q374 767 429 767Q484 767 484 699L484 655Q484 623 459 619" fill="none" stroke="#3d5d74" stroke-width="18"/>
   <path d="M429 767C407 895 658 873 605 688" fill="none" stroke="#226380" stroke-width="21"/>
@@ -207,7 +235,7 @@
  <!-- Ninja. Leave the smile and eyes visible on every head. -->
  <g id="hat7">
   <path fill="#f54a42" d="M781 158Q902 80 968 113L912 154 963 193Q899 174 809 222Q950 209 957 335L907 301 882 353Q873 270 784 240Z"/>
-  <path fill="#38447e" d="M223 522C78 411 127 -68 503 -68S928 411 783 522L731 457Q780 326 680 243Q503 198 326 243Q226 326 275 457Z"/>
+  <path fill="#38447e" d="M251 528C73 490 80 -68 503 -68S933 490 755 528Q717 528 724 485Q779 324 680 239Q503 192 326 239Q227 324 282 485Q289 528 251 528Z"/>
   <path fill="#fa514d" d="M163 155Q503 41 843 155L861 250Q503 137 145 250Z"/>
   <path fill="#c5e2f7" d="M503 42Q517 124 606 145Q517 161 503 248Q489 161 400 145Q489 124 503 42Z"/>
   <circle cx="503" cy="145" r="18" fill="#364878" stroke-width="7"/>
@@ -225,8 +253,8 @@
  </g>
  <g id="shoe7" fill="#252e52">
   <use href="#boots"/>
-  <path d="M344 1270L451 1384M452 1270L350 1384M662 1270L555 1384M554 1270L656 1384" stroke="#92a8e7" stroke-width="19"/>
-  <path d="M428 1495L429 1458M578 1495L577 1458" stroke="#f6ebcf" stroke-width="8"/>
+  <path d="M352 1277L451 1386M455 1277L351 1386M654 1277L555 1386M551 1277L655 1386" stroke="#92a8e7" stroke-width="19"/>
+  <path d="M425 1508L426 1462M581 1508L580 1462" stroke="#f6ebcf" stroke-width="8"/>
  </g>
  <g id="extra7" transform="rotate(32 802 1012)" fill="#f8b239">
   <rect x="774" y="850" width="56" height="320" rx="19"/>
@@ -236,7 +264,7 @@
   <circle cx="802" cy="1010" r="30" stroke-width="7"/>
  </g>
  <!-- Racing day -->
- <g id="hat8">
+ <g id="hat8" transform="translate(0 -22)">
   <path fill="#ffcf3d" d="M167 232C164 -117 842 -117 839 232Q503 148 167 232Z"/>
   <path d="M503 -26Q358 0 352 165 M503 -26Q648 0 654 165" stroke="#dc8924" stroke-width="10" fill="none"/>
   <ellipse cx="503" cy="-29" rx="41" ry="20" fill="#ef5045"/>
@@ -262,8 +290,8 @@
   <path d="M314 1089L498 1101 493 1156 311 1146Z M692 1089L508 1101 513 1156 695 1146Z" fill="#8bbae2"/>
  </g>
  <g id="shoe8" fill="#fff2c6">
-  <use href="#pair"/>
-  <path stroke="#f44739" stroke-width="16" d="M360 1435L434 1470 M368 1470L439 1435 M646 1435L572 1470 M638 1470L567 1435"/>
+  <use href="#sneakers"/>
+  <path stroke="#f44739" stroke-width="15" d="M372 1413L429 1451 M364 1451L429 1413 M634 1413L577 1451 M642 1451L577 1413"/>
  </g>
  <g id="extra8">
   <path stroke-width="30" d="M786 1050L838 686"/><path stroke="#f4ad49" stroke-width="14" d="M786 1050L838 686"/>
@@ -273,8 +301,8 @@
  </g>
  <!-- Football -->
  <g id="hat9">
-  <path d="M207 162Q503 111 799 162Q830 172 824 264Q503 205 182 264Q176 172 207 162Z" fill="#2389ed"/>
-  <path d="M199 213Q503 157 807 213" stroke="white" stroke-width="23" fill="none"/>
+  <path d="M245 178Q503 115 761 178Q792 184 799 267Q799 285 780 276Q503 218 226 276Q207 285 207 267Q214 184 245 178Z" fill="#2389ed"/>
+  <path d="M233 227Q503 169 773 227" stroke="white" stroke-width="23" fill="none"/>
  </g>
  <g id="top9">
   <use href="#shirt" fill="#2087ea"/>
@@ -289,10 +317,11 @@
   <use href="#strap" fill="#1258b4"/>
  </g>
  <g id="shoe9">
-  <use href="#boots" fill="#1f8de8"/>
-  <path d="M337 1277H464M669 1277H542M340 1315H463M666 1315H543" stroke="white" stroke-width="16"/>
-  <use href="#pair" fill="#243358"/><use href="#laces"/>
-  <path d="M343 1522V1536M437 1522V1536M663 1522V1536M569 1522V1536" stroke-width="20"/>
+  <path id="football-sock" fill="#1f8de8" d="M328 1240Q406 1253 483 1240L465 1440H344Z"/>
+  <use href="#football-sock" transform="translate(1006 0) scale(-1 1)"/>
+  <path d="M350 1273Q406 1284 461 1273M656 1273Q600 1284 545 1273M352 1306Q406 1317 459 1306M654 1306Q600 1317 547 1306" stroke="white" fill="none" stroke-width="16"/>
+  <use href="#sneakers" fill="#243358"/><use href="#laces"/>
+  <path d="M344 1537V1544M433 1537V1544M662 1537V1544M573 1537V1544" stroke-width="19"/>
  </g>
  <g id="extra9" transform="translate(804 1066)" fill="#29364c" stroke-width="8">
   <circle r="145" fill="#fffef8" stroke-width="12"/>
@@ -307,16 +336,16 @@
  <!-- Little dinosaur -->
  <g id="hat10">
   <path fill="#ff9437" d="M286 36Q278 -106 411 -33Q503 -227 595 -33Q728 -106 720 36Z"/>
-  <path fill="#36bf80" d="M176 365C73 -119 933 -119 830 365L745 314Q503 219 261 314Z"/>
+  <path fill="#36bf80" d="M169 339C83 -126 923 -126 837 339Q833 355 815 340L743 259Q503 173 263 259L191 340Q173 355 169 339Z"/>
   <g fill="#fffdf0" stroke-width="9">
-   <path d="M269 250Q302 422 362 245L400 242Q452 401 490 233H516Q554 401 606 242L644 245Q704 422 737 250Z"/>
+   <path d="M270 245Q309 363 362 234Z M411 219Q452 346 490 221Z M516 221Q554 346 595 219Z M644 234Q697 363 736 245Z"/>
    <ellipse cx="337" cy="111" rx="52" ry="63"/><ellipse cx="669" cy="111" rx="52" ry="63"/>
   </g>
   <g fill="#59321d" stroke="none">
    <ellipse cx="350" cy="121" rx="25" ry="38"/><ellipse cx="656" cy="121" rx="25" ry="38"/>
    <circle cx="357" cy="106" r="10" fill="white"/><circle cx="663" cy="106" r="10" fill="white"/>
   </g>
-  <path fill="#87e584" d="M192 262C202 130 804 130 814 262Q808 311 728 272Q503 212 278 272Q198 311 192 262Z"/>
+  <path fill="#87e584" d="M192 246C202 125 804 125 814 246Q808 291 728 260Q503 196 278 260Q198 291 192 246Z"/>
   <path d="M422 193L430 203M584 193L576 203" stroke-width="20"/>
  </g>
  <g id="top10">
@@ -336,8 +365,8 @@
  </g>
  <g id="shoe10" fill="#2fc27a">
   <use href="#pair"/>
-  <path id="dino-claws" fill="#fff3d0" stroke-width="8" d="M316 1493Q328 1419 364 1498Q393 1403 421 1498Q448 1424 474 1493Q399 1521 316 1493Z"/>
-  <use href="#dino-claws" transform="translate(216 0)"/>
+  <path id="dino-claws" fill="#fff3d0" stroke-width="8" d="M309 1500Q335 1422 356 1513Q386 1405 414 1510Q442 1426 464 1499Q392 1526 309 1500Z"/>
+  <use href="#dino-claws" transform="translate(1006 0) scale(-1 1)"/>
  </g>
  <g id="extra10" transform="rotate(14 807 1060)">
   <path fill="#fff6c8" d="M807 907C916 907 1002 1209 807 1209S698 907 807 907Z"/>
@@ -347,7 +376,7 @@
   </g>
  </g>
  <!-- Striped shirt and denim bib with a train bag -->
- <g id="hat11">
+ <g id="hat11" transform="translate(0 -22)">
   <path fill="#10b99c" d="M187 220Q80 27 328 -24Q503 -102 678 -24Q926 27 819 220Z"/>
   <path d="M377 -26Q293 44 328 153 M629 -26Q713 44 678 153" fill="none" stroke-width="9" stroke="#18757c"/>
   <path d="M177 179Q503 110 829 179L820 243H186Z" fill="#ffca42"/>
@@ -370,8 +399,7 @@
   <path d="M335 1331L473 1336 472 1408 337 1405Z M671 1331L533 1336 534 1408 669 1405Z" fill="#95ccf6"/>
  </g>
  <g id="shoe11" fill="#0fafa1">
-  <use href="#pair"/>
-  <path d="M358 1456L436 1448M648 1456L570 1448" stroke="#ffde4c" stroke-width="23"/>
+  <use href="#pair"/><use href="#straps" stroke="#ffde4c"/>
  </g>
  <g id="extra11">
   <path fill="none" d="M741 1071C741 934 873 934 873 1071" stroke-width="24"/>
@@ -394,27 +422,27 @@
    <path d="M0 22V30Q-9 46 -20 35M0 30Q9 46 20 35" stroke-width="6" fill="none"/>
   </g>
  </defs>
- <g id="beret" transform="rotate(-10 503 88)">
+ <g id="beret" transform="translate(0 10) rotate(-8 503 88)">
   <path fill="#c82e44" d="M480 -47L466 -108Q488 -128 521 -117L524 -42Z"/>
   <path fill="#fa4251" d="M222 171C-39 -57 862 -199 856 45Q856 140 769 171Z"/>
-  <path fill="#c02b41" d="M206 158Q496 47 790 153L775 213Q496 127 226 217Z"/>
+  <path fill="#c02b41" d="M208 151Q503 40 784 146L773 218Q508 124 223 223Z"/>
   <path fill="none" d="M288 68Q337 30 410 20" stroke="#ff9692" stroke-width="23"/>
   <circle cx="703" cy="147" r="33" fill="#ffcd45"/>
  </g>
  <g id="cat">
   <path fill="#61506a" d="M214 191 Q131 -103 190 -86 Q299 -70 414 83Z M792 191 Q875 -103 816 -86 Q707 -70 592 83Z"/>
   <path fill="#ffabbc" stroke-width="8" d="M252 135L224 -22Q304 8 350 70Z M754 135L782 -22Q702 8 656 70Z"/>
-  <path fill="#f996bf" d="M174 250C208 -50 798 -50 832 250L781 267C708 13 298 13 225 267Z"/>
-  <use href="#bow" transform="translate(731 143) rotate(27) scale(.8)" fill="#ff547c"/>
+  <path fill="#f996bf" d="M198 259C219 -53 787 -53 808 259Q809 293 766 281C713 17 293 17 240 281Q197 293 198 259Z"/>
+  <use href="#bow" transform="translate(723 149) rotate(27) scale(.8)" fill="#ff547c"/>
  </g>
  <g id="knit">
-  <path fill="#59baf2" d="M198 187Q225 -62 503 -62Q781 -62 808 187Z"/>
+  <path fill="#59baf2" d="M205 187Q232 -47 503 -47Q774 -47 801 187Z"/>
   <path fill="none" d="M265 87Q503 -19 741 87" stroke="#e4faff" stroke-width="34"/>
-  <circle cx="503" cy="-76" r="66" fill="#ffce46"/>
-  <path fill="#327bd4" d="M179 151Q503 30 827 151L842 249Q503 150 164 249Z"/>
-  <path d="M230 165L223 214M307 144L302 195M385 128L382 181M464 120V174M542 120V174M621 128L624 181M699 144L704 195M776 165L783 214" stroke="#6fc8ff" stroke-width="19"/>
+  <circle cx="503" cy="-63" r="65" fill="#ffce46"/>
+  <path fill="#327bd4" d="M195 168Q197 151 212 147Q503 40 794 147Q809 151 811 168L825 232Q829 263 801 254Q503 172 205 254Q177 263 181 232Z"/>
+  <path d="M237 171L230 219M307 151L302 201M385 135L382 190M464 127V184M542 127V184M621 135L624 190M699 151L704 201M769 171L776 219" stroke="#6fc8ff" stroke-width="19"/>
  </g>
- <g id="garland">
+ <g id="garland" transform="translate(0 22)">
   <path fill="#72c76c" d="M206 202Q125 211 126 86Q208 82 245 136Q503 -12 761 136Q798 82 880 86Q881 211 800 202L795 255Q503 11 211 255Z"/>
   <g>
    <use href="#flower" transform="translate(228 184) scale(1.15)"/>
@@ -489,27 +517,26 @@
   <path d="M330 1330L479 1337 474 1410 336 1408Z M676 1330L527 1337 532 1410 670 1408Z" fill="#e6daff"/>
  </g>
  <g id="rainboots" fill="#ffca30">
-  <use href="#boots"/>
-  <path fill="#ff8b28" d="M314 1232H486V1293H314Z M692 1232H520V1293H692Z"/>
-  <path d="M362 1325V1383 M644 1325V1383" stroke="#fff3ac" stroke-width="17"/>
+  <use href="#boots"/><use href="#cuffs" fill="#ff8b28"/>
+  <path d="M361 1331L363 1386 M645 1331L643 1386" stroke="#fff3ac" stroke-width="17"/>
  </g>
  <g id="hearts" fill="#fd5472">
   <use href="#pair"/>
   <g fill="#fff0e9" stroke-width="9">
-   <use href="#heart" transform="translate(399 1457) scale(.69)"/>
-   <use href="#heart" transform="translate(607 1457) scale(.69)"/>
+   <use href="#heart" transform="translate(399 1459) scale(.63)"/>
+   <use href="#heart" transform="translate(607 1459) scale(.63)"/>
   </g>
  </g>
  <g id="trainers" fill="#2c98df">
-  <path d="M334 1365H469V1449H334Z M672 1365H537V1449H672Z"/>
-  <use href="#pair"/>
-  <path d="M355 1390H448M651 1390H558" stroke="#aaf5ee" stroke-width="17"/>
-  <use href="#laces"/>
+  <path id="high-collar" d="M344 1420L330 1352Q329 1336 346 1339Q403 1347 460 1339Q479 1336 476 1354L456 1420Z"/>
+  <use href="#high-collar" transform="translate(1006 0) scale(-1 1)"/>
+  <path d="M351 1368Q401 1376 457 1368M655 1368Q605 1376 549 1368" fill="none" stroke="#aaf5ee" stroke-width="16"/>
+  <use href="#sneakers"/><use href="#laces"/>
  </g>
  <g id="daisies" fill="#a878e3">
   <use href="#pair"/>
-  <use href="#flower" transform="translate(397 1445) scale(.85)"/>
-  <use href="#flower" transform="translate(609 1445) scale(.85)"/>
+  <use href="#flower" transform="translate(397 1455) scale(.72)"/>
+  <use href="#flower" transform="translate(609 1455) scale(.72)"/>
  </g>
  <g id="bowtie" transform="translate(503 633) scale(.78) translate(-503 -647)">
   <use href="#bow" fill="#1fc4ba" transform="translate(503 647) scale(1.16)"/>
