@@ -5,15 +5,8 @@ const keys=[...$('keys').children],levels=[...$('levels').children];
 const stars=[...$('stars').children],timer=$('timer');
 const canvas=$('track'),ctx=canvas.getContext('2d');
 const colors=['#ff1742','#00acff','#ffd000','#92ff00','#cc32ff'];
-// Public-domain melodies in scale degrees, a dash sustains for one pulse.
-// Pierpont, Songs of Service (1918), no.139, refrain.
-// Mozart, K.265, theme, Breitkopf & Härtel Alte Mozart-Ausgabe (1878).
-const tunes=[
- {tempo:136,line:'333-333-35123---4444433332325---333-333-35123---44444333355421--',chords:'1111415511114151'},
- {tempo:104,line:'1155665-4433221-5544332-5544332-1155665-4433221-',chords:'114141511515151511414151'}
-];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let song=1,fx=true,level=0,state='menu',ac,source,lane,frame,score,hits,until,beat,lastTap,last,elapsed;
+let musicOn=true,fx=true,level=0,state='menu',ac,source,lane,frame,score,hits,until,lastTap,last,elapsed;
 // The previous scoring tables remain untouched on the device.
 const key=()=>level?'asobi-gems-timed-'+LightLane.limit+'-'+level:'asobi-gems-v1-0';
 function record(){
@@ -23,34 +16,32 @@ function choose(){
  levels.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===level)));
  $('best').textContent='ベスト　'+record()+' てん';
  $('help').textContent=level?(level===1?'ゆっくり':'はやく')+' くるよ　'+LightLane.limit+'びょう まもろう':'とまった ひかりを ぜんぶ けそう';
- $('songChoice').textContent='♫　'+['ジングルベル','きらきらぼし','おんがく なし'][song];
+ $('songChoice').textContent='♫　おんがく　'+(musicOn?'あり':'なし');
  $('fx').textContent='こうかおん　'+(fx?'あり':'なし');
 }
-$('songChoice').onclick=()=>{song=(song+1)%3;choose()};
+$('songChoice').onclick=()=>{musicOn=!musicOn;choose()};
 $('fx').onclick=()=>{fx=!fx;choose()};
 levels.forEach((b,i)=>b.onclick=()=>{level=i;choose()});
 choose();
-function music(tune){
- const rate=24000,buf=ac.createBuffer(1,Math.ceil((tune.line.length*beat+1)*rate),rate),out=buf.getChannelData(0);
- const hz=d=>392*2**([0,2,4,5,7,9,11][d-1]/12);
- function tone(at,f,gain,len){
-  const offset=Math.round(at*rate),w=2*Math.PI*f/rate;
-  for(let j=0;j<len*rate&&offset+j<out.length;j++){
-   const t=j/rate;
-   out[offset+j]+=gain*Math.min(1,t*160)*Math.exp(-4*t/len)*(1-t/len)*
-    (Math.sin(w*j)+.32*Math.sin(2*w*j)+.16*Math.sin(3.01*w*j)*Math.exp(-9*t));
-  }
- }
- [...tune.line].forEach((d,i)=>{
-  if(d!=='-')tone(i*beat,hz(d),.32,beat*(tune.line[i+1]==='-'?3.3:1.9));
-  if(i%2===0){
-   const root=hz(tune.chords[Math.floor(i/(song?2:4))])/4;
-   tone(i*beat,root,.14,beat*2.5);
-   tone((i+1)*beat,root*3,.077,beat*1.5);
-   tone((i+1)*beat,root*2.5,.06,beat*1.5);
-  }
- });
- return buf;
+// The second track in OtoLogic's Mystic Edge MP3 pack is named Mystic.mp3.
+function startMusic(){
+ const player=new Audio(level===0?'rhythm/mystic.mp3':'rhythm/mystic-edge.mp3');
+ player.loop=true;
+ // Stream long tracks and mix through Web Audio for volume control on iOS.
+ const node=ac.createMediaElementSource(player),gain=ac.createGain();
+ gain.gain.value=.28;
+ node.connect(gain).connect(ac.destination);
+ source={player,node,gain};
+ player.play().catch(()=>{});
+}
+function stopMusic(){
+ if(!source)return;
+ const {player,node,gain}=source;
+ source=null;
+ player.pause();
+ player.removeAttribute('src');
+ player.load();
+ node.disconnect();gain.disconnect();
 }
 // As in blocks/sound.js, request media playback only for the game.
 let previousType,cheerTimer,cheerId=0;
@@ -130,20 +121,16 @@ function clear(keepPlayback=false){
  cancelAnimationFrame(frame);stopCheer(keepPlayback);
  for(const o of sounds)o.stop();
  sounds.clear();flights.clear();
- if(source){source.stop();source.disconnect();source=null}
+ stopMusic()
  document.querySelectorAll('.spark').forEach(s=>s.remove());
  keys.forEach(k=>k.classList.remove('lit'));
  $('judge').textContent='';
 }
 function audio(){
- if(song===2&&!fx)return;
+ if(!musicOn&&!fx)return;
  unlock().catch(()=>playback(false));
  if(fx&&ac)prepareEffects();
- if(song===2||!ac||ac.state==='closed')return;
- const tune=tunes[song];beat=60/tune.tempo;
- source=ac.createBufferSource();source.buffer=music(tune);
- source.loop=true;source.loopEnd=tune.line.length*beat;
- source.connect(ac.destination);source.start();
+ if(musicOn&&ac&&ac.state!=='closed')startMusic();
 }
 let introDuration=0;
 function play(){
@@ -164,7 +151,7 @@ function panel(title,stats,paused){
 }
 function pause(){
  if(state!=='playing')return;
- state='paused';cancelAnimationFrame(frame);ac?.suspend().catch(()=>{});playback(false);
+ state='paused';cancelAnimationFrame(frame);source?.player.pause();ac?.suspend().catch(()=>{});playback(false);
  panel('ひとやすみ',levels[level].textContent,true);
 }
 function finish(){
@@ -179,7 +166,8 @@ $('start').onclick=$('retry').onclick=play;
 $('pause').onclick=pause;$('back').onclick=$('select').onclick=menu;
 $('resume').onclick=()=>{
  if(state!=='paused'||document.hidden)return;
- if(song!==2||fx)unlock().catch(()=>playback(false));
+ if(musicOn||fx)unlock().catch(()=>playback(false));
+ source?.player.play().catch(()=>{});
  $('panel').hidden=true;state='playing';last=performance.now();tick(last);
 };
 document.addEventListener('visibilitychange',()=>{
