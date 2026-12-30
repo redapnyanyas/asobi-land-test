@@ -8,11 +8,16 @@ const TaikoBeat=(()=>{
  const windows=[.40,.28,.18,.13],travel=[2.7,2.25,1.9,1.55];
  function chart(song,level){
   const beat=60/song.tempo,notes=[];
+  // Keep the final attack even if normal's thinning skips that beat.
+  const lastAttack=song.line.replace(/-+$/,'').length-1;
   for(let i=0;i<song.line.length;i++){
    const p=i%16;
-   if(level===0?i%4:level===1?i%2||song.line[i]==='-':song.line[i]==='-'||(level===2&&i%2&&p!==1&&p!==5))continue;
+   if(level===0 ? i%4 : song.line[i]==='-')continue;
+   if(level===1&&i%2)continue;
+   const closingHit=level===2&&i===lastAttack;
+   if(level===2&&i%2&&p!==1&&p!==5&&!closingHit)continue;
    const roll=level===3&&(i===12||i===28||i===44);
-   notes.push({at:i*beat,rim:!roll&&level>=2&&[2,6,9,10,13].includes(p),duration:roll?beat*3:0,count:0});
+   notes.push({at:i*beat,rim:!closingHit&&!roll&&level>=2&&[2,6,9,10,13].includes(p),duration:roll?beat*3:0,count:0});
   }
   return notes;
  }
