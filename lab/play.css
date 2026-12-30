@@ -23,3 +23,13 @@ canvas.mix{width:min(100cqw,78.43cqh)}
 canvas.flow{width:min(100cqw,95.23cqh)}
 .won p{display:none}
 .won output{display:inline-block;margin-right:16px}
+#modes:not([hidden]){display:flex;justify-content:center;gap:8px;margin-bottom:6px}
+#modes button{min-width:84px}
+#modes [aria-pressed=true]{background:#97f6e4;color:#122041}
+@media(orientation:landscape) and (max-height:450px){
+ main{grid-template-rows:1fr auto 1fr}
+ aside{padding:5px 0}
+ aside p{font-size:12px;margin:3px 0}
+ #modes:not([hidden]){margin:0}
+ .tools{flex-wrap:wrap}
+}

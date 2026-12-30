@@ -1,4 +1,4 @@
-import {mix} from './mix.js?v=1';
+import {mix} from './mix.js?v=2';
 import {flow} from './flow.js?v=1';
 const $=q=>document.querySelector(q),canvas=$('canvas'),c=canvas.getContext('2d');
 const menu=$('select'),next=$('#next'),sound=$('#sound'),message=$('output');
@@ -42,7 +42,20 @@ $('h2').textContent=game.name;document.title=game.name+'｜あそびらんど実
 canvas.setAttribute('aria-label',game.name);
 canvas.width=1200;canvas.height=game.height*3;
 canvas.className=location.search==='?flow'?'flow':'mix';
-for(let i=1;i<=game.count;i++)menu.add(new Option(i+' / '+game.count,i));
+function stages(){
+ menu.replaceChildren();
+ for(let i=1;i<=game.count;i++)menu.add(new Option(game.label?.(i)||i+' / '+game.count,i));
+}
+if(game.mode){
+ $('#modes').hidden=false;
+ for(const b of $('#modes').children)b.onclick=()=>{
+  if(b.getAttribute('aria-pressed')==='true')return;
+  game.mode(b.id);
+  for(const item of $('#modes').children)item.setAttribute('aria-pressed',String(item===b));
+  stages();reset();
+ };
+ $('#paint').click();
+}else stages();
 function reset(){
  pointer=null;solved=false;next.hidden=true;message.textContent='';
  $('main').classList.remove('won');

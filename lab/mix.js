@@ -17,7 +17,7 @@ function rotate(cells){return normal(cells.map(([x,y])=>[-y,x]))}
 const width=cells=>1+Math.max(...cells.map(p=>p[0]));
 const height=cells=>1+Math.max(...cells.map(p=>p[1]));
 const colors=['#161d3b','#ff354f','#23f585','#ffed38','#3475ff','#fc55ed','#36efff','#ffffff'];
-export function mix({c,ring,win,say}){
+function shapes({c,ring,win,say}){
  let pieces,board,side,left,top,drag,focus;
  const key=(x,y)=>x+10*y;
  function start(n){
@@ -109,4 +109,69 @@ export function mix({c,ring,win,say}){
   if(drag?.moved&&!drag.at){c.globalAlpha=.78;piece(drag.p,drag.cx,drag.cy,side)}
  }
  return {name:'ひかりあわせ',height:510,count:levels.length,start,draw,down,move,up,cancel};
+}
+
+// The first six puzzles use single portions, combined in either order.
+export function mix(api){
+ const {c,circle,ring,win,say}=api,puzzle=shapes(api);
+ const paint=['#222641','#e8444c','#f9d735','#ff8830','#317bd7','#974bbb','#359b60'];
+ const names=['','あか','きいろ','オレンジ','あお','むらさき','みどり'];
+ const lightNames=['','あか','みどり','きいろ','あお','マゼンタ','シアン'];
+ let light=false,current,target,base,value,held,point;
+ const inks=[1,2,4],slot=i=>70+i*130;
+ const palette=()=>light?colors:paint;
+ const nameOf=m=>(light?lightNames:names)[m];
+ function start(n){
+  current=n;
+  if(n>=6)return puzzle.start(n-6);
+  target=[6,3,5][n%3];
+  base=n<3?[2,1,4][n]:0;
+  value=base;held=point=null;
+  say('おてほんは '+nameOf(target));
+  return n<3?'あと １いろ！ いろを おしてね':'２つの いろで おてほんを つくろう';
+ }
+ function down(x,y){
+  if(current>=6)return puzzle.down(x,y);
+  const i=inks.findIndex((_,i)=>Math.hypot(x-slot(i),y-417)<62);
+  if(i>=0){held=inks[i];point=[x,y];ring(330,.15)}
+ }
+ function move(x,y){
+  if(current>=6)return puzzle.move(x,y);
+  if(held)point=[x,y];
+ }
+ function cancel(){
+  if(current>=6)return puzzle.cancel();
+  held=point=null;
+ }
+ function up(x,y){
+  if(current>=6)return puzzle.up(x,y);
+  if(!held)return;
+  const ink=held;cancel();
+  if(Math.hypot(x-slot(inks.indexOf(ink)),y-417)>65&&Math.hypot(x-200,y-239)>122)return;
+  if(!base&&(value&target)!==value)value=0;
+  value=(base||value)|ink;
+  if(value===target)return win();
+  ring(390+ink*55);
+  say(nameOf(value)+((value&target)===value?'　あと １いろ':'　ほかの いろも ためそう'));
+ }
+ function draw(...args){
+  if(current>=6)return puzzle.draw(...args);
+  const pal=palette();
+  function label(x,y,s){
+   c.fillStyle='white';c.font='bold 18px sans-serif';c.textAlign='center';c.fillText(s,x,y);
+  }
+  function disk(x,y,r,m){
+   c.shadowColor=pal[m];c.shadowBlur=light?54:0;
+   circle(x,y,r,pal[m]);c.shadowBlur=0;circle(x,y,r,'#ffffffba',2);
+  }
+  label(200,28,'おてほん');disk(200,82,42,target);
+  circle(200,239,99,pal[target],7);
+  disk(200,239,86,value);
+  if(!value)label(200,245,'？');
+  inks.forEach((m,i)=>{disk(slot(i),417,46,m);label(slot(i),490,nameOf(m))});
+  if(point&&point[1]<360)disk(...point,30,held);
+ }
+ return {name:puzzle.name,height:510,get count(){return light?6+puzzle.count:6},
+  label:i=>i<=3?'かんたん '+i:i<=6?'ふつう '+(i-3):'パズル '+(i-6),
+  mode:id=>{light=id==='light'},start,draw,down,move,up,cancel};
 }
