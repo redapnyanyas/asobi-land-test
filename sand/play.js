@@ -6,6 +6,7 @@ const wide=matchMedia('(min-width:700px) and (min-height:650px)');
 const sound=BlockSound,controls=new Map(),images={},touches=new Map();
 let english=false;
 const tr=(ja,en)=>english?en:ja;
+const tilt=SandTilt($('gravity'),tr,tip);
 let current=0,world,pen=16,color=0,material=SAND,dir=0,paused=false,voice=true,effects=true;
 let frame=0,previous=0,elapsed=0,dirty=true,page=0,tipTimer,initial=true;
 const materials=[
@@ -19,6 +20,7 @@ const materials=[
 const englishTools=['Sand','Soil','Seed','Wood','Rock','Ice','Water','Rain cloud','Storm cloud','Fire','Lava','Fireworks','Popcorn','Copier','Salt','Cotton','Bomb','Fan','Black hole','Eraser'];
 const englishColors=['Sand','Red','Orange','Yellow','Lime','Green','Sky blue','Blue','Purple','Pink','White','Black','Rainbow'];
 const scenesEN={
+ bottle:['Rainbow bottle','Switch on tilt or press an arrow.'],
  free:['Free play','Pick a tool and draw!'],house:['House fire','Pour water on the roof.'],
  volcano:['Volcano','Add lava to the crater.'],ice:['Iceberg','Put lava on the ice.'],
  flowers:['Grow flowers','Pour water into the watering can.'],rainbow:['Rainbow sand','Erase the rock in the middle.'],
@@ -55,7 +57,8 @@ const capacity=()=>wide.matches?20:phoneRows*5;
 function fitPalette(){
  const main=document.querySelector('main'),css=getComputedStyle(main);
  const space=main.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)
-  -$('tray').clientWidth*5/6-$('controls').offsetHeight-$('colors').offsetHeight-21;
+  -$('tray').clientWidth*5/6-$('controls').offsetHeight-$('colors').offsetHeight-21
+  -($('gravity').hidden?0:$('gravity').offsetHeight+6);
  phoneRows=roomy.matches?(space>=260?4:3):2;
  $('materials').style.setProperty('--rows',phoneRows);
  $('materials').style.setProperty('--palette-height',Math.max(168,Math.min(phoneRows*86,Math.floor(space)))+'px');
@@ -374,7 +377,8 @@ function render(c,w,id){
 function pause(value){
  paused=value;$('pause').setAttribute('aria-pressed',paused);
  $('pause').textContent=paused?tr('▶ うごかす','▶ Play'):tr('Ⅱ とめる','Ⅱ Pause');
- if(paused){clearTouches();sound.stop()}
+ if(paused){clearTouches();sound.stop();tilt.stop()}
+ for(const b of $('gravity').children)b.disabled=paused;
  previous=elapsed=0;
 }
 const previewPath=map=>'sand/map-'+map.key+'.webp';
@@ -383,29 +387,35 @@ function reset(id){
  sound.stop();clearTouches();cooldown.clear();pause(false);
  $('tip').classList.toggle('works',id===10);
  initial=false;$('tip').classList.toggle('maze',map.key==='maze');tip(sceneTip(map));current=id;world=SandScenes.load(id,cue);
+ tilt.attach(map.key==='bottle'?world:null);fitPalette();
  $('scenes').querySelector('img').src=previewPath(map);
  $('scenes').querySelector('span').textContent=sceneName(map);
  select(map.tool,false);
  for(const b of $('choices').children)b.setAttribute('aria-current',b.dataset.map===map.key);
  render(ctx,world,id);dirty=false;
 }
+function choiceLabel(label,map){
+ if(!english&&(map.key==='flowers'||map.key==='factory')){
+  label.replaceChildren(map.name.slice(0,4),document.createElement('wbr'),map.name.slice(4));
+ }else label.textContent=sceneName(map);
+}
 for(const map of SandScenes.maps){
  const b=button($('choices'),map.name,()=>{reset(map.id);$('picker').close()});
  b.dataset.map=map.key;
  const preview=new Image(360,300);preview.alt='';preview.src=previewPath(map);
  const label=document.createElement('span');
- if(map.key==='flowers')label.append(map.name.slice(0,4),document.createElement('wbr'),map.name.slice(4));
- else label.textContent=map.name;
+ choiceLabel(label,map);
  b.append(preview,label);
 }
 function picker(){
+ tilt.stop();
  sound.stop();clearTouches();$('picker').classList.toggle('initial',initial);
  $('closePicker').hidden=initial;
  if(!$('picker').open)$('picker').showModal();
 }
 $('picker').oncancel=e=>{if(initial){e.preventDefault();location.assign('./')}};
 $('back').onclick=$('scenes').onclick=picker;
-$('settings').onclick=()=>{clearTouches();sound.stop();$('audio').showModal()};
+$('settings').onclick=()=>{clearTouches();sound.stop();tilt.stop();$('audio').showModal()};
 function audioLabels(){
  $('voice').textContent=tr('よみあげ　','Voice ')+(voice?tr('あり','on'):tr('なし','off'));
  $('effects').textContent=tr('こうかおん　','Sounds ')+(effects?tr('あり','on'):tr('なし','off'));
@@ -433,11 +443,10 @@ $('language').onclick=()=>{
  Array.from($('colors').children).forEach((b,i)=>b.setAttribute('aria-label',tr(colors[i],englishColors[i])));
  for(const map of SandScenes.maps){
   const b=$('choices').querySelector('[data-map="'+map.key+'"]');
-  b.setAttribute('aria-label',sceneName(map));b.lastElementChild.textContent=sceneName(map);
-  if(!english&&map.key==='flowers')b.lastElementChild.replaceChildren(map.name.slice(0,4),document.createElement('wbr'),map.name.slice(4));
+  b.setAttribute('aria-label',sceneName(map));choiceLabel(b.lastElementChild,map);
   if(map.id===current){$('scenes').querySelector('span').textContent=sceneName(map);tip(sceneTip(map))}
  }
- pause(paused);dirty=true;sound.speak(tr('にほんご','English'));
+ tilt.labels();pause(paused);dirty=true;sound.speak(tr('にほんご','English'));
 };
 $('reset').onclick=()=>reset(current);
 $('empty').onclick=()=>reset(0);
@@ -550,7 +559,7 @@ function loop(now){
      }
     }else if(!p.grains&&!p.obj&&p.t!==RAIN&&p.t!==STORM)mark(p,p.x,p.y);
    }
-   world.tick();
+   world.tick();tilt.tick();
    if(world.time%4===0)syncSounds();dirty=true;
   }
  }
@@ -560,13 +569,14 @@ function loop(now){
  frame=requestAnimationFrame(loop);
 }
 function suspend(){
+ tilt.stop();
  cancelAnimationFrame(frame);frame=previous=elapsed=0;clearTouches();sound.pause();
 }
 function resume(){if(!document.hidden&&!frame)frame=requestAnimationFrame(loop)}
 document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
 window.addEventListener('pagehide',suspend);
 window.addEventListener('pageshow',e=>{if(e.persisted){initial=true;picker()}resume()});
-window.addEventListener('resize',()=>clearTouches());
+window.addEventListener('resize',()=>{clearTouches();tilt.release()});
 for(const event of ['pointerdown','pointerup','keydown'])document.addEventListener(event,sound.unlock,true);
 function resize(){
  const r=field.getBoundingClientRect(),scale=Math.max(1,Math.min(12,Math.ceil(r.width*devicePixelRatio/W)));

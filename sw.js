@@ -1,7 +1,8 @@
-const CACHE='asobi-v350-test-games-20261231';
+const CACHE='asobi-v351-test-sand-20261231';
 const ASSETS=[
  './cues/popcorn.mp3',
  './sand/map-free.webp',
+ './sand/map-bottle.webp',
  './sand/map-maze.webp',
  './sand/map-factory.webp',
  './sand/map-stone.webp',
@@ -27,11 +28,12 @@ const ASSETS=[
  './brush.js?v=326',
  './bomb.js?v=326',
  './cues.js?v=326',
- './sand.html?v=344',
- './sand/world.js?v=344',
- './sand/play.css?v=334',
- './sand/scenes.js?v=344',
- './sand/play.js?v=344',
+ './sand.html?v=351',
+ './sand/world.js?v=351',
+ './sand/play.css?v=351',
+ './sand/scenes.js?v=351',
+ './sand/tilt.js?v=351',
+ './sand/play.js?v=351',
  './word-art/sandbox.webp',
  './sand/can.webp',
  './sand/copy.webp',

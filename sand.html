@@ -8,13 +8,14 @@
 <meta name="theme-color" content="#f44837">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ふしぎなすなば｜あそびランド</title>
-<link rel="stylesheet" href="sand/play.css?v=334">
+<link rel="stylesheet" href="sand/play.css?v=351">
 <script defer src="brush.js?v=326"></script>
 <script defer src="bomb.js?v=326"></script>
 <script defer src="blocks/sound.js?v=334"></script>
-<script defer src="sand/world.js?v=344"></script>
-<script defer src="sand/scenes.js?v=344"></script>
-<script defer src="sand/play.js?v=344"></script>
+<script defer src="sand/world.js?v=351"></script>
+<script defer src="sand/scenes.js?v=351"></script>
+<script defer src="sand/tilt.js?v=351"></script>
+<script defer src="sand/play.js?v=351"></script>
 </head>
 <body>
 <header>
@@ -29,6 +30,14 @@
   <div id="tip" role="status"></div>
  </section>
  <aside>
+  <div id="gravity" role="group" hidden>
+   <button id="tilt" aria-pressed="false"><i aria-hidden="true">↓</i><span></span><b></b></button>
+   <button data-dir="2" aria-pressed="false">←</button>
+   <button data-dir="3" aria-pressed="false">↑</button>
+   <button data-dir="1" aria-pressed="false">↓</button>
+   <button data-dir="0" aria-pressed="false">→</button>
+   <button id="mix"><i aria-hidden="true">↻</i><span></span></button>
+  </div>
   <div id="controls">
    <div id="sizes" role="group" aria-label="ふとさ"></div>
    <button id="page" aria-label="どうぐの ページ"></button>

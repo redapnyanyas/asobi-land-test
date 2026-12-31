@@ -297,3 +297,51 @@ for(const {id} of P.maps){
  assert.deepEqual(w.attr,free.attr,'preset attributes '+id);
 }
 console.log('PASS shared simulation and ordinary materials on all maps');
+
+// Gravity is an input to the shared world. No wrapping at the short edges,
+// even when the scan is horizontal. Steam travels in the opposite direction.
+for(const [dx,dy] of S.directions){
+ const stride=dx+dy*W,mid=75*W+90;
+ for(const type of [SAND,WATER,S.BRINE,GRAVEL,S.STEAM]){
+  load(0);w.gravity(dx,dy);w.put(90,75,type,type===S.STEAM?40:0);
+  run(8);
+  const i=w.grid.indexOf(type);
+  assert.equal((i%W-90)*dx+(Math.floor(i/W)-75)*dy,type===S.STEAM?-8:8);
+  assert.equal(count(type),1);
+ }
+ load(0);w.gravity(dx,dy);
+ const x=90+(dx>0?89:dx<0?-90:0),y=75+(dy>0?74:dy<0?-75:0);
+ w.put(x,y,SAND,3);run(6);assert.equal(w.grid[y*W+x],SAND);
+ w.put(90,75,SAND,2);run(1);assert.equal(w.grid[mid+stride],SAND);
+ w.settle();run(1);assert.equal(w.grid[mid+stride+W],SAND);
+}
+load(0);w.put(60,50,SAND);w.gravity(1,3);run(40);
+assert.equal(w.grid[80*W+70],SAND);
+w.gravity(NaN,Infinity);run(2);assert.equal(w.grid[82*W+70],SAND);
+console.log('PASS gravity, buoyancy, borders, shallow tilt and return to normal');
+
+load(12);
+const bottleWalls=w.grid.slice(),inventory=()=>{
+ const totals=[count(WATER)];
+ w.grid.forEach((t,i)=>{if(t===SAND)totals[w.attr[i]]=(totals[w.attr[i]]||0)+1});
+ return totals;
+};
+const full=inventory(),colorsBefore=w.attr.slice();
+assert.ok(full[0]>0&&full.slice(1).filter(Boolean).length===8);
+const centerX=()=>w.grid.reduce((sum,t,i)=>sum+(t===SAND?i%W:0),0)/count(SAND);
+const startX=centerX();
+w.gravity(.28,1);run(80);assert.ok(centerX()>startX+3);
+w.gravity(-1,0);run(130);assert.ok(centerX()<startX-10);
+for(const [x,y] of [[0,-1],[1,-1],[1,0],[-1,1],[0,1]]){
+ w.gravity(x,y);w.mix();run(12);assert.ok(w.mixing);run(86);assert.ok(!w.mixing);
+ assert.deepEqual(inventory(),full);
+ assert.ok(w.grid.every((t,i)=>{
+  if(t===ROCK||t===WOOD||bottleWalls[i]===ROCK||bottleWalls[i]===WOOD)return t===bottleWalls[i];
+  return !t||i%W>=32&&i%W<=148&&i>=25*W&&i<139*W;
+ }));
+}
+load(12);w.mix();run(36);assert.deepEqual(inventory(),full);
+assert.ok(w.attr.reduce((sum,v,i)=>sum+(w.grid[i]===SAND&&colorsBefore[i]!==v),0)>500);
+w.mix();w.settle();assert.ok(!w.mixing);
+w.paint(90,141,5,0);run(24);assert.ok(w.grid.slice(-W).includes(SAND));
+console.log('PASS tilt bottle, colour and water conservation, stirring and erasing');

@@ -2,6 +2,7 @@ const SandScenes=(()=>{
  const {W,H,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,STORM,ROCKET,CORN,COPY,SALT,COTTON}=SandWorld;
  const maps=[
   {id:0,key:'free',name:'じゆうあそび',tool:SAND,tip:'すきな ものを えらんで かいてみよう'},
+  {id:12,key:'bottle',name:'ゆらゆらボトル',tool:SAND,tip:'「かたむき」を オンにしてみよう'},
   {id:1,key:'house',name:'かじのおうち',tool:WATER,tip:'やねの ひに みずを かけてみよう'},
   {id:2,key:'volcano',name:'かざんのしま',tool:LAVA,tip:'かこうに ようがんを たしてみよう'},
   {id:3,key:'ice',name:'こおりのうみ',tool:LAVA,tip:'こおりに ようがんを のせてみよう'},
@@ -35,6 +36,24 @@ const SandScenes=(()=>{
    rect(x-3,78,7,7,0);
   }
   switch(id){
+   case 12:{
+    // A cork, a closed stone outline and loose layers of ordinary coloured sand.
+    const bands=[1,2,3,4,5,7,8,9];
+    for(let y=20;y<=143;y++){
+     const half=y<33?23:y<62?23+Math.round(40*Math.sin((y-33)*Math.PI/58)):
+      y<=123?63:43+Math.round(Math.sqrt(400-(y-123)**2));
+     rect(90-half,y,2*half+1,1,ROCK);
+     if(y>=139)continue;
+     for(let x=95-half;x<=85+half;x++){
+      const layer=y-103+Math.round(4*Math.sin(x*.069)+2*Math.cos(x*.14));
+      if(layer>=0)put(x,y,SAND,bands[Math.min(bands.length-1,Math.floor(layer/5))]);
+      else put(x,y,y>=76?WATER:0);
+     }
+    }
+    rect(71,9,39,16,WOOD);rect(67,7,47,9,WOOD);
+    rect(63,19,55,6,ROCK);
+    break;
+   }
    case 1:
     rect(0,140,W,10,SOIL);house(90,WOOD);
     for(let a=0;a<11;a++){rect(90+a,59+a,1,5,0);rect(90+a,59+a,1,5,FIRE)}
