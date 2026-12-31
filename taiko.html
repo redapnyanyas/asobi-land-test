@@ -5,15 +5,17 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'">
 <title>どんどんたいこ｜あそびランド</title>
-<link rel="stylesheet" href="taiko/game.css?v=11">
+<link rel="stylesheet" href="taiko/game.css?v=12">
 <link rel="stylesheet" href="lab/return.css?v=2">
 <script defer src="security.js?v=340"></script>
 <script defer src="word-card-art.js?test=sticker-v268-20261215"></script>
 <script defer src="lab/game-clip.js?v=1"></script>
 <script defer src="cues.js?v=326"></script>
 <script defer src="taiko/beat.js?v=10"></script>
-<script defer src="taiko/art.js?v=10"></script>
-<script defer src="taiko/game.js?v=11"></script>
+<script defer src="taiko/art.js?v=12"></script>
+<script defer src="custom-media.js?v=340"></script>
+<script defer src="taiko/cast.js?v=12"></script>
+<script defer src="taiko/game.js?v=12"></script>
 <main>
 <div id="snow" aria-hidden="true"></div>
 <section id="menu">
@@ -62,12 +64,19 @@
  <small>効果音「ドン」「カッ」：ポケットサウンド（pocket-se.info）</small>
  <button id="done">とじる</button>
 </dialog>
-<dialog id="picker" class="paper">
- <h2>おどる なかま</h2>
- <div class="row"><button id="cards">えカード</button><button id="stamps">スタンプ</button><button id="auto">おまかせ</button></div>
- <div id="library"></div>
- <div id="amount"></div>
- <div class="row"><button id="cancel">やめる</button><button id="save" class="primary">きめた</button></div>
+<dialog id="picker" class="paper" aria-label="おどる なかま">
+ <div id="sets" aria-label="なかまの セット">
+  <button id="auto">おすすめ</button><button>セット 1</button><button>セット 2</button><button>セット 3</button><button>セット 4</button>
+ </div>
+ <div id="lineup">
+  <div id="castTools"><strong id="amount" role="status">ならべたい じゅんに うごかそう</strong><button id="remove" disabled>はずす</button></div>
+  <div id="slots" aria-label="でてくる じゅんばん"></div>
+ </div>
+ <div id="catalog">
+  <div id="sources"><button id="stamps">スタンプ</button><button id="cards">えカード</button><button id="animals">どうぶつ</button></div>
+  <div id="library"></div>
+  <div id="pages"><button id="prev">‹ まえ</button><span id="page"></span><button id="next">つぎ ›</button></div>
+ </div>
+ <div id="castActions" class="row"><button id="cancel">やめる</button><button id="save" class="primary">きめた</button></div>
 </dialog>
 </html>
-

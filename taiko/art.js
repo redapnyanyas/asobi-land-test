@@ -3,7 +3,7 @@ const TaikoArt=(()=>{
  const cards={dog:[0,4],rabbit:[0,6],fox:[1,3],bear:[1,6],cat:[4,5],chick:[4,15],panda:[10,9],penguin:[10,15],
   car:[1,5],fire:[17,10],police:[23,4],bus:[10,0],ambulance:[11,5],
   candy:[11,3],cake:[1,8],pudding:[10,12],cookie:[10,2],choco:[11,12],
-  ruby:[7,9],star:[5,7],ghost:['s',0],bat:['s',1],witchCat:['s',3],bell:['s',6],deer:['s',4]};
+  ruby:[7,9],star:[5,7],ghost:['s',0],bat:['s',1],witchCat:['s',3],partyCake:['s',12],bell:['s',6],deer:['s',4]};
  const defaults=['rabbit','bear','penguin','fox','panda','dog','cat','chick'];
  const themes=[['car','police','fire','ambulance','bus'],['candy','cake','pudding','cookie','choco'],['ruby','star','blue','pink','green']];
  const pics=new Map(),sheets=new Map(),ink='#633b25',tau=2*Math.PI;
@@ -44,6 +44,19 @@ const TaikoArt=(()=>{
    oval(c,116,116,49,50,tint,ink,6);
    draw(c,name,116,116,88,-.25);
    pics.set(name+'Candy',el);
+  }
+  // Bake the decorations once. Each bundle costs one image draw during play.
+  for(const key of ['bus','partyCake','ruby']){
+   for(const value of [10,100]){
+    const el=document.createElement('canvas');el.width=el.height=232;
+    const c=el.getContext('2d');
+    draw(c,key,116,114,202);
+    star(c,33,54,26,'#ffb000');star(c,190,38,32,'#ffb000');
+    if(value===100)star(c,116,42,36,'#ffda29',5);
+    box(c,87,158,141,66,25,ink);
+    label(c,'×'+value,157,192,48,'#fff3a0',null);
+    pics.set(key+value,el);
+   }
   }
   sheets.clear();
  }
@@ -187,7 +200,7 @@ const TaikoArt=(()=>{
   return Math.min(cast.length,Math.min(innerWidth,innerHeight)>=600?8:5);
  }
  function dancers(cast,round){
-  const limit=capacity(cast);
+  const limit=cast.length;
   return Math.min(limit,1+Math.floor(round.stats().hits/round.notes.length*limit));
  }
  const clamp=x=>Math.min(1,Math.max(0,x));
@@ -256,7 +269,7 @@ const TaikoArt=(()=>{
   draw(c,key,x+step*s*.55,y-lift*s*(car?.21:.12),s,turn*(car?1:.72));
  }
  function parade(c,w,base,g,phase,size){
-  const {items,beat}=g;
+  const {prizes:items,beat}=g;
   const ground=base-size*.285,step=Math.min(size*.47,w*.131);
   box(c,0,ground,w,base-ground,0,'#527586');
   for(let i=0;i<w;i+=34)box(c,i,ground+size*.14,18,2,1,'#ffecc5');
@@ -268,7 +281,7 @@ const TaikoArt=(()=>{
    const it=items[i],a=clamp((phase*beat-it.t)/.35);
    const power=2**Math.floor(Math.log2(Math.max(1,i)));
    const slot=i?((i-power)*2+1)/(2*power):0;
-   const u=reduced.matches?(i+.5)/limit:((phase-items[0].t/beat)/12+slot+.05)%1;
+   const u=reduced.matches?(i+.5)/limit:((phase-g.firstPrize/beat)/12+slot+.05)%1;
    const x=reduced.matches?w*(1-u):span*(1-u)-step/2;
    c.save();c.globalAlpha=1-(1-a)**3;
    prize(c,it.key,i,x,base-size*.134+step*(1-a)**2,step,phase,true);
@@ -276,8 +289,8 @@ const TaikoArt=(()=>{
   }
  }
  function concert(c,w,base,g,t,phase,layout){
-  const {items,gift,cast,round}=g,{size,cols}=layout;
-  const count=dancers(cast,round),{combo}=round.stats(),motion=!reduced.matches;
+  const {items,prizes,gift,cast,round}=g,{size,cols}=layout;
+  const joined=dancers(cast,round),count=Math.min(joined,capacity(cast)),{combo}=round.stats(),motion=!reduced.matches;
   const road=gift===0,ground=base-size*.285;
   const last=items[items.length-1],age=last?t-last.t:10;
   const cheer=last?.rank===0?Math.sin(Math.PI*clamp(age/.36)):0;
@@ -290,8 +303,8 @@ const TaikoArt=(()=>{
   if(road)parade(c,w,base,g,phase,size);
   else{
    const d=Math.min(size*.31,w/15);
-   for(let i=0;i<Math.min(14,items.length);i++){
-    const item=items[i],x=w/2+(i%2?-1:1)*(.5+Math.floor(i/2))*d;
+   for(let i=0;i<Math.min(14,prizes.length);i++){
+    const item=prizes[i],x=w/2+(i%2?-1:1)*(.5+Math.floor(i/2))*d;
     prize(c,item.key,i,x,base-d*.5,d,phase,false);
    }
    for(let i=items.length-1;i>=0;i--){
@@ -308,7 +321,9 @@ const TaikoArt=(()=>{
   }
   for(let i=count-1;i>=0;i--){
    const row=Math.floor(i/cols),col=i%cols,len=Math.min(cols,count-row*cols);
-   const join=g.joined[i]??-10;
+   // New arrivals take the earliest performer's place without shrinking the row.
+   const actor=i+Math.floor((joined-1-i)/count)*count;
+   const join=g.joined[actor]??-10;
    const entry=motion?1-clamp((t-join-.065)/.585):0;
    // Slide the row sideways to welcome each newcomer.
    const latest=g.joined[row*cols+len-1]??-10;
@@ -316,7 +331,7 @@ const TaikoArt=(()=>{
    const offset=col<len-1?.5*slide**3:0;
    const x=w/2+(col-(len-1)/2+offset)*size*1.065;
    if(entry===1)continue;
-   dance(c,cast[i],i,x,ground-row*size*1.21,size,phase,combo,cheer,entry);
+   dance(c,cast[actor],i,x,ground-row*size*1.21,size,phase,combo,cheer,entry);
   }
   if(!motion)return;
   const f=clamp((t-g.partyAt)/1.12);
@@ -445,13 +460,13 @@ const TaikoArt=(()=>{
   }
  }
  function result(el,g,seconds){
-  const [c,w,h]=surface(el),{gift,items,cast,round}=g,n=items.length;
+  const [c,w,h]=surface(el),{gift,prizes:items,cast,round}=g,n=items.length;
   const t=reduced.matches?6:seconds;
   const cols=Math.max(1,Math.ceil(Math.sqrt(n*w/h))),rows=Math.ceil(n/cols);
   const s=Math.min(h*.61/Math.max(1,rows),w*.91/cols,w*.25,h*.35);
   const floor=h*.94,base=floor-s*rows;
   const cnt=dancers(cast,round);
-  const animal=Math.min(h*.235,w/(capacity(cast)*1.09+.3));
+  const animal=Math.min(h*.235,w/(cast.length*1.09+.3));
   for(let i=0;i<cnt;i++)dance(c,cast[i],i,w/2+(i-(cnt-1)/2)*animal*1.08,base*.52+animal*.55,animal,t/g.beat,round.stats().max,0,0);
   if(gift===0){
    box(c,w*.025,base,w*.95,rows*s+4,10,'#607880');
