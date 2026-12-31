@@ -53,8 +53,9 @@
  $('songNext').onclick=()=>selectSong(songs[songs.indexOf(song)+1]);
  levels.forEach((b,i)=>b.onclick=()=>{level=i;save('level',i);choose()});
  gifts.forEach((b,i)=>{b.prepend(icon(art.themes[i][0]));b.onclick=()=>{gift=i;save('gift',i);choose()}});
+ const scene=()=>({bells:'winter',mountain:'halloween',star:'night'})[song.id]||'day';
  const treats=['ghostCandy','witchCatCandy','batCandy','cookie','choco'];
- const rewards=()=>song.id==='mountain'&&gift===1?treats:art.themes[gift];
+ const rewards=()=>scene()==='halloween'&&gift===1?treats:art.themes[gift];
  function menuArt(){
   if(!ready||$('menu').hidden)return;
   art.poster($('band'),cast);
@@ -69,8 +70,8 @@
  function choose(){
   cast=crew.cast;
   summary();
-  document.querySelector('main').classList.toggle('halloween',song.id==='mountain');
-  gifts[1].querySelector('canvas').art=song.id==='mountain'?treats[0]:art.themes[1][0];
+  document.querySelector('main').dataset.scene=scene();
+  gifts[1].querySelector('canvas').art=scene()==='halloween'?treats[0]:art.themes[1][0];
   [levels,gifts,songButtons].forEach((list,i)=>list.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===[level,gift,songs.indexOf(song)][i]))));
   songButtons.forEach((b,i)=>b.querySelector('small').textContent='ベスト '+setting(songs[i].id+':'+level,10000)+' てん');
   $('currentSong').textContent=song.name;revealSong();
@@ -115,7 +116,7 @@
    await sound.unlock();
    if(roundId!==token||document.hidden)return;
    volume();
-   g={level,gift,cast,halloween:song.id==='mountain',round:TaikoBeat.round(song,level),items:[],prizes:[],earned:0,joined:[],partyAt:-10,judgeAt:-10,tapAt:-10,...sound.start(song)};
+   g={level,gift,cast,halloween:scene()==='halloween',round:TaikoBeat.round(song,level),items:[],prizes:[],earned:0,joined:[],partyAt:-10,judgeAt:-10,tapAt:-10,...sound.start(song)};
    g.joined.push(sound.now()-g.at);
    $('song').textContent=song.name;$('earned').replaceChildren(icon(rewards()[0]),document.createTextNode('0'));
    screen('play');state='playing';resize();tick();

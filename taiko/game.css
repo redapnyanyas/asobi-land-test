@@ -4,9 +4,12 @@ body{margin:0;background:#a1ebee;color:var(--ink);font:800 var(--size)/1.25 "Hir
 [hidden]{display:none!important}
 main{position:relative;background:#d8f2ff;height:100vh;height:100dvh;display:grid;place-items:center;padding:max(env(safe-area-inset-top),6px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),8px) max(env(safe-area-inset-left),10px);overflow:hidden;grid-template:100% /100%;isolation:isolate}
 canvas{display:block;width:100%;height:100%;min-height:0;min-width:0;pointer-events:none}
-main{--scene:url("winter.webp?v=3")}
-main.halloween{--scene:url("halloween.webp?v=1");background:#e7a3dd}
-#snow{background:var(--scene) center/100% 100% no-repeat;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+main[data-scene=winter]{--scene:url("winter.webp?v=3")}
+main[data-scene=day]{--scene:url("day.webp?v=1");--sky:#73eaf8;--grass:#bcf360}
+main[data-scene=night]{--scene:url("night.webp?v=1");--sky:#23228b;--grass:#3acdbf}
+main:is([data-scene=day],[data-scene=night]){background:linear-gradient(var(--sky) 10%,var(--grass) 30%)}
+main[data-scene=halloween]{--scene:url("halloween.webp?v=1");background:#e7a3dd}
+#scenery{background:var(--scene) center/100% 100% no-repeat;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 main>section{position:relative;z-index:1}
 button{font:inherit;color:inherit;min-width:0;border:2px solid #96603a;box-shadow:0 3px #b97946;background:#fffefa;border-radius:clamp(14px,2.5vmin,22px);min-height:44px;cursor:pointer;touch-action:manipulation;padding:4px 8px;position:relative;white-space:nowrap}
 button:active{transform:translateY(2px);box-shadow:none}
@@ -182,22 +185,24 @@ progress{accent-color:#e24935}
 progress::-webkit-progress-bar{background:#e3c49d;border-radius:10px}
 progress::-webkit-progress-value{background:#f2583e;border-radius:10px}
 @media(orientation:portrait){
- main.halloween[data-view=play]{background:linear-gradient(#5542b6 15%,#e7a3dd 50%)}
- #snow{height:36%;mask-image:linear-gradient(black 68%,transparent 78%);-webkit-mask-image:linear-gradient(black 68%,transparent 78%)}
- main[data-view=play] #snow{top:max(52px,calc(env(safe-area-inset-top) + 45px));height:min(54%,82vw)}
- main[data-view=play]{background:linear-gradient(#87e5ef 15%,#d8f2ff 50%)}
+ main[data-scene=halloween][data-view=play]{background:linear-gradient(#5542b6 15%,#e7a3dd 50%)}
+ #scenery{height:36%;mask-image:linear-gradient(black 68%,transparent 78%);-webkit-mask-image:linear-gradient(black 68%,transparent 78%)}
+ main:is([data-scene=day],[data-scene=night]):not([data-view=play]) #scenery{height:min(36%,62vw)}
+ main:is([data-scene=day],[data-scene=night])[data-view=play] #scenery{height:min(54%,62vw)}
+ main[data-view=play] #scenery{top:max(52px,calc(env(safe-area-inset-top) + 45px));height:min(54%,82vw)}
+ main[data-scene=winter][data-view=play]{background:linear-gradient(#87e5ef 15%,#d8f2ff 50%)}
  main::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:16vw;background:var(--scene) center bottom/100% auto no-repeat;pointer-events:none}
  h1{margin-top:4px}
 }
 @media(orientation:landscape){
  main[data-view=play]::before{content:"";position:absolute;top:0;left:0;width:100%;height:50%;background:var(--scene) center 12%/100% 200% no-repeat;pointer-events:none}
- main[data-view=play] #snow{top:auto;height:65%;-webkit-mask-image:linear-gradient(transparent 8%,black 22%);mask-image:linear-gradient(transparent 8%,black 22%)}
+ main[data-view=play] #scenery{top:auto;height:65%;-webkit-mask-image:linear-gradient(transparent 8%,black 22%);mask-image:linear-gradient(transparent 8%,black 22%)}
 }
 
 @media(orientation:landscape){
- main.halloween[data-view=play]::before{content:none}
- main.halloween[data-view=play] #snow{height:calc(100% - max(48px,6vmin));mask-image:none;-webkit-mask-image:none}
- main.halloween[data-view=play]{background:#503eb6}
+ main:not([data-scene=winter])[data-view=play]::before{content:none}
+ main:not([data-scene=winter])[data-view=play] #scenery{height:calc(100% - max(48px,6vmin));mask-image:none;-webkit-mask-image:none}
+ main[data-scene=halloween][data-view=play]{background:#503eb6}
 }
 @media(orientation:landscape) and (max-height:335px){
  #picker{height:99dvh;max-height:99dvh}
