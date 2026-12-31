@@ -19,6 +19,8 @@ function choose(){
  $('songChoice').textContent='♫　おんがく　'+(musicOn?'あり':'なし');
  $('fx').textContent='こうかおん　'+(fx?'あり':'なし');
 }
+$('soundOpen').onclick=()=>$('soundOptions').showModal();
+$('soundDone').onclick=()=>$('soundOptions').close();
 $('songChoice').onclick=()=>{musicOn=!musicOn;choose()};
 $('fx').onclick=()=>{fx=!fx;choose()};
 levels.forEach((b,i)=>b.onclick=()=>{level=i;choose()});

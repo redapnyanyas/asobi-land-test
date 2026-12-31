@@ -1,4 +1,4 @@
-const CACHE='asobi-v349-test-dress-20261230';
+const CACHE='asobi-v350-test-games-20261231';
 const ASSETS=[
  './cues/popcorn.mp3',
  './sand/map-free.webp',
@@ -319,7 +319,35 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?v=332',
+ './style.css?v=350',
+ './taiko.html?v=11',
+ './rhythm.html?v=23',
+ './lab/return.css?v=2',
+ './lab/game-clip.js?v=1',
+ './taiko/home.webp',
+ './taiko/game.css?v=11',
+ './taiko/game.js?v=11',
+ './taiko/beat.js?v=10',
+ './taiko/art.js?v=10',
+ './taiko/winter.webp?v=3',
+ './taiko/halloween.webp?v=1',
+ './taiko/taiko.mp3',
+ './taiko/taikofuti.mp3',
+ './rhythm/style.css?v=23',
+ './rhythm/play.js?v=23',
+ './rhythm/lights.js?v=22',
+ './rhythm/red.webp',
+ './rhythm/violet.webp',
+ './rhythm/blue.webp',
+ './rhythm/yellow.webp',
+ './rhythm/lime.webp',
+ './rhythm/sky.webp',
+ './rhythm/wide.webp',
+ './rhythm/flash04-1.mp3',
+ './rhythm/syakiin04-2.mp3',
+ './rhythm/impact17-1.mp3',
+ './rhythm/mystic.mp3',
+ './rhythm/mystic-edge.mp3',
  './hold.js?v=340',
  './app.js?v=340',
  './security.js?v=340',
@@ -530,6 +558,22 @@ async function navigate(request,canonical){
   throw error;
  }
 }
+// Audio elements on iOS request slices, even for fully cached local songs.
+async function cachedMusic(request,asset){
+ const hit=await caches.match(asset,{cacheName:CACHE});
+ if(!hit)return fetch(request);
+ const range=request.headers.get('Range');
+ if(!range)return hit;
+ const match=/^bytes=(\d+)-(\d*)$/i.exec(range);
+ if(!match)return fetch(request);
+ const blob=await hit.blob(),start=Number(match[1]);
+ const end=match[2]?Math.min(Number(match[2]),blob.size-1):blob.size-1;
+ if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+blob.size}});
+ return new Response(blob.slice(start,end+1),{status:206,headers:{
+  'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Content-Length':String(end-start+1),
+  'Content-Range':'bytes '+start+'-'+end+'/'+blob.size
+ }});
+}
 self.addEventListener('fetch',event=>{
  const r=event.request;
  if(r.method!=='GET'||!r.url.startsWith(root))return;
@@ -540,6 +584,9 @@ self.addEventListener('fetch',event=>{
  }
  const asset=files.get(url.pathname);
  if(!asset)return;
+ if(r.url===asset&&/\/rhythm\/mystic(?:-edge)?\.mp3$/.test(url.pathname)){
+  event.respondWith(cachedMusic(r,asset));return;
+ }
  // An unversioned image and its revision query use identical local bytes.
  // Never mix JS or stylesheets between app releases.
  if(r.url===asset||/\.(?:webp|png|svg|jpe?g)$/i.test(url.pathname)){

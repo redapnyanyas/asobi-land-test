@@ -1501,6 +1501,8 @@ main>#game:not(.hidden){
 #app #home .home-tile.soft{--tile-light:#ffe1ec;--tile-dark:#ff9eb9}
 #app #home .home-tile.shaved{--tile-light:#ccf3ff;--tile-dark:#80cee9}
 #app #home .home-tile.trace{--tile-light:#eae4ff;--tile-dark:#c6b3ff}
+#app #home .home-tile.taiko{--tile-light:#ffcfb9;--tile-dark:#ff897a}
+#app #home .home-tile.gems{--tile-light:#f8daff;--tile-dark:#bc9aff}
 #app #home .home-tile.sandbox{--tile-light:#ffe4af;--tile-dark:#efa771}
 #launchStatus:not([hidden]){
  position:fixed;z-index:9999;top:50%;left:50%;transform:translate(-50%,-50%);
@@ -1533,7 +1535,7 @@ main>#game:not(.hidden){
  #app #home .home-choices .home-tile{gap:3px;padding-block:3px}
 }
 
-/* The nine home entrances fit alongside the banner and update controls. */
+/* The twelve home entrances fit alongside the banner and update controls. */
 #app #home:not(.hidden){
  --banner:min(25.6vw,18dvh,240px);--space:clamp(4px,1.08dvh,12px);
  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
@@ -1565,7 +1567,7 @@ main>#game:not(.hidden){
 #app #home .home-version :is(#siteUpdated,#pagesUpdated){flex:0 1 auto!important}
 #app #home .home-version #appUpdate{min-height:28px!important}
 @media(orientation:portrait) and (max-width:699px){
- #app #home .home-choices{--home-rows:5}
+ #app #home .home-choices{--home-rows:6}
 }
 @media(max-height:640px){
  #app #home:not(.hidden){--banner:min(25.6vw,17dvh,180px)}

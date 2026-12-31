@@ -5,12 +5,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>きらきらほうせき｜あそびランド</title>
-<link rel="stylesheet" href="rhythm/style.css?v=20">
-<link rel="stylesheet" href="lab/return.css?v=1">
+<link rel="stylesheet" href="rhythm/style.css?v=23">
+<link rel="stylesheet" href="lab/return.css?v=2">
 <script defer src="lab/game-clip.js?v=1"></script>
 <script defer src="cues.js?v=326"></script>
 <script defer src="rhythm/lights.js?v=22"></script>
-<script defer src="rhythm/play.js?v=22"></script>
+<script defer src="rhythm/play.js?v=23"></script>
 <main>
  <header><button id="back">← もどる</button><div id="song"><span id="name"></span></div><strong id="score">000000</strong><button id="pause" aria-label="いちじていし">Ⅱ</button></header>
  <div id="journey" hidden>
@@ -31,7 +31,7 @@
   <p id="help"></p>
   <button id="start" class="gold">あそぶ ▶</button>
   <p id="best"></p>
-  <div id="audio"><button id="songChoice"></button><button id="fx"></button></div>
+  <button id="soundOpen" aria-haspopup="dialog" aria-controls="soundOptions">♫ おとの せってい　›</button>
   <small id="credit">BGM・効果音：OtoLogic（CC BY 4.0）</small>
  </section>
  <section id="panel" hidden>
@@ -39,8 +39,14 @@
   <button id="resume" class="gold">つづける ▶</button>
   <button id="retry">もういちど</button><button id="select">もどる</button>
  </section>
+<a id="home" href="./" aria-label="あそびランドに もどる">‹</a>
 <a id="lab" href="lab/" aria-label="じっけんじょうに もどる">‹</a>
 </main>
+<dialog id="soundOptions" aria-label="おとの せってい">
+ <h2>おとの せってい</h2>
+ <div id="audio"><button id="songChoice"></button><button id="fx"></button></div>
+ <button id="soundDone" class="gold">きめた</button>
+</dialog>
 </html>
 
 

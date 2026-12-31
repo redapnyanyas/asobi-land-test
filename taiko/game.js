@@ -24,9 +24,16 @@
  function menuArt(){
   if(!ready||$('menu').hidden)return;
   art.poster($('band'),cast);
-  for(const el of $('menu').querySelectorAll('canvas'))if(el.art)art.icon(el,el.art);
+  for(const el of document.querySelectorAll('#menu canvas, #options[open] canvas'))if(el.art)art.icon(el,el.art);
  }
+ function summary(){
+  const recommended=!ids.length&&gift===0&&+$('bgm').value===75&&+$('se').value===85;
+  $('summary').textContent=recommended?'おすすめ':gifts[gift].textContent+' ・ '+(ids.length?'えらんだ なかま':'おまかせ');
+ }
+ $('optionsOpen').onclick=()=>{$('options').showModal();menuArt()};
+ $('optionsDone').onclick=()=>$('options').close();
  function choose(){
+  summary();
   document.querySelector('main').classList.toggle('halloween',song.id==='mountain');
   gifts[1].querySelector('canvas').art=song.id==='mountain'?treats[0]:art.themes[1][0];
   [levels,gifts,songButtons].forEach((list,i)=>list.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===[level,gift,songs.indexOf(song)][i]))));
@@ -130,7 +137,7 @@
  function volume(){sound.volume(+$('bgm').value,+$('se').value)}
  for(const k of ['bgm','se']){
   $(k).value=setting(k,100,k==='bgm'?75:85);
-  $(k).oninput=volume;$(k).onchange=()=>save(k,+$(k).value);
+  $(k).oninput=volume;$(k).onchange=()=>{save(k,+$(k).value);summary()};
  }
  for(const b of document.querySelectorAll('.volume'))b.onclick=()=>$('sound').showModal();
  $('done').onclick=()=>$('sound').close();
