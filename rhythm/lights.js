@@ -15,6 +15,7 @@ const LightLane=(()=>{
   }
   const lights=[],shots=[],effects=[],misses=[];
   let tail=level?9:1,group=0,previous=-1,left=0,elapsed=0,done=false,won=false;
+  let settling=false,fade=null;
   function fill(){
    while(tail<=length){
     if(!left){
@@ -30,7 +31,7 @@ const LightLane=(()=>{
   }
   fill();
   function fire(k){
-   if(done||!lights.length||shots.length>=8)return null;
+   if(done||settling||!lights.length||shots.length>=8)return null;
    const shot={k,d:0,age:0};
    shots.push(shot);
    return shot;
@@ -39,9 +40,10 @@ const LightLane=(()=>{
    const awards=[];
    // Small steps preserve crossing order on slower devices.
    while(dt>0&&!done){
-    const step=Math.min(dt,1/120,level?limit-elapsed:Infinity);
-    dt-=step;elapsed+=step;
-    const speed=level===0?0:level===1?Math.min(3,1+elapsed/80):Math.min(6,2.5+elapsed/45);
+    const step=Math.min(dt,1/120,level&&!settling?limit-elapsed:Infinity);
+    dt-=step;
+    if(!settling)elapsed+=step;
+    const speed=settling||level===0?0:level===1?Math.min(3,1+elapsed/80):Math.min(6,2.5+elapsed/45);
     // The same projectile keeps travelling through the rest of the run.
     // Its far end still approaches at the lane speed until the two meet.
     for(let i=effects.length-1;i>=0;i--){
@@ -55,7 +57,7 @@ const LightLane=(()=>{
     while(misses[0]?.age>=.4)misses.shift();
     for(const n of lights)n.d-=step*speed;
     tail-=step*speed;
-    if(level)fill();
+    if(level&&!settling)fill();
     for(const shot of shots)fly(shot,step);
     if(lights[0]?.d<=0){done=true;break}
     while(shots.length&&(!lights.length||shots[0].d>=lights[0].d)){
@@ -74,13 +76,27 @@ const LightLane=(()=>{
      effects.push({shot,start,end,group,age:0,count,duration:.94});
      awards.push({k,count,points:5*count*(count+1)});
     }
-    if(level?elapsed>=limit-1e-9:!lights.length&&!effects.length){
+    if(level&&elapsed>=limit-1e-9){
+     // Freeze the lane at zero. Shots and matching sweeps still score normally.
+     settling=true;
+     elapsed=limit;
+     if(shots.length||effects.some(e=>e.shot.d<e.end))continue;
+     if(fade===null){
+      // Present the first frame even after a long animation frame.
+      fade=0;
+      break;
+     }
+     fade=Math.min(1,fade+step/.95);
+     if(fade<1)continue;
+     lights.length=0;
+     won=true;done=true;
+    }else if(!level&&!lights.length&&!effects.length){
      won=true;done=true;
     }
    }
    return awards;
   }
-  return {lights,shots,effects,misses,fire,advance,get growing(){return level>0&&left>0},get done(){return done},get won(){return won},
+  return {lights,shots,effects,misses,fire,advance,get fade(){return fade},get growing(){return level>0&&left>0},get done(){return done},get won(){return won},
    get remaining(){return level?(won?0:limit-elapsed):null}};
  }
  return {length,limit,create};

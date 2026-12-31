@@ -1,4 +1,4 @@
-const CACHE='asobi-v359-test-taiko-20261231';
+const CACHE='asobi-v360-test-gems-20261231';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=357','./family-cloud.js?v=357','./family.js?v=357',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -325,7 +325,7 @@ const ASSETS=[
  './index.html',
  './style.css?v=350',
  './taiko.html?v=19',
- './rhythm.html?v=23',
+ './rhythm.html?v=24',
  './lab/return.css?v=2',
  './lab/game-clip.js?v=1',
  './taiko/home.webp',
@@ -342,8 +342,8 @@ const ASSETS=[
  './taiko/taiko.mp3',
  './taiko/taikofuti.mp3',
  './rhythm/style.css?v=23',
- './rhythm/play.js?v=23',
- './rhythm/lights.js?v=22',
+ './rhythm/play.js?v=24',
+ './rhythm/lights.js?v=24',
  './rhythm/red.webp',
  './rhythm/violet.webp',
  './rhythm/blue.webp',
@@ -351,6 +351,7 @@ const ASSETS=[
  './rhythm/lime.webp',
  './rhythm/sky.webp',
  './rhythm/wide.webp',
+ './rhythm/flash12-1.mp3',
  './rhythm/flash04-1.mp3',
  './rhythm/syakiin04-2.mp3',
  './rhythm/impact17-1.mp3',

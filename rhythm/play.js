@@ -85,6 +85,7 @@ async function unlock(){
 }
 const sounds=new Set(),flights=new Map();
 const clips={
+ disperse:{load:gameClip('rhythm/flash12-1.mp3'),gain:.36},
  flight:{load:gameClip('rhythm/flash04-1.mp3'),gain:.32},
  match:{load:gameClip('rhythm/syakiin04-2.mp3'),gain:.48},
  miss:{load:gameClip('rhythm/impact17-1.mp3'),gain:.34}
@@ -100,6 +101,10 @@ function playClip(key,shot){
  const node=ac.createBufferSource(),gain=ac.createGain();
  node.buffer=clip.buffer;
  gain.gain.value=clip.gain;
+ if(key==='disperse'){
+  gain.gain.setValueAtTime(clip.gain,ac.currentTime+.35);
+  gain.gain.linearRampToValueAtTime(0,ac.currentTime+.9);
+ }
  node.connect(gain).connect(ac.destination);
  sounds.add(node);
  if(shot)flights.set(shot,{node,gain});
@@ -203,6 +208,7 @@ function tick(now){
  // Count only playable time, including a frame spanning the end of entry.
  const active=Math.max(0,dt-Math.max(0,introDuration-elapsed));
  elapsed+=dt;last=now;
+ const fading=lane.fade!==null;
  for(const {k,count,points} of lane.advance(level?active:Math.min(active,.15))){
   score=Math.min(999999,score+points);hits+=count;
   $('score').textContent=String(score).padStart(6,'0');
@@ -211,6 +217,7 @@ function tick(now){
 
   burst(keys[k]);
  }
+ if(!fading&&lane.fade!==null&&lane.lights.length)playClip('disperse');
  if(level){
   const seconds='あと '+Math.ceil(lane.remaining-1e-9)+' びょう';
   if($('name').textContent!==seconds)$('name').textContent=seconds;
@@ -387,7 +394,7 @@ function drawRuns(progress){
     ? Math.min(limit-n.d+cap,limit-clip,lights[j-1].d+cap-clip+.3)
     : limit-start;
    const t=Math.min(1,Math.max(settle,visible/1.2));
-   ribbon(start,end,n.k,n.group,t*t*(3-2*t));
+   ribbon(start,end,n.k,n.group,t*t*(3-2*t)*Math.max(0,1-3*lane.fade));
   }
   i=j;
  }
@@ -486,6 +493,22 @@ function drawMiss({d,k,age}){
  }
  ctx.restore();
 }
+function drawDust(t){
+ if(t<=0||t>=1)return;
+ ctx.save();
+ ctx.globalAlpha=Math.sin(Math.PI*Math.sqrt(t))*(1-t);
+ for(const n of lane.lights){
+  const [x,y]=point(n.d);
+  for(let i=0;i<3;i++){
+   const angle=n.d*2.4+i*2.094;
+   const r=reduce.matches?3:Math.sqrt(t)*(12+6*i);
+   const px=x+r*Math.cos(angle),py=y+r*Math.sin(angle);
+   halo(px,py,9*(1-t),colors[n.k]);
+   circle(px,py,2*(1-t),'#fff');
+  }
+ }
+ ctx.restore();
+}
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(3,devicePixelRatio);
  if(!w||!h)return;
@@ -503,7 +526,8 @@ function draw(){
  for(const effect of lane.effects)drawBloom(effect);
  const entering=elapsed<introDuration;
  const progress=entering ? (1-Math.cos(Math.PI*elapsed/introDuration))/2 : 1;
- drawRuns(progress);
+ if(lane.fade===null||lane.fade<1/3)drawRuns(progress);
+ if(lane.fade!==null)drawDust(lane.fade);
  for(const s of lane.shots){
   for(let j=15;j>=0;j--){
    if(j*.085>s.d)continue;
@@ -518,7 +542,7 @@ function draw(){
  // the shot reaches the end, ignoring the afterglow of earlier runs.
  const sweeping=lane.effects.find(e=>e.shot.d<e.end);
  const target=sweeping?.shot??lane.lights[0];
- if(target&&!entering)markTarget(target);
+ if(target&&!entering&&lane.fade===null)markTarget(target);
  keys.forEach((b,i)=>b.classList.toggle('lit',!entering&&!level&&lane.lights[0]?.k===i));
 }
 new ResizeObserver(()=>{if(lane&&state==='paused')draw()}).observe(canvas);
