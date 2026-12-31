@@ -1,5 +1,7 @@
-const CACHE='asobi-v356-test-taiko-20261231';
+const CACHE='asobi-v357-test-family-20261231';
 const ASSETS=[
+ './family.css?v=357','./family-data.js?v=357','./family-cloud.js?v=357','./family.js?v=357',
+ './family.rules','./family-login.html','./family-login.js?v=357',
  './cues/popcorn.mp3',
  './sand/map-free.webp',
  './sand/map-bottle.webp',
@@ -322,7 +324,7 @@ const ASSETS=[
  './stamp-firetruck.png',
  './index.html',
  './style.css?v=350',
- './taiko.html?v=16',
+ './taiko.html?v=17',
  './rhythm.html?v=23',
  './lab/return.css?v=2',
  './lab/game-clip.js?v=1',
@@ -330,7 +332,7 @@ const ASSETS=[
  './taiko/game.css?v=16',
  './taiko/cast.js?v=13',
  './taiko/game.js?v=16',
- './taiko/custom-songs.js?v=1',
+ './taiko/custom-songs.js?v=2',
  './taiko/beat.js?v=16',
  './taiko/art.js?v=16',
  './taiko/day.webp?v=1',
@@ -585,6 +587,7 @@ self.addEventListener('fetch',event=>{
  if(r.method!=='GET'||!r.url.startsWith(root))return;
  const url=new URL(r.url);
  if(url.pathname===new URL('sw.js',root).pathname)return;
+ if(url.pathname===new URL('family-login.html',root).pathname)return;
  if(r.mode==='navigate'){
   event.respondWith(navigate(r,pages.get(url.pathname)));return;
  }

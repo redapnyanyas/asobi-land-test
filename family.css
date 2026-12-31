@@ -1,0 +1,17 @@
+#app:not([data-screen=home]) #familyOpen{display:none}
+#familyOpen{position:relative;display:grid;place-items:center;width:44px;height:42px;background:#fffc;border-radius:16px;border:0;padding:0;box-shadow:0 2px 0 #95342255;touch-action:none}
+#familyOpen.holding{background:#ffdf66;transform:scale(.96)}
+#familyOpen[data-state]::after{content:"";position:absolute;right:2px;bottom:2px;width:10px;height:10px;border-radius:50%;border:2px solid white;background:#16a678}
+#familyOpen[data-state=wait]::after{background:#ed8a20}
+#familyPanel{width:min(94vw,510px);max-height:88dvh;margin:auto;padding:0 18px 18px;overflow:auto;overscroll-behavior:contain;border:0;border-radius:22px;color:#503423;background:#fffbef;font:500 15px/1.55 system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#familyPanel::backdrop{background:#41211080}
+#familyPanel button{min-height:44px;padding:8px 14px;border:0;border-radius:14px;margin:4px 6px 4px 0;font:bold 15px system-ui;color:#254767;background:#d8effc;box-shadow:0 2px 0 #9ecde2;white-space:normal}
+#familyPanel button.primary{background:#197658;color:#fff;box-shadow:0 2px 0 #095139}
+#familyPanel button:disabled{opacity:.55}
+#familyPanel .familyTop{position:sticky;top:0;background:#fffbef;display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:20px;z-index:2}
+#familyPanel p{margin:8px 0}
+#familyPanel #familyStatus{padding:10px 13px;margin:0 0 12px;border-radius:12px;background:#fff0b9;font-weight:700}
+#familyPanel details{margin:14px 0;border-top:1px solid #dbcdb3;padding-top:8px}
+#familyPanel summary{cursor:pointer;font-weight:bold;padding:8px 0}
+#familyPanel textarea{width:100%;padding:9px;background:white;border:1px solid #bcad92;border-radius:10px;color:#3b3530;display:block;font-size:16px;user-select:text;-webkit-user-select:text}
+#familyPanel .familyRow{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #decfaa;padding:4px 0}

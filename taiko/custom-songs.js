@@ -1,5 +1,5 @@
 'use strict';
-// A song is local data only. No URLs, markup, media blobs or executable fields.
+// Songs remain local unless family sync is enabled. No URLs, markup, media blobs or executable fields.
 // v1 uses 4/4, 12 ticks per quarter. Tracks: [start, length, MIDI pitch].
 // Charts: [start, 1=don/2=ka/3=roll, roll length]. All times are ticks.
 const TaikoCustom=(()=>{
@@ -72,7 +72,7 @@ const TaikoCustom=(()=>{
      label.textContent=item.name;remove.textContent='削除';
      remove.setAttribute('aria-label',item.name+' を削除');
      remove.onclick=()=>{
-      if(!confirm('「'+item.name+'」をこの端末から削除しますか？'))return;
+      if(!confirm('「'+item.name+'」を削除しますか？ 家族の同期中は共有先からも消えます。'))return;
       try{
        commit(entries.filter(s=>s!==item));
        redraw();onChange(entries.map(gameSong));status.textContent='削除しました。';
