@@ -404,7 +404,7 @@ const TaikoArt=(()=>{
   const {combo}=round.stats(),motion=!reduced.matches;
   const laneH=Math.min(h*.37,w*.23),base=h-laneH,mid=base+laneH*.5;
   const goal=Math.max(laneH*.65,w*.17),speed=(w-goal)/round.travel;
-  const r=Math.min(laneH*.36,beat*speed*(g.halloween&&level===3?.215:level<2?.78:.43)),phase=t/beat;
+  const r=Math.min(laneH*.36,round.spacing*speed*.44,beat*speed*(g.halloween&&level===3?.215:level<2?.78:.43)),phase=t/beat;
   const plan=layout(cast,w,base),{textY,textSize}=plan;
   concert(c,w,base,g,t,phase,plan);
   box(c,2,base+2,w-4,laneH-4,laneH*.28,'#343757','#673824',4);

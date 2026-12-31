@@ -99,6 +99,10 @@ const TaikoBeat=(()=>{
   return notes;
  }
  function chart(song,level){
+  if(song.tracks){
+   const unit=5/song.tempo;
+   return song.charts[level].map(([tick,type,len])=>({at:tick*unit,rim:type===2,duration:len*unit,count:0}));
+  }
   if(song.division)return rhymeChart(song,level);
   if(song.id==='mountain')return mountainChart(song,level);
   const beat=60/song.tempo,notes=[];
@@ -144,11 +148,15 @@ const TaikoBeat=(()=>{
    const score=Math.round(10000*total/(notes.length+penalty*1.7));
    return {score,hits,combo,max,full:hits===notes.length&&notes.every(n=>!n.duration||n.count===5)&&!penalty};
   }
-  return {notes,advance,tap,stats,travel:travel[level],wide};
+  let spacing=Infinity;
+  if(song.tracks)for(let i=1;i<notes.length;i++){
+   spacing=Math.min(spacing,notes[i].at-notes[i-1].at-notes[i-1].duration);
+  }
+  return {notes,advance,tap,stats,travel:travel[level],wide,spacing};
  }
  function render(ac,song){
   const beat=60/song.tempo,rate=24000;
-  const beats=song.melody?song.melody.length/2:song.line.length/(song.division||1);
+  const beats=song.tracks?song.bars*4:song.melody?song.melody.length/2:song.line.length/(song.division||1);
   const buf=ac.createBuffer(1,Math.ceil((beats*beat+1)*rate),rate),out=buf.getChannelData(0);
   const hz=d=>392*2**([0,2,4,5,7,9,11][d-1]/12);
   function tone(at,f,gain,len){
@@ -158,6 +166,34 @@ const TaikoBeat=(()=>{
     out[offset+j]+=gain*Math.min(1,t*160)*Math.exp(-4*t/len)*(1-t/len)*
      (Math.sin(w*j)+.32*Math.sin(2*w*j)+.16*Math.sin(3.01*w*j)*Math.exp(-9*t));
    }
+  }
+  if(song.tracks){
+   // Cache one plucked-piano sample per pitch for this render only.
+   const unit=beat/12,release=Math.round(rate*.09),bank=new Map();
+   for(const part of song.tracks)for(const [,len,n] of part){
+    const size=Math.round(len*unit*rate)+release;
+    if((bank.get(n)?.length||0)<size)bank.set(n,{length:size});
+   }
+   for(const [n,{length}] of bank){
+    const v=new Float32Array(length),w=2*Math.PI*440*2**((n-69)/12)/rate;
+    for(let i=0;i<length;i++){
+     const t=i/rate,x=i*w;
+     v[i]=Math.min(1,t*240)*Math.exp(-1.9*t)*(Math.sin(x)+.36*Math.sin(2.002*x)*Math.exp(-2*t)
+       +.19*Math.sin(3.005*x)*Math.exp(-5*t)+.09*Math.sin(4.01*x)*Math.exp(-12*t));
+    }
+    bank.set(n,v);
+   }
+   song.tracks.forEach((part,index)=>{
+    for(const [at,len,n] of part){
+     const v=bank.get(n),start=Math.round(at*unit*rate),size=Math.round(len*unit*rate)+release;
+     const gain=(index?.18:.31)*(at%12?.88:1);
+     for(let i=0;i<size;i++)out[start+i]+=gain*v[i]*Math.min(1,(size-i)/release);
+    }
+   });
+   let peak=1;
+   for(let i=0;i<out.length;i++)peak=Math.max(peak,Math.abs(out[i]));
+   if(peak>1)for(let i=0;i<out.length;i++)out[i]*=.95/peak;
+   return buf;
   }
   if(song.division){
    const {line,division:d,tonic}=song,unit=beat/d;

@@ -5,17 +5,18 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'">
 <title>どんどんたいこ｜あそびランド</title>
-<link rel="stylesheet" href="taiko/game.css?v=15">
+<link rel="stylesheet" href="taiko/game.css?v=16">
 <link rel="stylesheet" href="lab/return.css?v=2">
 <script defer src="security.js?v=340"></script>
 <script defer src="word-card-art.js?test=sticker-v268-20261215"></script>
 <script defer src="lab/game-clip.js?v=1"></script>
 <script defer src="cues.js?v=326"></script>
-<script defer src="taiko/beat.js?v=14"></script>
-<script defer src="taiko/art.js?v=14"></script>
+<script defer src="taiko/custom-songs.js?v=1"></script>
+<script defer src="taiko/beat.js?v=16"></script>
+<script defer src="taiko/art.js?v=16"></script>
 <script defer src="custom-media.js?v=340"></script>
 <script defer src="taiko/cast.js?v=13"></script>
-<script defer src="taiko/game.js?v=15"></script>
+<script defer src="taiko/game.js?v=16"></script>
 <main>
 <div id="scenery" aria-hidden="true"></div>
 <section id="menu">
@@ -55,8 +56,17 @@
   <h2>ごほうび</h2>
   <div id="gifts"><button>くるま</button><button>おかし</button><button>キラキラ</button></div>
   <div class="row"><button id="friends"><span>おどる なかま<small>ながめに おしてね</small></span><span id="preview"></span></button></div>
-  <button class="volume">♫ おとの おおきさ</button>
+  <div class="row tools"><button class="volume">♫ おとの おおきさ</button><button id="manageSongs" aria-haspopup="dialog">きょくの とうろく</button></div>
   <button id="optionsDone" class="primary">きめた</button>
+</dialog>
+<dialog id="customSongs" class="paper" aria-labelledby="songHeading">
+ <h2 id="songHeading">きょくの とうろく</h2>
+ <p>演奏と4つの譜面が入った登録用JSONを選んでください。このブラウザだけに保存します。</p>
+ <input type="file" id="songFile" aria-label="登録用JSONを選ぶ" accept=".json,application/json">
+ <small>1曲64 KBまで ・ 最大10曲</small>
+ <p role="status" id="importStatus"></p>
+ <div id="mySongs"></div>
+ <button id="closeSongs">もどる</button>
 </dialog>
 <dialog id="rest" class="paper"><h2>ひとやすみ</h2>
  <button id="continue" class="primary">つづける ▶</button>

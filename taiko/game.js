@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
- const $=id=>document.getElementById(id),art=TaikoArt,sound=TaikoBeat.audio(),songs=TaikoBeat.songs;
+ const $=id=>document.getElementById(id),art=TaikoArt,sound=TaikoBeat.audio(),custom=TaikoCustom.library();
+ let songs=[...TaikoBeat.songs,...custom.songs];
  const storage='asobi:taiko:1:',read=(key,def)=>{try{return JSON.parse(localStorage.getItem(storage+key))??def}catch{return def}};
  function save(k,v){try{localStorage.setItem(storage+k,JSON.stringify(v));return true}catch{notice('ほぞん できなかったよ');return false}}
  const setting=(key,max,def=0)=>{const n=read(key,def);return Number.isSafeInteger(n)&&n>=0&&n<=max?n:def};
@@ -12,11 +13,20 @@
  const bestKey=()=>song.id+':'+level;
  const icon=(key)=>{const el=document.createElement('canvas');el.setAttribute('aria-hidden','true');el.art=key;return el};
  const levels=[...$('levels').children],gifts=[...$('gifts').children],songButtons=[];
- for(const item of songs){
+ function addSongButton(item){
   const b=document.createElement('button'),name=document.createElement('span');
   name.textContent=item.name;name.append(document.createElement('small'));b.append(icon(item.art),name);
   b.onclick=()=>selectSong(item);$('songs').append(b);songButtons.push(b);
  }
+ songs.forEach(addSongButton);
+ custom.connect((items,selected)=>{
+  const id=selected||song.id;
+  songs=[...TaikoBeat.songs,...items];
+  for(const b of songButtons.splice(TaikoBeat.songs.length))b.remove();
+  items.forEach(addSongButton);
+  selectSong(songs.find(item=>item.id===id)||songs[0]);
+  if(selected)notice('きょくを えらんだよ');
+ });
  const strip=$('songs');
  function selectSong(item){
   if(!item)return;

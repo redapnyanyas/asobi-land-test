@@ -210,3 +210,19 @@ progress::-webkit-progress-value{background:#f2583e;border-radius:10px}
 }
 
 @media(max-width:420px){header #song{white-space:normal;font-size:11px}}
+
+#options .tools{grid-template-columns:1fr 1fr;font-size:clamp(12px,3.6vw,16px)}
+#options .tools button{padding-inline:2px}
+#manageSongs{background:#e2f6c6}
+#customSongs[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:8px}
+#customSongs p{font-size:14px;line-height:1.45;text-align:left}
+#songFile{width:100%;font-size:14px;color:var(--ink)}
+#songFile::file-selector-button{height:44px;border:2px solid #78452a;border-radius:14px;background:#ffdf72;color:inherit;font:inherit;font-weight:700;padding-inline:12px}
+#importStatus{color:#a62920}
+#mySongs{overflow:auto;overscroll-behavior:contain;max-height:38dvh}
+#mySongs>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px;border-top:1px solid #d0ae72;font-size:14px;text-align:left;overflow-wrap:anywhere}
+#mySongs button{flex:none}
+#currentSong,#song,#songs button span{overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#currentSong{-webkit-line-clamp:1;white-space:normal}
+#songs button span{max-height:100%;-webkit-line-clamp:3}
+@media(max-height:420px){#customSongs[open]{gap:4px;padding:8px}#customSongs p{font-size:12px}}
