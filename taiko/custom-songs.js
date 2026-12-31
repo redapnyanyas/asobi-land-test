@@ -81,10 +81,10 @@ const TaikoCustom=(()=>{
      row.append(label,remove);list.append(row);
     }
    }
-   $('manageSongs').onclick=()=>{
+   bindHold($('manageSongs'),REGISTER_HOLD_MS,()=>{
     status.textContent=blocked?'保存済みの曲を確認できません。元のデータは残しています。':'';
     input.disabled=blocked;redraw();dialog.showModal();
-   };
+   });
    $('closeSongs').onclick=()=>dialog.close();
    input.onchange=async()=>{
     const file=input.files[0];input.value='';
@@ -101,7 +101,7 @@ const TaikoCustom=(()=>{
       if(entries.length>=limit)throw Error('登録できる曲は10曲までです。');
       commit([...entries,data]);
      }
-     dialog.close();$('options').close();
+     dialog.close();
      onChange(entries.map(gameSong),'custom:'+data.name);
     }catch(e){error(e)}
     finally{input.disabled=false}

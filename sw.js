@@ -1,4 +1,4 @@
-const CACHE='asobi-v357-test-family-20261231';
+const CACHE='asobi-v358-test-taiko-20261231';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=357','./family-cloud.js?v=357','./family.js?v=357',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -324,15 +324,15 @@ const ASSETS=[
  './stamp-firetruck.png',
  './index.html',
  './style.css?v=350',
- './taiko.html?v=17',
+ './taiko.html?v=18',
  './rhythm.html?v=23',
  './lab/return.css?v=2',
  './lab/game-clip.js?v=1',
  './taiko/home.webp',
- './taiko/game.css?v=16',
+ './taiko/game.css?v=18',
  './taiko/cast.js?v=13',
- './taiko/game.js?v=16',
- './taiko/custom-songs.js?v=2',
+ './taiko/game.js?v=18',
+ './taiko/custom-songs.js?v=18',
  './taiko/beat.js?v=16',
  './taiko/art.js?v=16',
  './taiko/day.webp?v=1',

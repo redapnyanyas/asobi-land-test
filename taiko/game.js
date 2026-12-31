@@ -95,16 +95,7 @@
  }
  new ResizeObserver(resize).observe(document.querySelector('main'));
  const friends=$('friends');
- let holdTimer,anchor;
- function release(){clearTimeout(holdTimer);anchor=null;friends.classList.remove('hold')}
- function hold(e){
-  release();anchor=e;friends.classList.add('hold');
-  holdTimer=setTimeout(()=>{release();crew.open()},1000);
- }
- friends.onpointerdown=e=>{if(e.isPrimary&&e.button===0)hold(e)};
- friends.onpointermove=e=>{if(anchor&&Math.hypot(e.clientX-anchor.clientX,e.clientY-anchor.clientY)>12)release()};
- friends.onkeydown=e=>{if(!e.repeat&&['Enter',' '].includes(e.key))hold(e)};
- for(const k of ['pointerup','pointerleave','pointercancel','keyup','blur'])friends.addEventListener(k,release);
+ friends.onclick=crew.open;
  function volume(){sound.volume(+$('bgm').value,+$('se').value)}
  for(const k of ['bgm','se']){
   $(k).value=setting(k,100,k==='bgm'?75:85);
@@ -113,7 +104,7 @@
  for(const b of document.querySelectorAll('.volume'))b.onclick=()=>$('sound').showModal();
  $('done').onclick=()=>$('sound').close();
  function stop(){
-  token++;cancelAnimationFrame(frame);sound.stop();release();
+  token++;cancelAnimationFrame(frame);sound.stop();cancelHolds();
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
  }
  function screen(name){document.querySelector('main').dataset.view=name;for(const key of ['play','result','menu'])$(key).hidden=key!==name}
@@ -217,7 +208,7 @@
  $('pause').onclick=pause;$('back').onclick=$('select').onclick=$('quit').onclick=menu;
  document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)return;
-  release();if(state==='loading')menu();else pause();sound.session(false);
+  cancelHolds();if(state==='loading')menu();else pause();sound.session(false);
  });
  window.addEventListener('pagehide',menu);
  choose();resize();friends.disabled=true;
