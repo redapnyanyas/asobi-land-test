@@ -3,7 +3,7 @@ const TaikoArt=(()=>{
  const cards={dog:[0,4],rabbit:[0,6],fox:[1,3],bear:[1,6],cat:[4,5],chick:[4,15],panda:[10,9],penguin:[10,15],
   car:[1,5],fire:[17,10],police:[23,4],bus:[10,0],ambulance:[11,5],
   candy:[11,3],cake:[1,8],pudding:[10,12],cookie:[10,2],choco:[11,12],
-  ruby:[7,9],star:[5,7],bell:['s',6],deer:['s',4]};
+  ruby:[7,9],star:[5,7],ghost:['s',0],bat:['s',1],witchCat:['s',3],bell:['s',6],deer:['s',4]};
  const defaults=['rabbit','bear','penguin','fox','panda','dog','cat','chick'];
  const themes=[['car','police','fire','ambulance','bus'],['candy','cake','pudding','cookie','choco'],['ruby','star','blue','pink','green']];
  const pics=new Map(),sheets=new Map(),ink='#633b25',tau=2*Math.PI;
@@ -36,6 +36,14 @@ const TaikoArt=(()=>{
    const el=tile(pics.get('ruby')),c=el.getContext('2d');
    c.globalCompositeOperation='color';c.fillStyle=color;c.fillRect(0,0,232,232);
    c.globalCompositeOperation='destination-in';c.drawImage(pics.get('ruby'),0,0);pics.set(name,el);
+  }
+  // Reuse the candy wrapper and Halloween stickers in the reward tray.
+  for(const [name,tint] of [['ghost','#9858e1'],['witchCat','#ffae34'],['bat','#ff914b']]){
+   const el=tile(pics.get('candy')),c=el.getContext('2d');
+   c.globalCompositeOperation='source-atop';
+   oval(c,116,116,49,50,tint,ink,6);
+   draw(c,name,116,116,88,-.25);
+   pics.set(name+'Candy',el);
   }
   sheets.clear();
  }
@@ -273,6 +281,11 @@ const TaikoArt=(()=>{
   const road=gift===0,ground=base-size*.285;
   const last=items[items.length-1],age=last?t-last.t:10;
   const cheer=last?.rank===0?Math.sin(Math.PI*clamp(age/.36)):0;
+  if(g.halloween&&base>w*.46){
+   const sway=motion?Math.sin(phase*Math.PI):0,s=Math.min(size*.49,w*.104);
+   draw(c,'bat',w*.35,base*.23+s*.14*sway,s,sway*.14);
+   draw(c,'witchCat',w*.65,base*.23-s*.14*sway,s,-sway*.15);
+  }
   // Keep rewards below the dancers' feet. New items never resize the older ones.
   if(road)parade(c,w,base,g,phase,size);
   else{
@@ -376,7 +389,7 @@ const TaikoArt=(()=>{
   const {combo}=round.stats(),motion=!reduced.matches;
   const laneH=Math.min(h*.37,w*.23),base=h-laneH,mid=base+laneH*.5;
   const goal=Math.max(laneH*.65,w*.17),speed=(w-goal)/round.travel;
-  const r=Math.min(laneH*.36,beat*speed*(level<2?.78:.43)),phase=t/beat;
+  const r=Math.min(laneH*.36,beat*speed*(g.halloween&&level===3?.215:level<2?.78:.43)),phase=t/beat;
   const plan=layout(cast,w,base),{textY,textSize}=plan;
   concert(c,w,base,g,t,phase,plan);
   box(c,2,base+2,w-4,laneH-4,laneH*.28,'#343757','#673824',4);
@@ -468,3 +481,4 @@ const TaikoArt=(()=>{
  }
  return {rimHit,dancers,init,custom,icon,poster,stage,result,defaults,themes};
 })();
+

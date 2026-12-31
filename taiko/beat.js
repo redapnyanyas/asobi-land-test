@@ -1,12 +1,40 @@
 'use strict';
 // Refrain from Songs of Service (1918), no. 139, public domain.
 // https://hymnary.org/hymn/SoS1918/139
-// Keep the score and music-box timbre from rhythm/play.js independent of its puzzle UI.
+
 const TaikoBeat=(()=>{
+ // Grieg, Peer Gynt Suite I, Op.46 IV. Peters plate 7190 (ca.1890),
+ // p.12, IMSLP #36764. Opening march, octave shifts and a short tonic ending.
+ // One entry per eighth note. Zero extends the previous note.
+ const march=[47,49,50,52,54,50,54,0, 53,49,53,0,52,48,52,0,
+              47,49,50,52,54,50,54,59, 57,54,50,54,57,0,0,0];
+ const answer=[54,56,58,59,61,58,61,0, 62,58,62,0,61,57,61,0,
+               54,56,58,59,61,58,61,0, 62,58,62,0,61,0,0,0];
+ const high=part=>part.map(n=>n?n+12:0);
+ const mountain=[...march,...high(march),...answer,...high(answer),...high(march)];
+ mountain[mountain.length-4]=71;
  const songs=[{id:'bells',name:'ジングルベル',art:'bell',tempo:136,
-  line:'333-333-35123---4444433332325---333-333-35123---44444333355421--',chords:'1111415511114151'}];
+  line:'333-333-35123---4444433332325---333-333-35123---44444333355421--',chords:'1111415511114151'},
+  {id:'mountain',name:'やまのまおう',art:'ghost',tempo:120,melody:mountain}];
  const windows=[.40,.28,.18,.13],travel=[2.7,2.25,1.9,1.55];
+ function mountainChart(song,level){
+  const step=30/song.tempo,notes=[];
+  for(let i=0;i<song.melody.length;i++){
+   if(!song.melody[i])continue;
+   const p=i%8,bar=Math.floor(i/8),end=i%32===28;
+   // The first two levels stay on the strong beats. Echo the marching
+   // pairs on normal and save the held notes for hard-mode rolls.
+   if(level===0&&p!==0&&i!==song.melody.length-4)continue;
+   if(level===1&&p%4)continue;
+   if(level===2&&p%2)continue;
+   const roll=level===3&&end&&i<song.melody.length-4;
+   const rim=level>=2&&!end&&(p===6||p===2&&bar%2===1||p===5);
+   notes.push({at:i*step,rim,duration:roll?step*3:0,count:0});
+  }
+  return notes;
+ }
  function chart(song,level){
+  if(song.id==='mountain')return mountainChart(song,level);
   const beat=60/song.tempo,notes=[];
   // Keep the final attack even if normal's thinning skips that beat.
   const lastAttack=song.line.replace(/-+$/,'').length-1;
@@ -53,7 +81,7 @@ const TaikoBeat=(()=>{
   return {notes,advance,tap,stats,travel:travel[level],wide};
  }
  function render(ac,song){
-  const beat=60/song.tempo,rate=24000,buf=ac.createBuffer(1,Math.ceil((song.line.length*beat+1)*rate),rate),out=buf.getChannelData(0);
+  const beat=60/song.tempo,rate=24000,buf=ac.createBuffer(1,Math.ceil(((song.melody?song.melody.length/2:song.line.length)*beat+1)*rate),rate),out=buf.getChannelData(0);
   const hz=d=>392*2**([0,2,4,5,7,9,11][d-1]/12);
   function tone(at,f,gain,len){
    const offset=Math.round(at*rate),w=2*Math.PI*f/rate;
@@ -62,6 +90,27 @@ const TaikoBeat=(()=>{
     out[offset+j]+=gain*Math.min(1,t*160)*Math.exp(-4*t/len)*(1-t/len)*
      (Math.sin(w*j)+.32*Math.sin(2*w*j)+.16*Math.sin(3.01*w*j)*Math.exp(-9*t));
    }
+  }
+  if(song.id==='mountain'){
+   const hzMidi=n=>440*2**((n-69)/12);
+   const bass=[35,42,35,42,35,42,35,42,35,42,35,42,38,45,38,45];
+   const bridge=[38,45,38,45,35,42,38,45,38,45,38,45,35,42,38,45];
+   song.melody.forEach((note,i)=>{
+    const at=i*beat/2,build=i/song.melody.length,final=i===song.melody.length-4;
+    if(note){
+     const f=hzMidi(note),length=final?1.45:song.melody[i+1]?beat*.59:beat*.95;
+     tone(at,f,.26+.08*build,length);
+     tone(at,f*2,.06+.06*build,length*.78);
+     if(i>=128)tone(at,f/2,.12,length);
+    }
+    if(!(i%2)){
+     const pattern=i>=64&&i<128?bridge:bass;
+     const low=hzMidi(i>=156?35:pattern[i/2%16]);
+     tone(at,low,.17,beat*.83);
+     tone(at,low*2,.09,beat*.55);
+    }
+   });
+   return buf;
   }
   [...song.line].forEach((d,i)=>{
    if(d!=='-')tone(i*beat,hz(d),.32,beat*(song.line[i+1]==='-'?3.3:1.9));

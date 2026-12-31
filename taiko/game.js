@@ -19,12 +19,16 @@
  }
  levels.forEach((b,i)=>b.onclick=()=>{level=i;save('level',i);choose()});
  gifts.forEach((b,i)=>{b.prepend(icon(art.themes[i][0]));b.onclick=()=>{gift=i;save('gift',i);choose()}});
+ const treats=['ghostCandy','witchCatCandy','batCandy','cookie','choco'];
+ const rewards=()=>song.id==='mountain'&&gift===1?treats:art.themes[gift];
  function menuArt(){
   if(!ready||$('menu').hidden)return;
   art.poster($('band'),cast);
   for(const el of $('menu').querySelectorAll('canvas'))if(el.art)art.icon(el,el.art);
  }
  function choose(){
+  document.querySelector('main').classList.toggle('halloween',song.id==='mountain');
+  gifts[1].querySelector('canvas').art=song.id==='mountain'?treats[0]:art.themes[1][0];
   [levels,gifts,songButtons].forEach((list,i)=>list.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===[level,gift,songs.indexOf(song)][i]))));
   songButtons.forEach((b,i)=>b.querySelector('small').textContent='ベスト '+setting(songs[i].id+':'+level,10000)+' てん');
   $('preview').replaceChildren(...cast.slice(0,3).map(icon));menuArt();
@@ -33,7 +37,7 @@
   menuArt();
   if(state==='paused')art.stage($('stage'),$('drum'),g,g.t);
   if(state==='result')art.result($('pile'),g,(performance.now()-g.finish)/1000);
-  if(!$('play').hidden)art.icon($('earned').firstChild,art.themes[g.gift][0]);
+  if(!$('play').hidden)art.icon($('earned').firstChild,rewards()[0]);
  }
  new ResizeObserver(resize).observe(document.querySelector('main'));
  // Read the same two libraries as hide-find.js. Never create or upgrade a store.
@@ -144,9 +148,9 @@
    await sound.unlock();
    if(roundId!==token||document.hidden)return;
    volume();
-   g={level,gift,cast,round:TaikoBeat.round(song,level),items:[],joined:[],partyAt:-10,judgeAt:-10,tapAt:-10,...sound.start(song)};
+   g={level,gift,cast,halloween:song.id==='mountain',round:TaikoBeat.round(song,level),items:[],joined:[],partyAt:-10,judgeAt:-10,tapAt:-10,...sound.start(song)};
    g.joined.push(sound.now()-g.at);
-   $('song').textContent=song.name;$('earned').replaceChildren(icon(art.themes[gift][0]),document.createTextNode('0'));
+   $('song').textContent=song.name;$('earned').replaceChildren(icon(rewards()[0]),document.createTextNode('0'));
    screen('play');state='playing';resize();tick();
   }catch{menu();notice('おとが でないよ　もういちど おしてね')}
  }
@@ -171,7 +175,7 @@
    g.judgeAt=t;g.rank=hit.rank;
    while(g.joined.length<art.dancers(g.cast,g.round))g.joined.push(t);
    if(hit.count===1&&g.round.stats().combo%5===0)g.partyAt=t;
-   const list=art.themes[gift];g.items.push({key:list[Math.floor(Math.random()*list.length)],t,rank:hit.rank});
+   const list=rewards();g.items.push({key:list[Math.floor(Math.random()*list.length)],t,rank:hit.rank});
    $('earned').lastChild.textContent=g.items.length;
   }
   $('points').textContent=g.round.stats().score+'てん';
@@ -226,3 +230,4 @@
   ready=true;choose();$('start').disabled=friends.disabled=false;
  }).catch(()=>notice('えを よみこめなかったよ　もういちど ひらいてね'));
 })();
+
