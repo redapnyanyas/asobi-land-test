@@ -15,8 +15,10 @@
  const levels=[...$('levels').children],gifts=[...$('gifts').children],songButtons=[];
  function addSongButton(item){
   const b=document.createElement('button'),name=document.createElement('span');
-  name.textContent=item.name;name.append(document.createElement('small'));b.append(icon(item.art),name);
-  b.onclick=()=>selectSong(item);$('songs').append(b);songButtons.push(b);
+  name.textContent=item.name;
+  name.classList.toggle('longTitle',item.name.length>14);
+  b.append(icon(item.art),name);
+  b.onclick=()=>selectSong(item,true);$('songs').append(b);songButtons.push(b);
  }
  songs.forEach(addSongButton);
  custom.connect((items,selected)=>{
@@ -24,52 +26,35 @@
   songs=[...TaikoBeat.songs,...items];
   for(const b of songButtons.splice(TaikoBeat.songs.length))b.remove();
   items.forEach(addSongButton);
-  selectSong(songs.find(item=>item.id===id)||songs[0]);
-  if(selected)notice('きょくを えらんだよ');
+  selectSong(songs.find(item=>item.id===id)||songs[0],!!selected);
  });
- const strip=$('songs');
- function selectSong(item){
-  if(!item)return;
-  song=item;save('song',song.id);choose();
+ function selectSong(item,setup){
+  song=item;save('song',song.id);
+  if(setup)screen('setup');
+  choose();
+  if(setup)levels[level].focus({preventScroll:true});
  }
  function revealSong(){
   if($('menu').hidden)return;
-  const index=songs.indexOf(song),card=songButtons[index].getBoundingClientRect(),box=strip.getBoundingClientRect();
-  if(card.left<box.left-1)strip.scrollLeft+=card.left-box.left;
-  else if(card.right>box.right+1)strip.scrollLeft+=card.right-box.right;
-  $('songPrev').disabled=index===0;
-  $('songNext').disabled=index===songs.length-1;
+  const list=$('songs'),card=songButtons[songs.indexOf(song)].getBoundingClientRect();
+  const box=list.getBoundingClientRect();
+  if(card.top<box.top+4)list.scrollTop+=card.top-box.top-5;
+  else if(card.bottom>box.bottom-6)list.scrollTop+=card.bottom-box.bottom+8;
  }
- // A swipe selects the nearest visible song once native snapping settles.
- // Keep either card selected when a wide screen shows both.
- let settle;
- function settleSong(){
-  if($('menu').hidden)return;
-  const box=strip.getBoundingClientRect();
-  const visible=songButtons.filter(b=>{
-   const rect=b.getBoundingClientRect();
-   return rect.left>=box.left-1&&rect.right<=box.right+1;
-  });
-  const current=songs.indexOf(song);
-  if(!visible.length||visible.includes(songButtons[current]))return;
-  const first=songButtons.indexOf(visible[0]);
-  selectSong(songs[current<first?first:first+visible.length-1]);
- }
- strip.addEventListener('scroll',()=>{
-  clearTimeout(settle);settle=setTimeout(settleSong,100);
- },{passive:true});
- strip.addEventListener('scrollend',settleSong);
- $('songPrev').onclick=()=>selectSong(songs[songs.indexOf(song)-1]);
- $('songNext').onclick=()=>selectSong(songs[songs.indexOf(song)+1]);
+ $('toSongs').onclick=()=>{
+  menu();songButtons[songs.indexOf(song)].focus({preventScroll:true});
+ };
  levels.forEach((b,i)=>b.onclick=()=>{level=i;save('level',i);choose()});
  gifts.forEach((b,i)=>{b.prepend(icon(art.themes[i][0]));b.onclick=()=>{gift=i;save('gift',i);choose()}});
  const scene=()=>({bells:'winter',mountain:'halloween',star:'night'})[song.id]||'day';
  const treats=['ghostCandy','witchCatCandy','batCandy','cookie','choco'];
  const rewards=()=>scene()==='halloween'&&gift===1?treats:art.themes[gift];
  function menuArt(){
-  if(!ready||$('menu').hidden)return;
-  art.poster($('band'),cast);
-  for(const el of document.querySelectorAll('#menu canvas, #options[open] canvas'))if(el.art)art.icon(el,el.art);
+  if(!ready)return;
+  if(!$('setup').hidden)art.poster($('band'),cast);
+  for(const el of document.querySelectorAll('#menu:not([hidden]) canvas, #setup:not([hidden]) canvas, #options[open] canvas')){
+   if(el.art)art.icon(el,el.art);
+  }
  }
  function summary(){
   const recommended=!crew.active&&gift===0&&+$('bgm').value===75&&+$('se').value===85;
@@ -83,8 +68,11 @@
   document.querySelector('main').dataset.scene=scene();
   gifts[1].querySelector('canvas').art=scene()==='halloween'?treats[0]:art.themes[1][0];
   [levels,gifts,songButtons].forEach((list,i)=>list.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===[level,gift,songs.indexOf(song)][i]))));
-  songButtons.forEach((b,i)=>b.querySelector('small').textContent='ベスト '+setting(songs[i].id+':'+level,10000)+' てん');
-  $('currentSong').textContent=song.name;revealSong();
+  $('selectedIcon').art=song.art;
+  $('best').textContent='ベスト '+setting(bestKey(),10000)+' てん';
+  $('currentSong').textContent=song.name;
+  $('currentSong').classList.toggle('longTitle',song.name.length>14);
+  revealSong();
   $('preview').replaceChildren(...cast.slice(0,3).map(icon));menuArt();
  }
  function resize(){
@@ -107,7 +95,7 @@
   token++;cancelAnimationFrame(frame);sound.stop();cancelHolds();
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
  }
- function screen(name){document.querySelector('main').dataset.view=name;for(const key of ['play','result','menu'])$(key).hidden=key!==name}
+ function screen(name){document.querySelector('main').dataset.view=name;for(const key of ['play','result','menu','setup'])$(key).hidden=key!==name}
  function menu(){stop();state='menu';screen('menu');choose();$('start').disabled=!ready}
  async function start(){
   if(!ready||state==='loading')return;

@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'">
 <title>どんどんたいこ｜あそびランド</title>
-<link rel="stylesheet" href="taiko/game.css?v=18">
+<link rel="stylesheet" href="taiko/game.css?v=19">
 <link rel="stylesheet" href="lab/return.css?v=2">
 <script defer src="security.js?v=340"></script>
 <script defer src="word-card-art.js?test=sticker-v268-20261215"></script>
@@ -17,25 +17,29 @@
 <script defer src="taiko/art.js?v=16"></script>
 <script defer src="custom-media.js?v=340"></script>
 <script defer src="taiko/cast.js?v=13"></script>
-<script defer src="taiko/game.js?v=18"></script>
+<script defer src="taiko/game.js?v=19"></script>
 <main>
 <div id="scenery" aria-hidden="true"></div>
 <section id="menu">
  <button id="manageSongs" aria-haspopup="dialog" aria-controls="customSongs" aria-label="きょくの とうろく（1びょう ながおし）">♫ とうろく<small>1びょう おす</small></button>
+ <h1><span>どんどん</span>たいこ</h1>
+ <h2 id="songPrompt">きょくを えらぼう</h2>
+ <div id="songs" role="group" aria-labelledby="songPrompt"></div>
+</section>
+<section id="setup" hidden aria-labelledby="currentSong">
  <div class="poster">
-  <h1><span>どんどん</span>たいこ</h1>
+  <button id="toSongs">‹ きょくを えらぶ</button>
   <canvas id="band" aria-hidden="true"></canvas>
-  <div class="songRack">
-   <button id="songPrev" aria-label="まえの きょく" aria-controls="songs">‹</button>
-   <div id="songs" role="group" aria-label="きょくを えらぶ"></div>
-   <button id="songNext" aria-label="つぎの きょく" aria-controls="songs">›</button>
+  <div id="selection">
+   <canvas id="selectedIcon" aria-hidden="true"></canvas>
+   <div><strong id="currentSong"></strong><small id="best"></small></div>
   </div>
  </div>
  <div class="paper" id="choices">
   <h2>むずかしさ</h2>
   <div id="levels"><button>はじめて</button><button>かんたん</button><button>ふつう</button><button>むずかしい</button></div>
   <button id="optionsOpen" aria-haspopup="dialog" aria-controls="options"><span>せってい</span><span id="summary"></span><span aria-hidden="true">›</span></button>
-  <button id="start" class="primary" disabled><span id="currentSong"></span>あそぶ ▶</button>
+  <button id="start" class="primary" disabled>あそぶ ▶</button>
  </div>
 </section>
 <section id="play" hidden>
