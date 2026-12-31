@@ -37,8 +37,8 @@
   const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
  }
  const preference='asobi:hide:selection';
- let ids=[],custom=[],tab='cards',draft,page,turn=0,current=null,saved=null;
- try{const v=JSON.parse(localStorage.getItem(preference));if(Array.isArray(v))ids=v.filter(x=>typeof x==='string')}catch{}
+ let ids=[],custom=[],draft,page,turn=0,current=null,saved=null;
+ try{const v=JSON.parse(localStorage.getItem(preference));if(Array.isArray(v))ids=v.filter(x=>typeof x==='string'&&x.startsWith('cards:'))}catch{}
  // Read only. Opening this game first must not create an empty database at version 1.
  function stored(dbName,store){
   return new Promise((resolve,reject)=>{
@@ -54,17 +54,12 @@
   });
  }
  async function load(){
-  const [cards,stamps]=await Promise.all([stored('asobi-custom-word-cards','cards'),stored('asobi-land-extra-v1','stamp')]);
-  const rows=[];
-  for(const [source,a] of [['cards',cards],['stamps',stamps]])for(const v of a){
-   const id=source==='cards'?v?.key:v?.id,data=source==='cards'?v?.value:v?.data;
-   if(typeof id==='string'&&AsobiSecurity.storedImage(data))rows.push({source,id:source+':'+id,data,name:typeof v.name==='string'?v.name.slice(0,80):'スタンプ'});
-  }
-  custom=rows;
+  const cards=await stored('asobi-custom-word-cards','cards');
+  custom=cards.filter(v=>typeof v?.key==='string'&&AsobiSecurity.storedImage(v.value))
+   .map(v=>({id:'cards:'+v.key,data:v.value,name:typeof v.name==='string'?v.name.slice(0,80):'絵カード'}));
  }
  function picker(){
-  for(const k of ['cards','stamps'])$(k).setAttribute('aria-pressed',String(tab===k));
-  const all=custom.filter(x=>x.source===tab),box=$('library');box.replaceChildren();
+  const all=custom,box=$('library');box.replaceChildren();
   if(!all.length)box.append(el('p','まだ登録されていません。'));
   for(const v of all.slice(page*12,page*12+12)){
    const b=el('button');b.append(image(v.data),el('span',v.name));
@@ -74,7 +69,6 @@
   $('prev').disabled=!page;$('next').disabled=all.length<=(page+1)*12;
   $('count').textContent=(page+1)+' / '+Math.max(1,Math.ceil(all.length/12))+'　選択 '+draft.size+'枚';
  }
- for(const k of ['cards','stamps'])$(k).onclick=()=>{tab=k;page=0;picker()};
  $('prev').onclick=()=>{page--;picker()};$('next').onclick=()=>{page++;picker()};
  $('cancel').onclick=()=>$('parent').close();
  $('save').onclick=()=>{

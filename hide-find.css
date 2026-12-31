@@ -94,9 +94,8 @@ dialog details{font-weight:500;font-size:14px;text-align:left;padding:8px 8px 0}
 dialog summary{display:flex;align-items:center;color:#774326;text-decoration:underline}
 #guide>button{display:block;margin:8px auto}
 #parent p{font-size:14px}
-#sources,.actions,#nav{display:flex;align-items:center;justify-content:center;gap:8px}
-#sources button,.actions button{flex:1}
-#sources [aria-pressed=true]{background:#753f30;color:white;border-color:#753f30}
+.actions,#nav{display:flex;align-items:center;justify-content:center;gap:8px}
+.actions button{flex:1}
 #library{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0}
 #library>p{grid-column:1/-1}
 #library button{position:relative;padding:4px;background:white;color:#67421d;font-size:13px}

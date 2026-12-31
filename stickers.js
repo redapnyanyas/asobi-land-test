@@ -981,7 +981,7 @@
   show('free');
  }
  $('quizMode').addEventListener('click',()=>{show('new');quizzes.home(true);});
- $('hideMode').addEventListener('click',()=>{location.href='./hide-find.html?test=hide-v349';});
+ $('hideMode').addEventListener('click',()=>{location.href='./hide-find.html?test=hide-v353';});
  bind($('restart'),restartQuiz);
  for(const b of targets)bind(b,(e,keyboard)=>{
   const r=b.getBoundingClientRect();

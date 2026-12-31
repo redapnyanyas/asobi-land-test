@@ -1,5 +1,5 @@
 'use strict';
-// Keep only ordered identifiers. The picture-card and stamp libraries own the images.
+// Keep only ordered identifiers. The picture-card library owns the custom images.
 function TaikoCast({art,read,save,choose}){
  const $=id=>document.getElementById(id),picker=$('picker'),limit=10;
  const animals=art.defaults.map((key,i)=>({id:'animals:'+key,art:key,name:['うさぎ','くま','ペンギン','きつね','パンダ','いぬ','ねこ','ひよこ'][i]}));
@@ -8,7 +8,7 @@ function TaikoCast({art,read,save,choose}){
   const seen=new Set();
   return Array.from({length:limit},(_,i)=>{
    const id=Array.isArray(row)?row[i]:null;
-   if(typeof id!=='string'||id.length>206||!(/^(cards|stamps):.+/.test(id)||animals.some(a=>a.id===id))||seen.has(id))return null;
+   if(typeof id!=='string'||id.length>206||!(/^cards:.+/.test(id)||animals.some(a=>a.id===id))||seen.has(id))return null;
    seen.add(id);return id;
   });
  }
@@ -16,11 +16,12 @@ function TaikoCast({art,read,save,choose}){
  const stored=Array.isArray(pref?.sets)&&pref.sets.length===4;
  let sets=Array.from({length:4},(_,i)=>clean(stored?pref.sets[i]:i?[]:legacy));
  let active=stored&&Number.isInteger(pref.active)&&pref.active>=0&&pref.active<=4?pref.active:legacy.some(Boolean)?1:0;
+ if(active&&!sets[active-1].some(Boolean))active=0;
  let cast=art.defaults,recommended=[],draft,which,source,page,selected,drag,session=0;
  const catalog={animals},rows=new Map(),cache=new Map();
  // A missing library is normal on a new device. Never create an empty database.
- function library(source,selected){
-  const [name,store]=source==='cards'?['asobi-custom-word-cards','cards']:['asobi-land-extra-v1','stamp'];
+ function library(selected){
+  const [name,store]=['asobi-custom-word-cards','cards'];
   return new Promise((resolve,reject)=>{
    const req=indexedDB.open(name);let absent=false;
    req.onupgradeneeded=()=>{absent=true;req.transaction.abort()};
@@ -34,13 +35,13 @@ function TaikoCast({art,read,save,choose}){
     cursor.onerror=()=>reject(cursor.error);
     cursor.onsuccess=()=>{
      const cur=cursor.result;
-     if(!cur||result.length>=(source==='cards'?2000:100)){resolve(AsobiMedia.sorted(result));return}
-     const v=cur.value,key=source==='cards'?v?.key:v?.id;
+     if(!cur||result.length>=2000){resolve(AsobiMedia.sorted(result));return}
+     const v=cur.value,key=v?.key;
      if(!validKey(key)){cur.continue();return}
-     const id=source+':'+key,data=source==='cards'?v?.value:v?.data;
+     const id='cards:'+key,data=v?.value;
      if((!selected||selected.has(id))&&typeof data==='string'&&data.length<=8388608&&bytes+data.length<=67108864&&AsobiSecurity.storedImage(data)){
       bytes+=data.length;
-      result.push({id,data,rank:v.rank,name:typeof v.name==='string'?v.name.slice(0,80):source==='cards'?key:'スタンプ'});
+      result.push({id,data,rank:v.rank,name:typeof v.name==='string'?v.name.slice(0,80):key});
      }
      cur.continue();
     };
@@ -68,15 +69,10 @@ function TaikoCast({art,read,save,choose}){
  async function load(){
   const ids=sets[active-1]?.filter(Boolean)||[],filter=new Set(ids);
   const map=new Map(animals.map(row=>[row.id,row]));
-  for(const source of ['stamps','cards']){
-   if(!ids.some(id=>id.startsWith(source+':')))continue;
-   for(const row of await library(source,filter))map.set(row.id,row);
+  if(ids.some(id=>id.startsWith('cards:'))){
+   for(const row of await library(filter))map.set(row.id,row);
   }
   const list=await actors(ids,map);
-  if(!list.length){
-   const stamps=await library('stamps');
-   list.push(...await actors(stamps.map(r=>r.id),new Map(stamps.map(row=>[row.id,row]))));
-  }
   cast=list.length?list:art.defaults;
   cache.clear();
  }
@@ -185,13 +181,13 @@ function TaikoCast({art,read,save,choose}){
   picker.showModal();$('save').disabled=true;$('amount').textContent='よみこみちゅう…';
   picker.classList.add('loading');
   try{
-   const [stamps,cards]=await Promise.all([library('stamps'),library('cards')]);
+   const cards=await library();
    if(ticket!==session||!picker.open)return;
-   Object.assign(catalog,{stamps,cards});
-   for(const r of [...stamps,...cards,...animals])rows.set(r.id,r);
-   recommended=clean((stamps.length?stamps:animals).map(r=>r.id));
+   catalog.cards=cards;
+   for(const r of [...cards,...animals])rows.set(r.id,r);
+   recommended=clean(animals.map(r=>r.id));
    draft=sets.map(a=>a.slice());which=active;selected=-1;
-   source=stamps.length?'stamps':cards.length?'cards':'animals';page=0;
+   source=cards.length?'cards':'animals';page=0;
    picker.classList.remove('loading');render();
   }catch{if(ticket===session)$('amount').textContent='よみこめませんでした'}
  }
@@ -201,7 +197,7 @@ function TaikoCast({art,read,save,choose}){
  $('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
  $('cancel').onclick=()=>picker.close();
  picker.onclose=()=>{
-  session++;stopDrag();rows.clear();cache.clear();delete catalog.cards;delete catalog.stamps;
+  session++;stopDrag();rows.clear();cache.clear();delete catalog.cards;
   $('slots').replaceChildren();$('library').replaceChildren();
  };
  window.addEventListener('resize',()=>{if(picker.open&&!picker.classList.contains('loading'))render()});
