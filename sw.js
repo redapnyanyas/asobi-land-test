@@ -1,4 +1,4 @@
-const CACHE='asobi-v353-test-cards-20261231';
+const CACHE='asobi-v354-test-taiko-20261231';
 const ASSETS=[
  './cues/popcorn.mp3',
  './sand/map-free.webp',
@@ -322,16 +322,16 @@ const ASSETS=[
  './stamp-firetruck.png',
  './index.html',
  './style.css?v=350',
- './taiko.html?v=13',
+ './taiko.html?v=14',
  './rhythm.html?v=23',
  './lab/return.css?v=2',
  './lab/game-clip.js?v=1',
  './taiko/home.webp',
- './taiko/game.css?v=12',
+ './taiko/game.css?v=14',
  './taiko/cast.js?v=13',
- './taiko/game.js?v=12',
- './taiko/beat.js?v=10',
- './taiko/art.js?v=12',
+ './taiko/game.js?v=14',
+ './taiko/beat.js?v=14',
+ './taiko/art.js?v=14',
  './taiko/winter.webp?v=3',
  './taiko/halloween.webp?v=1',
  './taiko/taiko.mp3',

@@ -15,8 +15,42 @@
  for(const item of songs){
   const b=document.createElement('button'),name=document.createElement('span');
   name.textContent=item.name;name.append(document.createElement('small'));b.append(icon(item.art),name);
-  b.onclick=()=>{song=item;save('song',song.id);choose()};$('songs').append(b);songButtons.push(b);
+  b.onclick=()=>selectSong(item);$('songs').append(b);songButtons.push(b);
  }
+ const strip=$('songs');
+ function selectSong(item){
+  if(!item)return;
+  song=item;save('song',song.id);choose();
+ }
+ function revealSong(){
+  if($('menu').hidden)return;
+  const index=songs.indexOf(song),card=songButtons[index].getBoundingClientRect(),box=strip.getBoundingClientRect();
+  if(card.left<box.left-1)strip.scrollLeft+=card.left-box.left;
+  else if(card.right>box.right+1)strip.scrollLeft+=card.right-box.right;
+  $('songPrev').disabled=index===0;
+  $('songNext').disabled=index===songs.length-1;
+ }
+ // A swipe selects the nearest visible song once native snapping settles.
+ // Keep either card selected when a wide screen shows both.
+ let settle;
+ function settleSong(){
+  if($('menu').hidden)return;
+  const box=strip.getBoundingClientRect();
+  const visible=songButtons.filter(b=>{
+   const rect=b.getBoundingClientRect();
+   return rect.left>=box.left-1&&rect.right<=box.right+1;
+  });
+  const current=songs.indexOf(song);
+  if(!visible.length||visible.includes(songButtons[current]))return;
+  const first=songButtons.indexOf(visible[0]);
+  selectSong(songs[current<first?first:first+visible.length-1]);
+ }
+ strip.addEventListener('scroll',()=>{
+  clearTimeout(settle);settle=setTimeout(settleSong,100);
+ },{passive:true});
+ strip.addEventListener('scrollend',settleSong);
+ $('songPrev').onclick=()=>selectSong(songs[songs.indexOf(song)-1]);
+ $('songNext').onclick=()=>selectSong(songs[songs.indexOf(song)+1]);
  levels.forEach((b,i)=>b.onclick=()=>{level=i;save('level',i);choose()});
  gifts.forEach((b,i)=>{b.prepend(icon(art.themes[i][0]));b.onclick=()=>{gift=i;save('gift',i);choose()}});
  const treats=['ghostCandy','witchCatCandy','batCandy','cookie','choco'];
@@ -39,10 +73,11 @@
   gifts[1].querySelector('canvas').art=song.id==='mountain'?treats[0]:art.themes[1][0];
   [levels,gifts,songButtons].forEach((list,i)=>list.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===[level,gift,songs.indexOf(song)][i]))));
   songButtons.forEach((b,i)=>b.querySelector('small').textContent='ベスト '+setting(songs[i].id+':'+level,10000)+' てん');
+  $('currentSong').textContent=song.name;revealSong();
   $('preview').replaceChildren(...cast.slice(0,3).map(icon));menuArt();
  }
  function resize(){
-  menuArt();
+  revealSong();menuArt();
   if(state==='paused')art.stage($('stage'),$('drum'),g,g.t);
   if(state==='result')art.result($('pile'),g,(performance.now()-g.finish)/1000);
   if(!$('play').hidden)art.icon($('earned').firstChild,rewards()[0]);

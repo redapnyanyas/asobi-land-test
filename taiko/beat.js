@@ -13,9 +13,50 @@ const TaikoBeat=(()=>{
  const high=part=>part.map(n=>n?n+12:0);
  const mountain=[...march,...high(march),...answer,...high(answer),...high(march)];
  mountain[mountain.length-4]=71;
+ // Public-domain melodies only. Each bar has four beats, subdivided
+ // into halves (triplets for Humpty). 0 and 9 are the lower sol and la.
+ // Two bass roots per bar. Share one clock between audio and charts.
+ function rhyme(id,name,art,tempo,tonic,score,roots,repeat=1,division=2){
+  const bars=score.split(' '),chords=roots.split(' ');
+  if(bars.length!==chords.length||bars.some((b,i)=>b.length!==division*4||chords[i].length!==2))
+   throw Error(id);
+  return {id,name,art,tempo,tonic,division,line:bars.join('').repeat(repeat),chords:chords.join('').repeat(repeat)};
+ }
+ const nursery=[
+  // Cecil Sharp, Stow-on-the-Wold, 1909, Roud 589 (glostrad.com/bingo/).
+  // Pick-up after three accompaniment beats. Accent the handclap section.
+  rhyme('bingo','ビンゴ','dog',128,67,
+   '------0- 1-1-0-0- 9-9-0-0- 1-1-2-2- 3---1--- 4---4--- 3-3-3--- 2---2--- 1-1-1--- 1---1--- 2-2-2-1- 9-0-9-2- 1---1---',
+   '15 11 45 15 11 44 11 55 11 11 55 45 11'),
+  // Mozart, K.265, theme, Breitkopf & Härtel, 1878, plate W.A.M. 265.
+  rhyme('star','きらきらぼし','star',110,60,
+   '1-1-5-5- 6-6-5--- 4-4-3-3- 2-2-1--- 5-5-4-4- 3-3-2--- 5-5-4-4- 3-3-2--- 1-1-5-5- 6-6-5--- 4-4-3-3- 2-2-1---',
+   '11 41 41 51 15 15 15 15 11 41 41 51'),
+  // F. T. Nettleingham, Tommy’s Tunes (1917), no. 89, Ohio, p. 84.
+  rhyme('farm','ゆかいなまきば','cow',120,65,
+   '1-1-1-0- 9-9-0--- 3-3-2-2- 1-----0- 1-1-1-0- 9-9-0--- 3-3-2-2- 1----00- 1-1-1-00 1-1-1--- 111-111- 1-1-1-1- 1-1-1-0- 9-9-0--- 3-3-2-2- 1-------',
+   '11 41 15 15 11 41 15 15 11 11 11 15 11 41 15 11'),
+  // Rosewig, Illustrated National Nursery Songs and Games (1879).
+  rhyme('bridge','ロンドンばし','bus',116,62,
+   '5--65-4- 3-4-5--- 2-3-4--- 3-4-5--- 5--65-4- 3-4-5--- 2---5--- 3-1-----',
+   '15 11 55 11 15 11 55 11',2),
+  // Waite, Carmina Collegensia (1876), p. 28, Good Night, refrain.
+  rhyme('mary','メリーさんのひつじ','sheep',112,65,
+   '3-2-1-2- 3-3-3--- 2-2-2--- 3-5-5--- 3-2-1-2- 3-3-3-3- 2-2-3-2- 1-------',
+   '11 11 55 11 11 11 55 11',2),
+  // Weckerlin, Chansons et rondes enfantines (1885), p. 85, Frère Jacques.
+  rhyme('jacques','グーチョキパー','rabbit',120,62,
+   '1-2-3-1- 1-2-3-1- 3-4-5--- 3-4-5--- 56543-1- 56543-1- 1-0-1--- 1-0-1---',
+   '11 11 15 15 51 51 11 11',2),
+  // Moffat, Our Old Nursery Rhymes (Augener, 1911), p. 31, Humpty Dumpty.
+  // Two bars of 6/8 per group. Keep the lilting short notes in the audio.
+  rhyme('humpty','ハンプティダンプティ','egg',102,60,
+   '3-54-65677-- 3-54-65311-- 335446457677 8766667653--',
+   '15 11 15 51',4,3)
+ ];
  const songs=[{id:'bells',name:'ジングルベル',art:'bell',tempo:136,
   line:'333-333-35123---4444433332325---333-333-35123---44444333355421--',chords:'1111415511114151'},
-  {id:'mountain',name:'やまのまおう',art:'ghost',tempo:120,melody:mountain}];
+  {id:'mountain',name:'やまのまおう',art:'ghost',tempo:120,melody:mountain},...nursery];
  const windows=[.40,.28,.18,.13],travel=[2.7,2.25,1.9,1.55];
  function mountainChart(song,level){
   const step=30/song.tempo,notes=[];
@@ -33,7 +74,32 @@ const TaikoBeat=(()=>{
   }
   return notes;
  }
+ const clapBeat=(song,b)=>song.id==='bingo'&&b>=20&&b<44;
+ function rhymeChart(song,level){
+  const {line,division:d}=song,unit=60/song.tempo/d,notes=[];
+  const last=line.replace(/-+$/,'').length-1;
+  for(let i=0;i<=last;i++){
+   const beat=i/d,attack=line[i]!=='-',end=i===last;
+   // Beginners follow the bass even when the melody holds a note.
+   if(level<2){
+    if(beat%(level?2:4))continue;
+   }else if(!attack||(!end&&level===2&&i%d))continue;
+   // Leave a clear gap before the next cue. Very fast triplets stay
+   // in the accompaniment so neighbouring judgement windows don't overlap.
+   if(level===3&&d===3&&!end){
+    // In the call bars pick up the short note before beat two.
+    if(i%(4*d)===d&&Math.floor(beat/4)%2===0)continue;
+    if(i%d&&!(i%(4*d)===d-1&&Math.floor(beat/4)%2===0))continue;
+   }
+   const clap=clapBeat(song,beat);
+   const roll=level===3&&!end&&!clap&&line.slice(i+1,i+2*d)==='-'.repeat(2*d-1);
+   const rim=level>=2&&!end&&!roll&&(clap?beat%8<4:beat%4===3||i%d!==0);
+   notes.push({at:i*unit,rim,duration:roll?unit*d*1.5:0,count:0});
+  }
+  return notes;
+ }
  function chart(song,level){
+  if(song.division)return rhymeChart(song,level);
   if(song.id==='mountain')return mountainChart(song,level);
   const beat=60/song.tempo,notes=[];
   // Keep the final attack even if normal's thinning skips that beat.
@@ -81,7 +147,9 @@ const TaikoBeat=(()=>{
   return {notes,advance,tap,stats,travel:travel[level],wide};
  }
  function render(ac,song){
-  const beat=60/song.tempo,rate=24000,buf=ac.createBuffer(1,Math.ceil(((song.melody?song.melody.length/2:song.line.length)*beat+1)*rate),rate),out=buf.getChannelData(0);
+  const beat=60/song.tempo,rate=24000;
+  const beats=song.melody?song.melody.length/2:song.line.length/(song.division||1);
+  const buf=ac.createBuffer(1,Math.ceil((beats*beat+1)*rate),rate),out=buf.getChannelData(0);
   const hz=d=>392*2**([0,2,4,5,7,9,11][d-1]/12);
   function tone(at,f,gain,len){
    const offset=Math.round(at*rate),w=2*Math.PI*f/rate;
@@ -90,6 +158,35 @@ const TaikoBeat=(()=>{
     out[offset+j]+=gain*Math.min(1,t*160)*Math.exp(-4*t/len)*(1-t/len)*
      (Math.sin(w*j)+.32*Math.sin(2*w*j)+.16*Math.sin(3.01*w*j)*Math.exp(-9*t));
    }
+  }
+  if(song.division){
+   const {line,division:d,tonic}=song,unit=beat/d;
+   const pitch=n=>440*2**((tonic+[-5,0,2,4,5,7,9,11,12,-3][n]-69)/12);
+   for(let i=0;i<line.length;i++){
+    const at=i*unit;
+    if(line[i]!=='-'){
+     let next=i+1;
+     while(line[next]==='-')next++;
+     const f=pitch(line[i]),len=Math.min(1.8,(next-i)*unit*1.65);
+     tone(at,f,.29,len);
+     tone(at,f*2,song.id==='star'?.105:.052,len*.78);
+     if(i>=line.length/2)tone(at,f/2,.078,len*.9);
+    }
+    if(i%d)continue;
+    const b=i/d,root=pitch(song.chords[Math.floor(b/2)])/4;
+    if(b%2===0){
+     tone(at,root,.18,beat*1.6);
+     tone(at,root*2,.07,beat*.83);
+    }else{
+     tone(at,root*2.5,.074,beat*1.25);
+     tone(at,root*3,.068,beat*1.25);
+    }
+    if(clapBeat(song,b)&&line[i]!=='-'){
+     tone(at,860,.085,.085);
+     tone(at,1210,.07,.07);
+    }
+   }
+   return buf;
   }
   if(song.id==='mountain'){
    const hzMidi=n=>440*2**((n-69)/12);

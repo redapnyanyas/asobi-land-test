@@ -1,6 +1,6 @@
 'use strict';
 const TaikoArt=(()=>{
- const cards={dog:[0,4],rabbit:[0,6],fox:[1,3],bear:[1,6],cat:[4,5],chick:[4,15],panda:[10,9],penguin:[10,15],
+ const cards={cow:[0,7],egg:[2,14],sheep:[null],dog:[0,4],rabbit:[0,6],fox:[1,3],bear:[1,6],cat:[4,5],chick:[4,15],panda:[10,9],penguin:[10,15],
   car:[1,5],fire:[17,10],police:[23,4],bus:[10,0],ambulance:[11,5],
   candy:[11,3],cake:[1,8],pudding:[10,12],cookie:[10,2],choco:[11,12],
   ruby:[7,9],star:[5,7],ghost:['s',0],bat:['s',1],witchCat:['s',3],partyCake:['s',12],bell:['s',6],deer:['s',4]};
@@ -29,7 +29,7 @@ const TaikoArt=(()=>{
  }
  async function init(){
   await Promise.all(Object.entries(cards).map(async ([key,[sheet,k]])=>{
-   const src=sheet==='s'?'sticker-art-01.webp':'word-art/words-'+String(sheet).padStart(2,'0')+'.webp?v=2';
+   const src=sheet===null?'word-art/sheep.webp':sheet==='s'?'sticker-art-01.webp':'word-art/words-'+String(sheet).padStart(2,'0')+'.webp?v=2';
    pics.set(key,tile(await load(src),k));
   }));
   for(const [name,color] of [['blue','#148df2'],['green','#00ac85'],['pink','#cc4cdd']]){
