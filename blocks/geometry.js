@@ -1,8 +1,11 @@
 // Local coordinates are cell centres, in units of one square.
 const BlockShapes = (()=>{
+  const maxCount=30;
   const palette = ['','#f13543','#ff8e25','#ffdf19','#51ba3c','#19bcdc','#683db5','','#eb199c','#aaa'];
   const rainbow = ['#b069d6','#7047eb','#50d8f9','#5ddb06','#f0ec1d','#f68e2b','#f03c2e'];
   function paint(n,i) {
+    if (n===30) return ['#fff896','#e6c920'];
+    if (n>20) return i<n-20?paint(n-20,i):paint(20,0);
     if (n===20) return ['#ffca8d','#ed7812'];
     if (n>=10 && i>=n-10) return ['#fffdfb','#ee3841'];
     const digit=n%10;
@@ -16,6 +19,41 @@ const BlockShapes = (()=>{
   function box(cells) {
     const xs=cells.map(c=>c.x), ys=cells.map(c=>c.y);
     return {left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};
+  }
+  // The twenty base cells stay peach. Rank the extra cells by location,
+  // keeping the correct counts even for a staircase or an incomplete row.
+  const ranks=new WeakMap();
+  function colors(cells){
+    const n=cells.length;
+    if(n<=20 || n===30)return null;
+    if(ranks.has(cells))return ranks.get(cells);
+    const {left,right,top,bottom}=box(cells);
+    const mid=(left+right)/2,mx=Math.floor(mid),my=(top+bottom)/2;
+    // Use a complete rim if one fits. The central cell remains a real block
+    // unless the player built a ring with a hole.
+    let rim;
+    if(n===28){
+      const candidates=cells.filter(c=>c.x>left && c.x<right).map(c=>({x:c.x,y:c.y+1}));
+      rim=candidates.sort((a,b)=>a.y-b.y || Math.abs(a.x-mid)-Math.abs(b.x-mid))
+        .find(p=>cells.filter(c=>Math.max(Math.abs(c.x-p.x),Math.abs(c.y-p.y))===1).length===8);
+    }
+    function priority({x,y}){
+      const u=Math.abs(x-mx),v=Math.abs(y-my);
+      switch(n){
+        case 21:return u+v;
+        case 22:return (y-top)*32+u;
+        case 23:case 29:return (right-x)*32+(bottom-y);
+        case 24:return Math.abs(x-mid)*32+v;
+        case 27:return u*32+v;
+        case 25:return (bottom-y)*32+u;
+        case 26:return (bottom-y)*32-u;
+        case 28:return rim?Math.abs(Math.max(Math.abs(x-rim.x),Math.abs(y-rim.y))-1):(y-top)*4+u;
+      }
+    }
+    const extra=cells.slice().sort((a,b)=>priority(a)-priority(b)||order(a,b)).slice(0,n-20).sort(order);
+    const result=cells.map(c=>{const i=extra.indexOf(c);return i<0?paint(20,0):paint(n,i)});
+    ranks.set(cells,result);
+    return result;
   }
   // Merge solid runs to avoid internal seams in the physics solver.
   function rectangles(cells) {
@@ -67,7 +105,7 @@ const BlockShapes = (()=>{
   }
   // Round only the relative orientation. Keep the stationary piece's frame.
   function dock(base,held,delta,offset,allowed) {
-    if(base.length+held.length>20) return;
+    if(base.length+held.length>maxCount) return;
     const rotation=Math.round(delta/(Math.PI/2))*Math.PI/2;
     const aligned=held.map(c=>{
       const p=turn(c,rotation);
@@ -90,5 +128,5 @@ const BlockShapes = (()=>{
     }
     return best;
   }
-  return {paint,order,turn,shift,box,rectangles,cut,dock};
+  return {maxCount,colors,paint,order,turn,shift,box,rectangles,cut,dock};
 })();

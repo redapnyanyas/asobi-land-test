@@ -92,6 +92,7 @@ const BlockSound=(()=>{
     play(wall&&bounce?9:11,Math.min(.94,speed*.10));
   }
   const ja='ぜろ いち に さん よん ご ろく なな はち きゅう じゅう じゅういち じゅうに じゅうさん じゅうよん じゅうご じゅうろく じゅうなな じゅうはち じゅうきゅう にじゅう'.split(' ');
+  ja.push(...ja.slice(1,10).map(d=>ja[20]+d),'さんじゅう');
   function silence(){try{window.speechSynthesis?.cancel()}catch{}}
   function say(parts,result,split=false){
     if(voice==='off' || document.hidden || !window.speechSynthesis) return;

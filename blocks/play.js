@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const {Engine,Composite,Bodies,Body,Events,Sleeping,Query}=Matter;
-const {paint,order,turn,shift,box,rectangles,cut,dock}=BlockShapes;
+const {maxCount,colors,paint,order,turn,shift,box,rectangles,cut,dock}=BlockShapes;
 const sound=BlockSound;
 const $=id=>document.getElementById(id);
 const field=$('field'),ctx=field.getContext('2d'),bin=$('bin'),formula=$('formula');
@@ -431,9 +431,19 @@ function candidate(moving,bases=pieces){
   }
   return best;
 }
+// Change the grid's coordinate frame only at fusion. Keep the actual world
+// positions and any small physical tilt, regardless of the previous faces.
+function fused(p,joined){
+  const rotation=Math.round(p.body.angle/quarter)*quarter;
+  const cells=joined.map(c=>{
+    const v=turn(c,rotation);
+    return {...c,x:Math.round(v.x),y:Math.round(v.y)};
+  });
+  return make(cells,point(p,joined[0]),p.body.angle-rotation);
+}
 function join(g,match){
   const {p,joined}=match;
-  const merged=make(joined,point(p,joined[0]),p.body.angle);
+  const merged=fused(p,joined);
   remove(p);add(merged);remember(g.before);
   const values=[p.cells.length,g.p.cells.length].sort((a,b)=>a-b);
   message(values.join(' ＋ ')+' ＝ '+joined.length);
@@ -460,27 +470,26 @@ function solidMagnet(g,on){
   }
 }
 function capture(g,q,best){
-  const p=g.p,angle=p.body.angle;
+  const p=g.p,grab=point(p,g.grab);
   solidMagnet(g,false);
-  const first=p.cells[0];
   g.snapAt=performance.now();
-  g.p=make(best.joined,point(p,first),angle);
+  g.p=fused(p,best.joined);
   solidMagnet(g,true);
-  g.grab={x:g.grab.x-first.x,y:g.grab.y-first.y};
+  g.grab=local(g.p,grab);
   remove(q);g.collected=true;
   const n=g.p.cells.length;
   message(p.cells.length+' ＋ '+q.cells.length+' ＝ '+n,680);
   flash(point(q,q.cells[0]),n);
-  if(!g.lastChime || clock-g.lastChime>480 || n===20){sound.join();g.lastChime=clock}
+  if(!g.lastChime || clock-g.lastChime>480 || n===maxCount){sound.join();g.lastChime=clock}
 }
 function attract(g,now){
-  if(g.trash || g.p.cells.length>=20 || now<g.nextPull)return;
+  if(g.trash || g.p.cells.length>=maxCount || now<g.nextPull)return;
   g.nextPull=now+30;
   const power=clamp((now-g.pullStart)/300,0,1);
   const p=g.p;
   let nearest,match;
   for(const q of pieces){
-    if(q.bomb || q.cells.length+p.cells.length>20)continue;
+    if(q.bomb || q.cells.length+p.cells.length>maxCount)continue;
     // Aim at the nearest exposed face, not the magnet buried inside.
     let w,focus,d=4.5;
     for(const c of q.cells){
@@ -642,7 +651,7 @@ function drawBadges(){
     ctx.beginPath();ctx.arc(x,y,r-1,0,Math.PI*2);
     ctx.fillStyle='#fff';ctx.fill();
     ctx.strokeStyle='#66443355';ctx.lineWidth=1.4;ctx.stroke();
-    ctx.font='900 '+(n===10?16:20)+'px ui-rounded, sans-serif';
+    ctx.font='900 '+(n>=10?16:20)+'px ui-rounded, sans-serif';
     ctx.fillStyle='#382521';ctx.fillText(n,x,y+1);
   }
   ctx.restore();
@@ -664,7 +673,7 @@ function drawPiece(p,held=false){
   ctx.save();
   ctx.translate(p.body.position.x,p.body.position.y);ctx.rotate(p.body.angle);
   ctx.translate(-unit*p.cx,-unit*p.cy);
-  const skin=BlockSkin.layout(p.cells);
+  const skin=BlockSkin.layout(p.cells),fills=colors(p.cells);
   const edge=unit/2;
   for(const c of p.cells){
     const x=c.x*unit-edge,y=c.y*unit-edge;
@@ -673,7 +682,7 @@ function drawPiece(p,held=false){
   }
   for(const [i,c] of p.cells.entries()){
     const x=c.x*unit-edge,y=c.y*unit-edge;
-    const [fill,border]=paint(n,i);
+    const [fill,border]=fills?fills[i]:paint(n,i);
     square(x+.8,y+.8,unit-1.6,5);
     ctx.fillStyle=fill;ctx.fill();
     ctx.strokeStyle=border;ctx.lineWidth=2;ctx.stroke();

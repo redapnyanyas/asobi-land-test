@@ -1,4 +1,4 @@
-const CACHE='asobi-v379-test-taiko-100-20270101';
+const CACHE='asobi-v380-test-blocks-30-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=375','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -30,7 +30,7 @@ const ASSETS=[
  './brush.js?v=326',
  './bomb.js?v=326',
  './cues.js?v=326',
- './sand.html?v=376',
+ './sand.html?v=380',
  './sand/world.js?v=376',
  './sand/play.css?v=376',
  './sand/scenes.js?v=351',
@@ -79,13 +79,13 @@ const ASSETS=[
  './word-art/saturn.webp',
  './word-art/trampoline.webp',
  './word-art/bomb.webp',
- './blocks.html?test=blocks-v378',
+ './blocks.html?test=blocks-v380',
  './vendor/matter.min.js?v=0.20.0',
  './blocks/play.css?v=323',
- './blocks/geometry.js?v=377',
- './blocks/sound.js?v=334',
- './blocks/skin.js?v=378',
- './blocks/play.js?v=378',
+ './blocks/geometry.js?v=380',
+ './blocks/sound.js?v=380',
+ './blocks/skin.js?v=380',
+ './blocks/play.js?v=380',
  './blocks/impact-light-firm.wav',
  './blocks/impact-medium-soft.wav',
  './blocks/pop-large-out.wav',

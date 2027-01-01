@@ -43,7 +43,7 @@ const BlockSkin=(()=>{
   function validate(raw){
     check(typeof raw==='string' && raw.length<=limit);
     const data=JSON.parse(raw);
-    check(data?.format==='block-skin-v1' && Object.keys(data).length===2 && Array.isArray(data.pieces) && [10,20].includes(data.pieces.length));
+    check(data?.format==='block-skin-v1' && Object.keys(data).length===2 && Array.isArray(data.pieces) && [10,20,30].includes(data.pieces.length));
     let count=0;
     data.pieces.forEach((rows,i)=>{
       check(Array.isArray(rows) && rows.length===i+1);
@@ -110,7 +110,8 @@ const BlockSkin=(()=>{
     const sorted=cells.slice().sort(BlockShapes.order);
     const {left,right,top,bottom}=BlockShapes.box(sorted);
     const at=(x,y)=>sorted.find(c=>c.x===x && c.y===y);
-    const low=n>10,neck=n===3 || n===20;
+    const hat=n===21 || n===26 || n===30;
+    const low=n>10 && n!==21 && n!==30,neck=n===3 || n===20 || n===26;
     const middle=(left+right)/2;
     const result=[],taken=new Set();
     function put(art,x,y,w=1,h=1){
@@ -123,17 +124,30 @@ const BlockSkin=(()=>{
       const w=at(x+1,y)?2:1;
       const h=w===2 && n!==6 && at(x,y+1) && at(x+1,y+1)?2:1;
       const tie=neck && (at(x,y+h) || (w===2 && at(x+1,y+h)));
-      const distance=low?bottom-y-h+1:y-top;
+      let distance=low?bottom-y-h+1:y-top;
+      if(n===24)distance=Math.abs(y+(h-1)/2-(top+bottom)/2);
+      if(hat && !low)distance=Math.abs(distance-1);
+      if(n===26 || n===28)distance=Math.abs(distance-2);
+      if(n===29)distance=Math.abs(distance-1);
       const cost=(neck && !tie?100:0)+(w===1?50:0)+distance*3+
         Math.abs(x+(w-1)/2-middle)+(w===2 && h===1?4:0);
       if(cost<score){score=cost;best={x,y,w,h,tie}}
     }
     const {x,y,w,h,tie}=best;
-    const cx=x+(w-1)/2,cy=y+(h-1)/2;
+    let cx=x+(w-1)/2;
+    const cy=y+(h-1)/2;
+    // Centre the face across a solid odd-width row, never across a gap.
+    if(n>20 && n!==29 && w===2 && Math.abs(cx-middle)===.5){
+      const side=middle>cx?x+2:x-1;
+      if(at(side,y) && (h===1 || at(side,y+1))){
+        cx=middle;
+        for(let j=0;j<h;j++)taken.add(at(side,y+j));
+      }
+    }
     for(let i=0;i<w;i++)for(let j=0;j<h;j++)taken.add(at(x+i,y+j));
     // Keep a shallow row readable without stretching eyes to double width.
     const fw=h===2?1.84:w===2?1.42:1;
-    if(n===20 && !tie){
+    if((n===20 || n===26) && !tie){
       // Even a horizontal bar needs its bow below the chin, clear of the hat.
       put(set[0],cx,cy-.13,fw*.82,.74);
       put(set[1],cx,cy+.27,.8,.45);
@@ -142,7 +156,13 @@ const BlockSkin=(()=>{
       if(neck){
         const c=tie || sorted.find(c=>!taken.has(c));
         const both=w===2 && at(x,y+h) && at(x+1,y+h);
-        if(c)put(set[1],both?cx:c.x,c.y,n===20 && both?1.36:1);
+        if(c){
+          const center=n===26 && at(cx,c.y);
+          put(set[1],center||both?cx:c.x,c.y,neck && both && n!==3?1.36:1);
+          taken.add(c);
+          if(both)taken.add(at(x+1,c.y));
+          if(center)taken.add(center);
+        }
       }
     }
     if(n===14 || n===20){
@@ -151,6 +171,18 @@ const BlockSkin=(()=>{
         const span=n===14 && at(cap.x+1,cap.y) && !taken.has(at(cap.x+1,cap.y));
         put(set[n-1],cap.x+(span ? .5 : 0),cap.y,span?2:1,1);
       }
+    }
+    if(hat){
+      const cap=sorted.filter(c=>!taken.has(c)).sort((a,b)=>a.y-b.y || Math.abs(a.x-cx)-Math.abs(b.x-cx))[0];
+      if(cap){
+        const neighbour=at(cap.x+1,cap.y);
+        const pair=neighbour && !taken.has(neighbour) && Math.abs(cap.x+.5-cx)<Math.abs(cap.x-cx);
+        put(set[n-1],cap.x+(pair ? .5 : 0),cap.y,pair?1.65:1,1);
+      }
+    }
+    if(n===29){
+      const spots=sorted.filter(c=>!taken.has(c)).sort((a,b)=>b.y-a.y || a.x-b.x);
+      spots.slice(0,5).forEach((c,i)=>put(set[i+1],c.x,c.y,.78,.78));
     }
     if(n===6 || n===17){
       const free=sorted.filter((c,i)=>!taken.has(c) && (n!==17 || i>=n-10));
