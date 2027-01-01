@@ -19,8 +19,17 @@ const LightLane=(()=>{
   const lights=[],shots=[],effects=[],misses=[];
   let tail=level?9:1,group=0,previous=-1,left=0,elapsed=0,done=false,won=false;
   let settling=false,fade=null;
+  // Keep the same colours and groups when the train backs into the spiral.
+  const reserve=[];
+  const pulseDuration=.18,pulseCount=4,push=2.25;
+  let rescue=null;
   function fill(){
    while(tail<=length){
+    if(reserve.length){
+     const n=reserve.pop();
+     n.d=tail++;lights.push(n);
+     continue;
+    }
     if(!left){
      group++;
      // A repeated colour still starts a distinct, separately hittable tube.
@@ -60,9 +69,32 @@ const LightLane=(()=>{
     while(misses[0]?.age>=.4)misses.shift();
     for(const n of lights)n.d-=step*speed;
     tail-=step*speed;
-    if(level&&!settling)fill();
+    if(level&&!settling){
+     if(!rescue&&lights[0]?.d<=0&&elapsed<limit-1e-9){
+      rescue={index:0,age:0,d:0};
+      awards.push({points:-10,count:0});
+     }
+     if(rescue){
+      // Each white pulse catches the leading light, then drives it back.
+      const r=rescue;
+      const travel=t=>Math.max(0,Math.min(1,(t-.09)/.09));
+      const before=travel(r.age);
+      r.age+=step;
+      const delta=speed*step+push*(travel(r.age)-before);
+      for(const n of lights)n.d+=delta;
+      tail+=delta;
+      while(lights.length&&lights.at(-1).d>length){
+       reserve.push(lights.pop());tail--;
+      }
+      r.d=(lights[0]?.d??0)*Math.min(1,r.age/.09);
+      if(r.age>=pulseDuration-1e-9){
+       if(++r.index===pulseCount)rescue=null;
+       else {r.age=0;r.d=0}
+      }
+     }
+     fill();
+    }
     for(const shot of shots)fly(shot,step);
-    if(lights[0]?.d<=0){done=true;break}
     while(shots.length&&(!lights.length||shots[0].d>=lights[0].d)){
      const shot=shots.shift(),k=shot.k;
      onImpact(shot,lights.length?lights[0].k===k?'match':'miss':null);
@@ -81,7 +113,7 @@ const LightLane=(()=>{
     }
     if(level&&elapsed>=limit-1e-9){
      // Freeze the lane at zero. Shots and matching sweeps still score normally.
-     settling=true;
+     rescue=null;settling=true;
      elapsed=limit;
      if(shots.length||effects.some(e=>e.shot.d<e.end))continue;
      if(fade===null){
@@ -99,7 +131,7 @@ const LightLane=(()=>{
    }
    return awards;
   }
-  return {lights,shots,effects,misses,fire,advance,get fade(){return fade},get growing(){return level>0&&left>0},get done(){return done},get won(){return won},
+  return {lights,shots,effects,misses,fire,advance,get rescue(){return rescue},get fade(){return fade},get growing(){return level>0&&(reserve.length?reserve.at(-1).group===lights.at(-1)?.group:left>0)},get done(){return done},get won(){return won},
    get remaining(){return level?(won?0:limit-elapsed):null}};
  }
  return {length,limit,create};

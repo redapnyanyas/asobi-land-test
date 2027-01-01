@@ -210,8 +210,14 @@ function tick(now){
  elapsed+=dt;last=now;
  const fading=lane.fade!==null;
  for(const {k,count,points} of lane.advance(level?active:Math.min(active,.15))){
-  score=Math.min(999999,score+points);hits+=count;
+  const previous=score;
+  score=Math.max(0,Math.min(999999,score+points));hits+=count;
   $('score').textContent=String(score).padStart(6,'0');
+  if(points<0){
+   $('judge').textContent=previous?'−'+(previous-score):'セーフ！';
+   until=elapsed+.7;
+   continue;
+  }
   $('judge').textContent=(count>1?count+'れんさ！ ':'')+'+'+points;
   until=elapsed+.6;
 
@@ -535,6 +541,25 @@ function draw(){
    halo(...point(s.d-j*.085),15-j*.65,colors[s.k]);
   }
   ctx.globalAlpha=1;drawShot(s);halo(...point(s.d),8,'#ffffff');
+ }
+ if(lane.rescue){
+  const {d,age}=lane.rescue;
+  const [x,y]=point(d);
+  ctx.save();
+  if(!reduce.matches){
+   for(let j=1;j<=12&&j*.12<d;j++){
+    ctx.globalAlpha=1-j/13;
+    halo(...point(d-j*.12),12-j*.6,'#ffffff');
+   }
+   ctx.globalAlpha=1;
+   if(age>.09){
+    const t=(age-.09)/.09;
+    ctx.strokeStyle='rgba(255,255,255,'+(1-t)+')';
+    ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,8+18*t,0,2*Math.PI);ctx.stroke();
+   }
+  }
+  halo(x,y,21,'#bfeaff');halo(x,y,13,'#ffffff');circle(x,y,6,'#ffffff');
+  ctx.restore();
  }
  for(const effect of lane.effects)drawSweep(effect);
  for(const miss of lane.misses)drawMiss(miss);
