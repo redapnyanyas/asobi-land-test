@@ -18,7 +18,9 @@ const LightLane=(()=>{
   }
   const lights=[],shots=[],effects=[],misses=[];
   let tail=level?9:1,group=0,previous=-1,left=0,elapsed=0,done=false,won=false;
-  let settling=false,fade=null;
+  // The innermost turn spans 10.8 light spacings along the sampled path.
+  const refillEnd=length-11,refillSpeed=14;
+  let settling=false,fade=null,refilling=false;
   const pulseDuration=.18,pulseCount=4;
   let rescue=null;
   function launchWhite(index){
@@ -64,8 +66,18 @@ const LightLane=(()=>{
     }
     for(const miss of misses)miss.age+=step;
     while(misses[0]?.age>=.4)misses.shift();
-    for(const n of lights)n.d-=step*speed;
-    tail-=step*speed;
+    // Only accelerate the new train. Keep shots and the previous sweep unchanged.
+    let travel=step*speed;
+    if(speed>0){
+     if(!lights.length)refilling=true;
+     if(refilling){
+      const gap=(lights[0]?.d??tail)-refillEnd;
+      travel=Math.max(travel,Math.min(step*refillSpeed,gap));
+      if(gap<=travel)refilling=false;
+     }
+    }
+    for(const n of lights)n.d-=travel;
+    tail-=travel;
     if(level&&!settling){
      fill();
      if(!rescue&&lights[0]?.d<=0&&elapsed<limit-1e-9){

@@ -1,4 +1,4 @@
-const CACHE='asobi-v371-test-taiko-menu-20270101';
+const CACHE='asobi-v372-test-gem-refill-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=369','./family-cloud.js?v=369','./family.js?v=369',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -325,7 +325,7 @@ const ASSETS=[
  './index.html',
  './style.css?v=350',
  './taiko.html?v=26',
- './rhythm.html?v=27',
+ './rhythm.html?v=28',
  './lab/return.css?v=2',
  './lab/game-clip.js?v=1',
  './word-art/sports-car.webp',
@@ -351,7 +351,7 @@ const ASSETS=[
  './taiko/taikofuti.mp3',
  './rhythm/style.css?v=23',
  './rhythm/play.js?v=27',
- './rhythm/lights.js?v=27',
+ './rhythm/lights.js?v=28',
  './rhythm/red.webp',
  './rhythm/violet.webp',
  './rhythm/blue.webp',
