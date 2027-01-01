@@ -7,6 +7,20 @@ const TaikoArt=(()=>{
  const defaults=['rabbit','bear','penguin','fox','panda','dog','cat','chick','cow','sheep'];
  const themes=[['car','police','fire','ambulance','bus'],['candy','cake','pudding','cookie','choco'],['ruby','star','blue','pink','green']];
  const bundles=[['sports-car','monster-truck','gold-dump'],['partyCake','chocolate-cake','deluxe-parfait'],['rainbow-diamond','rainbow-heart','brooch']];
+ const bonus=['shinkansen','wedding-cake','brilliant'];
+ const tiers=[
+  {value:10,keys:bundles,scale:1.5},
+  {value:50,keys:bonus.map(k=>[k]),scale:1.95},
+  {value:100,keys:['bus','partyCake','ruby'].map(k=>[k]),scale:1.95}
+ ];
+ const scales=new Map();
+ for(const {keys,value,scale} of tiers)for(const k of keys.flat())scales.set(k+value,scale);
+ const prizeScale=key=>scales.get(key)||1;
+ function largest(items){
+  let scale=1;
+  for(const it of items)scale=Math.max(scale,prizeScale(it.key));
+  return scale;
+ }
  const pics=new Map(),sheets=new Map(),ink='#633b25',tau=2*Math.PI;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function surface(el){
@@ -49,9 +63,12 @@ const TaikoArt=(()=>{
   await Promise.all(bundles.flat().filter(k=>!pics.has(k)).map(async k=>{
    pics.set(k,tile(await load('word-art/'+k+'.webp')));
   }));
+  await Promise.all(bonus.map(async k=>{
+   pics.set(k,tile(await load('taiko/'+k+'.webp')));
+  }));
   // Bake the decorations once. Each bundle costs one image draw during play.
-  for(const value of [10,100]){
-   for(const key of value===10?bundles.flat():['bus','partyCake','ruby']){
+  for(const {value,keys} of tiers){
+   for(const key of keys.flat()){
     const el=document.createElement('canvas');el.width=el.height=232;
     const c=el.getContext('2d');
     draw(c,key,116,114,228);
@@ -263,11 +280,11 @@ const TaikoArt=(()=>{
    c.restore();
   }
  }
- const big=key=>key.endsWith('10')||key.endsWith('100');
+ const big=key=>scales.has(key);
  function prize(c,key,i,x,y,s,phase,car,age=1){
   if(big(key)){
    const f=reduced.matches?1:clamp(age/.58);
-   s*=1.5;
+   s*=prizeScale(key);
    if(f<1){
     const pulse=Math.sin(f*Math.PI);
     s*=1+.16*pulse;
@@ -290,9 +307,9 @@ const TaikoArt=(()=>{
   for(let i=0;i<w;i+=34)box(c,i,ground+size*.14,18,2,1,'#ffecc5');
   let bundled=0;
   while(bundled<items.length&&big(items[bundled].key))bundled++;
-  const large=bundled>0;
-  const limit=Math.min(12,Math.max(1,Math.floor(w/(step*(large?1.55:1.16)))));
-  const span=w+step;
+  const large=bundled>0,scale=largest(items);
+  const limit=Math.min(12,Math.max(1,Math.floor(w/(step*(large?scale+.05:1.16)))));
+  const span=w+step*scale;
   // Keep the latest bundle visible when there are more cars than slots.
   const first=Math.max(0,bundled-limit);
   // Place each new arrival halfway between two older cars. Existing cars
@@ -302,9 +319,9 @@ const TaikoArt=(()=>{
    const power=2**Math.floor(Math.log2(Math.max(1,i)));
    const slot=large?i/limit:i?((i-power)*2+1)/(2*power):0;
    const u=reduced.matches?(i+.5)/limit:((phase-g.firstPrize/beat)/12+slot+.05)%1;
-   const x=reduced.matches?w*(1-u):span*(1-u)-step/2;
+   const x=reduced.matches?w*(1-u):span*(1-u)-step*scale/2;
    c.save();c.globalAlpha=1-(1-a)**3;
-   prize(c,it.key,i,x,base-size*.134+step*((1-a)**2-(big(it.key)?.24:0)),step,phase,true,phase*beat-it.t);
+   prize(c,it.key,i,x,base-size*.134+step*((1-a)**2-(prizeScale(it.key)-1)*.48),step,phase,true,phase*beat-it.t);
    c.restore();
   }
  }
@@ -323,10 +340,10 @@ const TaikoArt=(()=>{
   if(road)parade(c,w,base,g,phase,size);
   else{
    const d=Math.min(size*.31,w/15);
-   const pitch=prizes.some(it=>big(it.key))?d*1.52:d;
+   const scale=largest(prizes),pitch=scale>1?d*(scale+.02):d;
    for(let i=0;i<Math.min(14,prizes.length,2*Math.floor(w/(2*pitch)));i++){
     const item=prizes[i],x=w/2+(i%2?-1:1)*(.5+Math.floor(i/2))*pitch;
-    prize(c,item.key,i,x,base-d*(big(item.key)?.75:.5),d,phase,false,t-item.t);
+    prize(c,item.key,i,x,base-d*prizeScale(item.key)/2,d,phase,false,t-item.t);
    }
    for(let i=items.length-1;i>=0;i--){
     const it=items[i],a=clamp((t-it.t)/1.24);
@@ -335,7 +352,7 @@ const TaikoArt=(()=>{
     const x=w*(.08+.84*((i+1)*.618%1))+Math.sin(tau*a)*size*.12;
     const y=ground*a*a;
     c.save();c.globalAlpha=Math.min(1,(1-a)*6,a*7);
-    draw(c,it.key,x,y,size*(big(it.key)?.69:.46),a*3);
+    draw(c,it.key,x,y,size*.46*prizeScale(it.key),a*3);
     if(gift===2)star(c,x+size*.19,y-size*.1,size*.1,'#fff9a6');
     c.restore();
    }
@@ -493,8 +510,9 @@ const TaikoArt=(()=>{
   const [c,w,h]=surface(el),{gift,prizes:items,cast,round}=g,n=items.length;
   const t=reduced.matches?6:seconds;
   const cols=Math.max(1,Math.ceil(Math.sqrt(n*w/h))),rows=Math.ceil(n/cols);
-  const s=Math.min(h*.61/Math.max(1,rows),w*.91/cols,w*.25,h*.35);
-  const unit=items.some(it=>big(it.key))?s/1.5:s;
+  const scale=largest(items),zoom=Math.max(1,scale/1.5);
+  const s=Math.min(h*.61/Math.max(1,rows),w*.91/cols,w*.25*zoom,h*.35*zoom);
+  const unit=s/scale;
   const floor=h*.94,base=floor-s*rows;
   const cnt=cast.length;
   const animal=Math.min(h*.235,w/(cast.length*1.09+.3));
@@ -510,6 +528,7 @@ const TaikoArt=(()=>{
    box(c,w*.03,floor-h*.13,w*.94,h*.17,9,'#bd4b2d',ink,3);
    box(c,w*.02,floor-h*.16,w*.96,h*.06,4,'#ffbf39',ink,2);
   }
+  if(gift===2){box(c,w*.46,h*.83,w*.08,h*.14,5,'#ffcd42',ink,2);oval(c,w*.5,h*.89,4,5,ink)}
   for(let i=0;i<n;i++){
    const age=t-i*1.65/n;if(age<0)break;
    const row=Math.floor(i/cols),len=Math.min(cols,n-row*cols);
@@ -522,9 +541,8 @@ const TaikoArt=(()=>{
     prize(c,items[i].key,i,x,(y+s)*f*f-s-s*.28*Math.sin(Math.PI*bounce),unit,t/g.beat,false,age-.39);
    }
   }
-  if(gift===2){box(c,w*.46,h*.83,w*.08,h*.14,5,'#ffcd42',ink,2);oval(c,w*.5,h*.89,4,5,ink)}
   if(round.stats().full)for(let i=0;i<32;i++)star(c,w*(i*.618%1),h*((i*.371+t*.4)%1),Math.min(w,h)*.036,['#ffbb27','#f87047','#42bcac'][i%3],5);
  }
- return {rimHit,init,custom,icon,poster,stage,result,defaults,themes,bundles};
+ return {rimHit,init,custom,icon,poster,stage,result,defaults,themes,tiers};
 })();
 

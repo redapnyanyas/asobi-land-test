@@ -1,4 +1,4 @@
-const CACHE='asobi-v372-test-gem-refill-20270101';
+const CACHE='asobi-v373-test-taiko-bonus-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=369','./family-cloud.js?v=369','./family.js?v=369',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -324,7 +324,7 @@ const ASSETS=[
  './stamp-firetruck.png',
  './index.html',
  './style.css?v=350',
- './taiko.html?v=26',
+ './taiko.html?v=27',
  './rhythm.html?v=28',
  './lab/return.css?v=2',
  './lab/game-clip.js?v=1',
@@ -337,12 +337,15 @@ const ASSETS=[
  './word-art/brooch.webp',
  './word-art/deluxe-parfait.webp',
  './taiko/home.webp',
+ './taiko/shinkansen.webp',
+ './taiko/wedding-cake.webp',
+ './taiko/brilliant.webp',
  './taiko/game.css?v=24',
  './taiko/cast.js?v=21',
- './taiko/game.js?v=25',
+ './taiko/game.js?v=27',
  './taiko/custom-songs.js?v=23',
  './taiko/beat.js?v=19',
- './taiko/art.js?v=23',
+ './taiko/art.js?v=27',
  './taiko/day.webp?v=1',
  './taiko/night.webp?v=1',
  './taiko/winter.webp?v=3',

@@ -177,11 +177,14 @@
   if(!g.earned)g.firstPrize=t;
   g.earned++;
   // Keep the real total independent of the number of pictures on screen.
-  for(const value of [10,100]){
+  let previous=1;
+  for(const {value,keys} of art.tiers){
    if(g.earned%value)break;
-   stack.splice(-9);
-   const options=art.bundles[gift];
-   key=(value===10?options[Math.floor(Math.random()*options.length)]:['bus','partyCake','ruby'][gift])+value;
+   // The last piece is still in key, not yet on the stack.
+   stack.splice(1-value/previous);
+   const options=keys[gift];
+   key=options[Math.floor(Math.random()*options.length)]+value;
+   previous=value;
   }
   if(g.free&&stack.length>=40)stack.shift();
   const item={key,t,rank,rim:g.rim};
