@@ -43,11 +43,13 @@ const BlockSkin=(()=>{
   function validate(raw){
     check(typeof raw==='string' && raw.length<=limit);
     const data=JSON.parse(raw);
-    check(data?.format==='block-skin-v1' && Object.keys(data).length===2 && Array.isArray(data.pieces) && data.pieces.length===10);
+    check(data?.format==='block-skin-v1' && Object.keys(data).length===2 && Array.isArray(data.pieces) && [10,20].includes(data.pieces.length));
+    let count=0;
     data.pieces.forEach((rows,i)=>{
       check(Array.isArray(rows) && rows.length===i+1);
-      rows.forEach(validateCell);
+      rows.forEach(cell=>{validateCell(cell);if(cell.shapes.length)count++});
     });
+    check(count<=64);
     return data;
   }
   function render(data){
@@ -97,23 +99,80 @@ const BlockSkin=(()=>{
       finally{load.disabled=false}
     };
   }
-  // Assign in the body's own frame. Prefer the top cell of a column,
-  // then its neighbour below. A single row uses the next cell instead.
+  // Artwork uses the piece's own coordinates, so turning a block also turns
+  // its face. The first tile is the face, followed by markings and accessories.
   const cache=new WeakMap();
   function layout(cells){
-    const set=on && tiles[cells.length-1];
+    const n=cells.length,set=on && tiles[n-1];
     if(!set)return null;
     const prior=cache.get(cells);
     if(prior?.set===set)return prior.result;
     const sorted=cells.slice().sort(BlockShapes.order);
-    const below=c=>sorted.find(d=>d.x===c.x && d.y===c.y+1);
-    const head=sorted.find(c=>c.y===sorted[0].y && below(c)) || sorted[0];
-    const second=below(head);
-    const rest=sorted.filter(c=>c!==head && c!==second).sort((a,b)=>a.x-b.x || a.y-b.y);
-    const sequence=[head,second,...rest].filter(Boolean);
-    const result=cells.map(c=>set[sequence.indexOf(c)]);
+    const {left,right,top,bottom}=BlockShapes.box(sorted);
+    const at=(x,y)=>sorted.find(c=>c.x===x && c.y===y);
+    const low=n>10,neck=n===3 || n===20;
+    const middle=(left+right)/2;
+    const result=[],taken=new Set();
+    function put(art,x,y,w=1,h=1){
+      if(art)result.push({art,x,y,w,h});
+    }
+    // Choose a solid pair, preferably a 2x2 square, close to the desired end.
+    // A missing corner must never leave an eye over empty space.
+    let best,score=Infinity;
+    for(const {x,y} of sorted){
+      const w=at(x+1,y)?2:1;
+      const h=w===2 && n!==6 && at(x,y+1) && at(x+1,y+1)?2:1;
+      const tie=neck && (at(x,y+h) || (w===2 && at(x+1,y+h)));
+      const distance=low?bottom-y-h+1:y-top;
+      const cost=(neck && !tie?100:0)+(w===1?50:0)+distance*3+
+        Math.abs(x+(w-1)/2-middle)+(w===2 && h===1?4:0);
+      if(cost<score){score=cost;best={x,y,w,h,tie}}
+    }
+    const {x,y,w,h,tie}=best;
+    const cx=x+(w-1)/2,cy=y+(h-1)/2;
+    for(let i=0;i<w;i++)for(let j=0;j<h;j++)taken.add(at(x+i,y+j));
+    // Keep a shallow row readable without stretching eyes to double width.
+    const fw=h===2?1.84:w===2?1.42:1;
+    if(n===20 && !tie){
+      // Even a horizontal bar needs its bow below the chin, clear of the hat.
+      put(set[0],cx,cy-.13,fw*.82,.74);
+      put(set[1],cx,cy+.27,.8,.45);
+    }else{
+      put(set[0],cx,cy,fw,h===2?1.84:1);
+      if(neck){
+        const c=tie || sorted.find(c=>!taken.has(c));
+        const both=w===2 && at(x,y+h) && at(x+1,y+h);
+        if(c)put(set[1],both?cx:c.x,c.y,n===20 && both?1.36:1);
+      }
+    }
+    if(n===14 || n===20){
+      const cap=sorted.find(c=>!taken.has(c) && c!==tie);
+      if(cap){
+        const span=n===14 && at(cap.x+1,cap.y) && !taken.has(at(cap.x+1,cap.y));
+        put(set[n-1],cap.x+(span ? .5 : 0),cap.y,span?2:1,1);
+      }
+    }
+    if(n===6 || n===17){
+      const free=sorted.filter((c,i)=>!taken.has(c) && (n!==17 || i>=n-10));
+      if(n===6)free.sort((a,b)=>a.x-b.x || a.y-b.y);
+      // A two-by-two face can leave only six white cells for seven marks.
+      // In that case share one cell, keeping both marks away from the eyes.
+      const extra=n===17 && free.length===6;
+      free.forEach((c,i)=>{
+        if(extra && i===0){
+          put(set[1],c.x-.16,c.y-.16,.66,.66);
+          put(set[7],c.x+.16,c.y+.16,.66,.66);
+        }else put(set[i+1],c.x,c.y);
+      });
+    }
     cache.set(cells,{set,result});
     return result;
   }
-  return {key,validate,init,layout,enabled:()=>on};
+  function draw(ctx,layout,unit){
+    for(const {art,x,y,w,h} of layout){
+      const width=w*unit-2,height=h*unit-2;
+      ctx.drawImage(art,x*unit-width/2,y*unit-height/2,width,height);
+    }
+  }
+  return {key,validate,init,layout,draw,enabled:()=>on};
 })();

@@ -681,8 +681,8 @@ function drawPiece(p,held=false){
     ctx.strokeStyle='#ffffff62';ctx.lineWidth=3;ctx.stroke();
     ctx.beginPath();ctx.moveTo(x+5,y+unit-4);ctx.lineTo(x+unit-5,y+unit-4);
     ctx.strokeStyle='#5929071f';ctx.lineWidth=4;ctx.stroke();
-    if(skin?.[i])ctx.drawImage(skin[i],x+1,y+1,unit-2,unit-2);
   }
+  if(skin)BlockSkin.draw(ctx,skin,unit);
   ctx.restore();
   const active=held && gesture?.magnetic && !gesture.trash;
   const pulse=active && !matchMedia('(prefers-reduced-motion: reduce)').matches;
