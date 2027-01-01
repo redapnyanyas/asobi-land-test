@@ -32,13 +32,13 @@ h1 span{color:#ffcf42}
  --columns:2;--min-row:92px;
  display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));grid-auto-rows:minmax(var(--min-row),1fr);
  width:100%;min-height:0;gap:clamp(10px,2vmin,20px);padding:5px 6px 10px;
- overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scrollbar-color:#84452a88 transparent
+ overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#84452a88 transparent
 }
 #songs button{
  display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:4px;
  border:3px solid #84452a;background:#fff9e9;box-shadow:0 4px #864731,inset 0 0 0 3px #fff;
  padding:clamp(6px,1.3vmin,14px) 5px;min-height:0;white-space:normal;line-height:1.32;
- font-size:clamp(13px,3.5vmin,21px);touch-action:pan-y pinch-zoom
+ font-size:clamp(13px,3.5vmin,21px);touch-action:pan-y
 }
 #songs button[aria-pressed=true]{background:#ffe278;border-color:#a54717}
 #songs button:active{box-shadow:0 1px #864731}
@@ -265,7 +265,7 @@ progress::-webkit-progress-value{background:#f2583e;border-radius:10px}
 }
 #customSongs[open]{grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:8px}
 #customSongs p{font-size:14px;line-height:1.45;text-align:left}
-#songFile{width:100%;font-size:14px;color:var(--ink)}
+#songFile{width:100%;font-size:16px;color:var(--ink)}
 #songFile::file-selector-button{height:44px;border:2px solid #78452a;border-radius:14px;background:#ffdf72;color:inherit;font:inherit;font-weight:700;padding-inline:12px}
 #importStatus{color:#a62920}
 #mySongs{overflow:auto;overscroll-behavior:contain;max-height:38dvh}
@@ -287,3 +287,8 @@ body{position:fixed;inset:0;width:100%}
 #iconList button{height:70px;padding:4px}
 #iconList button[aria-pressed=true]{background:#fff0a7;border-color:#cf451e;box-shadow:0 0 0 3px #ffbd30}
 #iconStatus{font-size:14px;margin:0}
+
+/* One-finger scrolling stays native in lists, including modal dialogs. */
+html,body,dialog{touch-action:pan-y}
+/* A restored tab may already be magnified. Allow a pinch back anywhere. */
+html.zoomed,html.zoomed body,html.zoomed body *{touch-action:auto!important}

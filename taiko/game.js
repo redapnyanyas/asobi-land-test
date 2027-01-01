@@ -99,11 +99,28 @@
   if(!$('play').hidden)art.icon($('earned').firstChild,rewards()[0]);
  }
  new ResizeObserver(resize).observe(document.querySelector('main'));
- // Keep native scrolling inside the song list and compact setup panel only.
- document.querySelector('main').addEventListener('touchmove',e=>{
+ // WebKit can start a page pinch in a modal outside main. Never trap
+ // someone at a magnification restored by the browser or after rotation.
+ const viewport=window.visualViewport;
+ const zoomed=()=>viewport?.scale>1.01;
+ function syncZoom(){
+  document.documentElement.classList.toggle('zoomed',zoomed());
+ }
+ viewport?.addEventListener('resize',syncZoom);
+ window.addEventListener('pageshow',syncZoom);
+ syncZoom();
+ const gestureOptions={passive:false,capture:true};
+ function guardPinch(e){
+  if(!zoomed()&&e.cancelable)e.preventDefault();
+ }
+ for(const event of ['gesturestart','gesturechange'])document.addEventListener(event,guardPinch,gestureOptions);
+ document.addEventListener('touchmove',e=>{
+  if(!e.cancelable||zoomed())return;
+  if(e.touches.length>1){e.preventDefault();return}
+  if(!e.target.closest('main'))return;
   const panel=e.target.closest('#songs,#choices');
-  if(e.cancelable&&(!panel||panel.scrollHeight<=panel.clientHeight))e.preventDefault();
- },{passive:false});
+  if(!panel||panel.scrollHeight<=panel.clientHeight)e.preventDefault();
+ },gestureOptions);
  const friends=$('friends');
  friends.onclick=crew.open;
  function volume(){sound.volume(+$('bgm').value,+$('se').value)}
