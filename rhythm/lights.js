@@ -5,12 +5,15 @@ const LightLane=(()=>{
  function create(level,straightEnd,onImpact=()=>{}){
   // v15 distance at time t was u*(4+31*u), with u=t/2. Split the
   // clock exactly at the bend, even for frames that straddle it.
-  const straightRate=1.5,curveRate=1.25;
+  const straightRate=1.5,curveRate=1.25,curveBoost=1.25;
   const bendTime=(Math.sqrt(4+31*straightEnd)-2)/15.5/straightRate;
   function fly(shot,step){
    shot.age+=step;
    const straight=Math.min(shot.age,bendTime);
-   const u=(straight*straightRate+(shot.age-straight)*curveRate)/2;
+   // Ramp up only on the spiral. Use total flight time so a sweep
+   // keeps its speed across impacts and different frame rates.
+   const curved=shot.age-straight;
+   const u=(straight*straightRate+curved*(curveRate+curveBoost*curved))/2;
    shot.d=u*(4+31*u);
   }
   const lights=[],shots=[],effects=[],misses=[];

@@ -1,4 +1,4 @@
-const CACHE='asobi-v364-test-song-length-20270101';
+const CACHE='asobi-v365-test-gem-speed-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=357','./family-cloud.js?v=357','./family.js?v=357',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -325,7 +325,7 @@ const ASSETS=[
  './index.html',
  './style.css?v=350',
  './taiko.html?v=23',
- './rhythm.html?v=24',
+ './rhythm.html?v=25',
  './lab/return.css?v=2',
  './lab/game-clip.js?v=1',
  './word-art/sports-car.webp',
@@ -351,7 +351,7 @@ const ASSETS=[
  './taiko/taikofuti.mp3',
  './rhythm/style.css?v=23',
  './rhythm/play.js?v=24',
- './rhythm/lights.js?v=24',
+ './rhythm/lights.js?v=25',
  './rhythm/red.webp',
  './rhythm/violet.webp',
  './rhythm/blue.webp',
