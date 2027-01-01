@@ -1,4 +1,4 @@
-const CACHE='asobi-v361-test-prizes-20270101';
+const CACHE='asobi-v362-test-dancers-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=357','./family-cloud.js?v=357','./family.js?v=357',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -324,7 +324,7 @@ const ASSETS=[
  './stamp-firetruck.png',
  './index.html',
  './style.css?v=350',
- './taiko.html?v=20',
+ './taiko.html?v=21',
  './rhythm.html?v=24',
  './lab/return.css?v=2',
  './lab/game-clip.js?v=1',
@@ -338,11 +338,11 @@ const ASSETS=[
  './word-art/deluxe-parfait.webp',
  './taiko/home.webp',
  './taiko/game.css?v=20',
- './taiko/cast.js?v=20',
- './taiko/game.js?v=20',
+ './taiko/cast.js?v=21',
+ './taiko/game.js?v=21',
  './taiko/custom-songs.js?v=20',
  './taiko/beat.js?v=16',
- './taiko/art.js?v=20',
+ './taiko/art.js?v=21',
  './taiko/day.webp?v=1',
  './taiko/night.webp?v=1',
  './taiko/winter.webp?v=3',

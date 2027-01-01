@@ -2,7 +2,7 @@
 // Keep only ordered identifiers. The picture-card library owns the custom images.
 function TaikoCast({art,read,save,choose}){
  const $=id=>document.getElementById(id),picker=$('picker'),limit=10;
- const animals=art.defaults.map((key,i)=>({id:'animals:'+key,art:key,name:['うさぎ','くま','ペンギン','きつね','パンダ','いぬ','ねこ','ひよこ'][i]}));
+ const animals=art.defaults.map((key,i)=>({id:'animals:'+key,art:key,name:['うさぎ','くま','ペンギン','きつね','パンダ','いぬ','ねこ','ひよこ','うし','ひつじ'][i]}));
  const validKey=k=>typeof k==='string'&&k.length>0&&k.length<200;
  function clean(row){
   const seen=new Set();

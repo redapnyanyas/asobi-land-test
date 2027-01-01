@@ -138,7 +138,13 @@
   const t=g.t=sound.now()-g.at;
   g.round.advance(t);
   if(t>=g.end){finish();return}
-  $('time').value=Math.max(0,t/g.end);
+  // Even with missed notes, everyone joins by the last fifth of the song.
+  const progress=Math.max(0,t/g.end),n=g.cast.length;
+  const byTime=1+Math.floor(progress*(n-1)/.8);
+  const byHits=1+Math.floor(g.round.stats().hits*n/g.round.notes.length);
+  const count=Math.min(n,Math.max(byTime,byHits));
+  while(g.joined.length<count)g.joined.push(t);
+  $('time').value=progress;
   art.stage($('stage'),$('drum'),g,t);
   frame=requestAnimationFrame(tick);
  }
@@ -171,7 +177,6 @@
   if(hit){
    g.judge=hit.roll?hit.count+' れんだ！':['ぴったり！','いいね！','おしい！'][hit.rank];
    g.judgeAt=t;g.rank=hit.rank;
-   while(g.joined.length<art.dancers(g.cast,g.round))g.joined.push(t);
    if(hit.count===1&&g.round.stats().combo%5===0)g.partyAt=t;
    reward(t,hit.rank);
   }
