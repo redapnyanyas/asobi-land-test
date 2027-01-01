@@ -46,7 +46,7 @@ const GuidedTrace=(()=>{
    let route='',from=0;
    for(const segment of stroke){
     route+=segment;path.setAttribute('d',route);
-    const end=path.getTotalLength(),n=Math.round((end-from)/32);
+    const end=path.getTotalLength(),n=Math.max(1,Math.round((end-from)/32));
     for(let k=from?1:0;k<=n;k++){
      const {x,y}=path.getPointAtLength(from+(end-from)*k/n);
      dots.push({x,y,start:k===0,star:k===n});
@@ -71,22 +71,58 @@ const GuidedTrace=(()=>{
   return buffers.get(url);
  }
  // Follow the same colour choices as かずつみき. Zero has no block.
- function tint(label,t){
+ function tint(label,t,theme){
   const n=Number(label);
-  const base=Number.isNaN(n)?'#168cc4':n===0?'#354d70':
-   BlockShapes.paint(n,n===7?Math.round(t*6):n===9?Math.round((1-t)*8):0)[0];
+  const base=theme||(Number.isNaN(n)?'#168cc4':n===0?'#354d70':
+   BlockShapes.paint(n,n===7?Math.round(t*6):n===9?Math.round((1-t)*8):0)[0]);
   const rgb=parseInt(base.slice(1),16);
-  const shade=n===7?0:.42-.67*t;
+  const shade=n===7?0:theme ? .08-.41*t : .42-.67*t;
   return 'rgb('+[16,8,0].map(shift=>Math.round(((rgb>>shift)&255)*(1-Math.abs(shade))+255*Math.max(0,shade))).join(',')+')';
  }
- function game(c,{strokes,label,car},ink,message,finish){
-  ink.clearRect(0,0,600,600);ink.strokeStyle='#f55546';ink.lineWidth=14;
+ // Colour only the yellow paint of the existing ほし card. The eyes,
+ // cheeks, linework, transparent edges and original atlas stay intact.
+ let card;
+ function starSheet(){
+  if(!card){
+   const [,cell]=wordAtlas['ほし'];
+   const image=new Image();
+   image.src=sheetURL('ほし',wordAtlas['ほし']);
+   card=image.decode().then(()=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=128;
+    const ctx=canvas.getContext('2d'),w=image.naturalWidth/4,h=image.naturalHeight/4;
+    ctx.drawImage(image,(cell%4)*w,Math.floor(cell/4)*h,w,h,0,0,128,128);
+    return ctx.getImageData(0,0,128,128);
+   }).catch(()=>{card=null;return null});
+  }
+  return card;
+ }
+ function starCard(source,label,theme){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+  const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(128,128);
+  const shades=Array.from({length:128},(_,x)=>tint(label,label==='7'?x/127:.32,theme).match(/\d+/g).map(Number));
+  pixels.data.set(source.data);
+  const a=pixels.data;
+  for(let i=0;i<a.length;i+=4){
+   if(a[i]<165||a[i+1]<a[i]*.71||a[i+2]>120)continue;
+   const paint=shades[(i/4)%128],light=a[i]/255;
+   for(let j=0;j<3;j++)a[i+j]=paint[j]*light;
+  }
+  ctx.putImageData(pixels,0,0);return canvas;
+ }
+ function game(c,{strokes,label,car,theme,letter},ink,message,finish){
+  ink.clearRect(0,0,600,600);ink.lineWidth=28;
   ink.lineCap=ink.lineJoin='round';
   const guides=strokes.map(row=>new Path2D(row.join('')));
-  const route=sample(strokes),last=route.length-1;
-  const colors=route.map((_,i)=>tint(label,i/last));
+  let route=sample(strokes);
+  const last=route.length-1;
+  const colors=route.map((_,i)=>tint(label,i/last,theme));
   const closed=car&&distance(route[0],route[last])<1;
-  let dots=route,choosing=car,anchor=-1,origin=null,keyBuffer=null;
+  // Closed paths were drawn clockwise. Preview counterclockwise, while
+  // continuing to accept either direction from the child's chosen point.
+  if(closed)route=route.reverse().map((d,i)=>({...d,start:i===0,star:i===last||(i>0&&d.star)}));
+  let sprite=null,note=-1,waitForLift=false;
+  let dots=route,choosing=car,anchor=-1,origin=null;
   const total=route.filter(d=>d.star).length;
   // Lines accept either endpoint. On loops the first short drag selects
   // both the start and the direction, independently of handedness.
@@ -126,7 +162,7 @@ const GuidedTrace=(()=>{
     if(audio.state!=='running')audio.resume().catch(()=>{});
    }catch{}
   }
-  let soundEpoch=0;
+  let soundEpoch=0,keyReady;
   function track(node,gain){
    node.connect(gain).connect(audio.destination);sounds.add(node);
    node.onended=()=>{sounds.delete(node);node.disconnect();gain.disconnect()};
@@ -138,39 +174,48 @@ const GuidedTrace=(()=>{
    const src=audio.createBufferSource(),gain=audio.createGain();
    src.buffer=buffer;gain.gain.value=.68;track(src,gain);src.start();
   }
-  // A short mallet strike excites several modes of a wooden bar. Higher
-  // modes decay first, leaving a softly ringing fundamental.
-  function pop(star){
+  // Use the last audible note, not the number of skipped dots. Limit each
+  // step to one neighbouring key, even when a move crosses half the board.
+  const scale=[0,2,4,5,7,9,11,12];
+  async function pop(star){
    if(!audio||document.hidden)return;
    if(star)sparkle().catch(()=>{});
    const t=audio.currentTime;
-   if(t-lastPop<.065)return;
+   if(t-lastPop<.085)return;
+   const targetNote=Math.round((next-1)/last*(scale.length-1));
    lastPop=t;
+   // If the first strike is still loading, never switch instruments halfway
+   // through or play an old queued note on top of a newer one.
+   const epoch=soundEpoch,keyBuffer=await (keyReady??=loadClip(key));
+   if(stopped||epoch!==soundEpoch||lastPop!==t||document.hidden)return;
+   note=Math.min(note+1,targetNote);
+   const hz=523.25*2**(scale[note]/12);
    if(keyBuffer){
     const src=audio.createBufferSource(),gain=audio.createGain();
-    src.buffer=keyBuffer;src.playbackRate.value=.56*2**(1.35*(next-1)/last);
-    gain.gain.value=.52;track(src,gain);src.start(t);return;
+    src.buffer=keyBuffer;src.playbackRate.value=hz/1111;
+    gain.gain.value=.48;track(src,gain);src.start(0,.019);return;
    }
-   const hz=350*2**(1.5*next/dots.length);
+   const at=audio.currentTime;
    for(const [ratio,volume,decay] of [[1,.096,.38],[3.01,.04,.116],[6.23,.021,.052],[9.8,.012,.021]]){
     const o=audio.createOscillator(),g=audio.createGain();
     o.frequency.value=hz*ratio;
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.002);
-    g.gain.exponentialRampToValueAtTime(.0001,t+decay);
-    track(o,g);o.start(t);o.stop(t+decay+.01);
+    g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(volume,at+.002);
+    g.gain.exponentialRampToValueAtTime(.0001,at+decay);
+    track(o,g);o.start(at);o.stop(at+decay+.01);
    }
   }
   function circle(x,y,r,color){
    c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
   }
-  function star(x,y,r,won){
-   c.beginPath();
-   for(let i=0;i<10;i++){
-    const a=(i-2.5)*Math.PI/5,s=r*(i%2?.5:1);
-    c.lineTo(x+Math.cos(a)*s,y+Math.sin(a)*s);
+  function star(x,y,r,won,angle=0){
+   c.save();c.translate(x,y);c.rotate(angle);
+   if(!won)c.globalAlpha=.22;
+   if(sprite)c.drawImage(sprite,-r,-r,r*2,r*2);
+   else{
+    c.fillStyle=colors[Math.floor(last/2)];c.font='bold '+r*2+'px sans-serif';
+    c.textAlign='center';c.textBaseline='middle';c.fillText('★',0,0);
    }
-   c.closePath();c.fillStyle=won?'#ffda29':'#fff5ce';c.fill();
-   c.lineJoin='round';c.lineWidth=4;c.strokeStyle=won?'#e77a10':'#eda52e';c.stroke();
+   c.restore();
   }
   const slot=i=>300+(i-(total-1)/2)*58;
   function schedule(){
@@ -183,11 +228,14 @@ const GuidedTrace=(()=>{
    c.lineCap=c.lineJoin='round';c.lineWidth=39;c.strokeStyle='#eef6fe';
    for(const path of guides)c.stroke(path);
    c.drawImage(ink.canvas,0,0);
+   const pulse=quiet?1:1+.19*Math.max(0,Math.sin(elapsed*.007))**2;
    for(let i=next;i<dots.length;i++){
     const d=dots[i],age=quiet||next?240:elapsed-i*step;
     if(age<0)break;
     const scale=age<140?1.3*age/140:1+.3*Math.max(0,1-(age-140)/90);
-    if(d.star)star(d.x,d.y,23*scale,true);
+    if(d.star){
+     if(i!==next||choosing)star(d.x,d.y,27*scale*(age<230?1:pulse),true);
+    }
     else circle(d.x,d.y,10*scale,colors[i]);
    }
    if(choosing&&!closed){
@@ -197,7 +245,7 @@ const GuidedTrace=(()=>{
    if(target){
     const r=quiet?25:25+4*Math.sin(elapsed*.009);
     circle(target.x,target.y,r+5,'#06ada834');
-    if(target.star)star(target.x,target.y,25,true);
+    if(target.star)star(target.x,target.y,28*pulse,true);
     else{
      circle(target.x,target.y,19,'#008d8c');
      const d=dots[next+1];
@@ -205,36 +253,39 @@ const GuidedTrace=(()=>{
      c.strokeStyle='white';c.lineWidth=5;c.beginPath();c.moveTo(-4,-8);c.lineTo(5,0);c.lineTo(-4,8);c.stroke();c.restore();
     }
    }
-   for(let i=0;i<total;i++)star(slot(i),34,21,i<earned);
+
    for(let i=flies.length-1;i>=0;i--){
-    const f=flies[i],t=Math.min(1,Math.max(0,(now-f.at)/440));
+    const f=flies[i],t=Math.min(1,Math.max(0,(now-f.at)/560));
     if(t===1||quiet){flies.splice(i,1);continue}
-    star(f.x+(slot(f.index)-f.x)*t,f.y+(34-f.y)*t,24+11*Math.sin(t*Math.PI),true);
+
+    const u=t*t*(3-2*t);
+    star(f.x+(slot(f.index)-f.x)*u,f.y+(34-f.y)*u,26+12*Math.sin(t*Math.PI),true,u*2*Math.PI);
    }
-   if(preview||flies.length||(!quiet&&target&&elapsed<4000))schedule();
+   for(let i=0;i<total;i++)if(!flies.some(f=>f.index===i))star(slot(i),34,26,i<earned);
+   if(preview||flies.length||(!quiet&&earned<total))schedule();
   }
   function move(p){
    if(stopped||next===dots.length&&!previous)return;
    const from=previous||p;previous=p;
    // The visible trail follows the finger, independently of the generous
    // hit radius. Never connect separate touches, even between strokes.
-   if(!car)ink.strokeStyle=colors[Math.min(next,last)];
+   ink.strokeStyle=colors[Math.min(next,last)];
    ink.beginPath();ink.moveTo(from.x,from.y);ink.lineTo(p.x,p.y);ink.stroke();
    schedule();
-   if(next===dots.length)return;
+   if(waitForLift||next===dots.length)return;
    if(choosing&&!choose(p))return;
    const steps=Math.max(1,Math.ceil(distance(from,p)/9));
    for(let i=1;i<=steps;i++){
     const q={x:from.x+(p.x-from.x)*i/steps,y:from.y+(p.y-from.y)*i/steps};
     const d=dots[next];
     // Only the next dot is reachable. No jump across the loop of 8 or 9.
-    if(distance(q,d)>(d.start?60:49))continue;
-    next++;pop(d.star);schedule();
+    if(distance(q,d)>(d.start?60:letter&&d.star?31:49))continue;
+    next++;pop(d.star).catch(()=>{});schedule();
     if(d.star)flies.push({...d,at:performance.now(),index:earned++});
     if(next===dots.length){
      message('できたね！　★ '+earned+' / '+total);finish();return;
     }
-    if(dots[next].start){message('つぎの みどりから！');return}
+    if(dots[next].start){waitForLift=!!letter;message('つぎの みどりから！');return}
     message('★ '+earned+' / '+total+'　てんを つなごう');
    }
   }
@@ -244,14 +295,17 @@ const GuidedTrace=(()=>{
    else schedule();
   }
   unlock();
+  starSheet().then(source=>{
+   if(!stopped&&source){sprite=starCard(source,label,theme);schedule()}
+  });
   if(audio){
    clips.forEach(loadClip);
-   loadClip(key).then(buffer=>{keyBuffer=buffer});
+   keyReady=loadClip(key);
   }
   schedule();message(car?(closed?'すきな ところから なぞってね':'どちらの はしからでも いいよ'):'みどりから なぞってね');
   document.addEventListener('visibilitychange',visibility);
   return {
-   begin(p){unlock();previous=null;if(choosing)anchor=-1;move(p)},move,
+   begin(p){unlock();waitForLift=false;previous=null;if(choosing)anchor=-1;move(p)},move,
    stop(){stopped=true;cancelAnimationFrame(frame);stopSounds();document.removeEventListener('visibilitychange',visibility)}
   };
  }

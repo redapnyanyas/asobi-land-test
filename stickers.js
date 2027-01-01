@@ -159,8 +159,18 @@
  // Main play state is always retained while optional practice uses its own state.
  const initial=()=>({custom:{active:false,index:null,group:'',page:0,size:shelfCapacity(),cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',picturePart:{table:'tea',zoo:'left',aquarium:'shallows'},flipped:false,albums:perScene(()=>[]),lastCleared:perScene(()=>null),stock:{filter:{},page:{},item:{},size:shelfCapacity()},pages:perScene(()=>0),chosen:perScene(()=>null),...newQuizRound(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
- const firstScene=sceneTabs[Math.floor(Math.random()*sceneTabs.length)][1];
- live.scene=firstScene==='garden'?live.gardenLast:firstScene;
+ // Draw at each entrance, including when the menu survives a back navigation.
+ // Keep the per-scene placements, and never override a tutorial or a direct link.
+ const sceneKey='asobi-land:plaza:last-start';
+ let lastStart;
+ try{lastStart=sessionStorage.getItem(sceneKey)}catch{}
+ function enterPlaza(){
+  const candidates=sceneTabs.filter(([,scene])=>scene!==lastStart);
+  lastStart=candidates[Math.floor(Math.random()*candidates.length)][1];
+  try{sessionStorage.setItem(sceneKey,lastStart)}catch{}
+  live.scene=lastStart==='garden'?live.gardenLast:lastStart;
+  show('free');
+ }
  let state=live,mode='menu',tutorial=null;
  const currentPage=()=>state.pages[state.scene];
  const stockKey=()=>garden.has(state.scene)?'garden':state.scene;
@@ -1002,7 +1012,7 @@
  $('freeMode').querySelector('.plaza-art').append(pictureCard('りんご',true),pictureCard('おにぎり'),pictureCard('くるま'));
  $('dressMode').querySelector('.plaza-art').append(...['ずぼん','ぼうし','くつ'].map(name=>pictureCard(name)));
  $('dressMode').addEventListener('click',()=>show('dress'));
- bind($('freeMode'),()=>show('free'));
+ bind($('freeMode'),enterPlaza);
  const quizzes=StickerQuizzes({root:$('qNew'),library,art,shuffle:shuffled,speak:speakStickerName,
   stop:stopStickerName,celebrate:celebrateQuiz,clearEffects:clearQuizCelebration,classic:()=>show('quiz'),cars:openCars,practiceExit:()=>endPractice()});
  function openCars(){

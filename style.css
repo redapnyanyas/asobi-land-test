@@ -57,20 +57,21 @@ html,body,#app{height:100%;overflow:hidden;overscroll-behavior:none}
 .trace-confetti{position:absolute;top:-40px;font-size:22px;animation:trace-fall 2.7s linear forwards}
 @keyframes trace-fall{to{transform:translateY(110vh) rotate(720deg);opacity:.1}}
 
+:root{--kana-col1:#ffb7b7;--kana-col2:#ffdb9e;--kana-col3:#fff0a5;--kana-col4:#c9e8ad;--kana-col5:#a9e5db;--kana-col6:#b4dbff;--kana-col7:#c7c8ff;--kana-col8:#e1c4fa;--kana-col9:#ffc6df;--kana-col10:#ffd4ac;}
 /* v6: colorful kana keys and the わ・を・゛・゜・ん row */
 #kana .kana-grid{min-height:0;flex:1 1 0}
 #kana .kana-grid button:not(.kana-special):not(:disabled){background:var(--kana-color,#ffcf6c)}
 #kana .kana-grid button:not(.kana-special):active{filter:brightness(.78)}
-#kana .kana-grid button:nth-child(10n + 1){--kana-color:#ffb7b7}
-#kana .kana-grid button:nth-child(10n + 2){--kana-color:#ffdb9e}
-#kana .kana-grid button:nth-child(10n + 3){--kana-color:#fff0a5}
-#kana .kana-grid button:nth-child(10n + 4){--kana-color:#c9e8ad}
-#kana .kana-grid button:nth-child(10n + 5){--kana-color:#a9e5db}
-#kana .kana-grid button:nth-child(10n + 6){--kana-color:#b4dbff}
-#kana .kana-grid button:nth-child(10n + 7){--kana-color:#c7c8ff}
-#kana .kana-grid button:nth-child(10n + 8){--kana-color:#e1c4fa}
-#kana .kana-grid button:nth-child(10n + 9){--kana-color:#ffc6df}
-#kana .kana-grid button:nth-child(10n){--kana-color:#ffd4ac}
+#kana .kana-grid button:nth-child(10n + 1){--kana-color:var(--kana-col1)}
+#kana .kana-grid button:nth-child(10n + 2){--kana-color:var(--kana-col2)}
+#kana .kana-grid button:nth-child(10n + 3){--kana-color:var(--kana-col3)}
+#kana .kana-grid button:nth-child(10n + 4){--kana-color:var(--kana-col4)}
+#kana .kana-grid button:nth-child(10n + 5){--kana-color:var(--kana-col5)}
+#kana .kana-grid button:nth-child(10n + 6){--kana-color:var(--kana-col6)}
+#kana .kana-grid button:nth-child(10n + 7){--kana-color:var(--kana-col7)}
+#kana .kana-grid button:nth-child(10n + 8){--kana-color:var(--kana-col8)}
+#kana .kana-grid button:nth-child(10n + 9){--kana-color:var(--kana-col9)}
+#kana .kana-grid button:nth-child(10n){--kana-color:var(--kana-col10)}
 #kana .kana-wa-row{display:flex;gap:7px;justify-content:center;align-items:stretch;flex:0 0 auto;height:clamp(34px,7vh,49px);margin-top:5px}
 #kana .kana-wa-row button{min-width:clamp(42px,8vw,78px);padding:2px 10px;border:3px solid white;border-radius:11px;background:#ffd7a2;font-size:clamp(18px,2.6vw,30px)}
 #kana .kana-wa-row .kana-mark{background:#f8a6d1;color:#742956}
@@ -901,18 +902,18 @@ main>#game:not(.hidden){
 }
 @media(max-width:420px){#kana .kana-switch{gap:4px}#kana .kana-tabs{gap:2px}#kana .kana-tabs button{padding:5px 4px;min-width:25px}#kanaScript{min-width:0;font-size:12px}#kana .kana-tabs [data-kana-tab="small"]{min-width:25px}#kana .kana-tabs [data-kana-tab="combo"]{margin-left:5px;font-size:12px}}
 
-#kana .kana-grid.combo-mode button:nth-child(1),#kana .kana-grid.combo-mode button:nth-child(2),#kana .kana-grid.combo-mode button:nth-child(3){--kana-color:#ffdb9e}
-#kana .kana-grid.combo-mode button:nth-child(4),#kana .kana-grid.combo-mode button:nth-child(5),#kana .kana-grid.combo-mode button:nth-child(6){--kana-color:#fff0a5}
-#kana .kana-grid.combo-mode button:nth-child(7),#kana .kana-grid.combo-mode button:nth-child(8),#kana .kana-grid.combo-mode button:nth-child(9){--kana-color:#c9e8ad}
-#kana .kana-grid.combo-mode button:nth-child(10),#kana .kana-grid.combo-mode button:nth-child(11),#kana .kana-grid.combo-mode button:nth-child(12){--kana-color:#a9e5db}
-#kana .kana-grid.combo-mode button:nth-child(13),#kana .kana-grid.combo-mode button:nth-child(14),#kana .kana-grid.combo-mode button:nth-child(15){--kana-color:#b4dbff}
-#kana .kana-grid.combo-mode button:nth-child(16),#kana .kana-grid.combo-mode button:nth-child(17),#kana .kana-grid.combo-mode button:nth-child(18){--kana-color:#c7c8ff}
-#kana .kana-grid.combo-mode button:nth-child(19),#kana .kana-grid.combo-mode button:nth-child(20),#kana .kana-grid.combo-mode button:nth-child(21){--kana-color:#ffc6df}
-#kana .kana-grid.combo-mode button:nth-child(22),#kana .kana-grid.combo-mode button:nth-child(23),#kana .kana-grid.combo-mode button:nth-child(24){--kana-color:#ffdb9e}
-#kana .kana-grid.combo-mode button:nth-child(25),#kana .kana-grid.combo-mode button:nth-child(26),#kana .kana-grid.combo-mode button:nth-child(27){--kana-color:#fff0a5}
-#kana .kana-grid.combo-mode button:nth-child(28),#kana .kana-grid.combo-mode button:nth-child(29),#kana .kana-grid.combo-mode button:nth-child(30){--kana-color:#b4dbff}
-#kana .kana-grid.combo-mode button:nth-child(31),#kana .kana-grid.combo-mode button:nth-child(32),#kana .kana-grid.combo-mode button:nth-child(33){--kana-color:#b4dbff}
-#kana .kana-grid.combo-mode button:nth-child(34),#kana .kana-grid.combo-mode button:nth-child(35),#kana .kana-grid.combo-mode button:nth-child(36){--kana-color:#c9e8ad}
+#kana .kana-grid.combo-mode button:nth-child(1),#kana .kana-grid.combo-mode button:nth-child(2),#kana .kana-grid.combo-mode button:nth-child(3){--kana-color:var(--kana-col2)}
+#kana .kana-grid.combo-mode button:nth-child(4),#kana .kana-grid.combo-mode button:nth-child(5),#kana .kana-grid.combo-mode button:nth-child(6){--kana-color:var(--kana-col3)}
+#kana .kana-grid.combo-mode button:nth-child(7),#kana .kana-grid.combo-mode button:nth-child(8),#kana .kana-grid.combo-mode button:nth-child(9){--kana-color:var(--kana-col4)}
+#kana .kana-grid.combo-mode button:nth-child(10),#kana .kana-grid.combo-mode button:nth-child(11),#kana .kana-grid.combo-mode button:nth-child(12){--kana-color:var(--kana-col5)}
+#kana .kana-grid.combo-mode button:nth-child(13),#kana .kana-grid.combo-mode button:nth-child(14),#kana .kana-grid.combo-mode button:nth-child(15){--kana-color:var(--kana-col6)}
+#kana .kana-grid.combo-mode button:nth-child(16),#kana .kana-grid.combo-mode button:nth-child(17),#kana .kana-grid.combo-mode button:nth-child(18){--kana-color:var(--kana-col7)}
+#kana .kana-grid.combo-mode button:nth-child(19),#kana .kana-grid.combo-mode button:nth-child(20),#kana .kana-grid.combo-mode button:nth-child(21){--kana-color:var(--kana-col9)}
+#kana .kana-grid.combo-mode button:nth-child(22),#kana .kana-grid.combo-mode button:nth-child(23),#kana .kana-grid.combo-mode button:nth-child(24){--kana-color:var(--kana-col2)}
+#kana .kana-grid.combo-mode button:nth-child(25),#kana .kana-grid.combo-mode button:nth-child(26),#kana .kana-grid.combo-mode button:nth-child(27){--kana-color:var(--kana-col3)}
+#kana .kana-grid.combo-mode button:nth-child(28),#kana .kana-grid.combo-mode button:nth-child(29),#kana .kana-grid.combo-mode button:nth-child(30){--kana-color:var(--kana-col6)}
+#kana .kana-grid.combo-mode button:nth-child(31),#kana .kana-grid.combo-mode button:nth-child(32),#kana .kana-grid.combo-mode button:nth-child(33){--kana-color:var(--kana-col6)}
+#kana .kana-grid.combo-mode button:nth-child(34),#kana .kana-grid.combo-mode button:nth-child(35),#kana .kana-grid.combo-mode button:nth-child(36){--kana-color:var(--kana-col4)}
 
 /* The Japanese syllabary starts at the right; retain per-key colors and text direction. */
 #kana #kanaGrid{direction:rtl}
@@ -1022,7 +1023,7 @@ main>#game:not(.hidden){
 }
 @media(prefers-reduced-motion:reduce){#game .piece-spark{animation:none}}
 #app main>#traceMenu:not(.hidden){display:block!important;overflow:auto!important;text-align:center}
-#app #traceMenu .trace-levels{gap:clamp(7px,1.8vw,18px);grid-template-columns:repeat(3,minmax(0,1fr))}
+#app #traceMenu .trace-levels{gap:clamp(7px,1.8vw,18px);grid-template-columns:repeat(2,minmax(0,1fr))}
 #traceMenu .trace-levels button{min-height:clamp(72px,17dvh,142px);border-radius:20px;box-shadow:0 4px #c28d43;line-height:1.35}
 #traceMenu .trace-levels button:nth-child(2){background:#bce7ff}
 #traceMenu .trace-levels button:nth-child(3){background:#ffcbe2}
@@ -1055,7 +1056,7 @@ main>#game:not(.hidden){
 @media(orientation:portrait) and (max-width:580px){
  #app #traceTiles.routes{max-width:100%}
  #app #traceTiles.routes button{width:min(29%,17dvh)}
- #traceMenu .trace-levels button:last-child{grid-column:1/-1}
+
 }
 @media(max-width:580px){
  #app #traceMenu .trace-levels{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1639,3 +1640,29 @@ main>#game:not(.hidden){
 #updateDialog:not(.busy) :is(.update-spinner,output),#updateDialog [hidden]{display:none}
 #updateClose{min-width:120px;min-height:48px;background:#ffda80}
 @media(prefers-reduced-motion:reduce){#updateDialog .update-spinner{animation:none}}
+#traceGallery.letters :is(#traceTiles,#traceGalleryHelp,#traceGalleryTitle),#tracePicker[hidden],#traceCompose[hidden],#traceStrip[hidden]{display:none!important}
+#tracePicker{width:min(100%,920px);margin:auto;display:grid;gap:clamp(6px,1.2dvh,14px)}
+#tracePicker :is(.trace-switch,#traceCompose){display:flex;gap:6px;justify-content:center;align-items:center;min-width:0}
+#tracePicker button,#practiceTrace{background:#ffe0a3;color:#673b22;border:2px solid white;box-shadow:0 3px #d6a663}
+#tracePicker button{min-height:44px;min-width:0;padding:3px 8px;font-size:clamp(14px,2.4vmin,22px);border-radius:14px}
+#tracePicker .trace-switch button{flex:1;max-width:220px}
+#tracePicker button[aria-pressed=true],#tracePicker #traceWrite,#practiceTrace{background:#94e8da;box-shadow:0 3px #48a798}
+#traceDraft{flex:1;min-width:0;white-space:nowrap;overflow:auto;background:white;text-align:center;font-weight:bold;font-size:clamp(19px,3vmin,28px);border-radius:13px;padding:6px}
+#traceLetters{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.72vmin,9px);padding-bottom:6px}
+#traceLetters.few{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,530px);justify-self:center}
+#tracePicker #traceLetters button{padding:0;min-height:clamp(44px,9dvh,84px);border-radius:clamp(8px,2vmin,18px);font-size:clamp(17px,4.4vmin,40px);font-weight:800}
+#traceStrip{position:relative;flex:none;max-width:100%;display:flex;align-self:center;align-items:center;gap:4px;overflow-x:auto;touch-action:pan-x;padding:2px}
+#traceStrip span{flex:none;display:grid;place-items:center;width:clamp(39px,8vmin,76px);aspect-ratio:1;background:#fffdf5;color:#976d52;border-radius:12px;font-size:clamp(20px,4vmin,32px);border:2px solid #efd7ab}
+#traceStrip span.current{border-color:#008d8c;background:#e6fffb}
+#traceStrip canvas{width:100%;height:auto;pointer-events:none}
+@media(max-height:500px){
+ #tracePicker{gap:5px}
+ #tracePicker button{min-height:35px}
+ #tracePicker #traceLetters button{min-height:clamp(32px,9dvh,44px);font-size:21px}
+ #traceDraft{padding:3px}
+}
+
+.practice-heading{display:flex;justify-content:space-between;align-items:center;gap:5px}
+#practiceTrace{flex:none;min-height:44px;min-width:82px;font-weight:bold;font-size:clamp(14px,2vmin,19px);padding:3px 10px;border-radius:15px}
+#tracePicker button{-webkit-tap-highlight-color:transparent}
+@media(max-height:500px){#practiceTrace{min-height:30px;min-width:72px}}

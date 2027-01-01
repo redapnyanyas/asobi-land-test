@@ -1,4 +1,4 @@
-const CACHE='asobi-v386-test-trace-wind-20270102';
+const CACHE='asobi-v387-test-kana-stars-20270102';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=375','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -132,9 +132,9 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp?v=293',
- './stickers.html?test=stickers-v386',
+ './stickers.html?test=stickers-v387',
  './stickers.css?test=stickers-v386',
- './stickers.js?v=386',
+ './stickers.js?v=387',
  './dress-custom.js?v=340',
  './dress-up.js?v=349',
  './sticker-art/dress-base.webp?v=346',
@@ -326,7 +326,7 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?v=386',
+ './style.css?v=387',
  './taiko.html?v=30',
  './rhythm.html?v=29',
  './lab/return.css?v=3',
@@ -380,8 +380,9 @@ const ASSETS=[
  './scratch-outline.js?test=scratch-v282-20261215',
  './scratch-art/patrol-coloring.svg',
  './scratch-art/patrol-coloring-dry.svg',
- './trace-digits.js?v=386',
- './extras.js?v=386',
+ './trace-kana.js?v=387',
+ './trace-digits.js?v=387',
+ './extras.js?v=387',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',

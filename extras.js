@@ -1168,14 +1168,114 @@ function tracePresets(){
 }
 function renderTraceManage(){const root=$('traceManage');root.replaceChildren();traceItems.forEach(it=>makeTile(root,it.data,()=>{},async()=>{await exOp('trace','readwrite',s=>s.delete(it.id));await refreshExtra()}))}
 extraUploads('trace',()=>traceItems);
+// The same letter path and key colour serve single letters, typed words and cards.
+let traceWord=null,traceCompose=false,traceDraft='',traceSet='basic';
+const traceRows={
+ basic:basicRows.map(row=>row.replace(/[゛゜]/g,'　')),
+ voiced:voicedRows,
+ small:['ぁぃぅぇぉ','ゃゅょっー']
+};
+function letterTheme(ch){
+ const base=TraceKana.base(ch);
+ const col=basicRows.join('').indexOf(base)%10;
+ return getComputedStyle(document.documentElement).getPropertyValue('--kana-col'+(col+1)).trim()||'#ffb7b7';
+}
+function letterOption(label){
+ return {label,theme:letterTheme(label),letter:true,strokes:TraceKana.strokes(label)};
+}
+function traceDraftView(){
+ $('traceCompose').hidden=!traceCompose;
+ $('traceDraft').textContent=traceDraft||'ことばを つくろう';
+ $('traceDraft').scrollLeft=$('traceDraft').scrollWidth;
+ $('traceErase').disabled=$('traceWrite').disabled=!traceDraft;
+ $('traceOne').setAttribute('aria-pressed',String(!traceCompose));
+ $('traceMany').setAttribute('aria-pressed',String(traceCompose));
+ for(const b of $('traceLetters').children)b.disabled=traceCompose&&traceDraft.length>=20;
+}
+function traceBoard(){
+ const root=$('traceLetters'),rows=traceRows[traceSet];
+ root.replaceChildren();root.classList.toggle('few',traceSet!=='basic');
+ for(const b of document.querySelectorAll('[data-letter-set]'))b.setAttribute('aria-pressed',String(b.dataset.letterSet===traceSet));
+ rows.forEach((row,y)=>[...row].forEach((ch,x)=>{
+  if(ch==='　')return;
+  const key=document.createElement('button');
+  key.textContent=ch;key.style.gridColumn=String(x+1);key.style.gridRow=String(y+1);
+  key.style.backgroundColor=letterTheme(ch);
+  key.onclick=()=>{
+   if(traceCompose){if(traceDraft.length<20)traceDraft+=ch;traceDraftView();return}
+   const list=rows.flatMap(r=>[...r]).filter(k=>k!=='　');
+   traceWord=null;traceOptions=list.map(letterOption);traceIndex=list.indexOf(ch);traceStart();
+  };
+  root.append(key);
+ }));
+ traceDraftView();
+}
+for(const b of document.querySelectorAll('[data-letter-set]'))b.onclick=()=>{traceSet=b.dataset.letterSet;traceBoard()};
+$('traceOne').onclick=()=>{traceCompose=false;traceDraftView()};
+$('traceMany').onclick=()=>{traceCompose=true;traceDraftView()};
+$('traceErase').onclick=()=>{traceDraft=traceDraft.slice(0,-1);traceDraftView()};
+$('traceWrite').onclick=()=>beginTraceWord(traceDraft,false);
+function beginTraceWord(word,practice){
+ // Only kana supported by the local keyboard can select a path.
+ const keys=Object.values(traceRows).flat().join('').replace(/　/g,'');
+ if(!word||word.length>20||[...word].some(ch=>!keys.includes(ch)))return;
+ traceOptions=[...word].map(letterOption);traceIndex=0;
+ traceWord={practice,completed:false};
+ const strip=$('traceStrip');strip.replaceChildren();
+ strip.setAttribute('aria-label',word);
+ for(const ch of word){
+  const tile=document.createElement('span');
+  tile.textContent=ch;strip.append(tile);
+ }
+ traceStart();
+}
+function showTraceProgress(){
+ const strip=$('traceStrip'),next=$('traceNext');
+ strip.hidden=!traceWord;next.disabled=!!traceWord;next.textContent='つぎへ ▶';
+ if(!traceWord)return;
+ traceWord.completed=false;
+ Array.from(strip.children).forEach((tile,i)=>{
+  tile.classList.toggle('current',i===traceIndex);
+  if(i>=traceIndex)tile.textContent=traceOptions[i].label;
+ });
+ const current=strip.children[traceIndex];
+ strip.scrollLeft=current.offsetLeft-(strip.clientWidth-current.offsetWidth)/2;
+ if(traceIndex===traceOptions.length-1)next.textContent='もういちど';
+}
+function recordLetter(){
+ if(!traceWord?.completed)return;
+ const tile=$('traceStrip').children[traceIndex];
+ let image=tile.querySelector('canvas');
+ if(!image){
+  image=document.createElement('canvas');image.width=image.height=144;
+  image.setAttribute('aria-label',traceOptions[traceIndex].label);
+  tile.replaceChildren(image);
+ }
+ const ctx=image.getContext('2d');ctx.clearRect(0,0,144,144);ctx.drawImage(traceInk,0,0,144,144);
+}
+function finishGuided(){
+ if(traceWord){
+  traceWord.completed=true;recordLetter();$('traceNext').disabled=false;
+  if(traceIndex<traceOptions.length-1){traceMessage('かけたね！　つぎへ ▶');return}
+  traceMessage('ぜんぶ かけたね！');
+ }
+ traceCelebrate();traceClap();
+}
 document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
  const level=Number(b.dataset.traceLevel);
- traceLevel=level;traceIndex=0;
+ traceLevel=level;traceIndex=0;traceWord=null;
+ $('tracePicker').hidden=level!==7;
+ $('traceGallery').classList.toggle('letters',level===7);
  const preset=level===4,guided=level===1||level===6,root=$('traceTiles'),help=$('traceGalleryHelp');
  root.replaceChildren();root.classList.toggle('digits',guided);
  root.classList.toggle('routes',level===1);
  $('traceKanaCredit').hidden=!preset;
  show('traceGallery');
+ if(level===7){
+  $('lock').classList.add('hidden');help.textContent='';
+  $('traceGalleryTitle').textContent='ひらがな';
+  traceCompose=false;traceDraft='';traceSet='basic';traceBoard();return;
+ }
  if(guided){
   $('lock').classList.add('hidden');
   $('traceGalleryTitle').textContent=level===6?'すうじを えらぼう':'なにを なぞる？';help.textContent='';
@@ -1220,9 +1320,9 @@ function traceStart(){
  label.textContent=o.label;label.style.fontFamily=o.kana?'AsobiTraceKana':'';$('tracing').classList.toggle('digit',!!o.strokes);
  if(o.strokes){
   traceToken++;traceReference=null;
-  guidedGame=GuidedTrace.game(tx,o,ix,traceMessage,()=>{traceCelebrate();traceClap()});
+  guidedGame=GuidedTrace.game(tx,o,ix,traceMessage,finishGuided);
  }else traceDrawBase();
- show('tracing');
+ show('tracing');showTraceProgress();
 }
 function traceDrawBase(){
  const token=++traceToken,o=traceOptions[traceIndex];traceReference=null;
@@ -1252,7 +1352,7 @@ function traceSegment(p){
  const len=Math.hypot(p.x-tracePrev.x,p.y-tracePrev.y);
  for(const c of [tx,ix]){
   c.beginPath();c.moveTo(tracePrev.x,tracePrev.y);c.lineTo(p.x,p.y);
-  c.lineWidth=c===tx?7:17;c.lineCap='round';c.strokeStyle=c===tx?'#f45b48':'#000';c.stroke();
+  c.lineWidth=c===tx?14:34;c.lineCap='round';c.strokeStyle=c===tx?'#f45b48':'#000';c.stroke();
  }
  traceProgress+=len;tracePrev=p;traceCarAt(p);
  if(traceProgress>440)traceMessage('✨ たくさん かけたね！');
@@ -1282,6 +1382,7 @@ traceCanvas.addEventListener('pointermove',e=>{
 for(const t of ['pointerup','pointercancel','lostpointercapture'])traceCanvas.addEventListener(t,e=>{
  if(e.pointerId!==tracePointer)return;
  if(t==='pointerup'&&guidedGame)traceInput(pointOnCanvas(e,traceCanvas));
+ recordLetter();
  traceStop();
 });
 function traceCarAt(p,trackDirection=true){
@@ -1329,7 +1430,31 @@ function traceClap(){GameCues.clear()}
 function traceCelebrate(){const area=$('tracing');if(area.querySelector('.trace-confetti-layer'))return;const layer=document.createElement('div');layer.className='trace-confetti-layer';const shapes=['🎊','✨','🎉','🟡','🩷','💛','🟢','🔵'];for(let i=0;i<46;i++){const bit=document.createElement('span');bit.className='trace-confetti';bit.textContent=shapes[i%shapes.length];bit.style.left=(i*37%100)+'%';bit.style.animationDelay=(i%11*.08)+'s';bit.style.animationDuration=(2+(i%5)*.2)+'s';layer.append(bit)}area.append(layer);setTimeout(()=>layer.remove(),4000)}
 function traceChime(good){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const a=new A();const notes=good?[523.25,659.25,783.99]:[392,440];notes.forEach((hz,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.13;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.11,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.24)});setTimeout(()=>a.close(),850)}catch(e){}}
 $('traceDone').onclick=traceJudge;
-$('traceReset').onclick=traceStart;$('traceNext').onclick=()=>{traceIndex=(traceIndex+1)%traceOptions.length;traceStart()};
+$('traceReset').onclick=traceStart;
+// A tap immediately after a long canvas drag may have a pointerup but no click.
+// Handle a complete tap once and keep keyboard / assistive clicks available.
+(()=>{
+ const next=$('traceNext');
+ let pressed=null,lastTap=-Infinity;
+ function advance(){
+  if(screen!=='tracing'||next.disabled||!traceOptions.length)return;
+  traceIndex=(traceIndex+1)%traceOptions.length;traceStart();
+ }
+ next.addEventListener('pointerdown',e=>{
+  if(e.isPrimary&&e.button===0&&!next.disabled&&e.pointerType!=='mouse')pressed=e.pointerId;
+ });
+ next.addEventListener('pointercancel',()=>{pressed=null});
+ next.addEventListener('pointerup',e=>{
+  if(pressed!==e.pointerId)return;
+  pressed=null;
+  if(!next.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
+  lastTap=performance.now();advance();
+ });
+ next.onclick=e=>{
+  if(e.detail&&performance.now()-lastTap<500)return;
+  advance();
+ };
+})();
 /* Navigation safety: unsaved paint is discarded only after confirmation. */
 function quietBoard(){
  speechQueueToken++;
@@ -1363,7 +1488,8 @@ goBack=function(){
  if(screen==='abc'){
   abcUnits=[];abcInputMessage='';$('abcDictation').value='';$('abcDictationWrap').hidden=true;abcRefresh();
  }
- if(screen==='tracing'&&guidedGame){show('traceGallery');$('lock').classList.add('hidden');return}
+ if(screen==='tracing'&&traceWord?.practice){traceWord=null;show('kana');return}
+ if(screen==='tracing'&&guidedGame){traceWord=null;show('traceGallery');$('lock').classList.add('hidden');return}
  oldBack();
 };
 $('back').onclick=()=>goBack();
@@ -1621,7 +1747,15 @@ initWordManager();
   const tools=make('div','practice-tools'),select=make('select');select.setAttribute('aria-label','れんしゅうする ことば');select.onchange=()=>pick(Number(select.value));
   const hint=button('ヒント ON',()=>{state.hint=!state.hint;hint.textContent=state.hint?'ヒント ON':'ヒント OFF';hint.setAttribute('aria-pressed',String(state.hint));render()});
   tools.append(select,button('🎲 ランダム',random),hint,button('↻ もういちど',()=>pick(state.index)));
-  body.append(model,progress,status,tools);panel.append(picture,body);root.insertBefore(panel,$(id+'Words'));
+  if(id==='kana'){
+   const heading=make('div','practice-heading');
+   const write=button('なぞる',()=>{
+    if(state.id==='kana'&&state.units.length&&!kanaGuideExample)beginTraceWord(state.units.join(''),true);
+   });
+   write.id='practiceTrace';write.setAttribute('aria-label','ひらがなで なぞる');
+   heading.append(model,write);body.append(heading);
+  }else body.append(model);
+  body.append(progress,status,tools);panel.append(picture,body);root.insertBefore(panel,$(id+'Words'));
   const entry=button('✏️ ことばれんしゅう',()=>start(id));entry.className='practice-entry';root.querySelector('.kana-bottom-actions').append(entry);
   ui[id]={panel,picture,model,progress,status,select,hint,entry};
   $(id+'Grid').addEventListener('click',e=>{
@@ -1653,6 +1787,7 @@ initWordManager();
   if(oldCards)original.cardScroll=[oldCards.scrollLeft,oldCards.scrollTop];
   clearCelebration();quietBoard();cancelHolds();
   state=makeState();kanaGuideExample=true;
+  $('practiceTrace').hidden=true;
   root.classList.remove('practice-mode');u.panel.hidden=true;u.entry.textContent='✏️ ことばれんしゅう';
   kanaUnits=[];kanaTab='basic';katakana=false;wordChoice.kana='あ';kanaMicMessage='';
   $('kanaDictationWrap').hidden=true;input.value='';
@@ -1663,7 +1798,7 @@ initWordManager();
   return ()=>{
    if(closed)return;closed=true;
    clearCelebration();quietBoard();cancelHolds();
-   kanaGuideExample=false;state=original.state;
+   kanaGuideExample=false;$('practiceTrace').hidden=false;state=original.state;
    kanaUnits=original.units;kanaTab=original.tab;katakana=original.katakana;kanaHiraHint=original.hiraHint;
    wordChoice.kana=original.key;wordExpanded.kana=original.expanded;wordMode.kana=original.word;
    kanaMicMessage=original.message;speakEnabled=original.sound;
@@ -1702,5 +1837,5 @@ initWordManager();
  renderKana=withPractice('kana',renderKana);
  renderABC=withPractice('abc',renderABC);
  for(const id of ['kana','abc'])$(id+'Script').addEventListener('click',()=>{if(state.id===id)render()});
- const back=goBack;goBack=function(){if(state.id){stop();return}back()};
+ const back=goBack;goBack=function(){if(state.id&&screen===state.id){stop();return}back()};
 })();
