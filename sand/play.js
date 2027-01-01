@@ -2,7 +2,7 @@
 'use strict';
 const {W,H,palette,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,SALT,BRINE,COTTON,SNOW,GRAVEL}=SandWorld;
 const $=id=>document.getElementById(id),field=$('field'),ctx=field.getContext('2d');
-const wide=matchMedia('(min-width:700px) and (min-height:650px)');
+const portrait=matchMedia('(orientation:portrait)');
 const sound=BlockSound,controls=new Map(),images={},touches=new Map();
 let english=false;
 const tr=(ja,en)=>english?en:ja;
@@ -14,10 +14,10 @@ const materials=[
  [WATER,'みず',[5,14]],[RAIN,'あまぐも','rain'],[STORM,'かみなりぐも','storm'],[FIRE,'ひ','fire'],[LAVA,'ようがん','lava'],
  [ROCKET,'はなび','rocket'],[CORN,'ポップコーン',[23,8]],[COPY,'コピーき','copy'],
  [SALT,'しお','salt'],[COTTON,'わた','cotton'],
- ['bomb','ばくだん','bomb'],['fan','せんぷうき','fan'],['hole','ブラックホール','hole'],['erase','けしごむ','erase']
+ ['bomb','ばくだん','bomb'],['fan','せんぷうき','fan'],['typhoon','たいふう','typhoon'],['hole','ブラックホール','hole'],['erase','けしごむ','erase']
 ];
 
-const englishTools=['Sand','Soil','Seed','Wood','Rock','Ice','Water','Rain cloud','Storm cloud','Fire','Lava','Fireworks','Popcorn','Copier','Salt','Cotton','Bomb','Fan','Black hole','Eraser'];
+const englishTools=['Sand','Soil','Seed','Wood','Rock','Ice','Water','Rain cloud','Storm cloud','Fire','Lava','Fireworks','Popcorn','Copier','Salt','Cotton','Bomb','Fan','Typhoon','Black hole','Eraser'];
 const englishColors=['Sand','Red','Orange','Yellow','Lime','Green','Sky blue','Blue','Purple','Pink','White','Black','Rainbow'];
 const scenesEN={
  bottle:['Rainbow bottle','Switch on tilt or press an arrow.'],
@@ -51,24 +51,31 @@ function button(root,label,action){
  const b=document.createElement('button');
  b.type='button';b.setAttribute('aria-label',label);b.onclick=action;root.append(b);return b;
 }
-const roomy=matchMedia('(orientation:portrait) and (min-height:735px) and (max-width:699px)');
-let phoneRows=2;
-const capacity=()=>wide.matches?20:phoneRows*5;
+// The five tools stay beside the field. Only the materials change pages.
+let capacity=16;
+const pageCount=()=>Math.ceil($('materials').childElementCount/capacity);
 function fitPalette(){
  const main=document.querySelector('main'),css=getComputedStyle(main);
- const space=main.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)
-  -$('tray').clientWidth*5/6-$('controls').offsetHeight-$('colors').offsetHeight-21
-  -($('gravity').hidden?0:$('gravity').offsetHeight+6);
- phoneRows=roomy.matches?(space>=260?4:3):2;
- $('materials').style.setProperty('--rows',phoneRows);
- $('materials').style.setProperty('--palette-height',Math.max(168,Math.min(phoneRows*86,Math.floor(space)))+'px');
- page=Math.floor(Math.max(0,materials.findIndex(m=>m[0]===material))/capacity());layout();
+ const height=main.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
+ const space=height-$('controls').offsetHeight-$('colors').offsetHeight-12
+  -($('gravity').hidden?0:$('gravity').offsetHeight+6)
+  -(portrait.matches?$('tray').clientWidth*5/6+$('tools').offsetHeight+16:0);
+ const tablet=matchMedia('(min-width:700px) and (min-height:650px)').matches;
+ const rows=(space>=192||tablet)?4:2;
+ capacity=rows*4;
+ $('materials').style.setProperty('--rows',rows);
+ $('materials').style.setProperty('--palette-height',Math.max(rows*48,Math.min(rows*96,Math.floor(space)))+'px');
+ layout(true);
 }
-function layout(){
- const paging=capacity()<20;
- $('page').hidden=!paging;
- $('page').textContent=(page+1)+'/2 ▶';
- for(const [i,b] of Array.from(controls.values()).entries())b.hidden=paging&&Math.floor(i/capacity())!==page;
+function layout(follow=false){
+ const buttons=$('materials').children;
+ const i=Array.prototype.indexOf.call(buttons,controls.get(material));
+ if(follow&&i>=0)page=Math.floor(i/capacity);
+ const pages=pageCount();
+ page=Math.min(page,pages-1);
+ $('page').hidden=pages<=1;
+ $('page').textContent=(page+1)+'/'+pages+' ▶';
+ for(let k=0;k<buttons.length;k++)buttons[k].hidden=Math.floor(k/capacity)!==page;
 }
 function tip(text){
  clearTimeout(tipTimer);$('tip').textContent=text;$('tip').style.opacity=1;
@@ -80,22 +87,57 @@ function select(t,say=true){
  $('direction').hidden=t!=='fan';
  $('colors').classList.toggle('inactive',t!==SAND);
  for(const b of $('colors').children)b.disabled=t!==SAND;
- if(t!==null)page=Math.floor(materials.findIndex(m=>m[0]===t)/capacity());
- layout();field.classList.toggle('grabbing',t===null);
+ layout(true);field.classList.toggle('grabbing',t===null);
  if(t===null){tip(tr('つかんで うごかそう','Grab and move!'));sound.speak(tr('つかむ','Grab'));return}
  if(say&&t==='fan')tip(tr('かぜの やじるしで むきを かえよう','Tap the arrow to turn the fan.'));
+ if(say&&t==='typhoon')tip(tr('すなや みずを ぐるぐる まきあげよう','Whirl sand and water around!'));
  if(say&&t===STORM)tip(tr('くもを おすと とまるよ　ながおしで かみなり','Tap to stop. Hold for lightning.'));
  if(say&&t==='bomb')tip(tr('おさえていると そのばで ドカン','Hold to blow it up here!'));
  if(say){sound.speak(controls.get(t).getAttribute('aria-label'));cue('choose')}
 }
+// Use the same white cloud bands and turquoise eye for the button and the field.
+function drawTyphoon(c,phase,wind){
+ c.save();
+ c.lineCap='round';
+ if(wind){
+  // The inner gusts turn faster, always in the direction of the grains.
+  for(let k=0;k<9;k++){
+   const r=15+k*4.5,a=k*2.4-phase*14/r;
+   c.strokeStyle=k%2?'#ffffffad':'#329fcb70';c.lineWidth=1.1-k*.065;
+   c.beginPath();c.arc(0,0,r,a,a+10/r);c.stroke();
+  }
+ }
+ c.rotate(-phase);
+ // Two tapered arms curl around the clear eye.
+ c.lineJoin='round';
+ c.strokeStyle='#117ea8';c.lineWidth=1.1;c.fillStyle='#fff';
+ c.beginPath();c.moveTo(-13,3);
+ c.bezierCurveTo(-6,16,11,8,7,-2);
+ c.quadraticCurveTo(10,-4,13,-3);
+ c.bezierCurveTo(6,-16,-11,-8,-7,2);
+ c.quadraticCurveTo(-10,4,-13,3);
+ c.closePath();c.fill();c.stroke();
+ for(let k=0;k<2;k++){
+  c.fillStyle='#83e6f2';c.beginPath();c.moveTo(-10,5);
+  c.bezierCurveTo(-3,12,9,6,6,-1);
+  c.bezierCurveTo(6,4,0,8,-10,5);c.fill();
+  c.rotate(Math.PI);
+ }
+ c.beginPath();c.arc(0,0,3.6,0,Math.PI*2);c.fillStyle='#21c6d4';c.fill();c.stroke();
+ c.beginPath();c.arc(-.9,-1,1.3,0,Math.PI*2);c.fillStyle='#edffff';c.fill();
+ c.restore();
+}
 for(const [key,label,art] of materials){
- const b=button($('materials'),label,()=>select(material===key?null:key));
+ const b=button($(typeof key==='string'?'tools':'materials'),label,()=>select(material===key?null:key));
  controls.set(key,b);
- if(typeof key==='string')b.className='tool';
  if(label.length>=6)b.classList.add('long');
- const img=document.createElement(typeof art==='string'?'img':'span');
+ const img=document.createElement(key==='typhoon'?'canvas':typeof art==='string'?'img':'span');
  img.className='art';
- if(typeof art==='string'){
+ if(key==='typhoon'){
+  img.width=img.height=192;img.setAttribute('aria-hidden','true');
+  const c=img.getContext('2d');c.translate(96,96);c.scale(6.8,6.8);
+  drawTyphoon(c,.95,false);
+ }else if(typeof art==='string'){
   img.alt='';img.src=art==='bomb'?'word-art/bomb.webp':'sand/'+art+'.webp';images[key]=img;
   img.onload=()=>{dirty=true};
  }else{
@@ -105,10 +147,10 @@ for(const [key,label,art] of materials){
  }
  const name=document.createElement('span');name.textContent=label;b.append(img,name);
 }
-for(const query of [wide,roomy])query.addEventListener('change',fitPalette);
+portrait.addEventListener('change',fitPalette);
 new ResizeObserver(fitPalette).observe(document.querySelector('main'));
 fitPalette();
-$('page').onclick=()=>{page=1-page;layout()};
+$('page').onclick=()=>{page=(page+1)%pageCount();layout()};
 setupBrush($('sizes'),size=>{pen=size});
 $('sizes').querySelector('[data-brush="16"]').click();
 $('direction').onclick=()=>{dir=(dir+1)%4;$('direction').textContent=tr('かぜ ','Wind ')+['→','↓','←','↑'][dir];sound.speak(tr(['みぎ','した','ひだり','うえ'],['Right','Down','Left','Up'])[dir])};
@@ -270,6 +312,8 @@ function render(c,w,id){
   if(!on)c.globalAlpha=.55;
   if(t==='bomb'){
    c.scale(.25,.25);drawBomb(c,images.bomb,0,0,53,Math.ceil(life/30));
+  }else if(t==='typhoon'){
+   drawTyphoon(c,on?time*.14:.95,on);
   }else if(t==='hole'){
    if(on)c.rotate(time*.11);
    c.fillStyle='#8545c7';c.beginPath();c.arc(0,0,7.7,0,Math.PI*2);c.fill();
@@ -387,7 +431,7 @@ function reset(id){
  sound.stop();clearTouches();cooldown.clear();pause(false);
  $('tip').classList.toggle('works',id===10);
  initial=false;$('tip').classList.toggle('maze',map.key==='maze');tip(sceneTip(map));current=id;world=SandScenes.load(id,cue);
- tilt.attach(map.key==='bottle'?world:null);fitPalette();
+ tilt.attach(map.key==='bottle'?world:null);fitPalette();page=0;
  $('scenes').querySelector('img').src=previewPath(map);
  $('scenes').querySelector('span').textContent=sceneName(map);
  select(map.tool,false);
@@ -430,7 +474,7 @@ $('language').onclick=()=>{
  $('language').setAttribute('aria-pressed',english);audioLabels();
  for(const [id,ja,en] of [['back','← もどる','← Back'],['reset','さいしょから','Reset'],['empty','ぜんぶけす','Clear'],['settings','おと','Sound'],['closePicker','× とじる','× Close']])$(id).textContent=tr(ja,en);
  $('direction').textContent=tr('かぜ ','Wind ')+['→','↓','←','↑'][dir];
- for(const [id,ja,en] of [['field','ゆびで かいて あそぼう','Draw with your finger'],['tray','すなば','Sandbox'],['settings','おとのせってい','Sound settings'],['colors','すなのいろ','Sand colors'],['materials','そざいと どうぐ','Tools'],['sizes','ふとさ','Brush size'],['page','どうぐの ページ','Next tools'],['direction','かぜの むき','Wind direction']])$(id).setAttribute('aria-label',tr(ja,en));
+ for(const [id,ja,en] of [['field','ゆびで かいて あそぼう','Draw with your finger'],['tray','すなば','Sandbox'],['settings','おとのせってい','Sound settings'],['colors','すなのいろ','Sand colors'],['materials','そざい','Materials'],['tools','どうぐ','Tools'],['sizes','ふとさ','Brush size'],['page','そざいの ページ','Next materials'],['direction','かぜの むき','Wind direction']])$(id).setAttribute('aria-label',tr(ja,en));
  $('audio').querySelector('h2').textContent=tr('おとの せってい','Sound');
  $('audio').querySelector('form button').textContent=tr('× とじる','× Close');
  $('picker').querySelector('h2').textContent=tr('どれで あそぶ？','Pick a map');
@@ -491,6 +535,7 @@ field.onpointerdown=e=>{
    if(world.tools.length>=24)return;
    const tool={x,y,t,dir,on:true,life:90,held:t==='bomb'};world.tools.push(tool);
    if(t==='bomb'){touches.set(e.pointerId,{obj:tool,x,y});sound.effect('place');cue(3)}
+   if(t==='typhoon'){sound.effect('wind',.5,true,.8);tip(tr('おすと とまるよ　ひっぱると うごくよ','Tap to stop. Drag to move.'))}
    if(t==='fan'){sound.effect('wind',.5);tip(tr('おすたびに かぜの むきが かわるよ','Tap the fan to turn it.'))}
    return;
   }

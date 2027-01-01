@@ -345,3 +345,27 @@ assert.ok(w.attr.reduce((sum,v,i)=>sum+(w.grid[i]===SAND&&colorsBefore[i]!==v),0
 w.mix();w.settle();assert.ok(!w.mixing);
 w.paint(90,141,5,0);run(24);assert.ok(w.grid.slice(-W).includes(SAND));
 console.log('PASS tilt bottle, colour and water conservation, stirring and erasing');
+
+// Wind turns counterclockwise. Its reach extends past the hole's 42 cells,
+// but it cannot remove grains or carry them across the edge of the field.
+load(0);
+const cyclone={t:'typhoon',x:35,y:75,on:true};
+w.tools.push(cyclone);
+for(const d of [12,45,78,104])w.put(35+d,75,SAND);
+w.put(23,75,WATER);w.put(35,63,SAND);w.put(35,87,SAND);
+run(1);
+const has=(x,y,r,t)=>w.grid.some((v,i)=>v===t&&Math.abs(i%W-x)<=r&&Math.abs(Math.floor(i/W)-y)<=r);
+assert.ok(has(49,70,1,SAND)&&has(79,72,1,SAND)&&has(112,74,1,SAND));
+assert.equal(w.grid[76*W+139],SAND);
+assert.ok(has(21,80,1,WATER)&&has(30,61,1,SAND)&&has(40,89,1,SAND));
+cyclone.on=false;w.put(47,75,SAND);run(1);
+assert.equal(w.grid[76*W+47],SAND);
+load(0);w.tools.push({t:'typhoon',x:90,y:75,on:true});
+for(let x=5;x<W-5;x++)for(let y=H-10;y<H;y++)w.put(x,y,SAND,1+x%9);
+const baseSand=inventory();run(90);
+assert.ok(w.grid.subarray(0,75*W).filter(t=>t===SAND).length>200);
+assert.deepEqual(inventory(),baseSand);
+load(12);w.tools.push({t:'typhoon',x:38,y:98,on:true},{t:'typhoon',x:145,y:65,on:true});
+run(160);assert.deepEqual(inventory(),full);
+assert.ok(w.grid.every((t,i)=>t===ROCK||t===WOOD?t===bottleWalls[i]:!t||i%W>=32&&i%W<=148&&i>=25*W&&i<139*W));
+console.log('PASS typhoon direction, falloff, stop, lift, conservation and bottle walls');

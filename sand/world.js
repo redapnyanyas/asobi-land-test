@@ -484,6 +484,35 @@ const SandWorld=(()=>{
     }
    }
   }
+  // Counterclockwise in screen coordinates. Wind curls inward at the rim
+  // and turns outward near the quiet eye, so grains keep circulating.
+  function typhoon({x,y}){
+   const reach=104;
+   const left=Math.max(0,x-reach),right=Math.min(W-1,x+reach);
+   for(let b=Math.max(0,y-reach);b<=Math.min(H-1,y+reach);b++){
+    const v=b-y,step=v>=0?-1:1;
+    // Work from the leading side to lift grains packed against the floor.
+    for(let a=step<0?right:left;a>=left&&a<=right;a+=step){
+     const i=a+b*W;
+     if(!grid[i]||moved[i]===time||!mobile(grid[i]))continue;
+     const u=a-x,d=Math.sqrt(u*u+v*v);
+     if(d<4||d>=reach)continue;
+     const n=Math.floor(5.5*(1-d/reach)+Math.random());
+     if(!n)continue;
+     const inward=Math.max(-.65,Math.min(.52,(d-29)/32));
+     const dx=v-u*inward,dy=-u-v*inward;
+     const length=Math.sqrt(dx*dx+dy*dy);
+     let dest=i;
+     for(let k=1;k<=n;k++){
+      const tx=a+Math.round(k*dx/length),ty=b+Math.round(k*dy/length);
+      const j=tx+ty*W;
+      if(!inside(tx,ty)||grid[j])break;
+      dest=j;
+     }
+     if(dest!==i)swap(i,dest);
+    }
+   }
+  }
   // A moving grain remains a real grid cell. Erasing, picking up or moving it
   // by another tool cancels its old trajectory in set().
   function fly(i,p){
@@ -593,7 +622,8 @@ const SandWorld=(()=>{
       tools.splice(k,1);blast(o);fx('blast',o.x,o.y,22,'#ffac30');sound('boom');
      }else if(o.life%30===0)sound(o.life/30);
     }else if(o.t==='fan')blow(o);
-    else absorb(o);
+    else if(o.t==='typhoon')typhoon(o);
+    else if(o.t==='hole')absorb(o);
    }
    if(stir)agitate();
    const depth=across===1?H:W;
