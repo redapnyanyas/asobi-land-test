@@ -100,11 +100,15 @@ const FamilyCloud=(()=>{
   check(typeof manifest==='string'&&bytes(manifest).length<=900000);
   const list=JSON.parse(manifest),map=new Map();let size=0;
   check(Array.isArray(list));
-  const parts=new Set();
+  const parts=new Set();let skin=false;
   for(const e of list){
-   check(e&&typeof e.id==='string'&&/^[0-8]:[a-f0-9]{64}$/.test(e.id)&&!map.has(e.id)&&
+   check(e&&typeof e.id==='string'&&/^[0-9]:[a-f0-9]{64}$/.test(e.id)&&!map.has(e.id)&&
     typeof e.hash==='string'&&/^[a-f0-9]{64}$/.test(e.hash)&&validPart(e.part)&&!parts.has(e.part)&&
     Number.isSafeInteger(e.size)&&e.size>0&&e.size<=33556000&&Number.isInteger(e.n)&&e.n===Math.ceil(e.size/partSize));
+   if(e.id.startsWith('9:')){
+    check(!skin && e.size<=300000);
+    skin=true;
+   }
    size+=e.size;parts.add(e.part);map.set(e.id,e);limits(map.size,size);
   }
   return map;

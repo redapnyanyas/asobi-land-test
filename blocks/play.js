@@ -675,13 +675,13 @@ function drawPiece(p,held=false){
     const x=c.x*unit-edge,y=c.y*unit-edge;
     const [fill,border]=paint(n,i);
     square(x+.8,y+.8,unit-1.6,5);
-    ctx.fillStyle=skin?.[i].fill || fill;ctx.fill();
+    ctx.fillStyle=fill;ctx.fill();
     ctx.strokeStyle=border;ctx.lineWidth=2;ctx.stroke();
     ctx.beginPath();ctx.moveTo(x+6,y+4);ctx.lineTo(x+unit-6,y+4);
     ctx.strokeStyle='#ffffff62';ctx.lineWidth=3;ctx.stroke();
     ctx.beginPath();ctx.moveTo(x+5,y+unit-4);ctx.lineTo(x+unit-5,y+unit-4);
     ctx.strokeStyle='#5929071f';ctx.lineWidth=4;ctx.stroke();
-    if(skin?.[i].art)ctx.drawImage(skin[i].art,x+1,y+1,unit-2,unit-2);
+    if(skin?.[i])ctx.drawImage(skin[i],x+1,y+1,unit-2,unit-2);
   }
   ctx.restore();
   const active=held && gesture?.magnetic && !gesture.trash;

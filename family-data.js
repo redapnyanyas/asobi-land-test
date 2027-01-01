@@ -5,7 +5,7 @@ const FamilyData=(()=>{
   ['パズル','asobi-land-v1','pictures'],['ぬりえ','asobi-land-extra-v1','color'],
   ['なぞりがき','asobi-land-extra-v1','trace'],['スタンプ','asobi-land-extra-v1','stamp'],
   ['絵カード','asobi-custom-word-cards','cards'],['スクラッチ','asobi-scratch-v1','sheets'],
-  ['きせかえ','asobi-dress-characters-v1','characters'],['太鼓のカスタム曲'],['ソフトクリームのかざり']
+  ['きせかえ','asobi-dress-characters-v1','characters'],['太鼓のカスタム曲'],['ソフトクリームのかざり'],['かずつみきの顔・模様']
  ];
  const vault='asobi-family-v1:'+new URL('.',location.href).pathname;
  const bytes=s=>new TextEncoder().encode(s);
@@ -63,11 +63,21 @@ const FamilyData=(()=>{
   }
   return result;
  }
- const read=()=>Promise.all(tables.slice(0,7).map((_,i)=>transaction(i,'readonly',s=>s.getAll())).concat([songs(localStorage.getItem(songKey)??'[]'),toppings(softRaw())]));
+ // One replaceable skin. The local visibility switch is intentionally excluded.
+ function skins(){
+  const raw=localStorage.getItem(BlockSkin.key);
+  return raw===null?[]:[clean(9,{id:'active',data:raw})];
+ }
+ const read=()=>Promise.all(tables.slice(0,7).map((_,i)=>transaction(i,'readonly',s=>s.getAll())).concat([songs(localStorage.getItem(songKey)??'[]'),toppings(softRaw()),skins()]));
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const key=(i,r)=>i===7?r.name:i===4?r.key:r.id;
  function clean(i,r){
   check(r&&typeof r==='object'&&!Array.isArray(r));
+  if(i===9){
+   check(r.id==='active');
+   try{return {id:'active',data:JSON.stringify(BlockSkin.validate(r.data))}}
+   catch{throw Error('かずつみきの顔・模様の形式を確認してください。')}
+  }
   if(i===7){
    const song=TaikoCustom.validate(r);
    check(JSON.stringify(song).length<=65570);
@@ -106,7 +116,7 @@ const FamilyData=(()=>{
  }
  const fields=(i,r)=>i===5?(r.lines==null?['color']:['color','lines']):[i===4?'value':'data'];
  async function receive(i,raw){
-  const r=clean(i,raw);if(i===7)return r;
+  const r=clean(i,raw);if(i===7||i===9)return r;
   for(const k of fields(i,r)){
    const [head,payload]=r[k].split(',');
    const file=new Blob([Uint8Array.from(atob(payload),c=>c.charCodeAt(0))],{type:head.slice(5,-7)});
@@ -139,6 +149,12 @@ const FamilyData=(()=>{
  }
  // Compare in the same write transaction. Never clear a store on an outdated read.
  async function replace(i,was,next){
+  if(i===9){
+   check(next.length<=1 && same(skins(),was),'かずつみきの顔・模様が変わりました。再同期してください。');
+   if(next.length)localStorage.setItem(BlockSkin.key,clean(i,next[0]).data);
+   else localStorage.removeItem(BlockSkin.key);
+   return;
+  }
   if(i===8){
    const raw=softRaw();
    check(same(await toppings(raw),was)&&raw===softRaw(),'かざりが変更されました。再同期してください。');
