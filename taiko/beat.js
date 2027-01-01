@@ -54,8 +54,43 @@ const TaikoBeat=(()=>{
    '3-54-65677-- 3-54-65311-- 335446457677 8766667653--',
    '15 11 15 51',4,3)
  ];
+ // M. J. Hill, Good Morning to All, Song Stories for the Kindergarten
+ // (1893), IMSLP #61229. Pickup, then 3/4. Two verses, 12 ticks/beat.
+ function birthday(){
+  const tune=[],piano=[],charts=[[],[],[],[]];
+  const pitches=[67,67,69,67,72,71,67,67,69,67,74,72,67,67,79,76,72,71,69,77,77,76,72,74,72];
+  const lengths=[6,6,12,12,12,24,6,6,12,12,12,24,6,6,12,12,12,12,12,6,6,12,12,12,24];
+  const chords=[[48,55,64],[43,59,65],[43,59,65],[48,55,64],
+                [48,55,64],[41,57,60],[48,55,64],[48,55,64]];
+  for(const offset of [0,288]){
+   let t=offset;
+   pitches.forEach((pitch,i)=>{
+    tune.push([t,lengths[i]-1,pitch]);
+    const beat=(t-offset)/12;
+    if([1,4,7,10,13,16,19,22].includes(beat))charts[0].push([t,1,0]);
+    if(Number.isInteger(beat)){
+     if(![3,9,15,21].includes(beat))charts[1].push([t,1,0]);
+     charts[2].push([t,[3,9,15,21].includes(beat)?2:1,0]);
+    }
+    const roll=beat===4||beat===10;
+    charts[3].push([t,roll?3:beat%1||[3,9,15,17,21].includes(beat)?2:1,roll?17:0]);
+    t+=lengths[i];
+   });
+   chords.forEach(([root,a,b],i)=>{
+    const start=offset+12+i*36;
+    piano.push([start,15,root]);
+    for(const dt of [12,24]){
+     if(i===7&&dt===24)continue;
+     const pair=i===6&&dt===24?[59,65]:[a,b];
+     for(const pitch of pair)piano.push([start+dt,8,pitch]);
+    }
+   });
+  }
+  return {id:'birthday',name:'ハッピーバースデー',art:'partyCake',tempo:100,bars:12,tracks:[tune,piano],charts};
+ }
  const songs=[{id:'bells',name:'ジングルベル',art:'bell',tempo:136,
   line:'333-333-35123---4444433332325---333-333-35123---44444333355421--',chords:'1111415511114151'},
+  birthday(),{id:'free',name:'じゆうに たたく',art:'drum',free:true},
   {id:'mountain',name:'やまのまおう',art:'ghost',tempo:120,melody:mountain},...nursery];
  const windows=[.40,.28,.18,.13],travel=[2.7,2.25,1.9,1.55];
  function mountainChart(song,level){
@@ -120,6 +155,12 @@ const TaikoBeat=(()=>{
   return notes;
  }
  function round(song,level){
+  if(song.free){
+   let hits=0;
+   return {notes:[],travel:2,spacing:Infinity,advance(){},
+    tap(){hits++;return {rank:0,count:1}},
+    stats:()=>({hits,combo:hits})};
+  }
   const notes=chart(song,level),wide=windows[level],rollGoal=5;
   let bonus=0;
   let hits=0,extra=0,combo=0,max=0,total=0,last=-Infinity;
@@ -274,15 +315,28 @@ const TaikoBeat=(()=>{
   let ac,music,fx,clips,previous,buf,songKey;
   const active=new Set();
   const drums=['taiko/taiko.mp3','taiko/taikofuti.mp3'].map(gameClip);
-  function session(on){
+  // Keep the menu silent, including the first gesture. Share one
+  // audio context for drums and the end cue.
+  const clearClip=gameClip('cues/clear.mp3');
+  let epoch=0,silent=false;
+  async function clear(){
+   const id=epoch;
    try{
-    const s=navigator.audioSession;if(!s)return;
-    if(on){previous??=s.type;s.type='playback'}
-    else if(previous!==undefined){if(s.type==='playback')s.type=previous;previous=undefined}
+    const clip=await clearClip(ac);
+    if(clip&&id===epoch&&!document.hidden)play(clip,ac.destination,ac.currentTime+.14);
    }catch{}
   }
-  async function unlock(){
-   session(true);
+  function session(on,mix=false){
+   try{
+    const s=navigator.audioSession;if(!s)return;
+    if(on){previous??=s.type;s.type=mix?'ambient':'playback'}
+    else if(previous!==undefined){if(s.type==='playback'||s.type==='ambient')s.type=previous;previous=undefined}
+   }catch{}
+  }
+  async function unlock(mix=false,mute=false){
+   silent=mute;
+   if(silent)return;
+   session(true,mix);
    if(!ac||ac.state==='closed'){
     ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
     ac.onstatechange=()=>{if(ac.state!=='running')api.interrupt?.()};
@@ -302,6 +356,7 @@ const TaikoBeat=(()=>{
    active.add(s);s.onended=()=>{active.delete(s);s.disconnect()};s.start(when);
   }
   function start(song){
+   if(song.free)return {at:now(),beat:.5,end:Infinity};
    if(songKey!==song){buf=render(ac,song);songKey=song}
    const beat=60/song.tempo,at=ac.currentTime+.09+beat*4;
    for(let i=4;i>0;i--)play(clips[2],music,at-i*beat);
@@ -310,6 +365,7 @@ const TaikoBeat=(()=>{
   }
   // Align input event timestamps and animation to the same audible timeline.
   function now(ms=performance.now()){
+   if(silent)return ms/1000;
    const stamp=ac.getOutputTimestamp?.();
    if(stamp?.contextTime>0&&Math.abs(performance.now()-stamp.performanceTime)<200)
     return stamp.contextTime+(ms-stamp.performanceTime)/1000;
@@ -317,11 +373,11 @@ const TaikoBeat=(()=>{
   }
   function stop(){
    for(const s of active)s.stop();
-   active.clear();GameCues.stop();session(false);
+   active.clear();epoch++;session(false);
   }
-  const api={unlock,start,now,stop,session,hit:rim=>play(clips[+rim],fx,ac.currentTime),
+  const api={unlock,start,now,stop,session,clear,hit:rim=>!silent&&play(clips[+rim],fx,ac.currentTime),
    volume(a,b){if(music){music.gain.value=a/100;fx.gain.value=b/100}},
-   pause(){ac.suspend().catch(()=>{});session(false)}};
+   pause(){if(!silent)ac.suspend().catch(()=>{});session(false)}};
   return api;
  }
  return {songs,round,audio};

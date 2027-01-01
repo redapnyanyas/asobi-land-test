@@ -99,6 +99,7 @@ const TaikoArt=(()=>{
  }
  function icon(el,key){
   const [c,w,h]=surface(el),s=Math.min(w,h);
+  if(key==='drum')return drum(c,w/2,h/2,Math.min(w,h*1.55),Math.min(h,w/1.55),true,0,false,true);
   draw(c,key,w/2,h/2,s);
   if(key==='ruby'){star(c,w/2+s*.42,h*.18,s*.14,'#ffbc14');star(c,w/2-s*.48,h*.67,s*.1,'#ffbc14')}
  }
@@ -427,23 +428,34 @@ const TaikoArt=(()=>{
   concert(c,w,base,g,t,phase,plan);
   box(c,2,base+2,w-4,laneH-4,laneH*.28,'#343757','#673824',4);
   box(c,5,base+5,w-10,laneH-10,laneH*.24,null,'#ffcd73',2);
-  for(let i=goal+speed*beat*(Math.ceil(phase)-phase);i<w-10;i+=speed*beat)
-   oval(c,i,mid,2,2,'#ffffff70');
-  const until=round.notes.find(n=>!n.done)?.at-t,soon=until<.24&&until>-.14;
-  oval(c,goal,mid,r*1.18,r*1.18,soon?'#ffe07a':'#776368','#ffec97',3);
-  oval(c,goal,mid,r*.84,r*.84,null,'#ffe98a',2);
-  hitArt(c,goal,mid,r,items,t);
-  c.save();c.beginPath();c.rect(7,base+4,w-14,laneH-8);c.clip();
-  for(const n of round.notes){
-   if(n.done)continue;
-   const x=goal+(n.at-t)*speed;if(x>w+r)break;
-   if(n.duration){
-    const left=Math.max(goal,x),right=x+n.duration*speed;
-    box(c,left-r,mid-r,right-left+2*r,2*r,r,'#ffbc24','#ffed9c',3);
-    label(c,n.count>=round.rollGoal?'★':String(round.rollGoal-n.count),left,mid,r*1.12,'#703309',null);
-   }else note(c,x,mid,r,n.rim);
+  const until=round.notes.find(n=>!n.done)?.at-t;
+  if(g.free){
+   // Show the child's own strokes, with no target or metronome.
+   const radius=Math.min(laneH*.34,w*.052);
+   if(!items.length)label(c,'すきに たたこう！',w/2,mid,radius,'#fff4ba');
+   items.slice(-9).reverse().forEach((it,i)=>{
+    const x=w/2+(i-(Math.min(9,items.length)-1)/2)*radius*2.06;
+    note(c,x,mid,radius*(motion?1-.2*clamp((t-it.t)/.18):.8),it.rim);
+   });
+  }else{
+   for(let i=goal+speed*beat*(Math.ceil(phase)-phase);i<w-10;i+=speed*beat)
+    oval(c,i,mid,2,2,'#ffffff70');
+   const soon=until<.24&&until>-.14;
+   oval(c,goal,mid,r*1.18,r*1.18,soon?'#ffe07a':'#776368','#ffec97',3);
+   oval(c,goal,mid,r*.84,r*.84,null,'#ffe98a',2);
+   hitArt(c,goal,mid,r,items,t);
+   c.save();c.beginPath();c.rect(7,base+4,w-14,laneH-8);c.clip();
+   for(const n of round.notes){
+    if(n.done)continue;
+    const x=goal+(n.at-t)*speed;if(x>w+r)break;
+    if(n.duration){
+     const left=Math.max(goal,x),right=x+n.duration*speed;
+     box(c,left-r,mid-r,right-left+2*r,2*r,r,'#ffbc24','#ffed9c',3);
+     label(c,n.count>=round.rollGoal?'★':String(round.rollGoal-n.count),left,mid,r*1.12,'#703309',null);
+    }else note(c,x,mid,r,n.rim);
+   }
+   c.restore();
   }
-  c.restore();
   if(t<-.17&&g.judgeAt< -1)label(c,String(Math.min(4,Math.ceil(-phase))),goal,textY,Math.min(w*.12,textSize*1.35),'#fff7c8');
   else if(t-g.judgeAt<.55){
    const age=clamp((t-g.judgeAt)/.55);
@@ -453,7 +465,7 @@ const TaikoArt=(()=>{
    label(c,g.judge,Math.max(goal,w*.17),textY,textSize*(g.rank===0?1.03+.13*pop:.91+.07*pop),color,g.rank===1?'#145472':'#753611');
    c.restore();
   }
-  if(combo>=2)label(c,combo+' コンボ',w*.845,textY,Math.min(w*.046,textSize*.92),'#fff9e9');
+  if(!g.free&&combo>=2)label(c,combo+' コンボ',w*.845,textY,Math.min(w*.046,textSize*.92),'#fff9e9');
   const [d,areaW,areaH]=surface(pad);
   const {width:pw,height:ph,left,top}=drumFit(areaW,areaH);
   d.save();d.translate(left,top);

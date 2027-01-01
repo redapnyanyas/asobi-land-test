@@ -49,7 +49,7 @@
   song=item;save('song',song.id);
   if(setup)screen('setup');
   choose();
-  if(setup)levels[level].focus({preventScroll:true});
+  if(setup)(song.free?$("optionsOpen"):levels[level]).focus({preventScroll:true});
  }
  function revealSong(){
   if($('menu').hidden)return;
@@ -86,7 +86,10 @@
   gifts[1].querySelector('canvas').art=scene()==='halloween'?treats[0]:art.themes[1][0];
   [levels,gifts,songButtons].forEach((list,i)=>list.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===[level,gift,songs.indexOf(song)][i]))));
   $('selectedIcon').art=song.art;
-  $('best').textContent='ベスト '+setting(bestKey(),Number.MAX_SAFE_INTEGER)+' てん';
+  $('modeTitle').textContent=song.free?'じゆうに たたこう':'むずかしさ';
+  $('levels').hidden=!!song.free;
+  $('freeOptions').hidden=!song.free;
+  $('best').textContent=song.free?'おんがくなし・じかんむせいげん':'ベスト '+setting(bestKey(),Number.MAX_SAFE_INTEGER)+' てん';
   $('currentSong').textContent=song.name;
   $('currentSong').classList.toggle('longTitle',song.name.length>14);
   revealSong();
@@ -141,14 +144,16 @@
   $('continue').textContent='つづける ▶';
   stop();state='loading';const roundId=token;$('start').disabled=true;
   try{
-   await sound.unlock();
+   const free=!!song.free,mute=free&&$('muteDrum').checked;
+   await sound.unlock(free,mute);
+   $('time').hidden=$('points').hidden=free;
    if(roundId!==token||document.hidden)return;
    volume();
-   g={level,gift,cast,halloween:scene()==='halloween',round:TaikoBeat.round(song,level),items:[],prizes:[],earned:0,joined:[],partyAt:-10,judgeAt:-10,tapAt:-10,...sound.start(song)};
+   g={free,mute,level:free?2:level,gift,cast,halloween:scene()==='halloween',round:TaikoBeat.round(song,level),items:[],prizes:[],earned:0,joined:[],partyAt:-10,judgeAt:-10,tapAt:-10,...sound.start(song)};
    g.joined.push(sound.now()-g.at);
    $('song').textContent=song.name;$('earned').replaceChildren(icon(rewards()[0]),document.createTextNode('0'));
    screen('play');state='playing';resize();tick();
-  }catch{menu();notice('おとが でないよ　もういちど おしてね')}
+  }catch{sound.session(false);menu();notice('おとが でないよ　もういちど おしてね')}
  }
  function tick(){
   if(state!=='playing')return;
@@ -158,7 +163,7 @@
   // Even with missed notes, everyone joins by the last fifth of the song.
   const progress=Math.max(0,t/g.end),n=g.cast.length;
   const byTime=1+Math.floor(progress*(n-1)/.8);
-  const byHits=1+Math.floor(g.round.stats().hits*n/g.round.notes.length);
+  const byHits=1+Math.floor(g.round.stats().hits*(g.free?1/4:n/g.round.notes.length));
   const count=Math.min(n,Math.max(byTime,byHits));
   while(g.joined.length<count)g.joined.push(t);
   $('time').value=progress;
@@ -177,7 +182,8 @@
    const options=art.bundles[gift];
    key=(value===10?options[Math.floor(Math.random()*options.length)]:['bus','partyCake','ruby'][gift])+value;
   }
-  const item={key,t,rank};
+  if(g.free&&stack.length>=40)stack.shift();
+  const item={key,t,rank,rim:g.rim};
   stack.push(item);
   // Only transient effects use individual hits (the longest lasts 1.24 s).
   while(g.items.length&&t-g.items[0].t>1.25)g.items.shift();
@@ -192,12 +198,12 @@
   Object.assign(g,{x,y,rim,tapAt:t});
   const hit=g.round.tap(t,rim);
   if(hit){
-   g.judge=hit.bonus?'＋'+hit.bonus+'てん！':hit.roll?hit.count+' れんだ！':['ぴったり！','いいね！','おしい！'][hit.rank];
+   g.judge=g.free?(rim?'カッ！':'ドン！'):hit.bonus?'＋'+hit.bonus+'てん！':hit.roll?hit.count+' れんだ！':['ぴったり！','いいね！','おしい！'][hit.rank];
    g.judgeAt=t;g.rank=hit.rank;
    if(hit.count===1&&g.round.stats().combo%5===0)g.partyAt=t;
    reward(t,hit.rank);
   }
-  $('points').textContent=g.round.stats().score+'てん';
+  if(!g.free)$('points').textContent=g.round.stats().score+'てん';
  }
  $('pad').onpointerdown=e=>{
   if(e.button!==0)return;
@@ -214,7 +220,7 @@
  $('rest').oncancel=e=>e.preventDefault();
  $('continue').onclick=async()=>{
   const id=token;
-  try{await sound.unlock()}catch{sound.session(false);$('continue').textContent='もういちど おしてね';return}
+  try{await sound.unlock(g.free,g.mute)}catch{sound.session(false);$('continue').textContent='もういちど おしてね';return}
   if(token!==id||state!=='paused'||document.hidden)return;
   $('rest').close();state='playing';tick();
  };
@@ -226,7 +232,7 @@
   $('win').textContent=full?'★ フルコンボ！ ★':g.earned?'じょうずに できたね！':'おしまい！';
   $('prizes').textContent=gifts[gift].textContent+'　'+g.earned+(gift?'こ':'だい');
   $('stats').textContent=(record?'ベストこうしん！'+(innerWidth<500?'\n':'　'):'')+score+'てん　'+max+' コンボ';
-  if(g.earned)GameCues.clear();
+  if(g.earned)sound.clear();
   g.finish=performance.now();
   let restored=false,last=-1;
   function animate(){
