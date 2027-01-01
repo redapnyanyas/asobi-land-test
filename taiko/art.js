@@ -10,8 +10,7 @@ const TaikoArt=(()=>{
  const bonus=['shinkansen','wedding-cake','brilliant'];
  const tiers=[
   {value:10,keys:bundles,scale:1.5},
-  {value:50,keys:bonus.map(k=>[k]),scale:1.95},
-  {value:100,keys:['bus','partyCake','ruby'].map(k=>[k]),scale:1.95}
+  ...[50,100].map(value=>({value,keys:bonus.map(k=>[k]),scale:1.95}))
  ];
  const scales=new Map();
  for(const {keys,value,scale} of tiers)for(const k of keys.flat())scales.set(k+value,scale);

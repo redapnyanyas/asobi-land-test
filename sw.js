@@ -1,4 +1,4 @@
-const CACHE='asobi-v378-test-blocks-faces-20270101';
+const CACHE='asobi-v379-test-taiko-100-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=375','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -325,7 +325,7 @@ const ASSETS=[
  './stamp-firetruck.png',
  './index.html',
  './style.css?v=350',
- './taiko.html?v=27',
+ './taiko.html?v=28',
  './rhythm.html?v=28',
  './lab/return.css?v=2',
  './lab/game-clip.js?v=1',
@@ -346,7 +346,7 @@ const ASSETS=[
  './taiko/game.js?v=27',
  './taiko/custom-songs.js?v=23',
  './taiko/beat.js?v=19',
- './taiko/art.js?v=27',
+ './taiko/art.js?v=28',
  './taiko/day.webp?v=1',
  './taiko/night.webp?v=1',
  './taiko/winter.webp?v=3',
