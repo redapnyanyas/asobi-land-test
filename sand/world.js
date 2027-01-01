@@ -106,18 +106,42 @@ const SandWorld=(()=>{
   function chillCloud(x,y,r){
    for(const c of clouds)if(c.t===RAIN&&(x-c.x)**2+(y-c.y)**2<=(r+9)**2)c.t=SNOW;
   }
+  // Sample the same fan cone and spiral field at a flake's fractional position.
   function drift(){
    for(let i=flakes.length-1;i>=0;i--){
     const f=flakes[i];
-    f.x+=gx*.55+Math.sin(f.life*.22+f.phase)*.58;
-    f.y+=gy*.55;
-    const x=Math.round(f.x),y=Math.round(f.y);
-    if(--f.life<=0||!inside(x,y)){
-     flakes[i]=flakes[flakes.length-1];flakes.pop();continue;
+    let dx=gx*.55+Math.sin(f.life*.22+f.phase)*.58,dy=gy*.55;
+    for(const o of tools){
+     if(!o.on)continue;
+     const u=f.x-o.x,v=f.y-o.y;
+     if(o.t==='fan'){
+      const [ax,ay]=directions[o.dir],d=u*ax+v*ay,k=v*ax-u*ay;
+      if(d<0||d>=fanReach)continue;
+      const speed=fanPower(d)*Math.max(0,1-(k/fanRadius(d))**2);
+      dx+=ax*speed;dy+=(ay-(ax?.24:0))*speed;
+     }else if(o.t==='typhoon'){
+      const d=Math.hypot(u,v);
+      if(d<4||d>=reach)continue;
+      const pull=inward(d),scale=swirlScale(d,pull);
+      dx+=(v-u*pull)*scale;dy+=(-u-v*pull)*scale;
+     }else if(o.t==='hole'){
+      const d=Math.hypot(u,v);
+      if(d<5){f.life=1;break}
+      const speed=pull(d,42)/d;dx-=u*speed;dy-=v*speed;
+     }
     }
-    chillCloud(x,y,0);
-    const j=x+y*W;
-    if(grid[j]){cool(j);f.life=1}
+    // Check every crossed cell so strong wind cannot blow through a wall.
+    const n=Math.max(1,Math.min(8,Math.ceil(Math.hypot(dx,dy))));
+    const scale=1/Math.max(n,Math.hypot(dx,dy));
+    for(let k=0;k<n&&f.life>1;k++){
+     f.x+=dx*scale;f.y+=dy*scale;
+     const x=Math.round(f.x),y=Math.round(f.y);
+     if(!inside(x,y)){f.life=1;break}
+     chillCloud(x,y,0);
+     const j=x+y*W;
+     if(grid[j]){cool(j);f.life=1}
+    }
+    if(--f.life<=0){flakes[i]=flakes[flakes.length-1];flakes.pop()}
    }
   }
   function paint(x,y,r,t,color){
@@ -134,6 +158,8 @@ const SandWorld=(()=>{
    disk(x,y,r,(i)=>{
     if(!t)set(i,AIR);
     else if(t===FIRE&&grid[i]===ROCKET)ignite(i);
+    else if(t===FIRE&&grid[i]===CORN)catchHeat(i);
+    else if(t===FIRE&&grid[i]===BRINE)evaporate(i);
     else if(t===WATER&&grid[i]===FIRE)soak(i);
     else if(grid[i]===COPY&&!attr[i]&&copyable(t))attr[i]=t+256*(t===SAND?(color===-1?1+rand(9):color):0);
     else if(!grid[i])set(i,t,t===SAND?(color===-1?1+rand(9):color):0);
@@ -179,6 +205,14 @@ const SandWorld=(()=>{
     if(c.t===STORM&&time>=c.next)strike(c);
    }
   }
+  // Keep the dissolved salt at the contact point. Steam needs a free cell.
+  function evaporate(i,life=24,source=i){
+   if(grid[i]!==BRINE){set(i,STEAM,life);return}
+   set(i,SALT);
+   for(const d of [-down,across,-across,down]){
+    if(onBoard(source,source+d)&&!grid[source+d]){set(source+d,STEAM,life);return}
+   }
+  }
   let lastHiss=-30;
   function quench(lava,coolant){
    set(lava,GRAVEL,12);
@@ -186,7 +220,7 @@ const SandWorld=(()=>{
     set(coolant,WATER);heat[coolant]=120;
     return;
    }
-   set(coolant,STEAM,34+rand(16));
+   evaporate(coolant,34+rand(16),lava);
    if(time-lastHiss<5)return;
    fx('hiss',lava%W,Math.floor(lava/W),19);
    lastHiss=time;sound('hiss');
@@ -280,7 +314,7 @@ const SandWorld=(()=>{
    }
   }
   const around=[-W,1,W,-1];
-  function update(i,x,t){
+  function update(i,x,t,carried=false){
    const side=rand(2)?1:-1;
    const base=i+down,above=i-down,next=i+side*across;
    const below=onBoard(i,base),room=onBoard(i,next);
@@ -311,10 +345,11 @@ const SandWorld=(()=>{
       return;
      }
      if(t===COTTON&&(b===WATER||b===BRINE)&&!attr[i]){set(i,COTTON,b===WATER?1:2);set(j,AIR);return}
+     if(t===BRINE&&b===ROCK&&heat[j]>=58){evaporate(i);return}
      if(b===LAVA||b===FIRE){
       if(t===COTTON)set(i,attr[i]?COTTON:FIRE);
       if(t===SNOW)set(i,WATER);
-      if(t===BRINE){if(b===LAVA)quench(j,i);else{set(i,STEAM,24);set(j,AIR)}}
+      if(t===BRINE){if(b===LAVA)quench(j,i);else{set(j,AIR);evaporate(i)}}
       return;
      }
     }
@@ -379,6 +414,7 @@ const SandWorld=(()=>{
     if(t===WATER){
      if(heat[i])heat[i]--;
      if(thermal===100)soak(i);
+     else if(thermal>=58){evaporate(i);return}
     }else{
      if(t===ROCKET){
       // Direct taps fire immediately. Heat and adjacent shells light a short fuse.
@@ -388,6 +424,7 @@ const SandWorld=(()=>{
      }
      if(t===CORN){
       if(!attr[i])attr[i]=55+rand(150);
+      if(carried&&thermal===100)catchHeat(i);
       if(thermal>=15||heat[i]>=30)heat[i]=Math.min(255,heat[i]+1);
       else if(heat[i]&&time%4===0)heat[i]--;
       if(heat[i]>=attr[i]){ignite(i);return}
@@ -411,6 +448,7 @@ const SandWorld=(()=>{
      const j=i+d;
      if(grid[j]===WATER&&Math.abs(j%W-x)<=1){soak(j);set(j,STEAM,18);return}
     }
+    if(carried){if(--attr[i]===0)set(i,AIR);return}
     // Rising air lifts loose grains above the flame. Stacked fire only acts at the surface.
     if(onBoard(i,above)&&grid[above]!==FIRE&&rand(3)===0){
      const dx=rand(5)-2,cross=across===1?x:Math.floor(i/W);
@@ -436,17 +474,19 @@ const SandWorld=(()=>{
     if(--attr[i]===0||!onBoard(i,above)){set(i,AIR);return}
     if(t===FIRE&&fuel[i]&&attr[i]===44&&rand(8)===0){set(i,ASH);return}
     if(t===FIRE&&attr[i]>44)return;
+    if(carried)return;
     if(t===STEAM&&(grid[above]===WATER||grid[above]===BRINE)){swap(i,above);return}
     const j=above+side*across;
     if(room&&!grid[j]&&rand(3)===0)swap(i,j);
     else if(!grid[above])swap(i,above);
     return;
    }
+   if(carried)return;
    // Cooled grains settle through sand and liquids, while steam rises past them.
    if(t===GRAVEL&&attr[i])attr[i]--;
    const liquid=t===WATER||t===LAVA||t===BRINE;
    const can=j=>!grid[j]||(grid[j]===WATER&&((!liquid&&t!==POP)||t===BRINE))||
-    (t===GRAVEL&&(grid[j]===BRINE||grid[j]===STEAM||grid[j]===LAVA||grid[j]===SAND));
+    (t===GRAVEL&&(grid[j]===BRINE||grid[j]===STEAM||grid[j]===SALT||grid[j]===LAVA||grid[j]===SAND));
    if(t===BRINE&&below&&grid[base]===WATER&&room&&
       grid[next]===WATER&&grid[base+side*across]===WATER&&rand(3)===0){
     swap(i,base+side*across);return;
@@ -498,11 +538,32 @@ const SandWorld=(()=>{
   // Accumulate fan velocity for the vortex pass. A particle may only move
   // once per tick, so overlapping winds must agree before moving it.
   const windX=new Float32Array(N),windY=new Float32Array(N);
+  const fanReach=92,fanRadius=d=>11+d*.27,fanPower=d=>6*(1-d/fanReach)**1.45;
+  const reach=104,inward=d=>Math.max(-.48,Math.min(.64,(d-23)/32));
+  const swirlScale=(d,p)=>5.5*(1-d/reach)/(d*Math.sqrt(1+p*p));
+  const carriedAt=new Uint32Array(N);
+  function catchHeat(i){
+   if(grid[i]===ROCKET&&!attr[i])attr[i]=9+rand(12);
+   if(grid[i]===CORN)heat[i]=Math.max(30,heat[i]);
+  }
+  function carryWind(i,j){
+   // A momentary contact counts even if the two cells separate in this gust.
+   const t=grid[i];
+   if(t===FIRE||t===LAVA||t===CORN||t===ROCKET){
+    for(const d of around){
+     const k=i+d;
+     if(!onBoard(i,k))continue;
+     if(t===FIRE||t===LAVA)catchHeat(k);
+     else if(grid[k]===FIRE||grid[k]===LAVA)catchHeat(i);
+    }
+   }
+   swap(i,j);carriedAt[j]=time;
+  }
   function blow({x,y,dir},collect=false){
-   const [dx,dy]=directions[dir],reach=92;
+   const [dx,dy]=directions[dir],reach=fanReach;
    // Process the leading edge first so a gust can lift a layer off a pile.
    for(let d=reach-1;d>=0;d--){
-    const radius=11+d*.27,strength=6*(1-d/reach)**1.45;
+    const radius=fanRadius(d),strength=fanPower(d);
     for(let k=-Math.floor(radius);k<=radius;k++){
      const a=x+d*dx-k*dy,b=y+d*dy+k*dx;
      if(!inside(a,b))continue;
@@ -524,17 +585,18 @@ const SandWorld=(()=>{
       target=tx+ty*W;
      }
      if(target<0)set(i,AIR);
-     else if(target!==i)swap(i,target);
-     else if(lift&&b>0&&!grid[i-W])swap(i,i-W);
+     else if(target!==i)carryWind(i,target);
+     else if(lift&&b>0&&!grid[i-W])carryWind(i,i-W);
     }
    }
   }
   // Counterclockwise in screen coordinates. Wind curls inward at the rim
   // and turns outward near the quiet eye, so grains keep circulating.
   function typhoon({x,y},mixed){
-   const reach=104;
+   const reverse=time%2===0;
    const left=Math.max(0,x-reach),right=Math.min(W-1,x+reach);
-   for(let b=Math.max(0,y-reach);b<=Math.min(H-1,y+reach);b++){
+   const top=Math.max(0,y-reach),bottom=Math.min(H-1,y+reach);
+   for(let b=reverse?bottom:top;b>=top&&b<=bottom;b+=reverse?-1:1){
     const v=b-y,step=v>=0?-1:1;
     // Work from the leading side to lift grains packed against the floor.
     for(let a=step<0?right:left;a>=left&&a<=right;a+=step){
@@ -543,13 +605,12 @@ const SandWorld=(()=>{
      const u=a-x,d=Math.sqrt(u*u+v*v);
      if(d<4||d>=reach)continue;
      // Pull in sooner, with a small outward current close to the eye.
-     const inward=Math.max(-.48,Math.min(.64,(d-23)/32));
-     const speed=5.5*(1-d/reach),scale=speed/(d*Math.sqrt(1+inward*inward));
-     const dx=(v-u*inward)*scale+(mixed?windX[i]:0);
-     const dy=(-u-v*inward)*scale+(mixed?windY[i]:0);
+     const radial=inward(d),scale=swirlScale(d,radial);
+     const dx=(v-u*radial)*scale+(mixed?windX[i]:0);
+     const dy=(-u-v*radial)*scale+(mixed?windY[i]:0);
      const length=Math.sqrt(dx*dx+dy*dy);
      const n=Math.min(7,Math.floor(length+Math.random()));
-     if(!n){if(mixed&&(windX[i]||windY[i]))moved[i]=time;continue}
+     if(!n){if(mixed&&(windX[i]||windY[i]))carriedAt[i]=moved[i]=time;continue}
      let dest=i;
      for(let k=1;k<=n;k++){
       const tx=a+Math.round(k*dx/length),ty=b+Math.round(k*dy/length);
@@ -558,15 +619,21 @@ const SandWorld=(()=>{
       dest=j;
      }
      if(dest===i){
-      // Slide one cell along a blocked face instead of locking the next row.
+      // A crowded ring needs some lateral escape. Try the leading side
+      // first, then drift across the flow without displacing solid walls.
+      const sx=Math.sign(dx),sy=Math.sign(dy);
       const horizontal=Math.abs(dx)>=Math.abs(dy);
-      const sx=Math.sign(dx),sy=Math.sign(dy)*W;
-      for(const step of horizontal?[sx,sy]:[sy,sx]){
-       if(step&&onBoard(i,i+step)&&!grid[i+step]){dest=i+step;break}
+      const forward=horizontal?sx:sy*W,side=horizontal?W:1;
+      const sign=rand(2)?1:-1;
+      for(const step of [forward,forward+side*sign,forward-side*sign,side*sign,-side*sign]){
+       const j=i+step;
+       if(!onBoard(i,j)||grid[j])continue;
+       if(Math.abs(step)>1&&Math.abs(step)!==W&&grid[i+forward]&&grid[j-forward])continue;
+       dest=j;break;
       }
      }
-     if(dest!==i)swap(i,dest);
-     else if(mixed&&(windX[i]||windY[i]))moved[i]=time;
+     if(dest!==i)carryWind(i,dest);
+     else if(mixed&&(windX[i]||windY[i]))carriedAt[i]=moved[i]=time;
     }
    }
   }
@@ -696,7 +763,12 @@ const SandWorld=(()=>{
     const start=(down>0?row:depth-1-row)*Math.abs(down);
     for(let col=inc>0?0:span-1;col>=0&&col<span;col+=inc){
      const i=start+col*across;
-     if(grid[i]&&moved[i]!==time)update(i,i%W,grid[i]);
+     const t=grid[i];
+     if(!t)continue;
+     if(moved[i]!==time)update(i,i%W,t);
+     // Advection replaces gravity, never a fuse, heat transfer or lifetime.
+     else if(carriedAt[i]===time&&(t===CORN||t===ROCKET||t===FIRE||t===STEAM||t===BRINE||t===WATER))
+      update(i,i%W,t,true);
     }
    }
   }

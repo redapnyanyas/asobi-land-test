@@ -14,10 +14,10 @@ const materials=[
  [WATER,'みず',[5,14]],[RAIN,'あまぐも','rain'],[STORM,'かみなりぐも','storm'],[BLIZZARD,'ふぶき',null],[FIRE,'ひ','fire'],[LAVA,'ようがん','lava'],
  [ROCKET,'はなび','rocket'],[CORN,'ポップコーン',[23,8]],[COPY,'コピーき','copy'],
  [SALT,'しお','salt'],[COTTON,'わた','cotton'],
- ['bomb','ばくだん','bomb'],['fan','せんぷうき','fan'],['typhoon','たつまき','typhoon'],['hole','ブラックホール','hole'],['erase','けしごむ','erase']
+ ['bomb','ばくだん','bomb'],['fan','せんぷうき','fan'],['typhoon','うずまき','typhoon'],['hole','ブラックホール','hole'],['erase','けしごむ','erase']
 ];
 
-const englishTools=['Sand','Soil','Seed','Wood','Rock','Ice','Water','Rain cloud','Storm cloud','Blizzard','Fire','Lava','Fireworks','Popcorn','Copier','Salt','Cotton','Bomb','Fan','Tornado','Black hole','Eraser'];
+const englishTools=['Sand','Soil','Seed','Wood','Rock','Ice','Water','Rain cloud','Storm cloud','Blizzard','Fire','Lava','Fireworks','Popcorn','Copier','Salt','Cotton','Bomb','Fan','Whirlpool','Black hole','Eraser'];
 const englishColors=['Sand','Red','Orange','Yellow','Lime','Green','Sky blue','Blue','Purple','Pink','White','Black','Rainbow'].map((name,i)=>i?name+' sand':name);
 const scenesEN={
  bottle:['Rainbow bottle','Switch on tilt or press an arrow.'],
@@ -99,16 +99,36 @@ function select(t,say=true){
  if(say&&t==='bomb')tip(tr('おさえていると そのばで ドカン','Hold to blow it up here!'));
  if(say){sound.speak(controls.get(t).getAttribute('aria-label'));cue('choose')}
 }
-function drawTyphoon(c,phase){
- c.save();c.lineWidth=.9;c.strokeStyle='#195782';c.lineCap='round';
- for(let j=5;j>=0;j--){
-  const r=11-j*1.72,y=j*3.65-9,x=Math.sin(phase*.5+j*.82)*j*.78;
-  c.beginPath();c.ellipse(x,y,r,2.4+j*-.15,-.11,0,Math.PI*2);
-  c.fillStyle=j%2?'#5ccce9':'#b1f3fc';c.fill();c.stroke();
-  const p=phase+j*1.4;
-  c.beginPath();c.ellipse(x,y,r*.81,1.36,-.11,p,p+1.6);
-  c.strokeStyle='white';c.stroke();c.strokeStyle='#195782';
+const spiral=new Path2D();
+for(let i=0;i<=100;i++){
+ const r=1+i*.104,a=i*.121;
+ spiral.lineTo(r*Math.cos(a),r*Math.sin(a));
+}
+function drawSwirl(c,phase){
+ c.save();c.rotate(-phase);c.lineCap=c.lineJoin='round';
+ c.lineWidth=4.4;c.strokeStyle='#126995';c.stroke(spiral);
+ c.lineWidth=3;c.strokeStyle='#75e7f5';c.stroke(spiral);
+ c.lineWidth=.9;c.strokeStyle='#f0ffff';c.stroke(spiral);
+ c.restore();
+}
+// Keep the frame, post, grille and hub still. The blades spin behind the hub.
+function propeller(c,phase){
+ c.save();c.translate(-1.04,-1.48);
+ c.beginPath();c.arc(0,0,5.95,0,2*Math.PI);c.clip();
+ c.fillStyle='#e1fcff';c.fillRect(-6,-6,12,12);
+ c.save();c.rotate(phase);
+ for(let i=0;i<3;i++){
+  c.rotate(2*Math.PI/3);c.beginPath();c.moveTo(-.7,0);
+  c.bezierCurveTo(-3,-2,-1.5,-6.1,1.7,-5.3);
+  c.bezierCurveTo(5,-4.2,3.5,-1.9,.6,0);c.closePath();
+  c.fillStyle='#66deda';c.fill();c.strokeStyle='#653c2a';c.lineWidth=.35;c.stroke();
  }
+ c.restore();c.strokeStyle='#67443088';c.lineWidth=.22;
+ for(let i=0;i<8;i++){
+  c.rotate(Math.PI/4);c.beginPath();c.moveTo(0,0);c.lineTo(0,6);c.stroke();
+ }
+ c.beginPath();c.arc(0,0,1.65,0,2*Math.PI);
+ c.fillStyle='#48d6d6';c.fill();c.strokeStyle='#623c28';c.lineWidth=.42;c.stroke();
  c.restore();
 }
 function crystal(c,x,y,r){
@@ -169,7 +189,7 @@ for(const [key,label,art] of materials){
  if(key==='typhoon'||key===BLIZZARD){
   img.width=img.height=192;img.setAttribute('aria-hidden','true');
   const c=img.getContext('2d');c.translate(96,96);c.scale(6.8,6.8);
-  if(key===BLIZZARD)crystal(c,0,0,11);else drawTyphoon(c,.95);
+  if(key===BLIZZARD)crystal(c,0,0,11);else drawSwirl(c,.95);
  }else if(typeof art==='string'){
   img.alt='';img.src=art==='bomb'?'word-art/bomb.webp':'sand/'+art+'.webp';images[key]=img;
   img.onload=()=>{dirty=true};
@@ -355,7 +375,7 @@ function render(c,w,id){
   if(t==='bomb'){
    c.scale(.25,.25);drawBomb(c,images.bomb,0,0,53,Math.ceil(life/30));
   }else if(t==='typhoon'){
-   drawTyphoon(c,on?time*.14:.95);
+   drawSwirl(c,on?time*.14:.95);
   }else if(t==='hole'){
    if(on)c.rotate(time*.11);
    c.fillStyle='#8545c7';c.beginPath();c.arc(0,0,7.7,0,Math.PI*2);c.fill();
@@ -372,6 +392,7 @@ function render(c,w,id){
    c.fillStyle='#140d23';c.beginPath();c.arc(0,0,4.6,0,Math.PI*2);c.fill();
   }else{
    sprite(t,0,0,19);
+   propeller(c,on?time*.39:0);
    c.rotate(dir*Math.PI/2);
    if(on){
     c.fillStyle='#ffffff';

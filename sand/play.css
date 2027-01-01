@@ -173,3 +173,8 @@ form{justify-content:space-between;margin-bottom:8px}h2{font-size:18px;margin:0}
 #cloudMenu:after{content:'';position:absolute;top:100%;left:var(--arrow);transform:translateX(-50%);border:9px solid transparent;border-top-color:#e3a55e}
 #cloudMenu button{flex-direction:column;font-size:13px;width:104px;min-height:74px}
 #cloudMenu img{width:46px;height:46px;flex:none}
+
+@media(min-width:700px) and (min-height:650px){
+ #tools{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #tools button.long span:last-child{font-size:min(.9em,2.45cqw)}
+}

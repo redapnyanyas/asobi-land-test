@@ -1148,7 +1148,7 @@ $('kanaMic').onclick=()=>{
 const traceOnPhone=/^iPhone$/i.test(navigator.platform||'')||/\biPhone\b/i.test(navigator.userAgent||'');
 const traceAcceptsPointer=type=>type==='pen'||type==='touch';
 const tracePrompt='ゆびや ペンで なぞってね';
-const traceCanvas=$('traceCanvas'),tx=traceCanvas.getContext('2d');const traceInk=document.createElement('canvas');traceInk.width=traceInk.height=600;const ix=traceInk.getContext('2d',{willReadFrequently:true});const traceTarget=document.createElement('canvas');traceTarget.width=traceTarget.height=600;const mx=traceTarget.getContext('2d',{willReadFrequently:true});let traceLevel=1,traceIndex=0,traceOptions=[],traceActive=false,tracePrev=null,tracePath=null,traceProgress=0;
+const traceCanvas=$('traceCanvas'),tx=traceCanvas.getContext('2d');const traceInk=document.createElement('canvas');traceInk.width=traceInk.height=600;const ix=traceInk.getContext('2d',{willReadFrequently:true});const traceTarget=document.createElement('canvas');traceTarget.width=traceTarget.height=600;const mx=traceTarget.getContext('2d',{willReadFrequently:true});let traceLevel=1,traceIndex=0,traceOptions=[],traceActive=false,tracePrev=null,traceProgress=0;
 const traceKanaChars='あいうえおかきくけこさしすせそ';
 let traceSamples=null,traceKanaLoading=null;
 function tracePresets(){
@@ -1166,29 +1166,28 @@ function tracePresets(){
  }
  return traceKanaLoading;
 }
-const traceDefs={1:[['まっすぐ','M 95 300 L 505 300'],['たて','M 300 90 L 300 510'],['ジグザグ','M 90 150 L 210 430 L 330 150 L 450 430']],2:[['なみ','M 70 320 Q 160 110 250 320 T 430 320 T 530 320'],['カーブ','M 110 480 Q 50 90 490 125'],['ぐるぐる','M 300 300 C 120 110 80 460 300 470 C 540 480 550 140 310 125']],3:[['まる','M 300 110 A 190 190 0 1 1 299 110'],['さんかく','M 300 100 L 510 470 L 90 470 Z'],['しかく','M 125 125 L 475 125 L 475 475 L 125 475 Z'],['ほし','M 300 90 L 360 250 L 530 250 L 390 355 L 450 525 L 300 420 L 150 525 L 210 355 L 70 250 L 240 250 Z'],['ハート','M 300 480 C 130 330 60 240 155 150 C 220 90 280 140 300 190 C 340 90 440 100 480 180 C 540 290 400 410 300 480 Z']]};
 function renderTraceManage(){const root=$('traceManage');root.replaceChildren();traceItems.forEach(it=>makeTile(root,it.data,()=>{},async()=>{await exOp('trace','readwrite',s=>s.delete(it.id));await refreshExtra()}))}
 extraUploads('trace',()=>traceItems);
 document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
  const level=Number(b.dataset.traceLevel);
  traceLevel=level;traceIndex=0;
- if(level<=3){traceOptions=traceDefs[level].map(([label,path])=>({label,path}));traceStart();return}
- const preset=level===4,digits=level===6,root=$('traceTiles'),help=$('traceGalleryHelp');
- root.replaceChildren();root.classList.toggle('digits',digits);
- $('traceGalleryTitle').textContent=preset?'もじと え':'じゆうなぞり';
- help.textContent=preset?'よみこみちゅう…':'🔒 を1びょう おして おてほんを とうろくできるよ';
+ const preset=level===4,guided=level<=3||level===6,root=$('traceTiles'),help=$('traceGalleryHelp');
+ root.replaceChildren();root.classList.toggle('digits',guided);
+ root.classList.toggle('routes',level<=3);
  $('traceKanaCredit').hidden=!preset;
  show('traceGallery');
- if(digits){
+ if(guided){
   $('lock').classList.add('hidden');
-  $('traceGalleryTitle').textContent='すうじを えらぼう';help.textContent='';
-  traceOptions=DigitTrace.paths.map((_,i)=>({label:String(i),digit:i}));
-  traceOptions.forEach(({label},i)=>{
-   const tile=document.createElement('button');tile.textContent=label;
+  $('traceGalleryTitle').textContent=level===6?'すうじを えらぼう':'なにを なぞる？';help.textContent='';
+  traceOptions=GuidedTrace.options(level);
+  traceOptions.forEach((option,i)=>{
+   const tile=document.createElement('button');GuidedTrace.preview(tile,option);
    tile.onclick=()=>{traceIndex=i;traceStart()};root.append(tile);
   });
   return;
  }
+ $('traceGalleryTitle').textContent=preset?'もじと え':'じゆうなぞり';
+ help.textContent=preset?'よみこみちゅう…':'🔒 を1びょう おして おてほんを とうろくできるよ';
  try{
   const options=preset?await tracePresets():traceItems.map((it,i)=>({label:'おてほん '+(i+1),image:it.data}));
   if(screen!=='traceGallery'||traceLevel!==level)return;
@@ -1203,25 +1202,25 @@ document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
   if(screen==='traceGallery'&&traceLevel===level)help.textContent='もじを よみこめなかったよ。もどって もういちど ひらいてね。';
  }
 });
-let digitGame=null,traceReference=null,tracePointer=null,traceMark=null,traceToken=0,traceFrame=0;
+let guidedGame=null,traceReference=null,tracePointer=null,traceMark=null,traceToken=0,traceFrame=0;
 const traceCar=$('traceCar');
 if(traceOnPhone)traceCar.classList.add('phone-car');
 let traceCarFrom=null,traceCarAngle=0,traceCarRight=false;
 function traceMessage(text){if($('traceStatus').textContent!==text)$('traceStatus').textContent=text}
 function traceStop(){tracePointer=null;traceActive=false;tracePrev=null;traceCarFrom=null}
-function stopDigit(){
- if(!digitGame)return;
- digitGame.stop();digitGame=null;GameCues.stop();
+function stopGuided(){
+ if(!guidedGame)return;
+ guidedGame.stop();guidedGame=null;GameCues.stop();
 }
 function traceStart(){
- stopDigit();
+ stopGuided();
  traceStop();traceMark=null;traceCarAngle=0;traceCarRight=false;traceCar.style.display='none';traceProgress=0;
  $('tracing').querySelectorAll('.trace-confetti-layer').forEach(el=>el.remove());
  const o=traceOptions[traceIndex],label=$('traceLabel');
- label.textContent=o.label;label.style.fontFamily=o.kana?'AsobiTraceKana':'';$('tracing').classList.toggle('digit',o.digit!==undefined);
- if(o.digit!==undefined){
-  traceToken++;traceReference=null;tracePath=null;
-  digitGame=DigitTrace.game(tx,o.digit,traceMessage,()=>{traceCelebrate();traceClap()});
+ label.textContent=o.label;label.style.fontFamily=o.kana?'AsobiTraceKana':'';$('tracing').classList.toggle('digit',!!o.strokes);
+ if(o.strokes){
+  traceToken++;traceReference=null;
+  guidedGame=GuidedTrace.game(tx,o.strokes,ix,traceMessage,()=>{traceCelebrate();traceClap()});
  }else traceDrawBase();
  show('tracing');
 }
@@ -1233,16 +1232,7 @@ function traceDrawBase(){
   traceReference=mx.getImageData(0,0,600,600).data;
   $('traceDone').disabled=false;traceMessage(tracePrompt);
  }
- if(o.path){
-  tracePath=new Path2D(o.path);
-  tx.save();tx.lineCap='round';tx.lineJoin='round';
-  tx.lineWidth=49;tx.strokeStyle='#99aeb5';tx.stroke(tracePath);
-  tx.lineWidth=44;tx.strokeStyle='#d1dbdf';tx.stroke(tracePath);
-  tx.setLineDash([4,24]);tx.lineWidth=7;tx.strokeStyle='#fffce2';tx.stroke(tracePath);tx.restore();
-  mx.lineWidth=13;mx.lineCap='round';mx.lineJoin='round';mx.strokeStyle='#000';mx.stroke(tracePath);
-  ready();
- }else{
-  tracePath=null;$('traceDone').disabled=true;traceMessage('よみこみちゅう…');
+ $('traceDone').disabled=true;traceMessage('よみこみちゅう…');
   const im=new Image();
   im.onload=()=>{
    if(token!==traceToken)return;
@@ -1256,29 +1246,10 @@ function traceDrawBase(){
   };
   im.onerror=()=>{if(token===traceToken)traceMessage('この えを ひらけなかったよ')};
   im.src=o.image;
- }
-}
-function onRoad(p){
- if(!tracePath)return true;
- const x=Math.round(p.x),y=Math.round(p.y);
- if(traceReference[(y*600+x)*4+3]>50)return true;
- for(let dy=-18;dy<=18;dy+=6)for(let dx=-18;dx<=18;dx+=6){
-  const xx=x+dx,yy=y+dy;
-  if(xx>=0&&xx<600&&yy>=0&&yy<600&&traceReference[(yy*600+xx)*4+3]>50)return true;
- }
- return false;
 }
 function traceSegment(p){
- if(!onRoad(p)){traceMessage('みちに もどってね');tracePrev=null;traceCarFrom=null;return}
  if(!tracePrev){tracePrev=p;traceMessage(tracePrompt)}
  const len=Math.hypot(p.x-tracePrev.x,p.y-tracePrev.y);
- if(tracePath&&len>10){
-  for(let d=6;d<len;d+=6){
-   if(!onRoad({x:tracePrev.x+(p.x-tracePrev.x)*d/len,y:tracePrev.y+(p.y-tracePrev.y)*d/len})){
-    tracePrev=p;traceCarFrom=null;traceCarAt(p);return;
-   }
-  }
- }
  for(const c of [tx,ix]){
   c.beginPath();c.moveTo(tracePrev.x,tracePrev.y);c.lineTo(p.x,p.y);
   c.lineWidth=c===tx?7:17;c.lineCap='round';c.strokeStyle=c===tx?'#f45b48':'#000';c.stroke();
@@ -1286,26 +1257,31 @@ function traceSegment(p){
  traceProgress+=len;tracePrev=p;traceCarAt(p);
  if(traceProgress>440)traceMessage('✨ たくさん かけたね！');
 }
+function traceInput(p,begin=false){
+ if(!guidedGame){traceSegment(p);return}
+ if(traceOptions[traceIndex].car)traceCarAt(p);
+ if(begin)guidedGame.begin(p);else guidedGame.move(p);
+}
 traceCanvas.addEventListener('pointerdown',e=>{
- if((!traceReference&&!digitGame)||traceActive)return;
+ if((!traceReference&&!guidedGame)||traceActive)return;
  if(!traceAcceptsPointer(e.pointerType)){traceMessage(tracePrompt);return}
  if(e.pointerType==='touch'&&!e.isPrimary)return;
  e.preventDefault();traceCanvas.setPointerCapture(e.pointerId);
  tracePointer=e.pointerId;traceActive=true;tracePrev=null;
  const p=pointOnCanvas(e,traceCanvas);
- if(digitGame)digitGame.begin(p);else traceSegment(p);
+ traceInput(p,true);
 });
 traceCanvas.addEventListener('pointermove',e=>{
  if(!traceActive||e.pointerId!==tracePointer||!traceAcceptsPointer(e.pointerType))return;
  e.preventDefault();const rect=drawingRect(traceCanvas);
  for(const ev of strokeSamples(e)){
   const p=pointOnCanvas(ev,traceCanvas,rect);
-  if(digitGame)digitGame.move(p);else traceSegment(p);
+  traceInput(p);
  }
 });
 for(const t of ['pointerup','pointercancel','lostpointercapture'])traceCanvas.addEventListener(t,e=>{
  if(e.pointerId!==tracePointer)return;
- if(t==='pointerup'&&digitGame)digitGame.move(pointOnCanvas(e,traceCanvas));
+ if(t==='pointerup'&&guidedGame)traceInput(pointOnCanvas(e,traceCanvas));
  traceStop();
 });
 function traceCarAt(p,trackDirection=true){
@@ -1371,7 +1347,7 @@ document.addEventListener('asobi-leave',({detail:id})=>{
   bucketOwner=bucketBase=bucketSeen=bucketQueue=null;tintedStampMasks.clear();
  }
  if(id==='tracing'){
-  stopDigit();traceToken++;traceStop();traceReference=null;traceMark=null;
+  stopGuided();traceToken++;traceStop();traceReference=null;traceMark=null;
   $('tracing').querySelectorAll('.trace-confetti-layer').forEach(el=>el.remove());
  }
  if(id==='kana'||id==='abc'||id==='coloring')quietBoard();
@@ -1387,8 +1363,7 @@ goBack=function(){
  if(screen==='abc'){
   abcUnits=[];abcInputMessage='';$('abcDictation').value='';$('abcDictationWrap').hidden=true;abcRefresh();
  }
- if(screen==='tracing'&&traceLevel===6){show('traceGallery');$('lock').classList.add('hidden');return}
- if(screen==='tracing'&&traceLevel<=3){show('traceMenu');return}
+ if(screen==='tracing'&&guidedGame){show('traceGallery');$('lock').classList.add('hidden');return}
  oldBack();
 };
 $('back').onclick=()=>goBack();

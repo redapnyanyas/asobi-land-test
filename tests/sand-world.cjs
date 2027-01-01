@@ -394,3 +394,31 @@ function crossedWind(reverse){
 }
 assert.deepEqual(crossedWind(true),crossedWind(false));
 console.log('PASS cold gusts, snow clouds and overlapping winds in both placement orders');
+
+// Wind must move flakes, without carrying the cold through a solid wall.
+for(const t of ['fan','typhoon']){
+ load(0);w.tools.push({x:70,y:80,t,on:true,dir:0});
+ w.paint(95,80,3,S.BLIZZARD);run(4);
+ assert.ok(w.flakes.every(f=>t==='fan'?f.x>101:f.y<71));
+}
+load(0);w.tools.push({x:65,y:80,t:'fan',on:true,dir:0});
+for(let y=40;y<100;y++)w.put(90,y,ROCK);
+w.paint(78,80,2,S.BLIZZARD);run(8);assert.equal(w.flakes.length,0);
+for(const t of [FIRE,LAVA]){
+ load(0);w.put(80,149,S.BRINE,1);w.put(80,148,t);run(1);
+ assert.equal(count(S.SALT),1);assert.equal(count(S.BRINE),0);assert.equal(count(S.STEAM),1);
+}
+load(0);w.tools.push({x:90,y:75,t:'typhoon',on:true});
+w.put(115,75,CORN);w.paint(115,75,1,FIRE);
+w.put(65,75,S.ROCKET);w.put(66,75,FIRE);run(230);
+assert.ok(events.pop&&events.fireworks);
+assert.equal(count(FIRE)+count(CORN)+count(S.ROCKET),0);
+load(0);w.tools.push({x:90,y:75,t:'typhoon',on:true});
+for(let x=55;x<125;x++)for(let y=40;y<110;y++)w.put(x,y,SAND,x+y*W);
+run(100);let changing=0;
+for(let n=0;n<20;n++){
+ const previous=w.attr.slice();run(1);
+ for(let i=0;i<previous.length;i++)if(w.grid[i]&&previous[i]!==w.attr[i])changing++;
+}
+assert.equal(count(SAND),4900);assert.ok(changing/20>3000);
+console.log('PASS wind-driven snow, evaporation, airborne heat and dense swirl');

@@ -1044,8 +1044,19 @@ main>#game:not(.hidden){
 #tracing .trace-toolbar{flex:none;gap:clamp(4px,1vw,12px);flex-wrap:wrap}
 #tracing .trace-toolbar button{padding:8px 10px;min-height:39px;font-size:clamp(13px,1.8vw,19px)}
 #tracing #traceStatus{margin:2px auto;flex:none;font-size:clamp(12px,1.75vw,17px)}
-#traceCar{font-size:clamp(23px,5.2vmin,39px)!important}
+#traceCar{font-size:clamp(32px,6.5vmin,58px)!important;width:1.22em;height:1.22em;background:url('word-art/words-01.webp?v=2') 33.333333% 33.333333% / 400% 400% no-repeat}
 #traceCar.phone-car{font-size:32px!important}
+#app #traceTiles.routes{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:clamp(8px,2vmin,18px)}
+#app #traceTiles.routes button{width:min(28%,22dvh);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(14px,2.6vmin,24px);line-height:1.1;padding:3px}
+#traceTiles.routes canvas{width:75%;height:68%;object-fit:contain}
+@media(orientation:landscape){
+ #app #traceTiles.routes button{width:min(18%,39dvh)}
+}
+@media(orientation:portrait) and (max-width:580px){
+ #app #traceTiles.routes{max-width:100%}
+ #app #traceTiles.routes button{width:min(44%,21dvh)}
+ #traceMenu .trace-levels button:last-child{grid-column:1/-1}
+}
 @media(max-width:580px){
  #app #traceMenu .trace-levels{grid-template-columns:repeat(2,minmax(0,1fr))}
  #traceMenu .trace-levels button{font-size:16px;padding:8px}
