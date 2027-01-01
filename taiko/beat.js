@@ -376,11 +376,19 @@ const TaikoBeat=(()=>{
    for(const s of active)s.stop();
    active.clear();epoch++;session(false);
   }
-  const api={unlock,start,now,stop,session,clear,hit:rim=>!silent&&play(clips[+rim],fx,ac.currentTime),
+  const api={unlock,start,now,stop,session,clear,hit:(rim,when)=>!silent&&play(clips[+rim],fx,when??ac.currentTime),
    volume(a,b){if(music){music.gain.value=a/100;fx.gain.value=b/100}},
    pause(){if(!silent)ac.suspend().catch(()=>{});session(false)}};
   return api;
  }
- return {songs,round,audio};
+ function example({notes,rollGoal}){
+  const hits=[];
+  for(const n of notes){
+   const count=n.duration?Math.max(rollGoal,Math.ceil(n.duration/.16)):1;
+   for(let i=0;i<count;i++)hits.push({at:n.at+i*n.duration/count,rim:!!n.rim});
+  }
+  return hits;
+ }
+ return {songs,round,audio,example};
 })();
 

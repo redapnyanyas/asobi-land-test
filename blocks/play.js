@@ -14,8 +14,11 @@ let space=false,bounce=false,clock=0,previous=0,dents=[],lesson;
 let showTotal=true,voice='ja',effects=true,expires=0,particles=[],history=[],dirty=true;
 const tablet=matchMedia('(min-width:700px) and (min-height:560px)');
 const wideKey='asobi-block-wide:'+location.pathname;
-let wide=false;
-try{wide=localStorage.getItem(wideKey)==='1'}catch{}
+let wide=!tablet.matches;
+try{
+  const saved=localStorage.getItem(wideKey);
+  if(saved==='0'||saved==='1')wide=saved==='1';
+}catch{}
 const sum=()=>pieces.reduce((n,p)=>n+(p.bomb?0:p.cells.length),0);
 function update(){
   $('count').textContent=sum();
@@ -51,7 +54,7 @@ for(let n=1;n<=6;n++){
 choose(1);
 BlockSkin.init(()=>{dirty=true});
 function settings(){
-  $('fieldSize').hidden=!tablet.matches;
+  $('fieldSize').hidden=false;
   $('wide').setAttribute('aria-pressed',wide);
   $('wide').textContent=wide?'ひろびろ':'ふつう';
   for(const b of document.querySelectorAll('[data-voice]')) b.setAttribute('aria-pressed',b.dataset.voice===voice);
@@ -327,7 +330,10 @@ function resize(contents=pieces){
   field.width=Math.round(rect.width*dpr);field.height=Math.round(rect.height*dpr);
   let size=Math.min(rect.width/8.4,rect.height/8.2,68);
   // Leave room for ten columns, gaps and the number above the tallest tower.
-  if(wide && tablet.matches)size=Math.min(size,Math.max(44,Math.min(rect.width/15,rect.height/12,56)));
+  if(wide){
+    const min=tablet.matches?44:Math.min(29,size*.86);
+    size=Math.min(size,Math.max(min,Math.min(rect.width/15,rect.height/12,56)));
+  }
   for(const p of contents){
     const b=box(p.cells);
     const span=Math.hypot(b.right-b.left+1,b.bottom-b.top+1);

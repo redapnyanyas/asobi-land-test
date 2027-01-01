@@ -168,3 +168,8 @@ form{justify-content:space-between;margin-bottom:8px}h2{font-size:18px;margin:0}
  #choices{grid-template-columns:repeat(7,minmax(0,1fr))}
  #choices button:is([data-map=flowers],[data-map=factory]){font-size:clamp(9px,1.34vw,11px)}
 }
+
+#cloudMenu{position:fixed;z-index:10;display:flex;gap:6px;background:#fff9df;border:2px solid #e3a55e;border-radius:18px;padding:7px;box-shadow:0 5px 14px #65350044}
+#cloudMenu:after{content:'';position:absolute;top:100%;left:var(--arrow);transform:translateX(-50%);border:9px solid transparent;border-top-color:#e3a55e}
+#cloudMenu button{flex-direction:column;font-size:13px;width:104px;min-height:74px}
+#cloudMenu img{width:46px;height:46px;flex:none}

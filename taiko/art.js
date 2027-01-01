@@ -240,7 +240,7 @@ const TaikoArt=(()=>{
   return {turn:dir*sway*(car?.31:.44),lift,step:sway*(car?.05:.14)};
  }
  // Four beats together, four alternating jumps, then a wave along the row.
- function dance(c,key,i,x,floor,s,phase,combo,cheer,entry,compact=false){
+ function dance(c,key,i,x,floor,s,phase,combo,cheer,entry,compact=false,notes=true){
   const dir=i%2?-1:1;
   const bar=(phase%12+12)%12;
   const wave=clamp(Math.min(bar-8,12-bar));
@@ -271,7 +271,7 @@ const TaikoArt=(()=>{
    star(c,cx+dir*s*(.4+.12*f),cy-s*.08,s*.075*f,'#fffce4');
   }
   if(entry>0)c.restore();
-  if(reduced.matches||entry>.72)return;
+  if(!notes||reduced.matches||entry>.72)return;
   const a=(phase*.5+i*.45)%1;
   if(a>0){
    c.save();c.globalAlpha*=Math.sin(a*Math.PI)**2;
@@ -296,6 +296,7 @@ const TaikoArt=(()=>{
     c.restore();
    }
   }
+  if(phase===null){draw(c,key,x,y,s);return}
   const {turn,lift,step}=groove(phase,i,car);
   draw(c,key,x+step*s*.55,y-lift*s*(car?.21:.12),s,turn*(car?1:.72));
  }
@@ -468,7 +469,10 @@ const TaikoArt=(()=>{
      const left=Math.max(goal,x),right=x+n.duration*speed;
      box(c,left-r,mid-r,right-left+2*r,2*r,r,'#ffbc24','#ffed9c',3);
      label(c,n.count>=round.rollGoal?'★':String(round.rollGoal-n.count),left,mid,r*1.12,'#703309',null);
-    }else note(c,x,mid,r,n.rim);
+    }else{
+     note(c,x,mid,r,n.rim);
+     label(c,n.rim?'かっ':'どん',x,mid,r*.78,'#fff',n.rim?'#10476c':'#982612');
+    }
    }
    c.restore();
   }
@@ -515,7 +519,7 @@ const TaikoArt=(()=>{
   const floor=h*.94,base=floor-s*rows;
   const cnt=cast.length;
   const animal=Math.min(h*.235,w/(cast.length*1.09+.3));
-  for(let i=0;i<cnt;i++)dance(c,cast[i],i,w/2+(i-(cnt-1)/2)*animal*1.08,base*.52+animal*.55,animal,t/g.beat,round.stats().max,0,0,cnt>5);
+  for(let i=0;i<cnt;i++)dance(c,cast[i],i,w/2+(i-(cnt-1)/2)*animal*1.08,base*.52+animal*.55,animal,t/g.beat,round.stats().max,0,0,cnt>5,false);
   if(gift===0){
    box(c,w*.025,base,w*.95,rows*s+4,10,'#607880');
    for(let j=0;j<rows;j++)for(let i=0;i<=cols;i++)
@@ -534,10 +538,10 @@ const TaikoArt=(()=>{
    const off=gift?(cols-len)/2:Math.floor((cols-len)/2);
    const x=w/2+(i%cols+off-(cols-1)*.5)*s,y=floor-s*(row+.53);
    const f=Math.min(1,age/.53);
-   if(!gift)prize(c,items[i].key,i,x+(w+s-x)*(1-f)**2,y+s*.045,unit*.91,t/g.beat,true,age-.39);
+   if(!gift)prize(c,items[i].key,i,x+(w+s-x)*(1-f)**2,y+s*.045,unit*.91,null,true,age-.39);
    else{
     const bounce=Math.min(1,Math.max(0,(age-.53)/.25));
-    prize(c,items[i].key,i,x,(y+s)*f*f-s-s*.28*Math.sin(Math.PI*bounce),unit,t/g.beat,false,age-.39);
+    prize(c,items[i].key,i,x,(y+s)*f*f-s-s*.28*Math.sin(Math.PI*bounce),unit,null,false,age-.39);
    }
   }
   if(round.stats().full)for(let i=0;i<32;i++)star(c,w*(i*.618%1),h*((i*.371+t*.4)%1),Math.min(w,h)*.036,['#ffbb27','#f87047','#42bcac'][i%3],5);

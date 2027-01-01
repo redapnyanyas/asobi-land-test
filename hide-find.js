@@ -167,9 +167,9 @@
   // Lean around the side of an object. Keep rotated corners inside the canvas.
   const lean=-spot.angle*Math.PI/1080;
   const k=Math.min(1,1.08/(Math.abs(Math.sin(lean))+Math.cos(lean)));
-  function paint(){
+  function paint(offset=0,turn=0){
    art.save();
-   art.translate(120,120);art.rotate(lean);art.scale(k,k);art.drawImage(pic.c,-120,-120);
+   art.translate(120-offset*Math.sin(spot.angle*Math.PI/180),120-offset*Math.cos(spot.angle*Math.PI/180));art.rotate(lean+turn);art.scale(k,k);art.drawImage(pic.c,-120,-120);
    art.restore();
   }
   paint();
@@ -177,31 +177,51 @@
   const edge=new Path2D(spot.edge),{x,y}=tuck(actor,spot,edge,round);
   // The scene image is the only background. Knock the foreground out of the
   // sticker so fractional CSS scaling cannot resample patches of the scene.
-  art.save();
-  art.scale(240/size,240/size);art.translate(-x,-y);
-  art.clip(edge,'evenodd');
-  art.resetTransform();art.clearRect(0,0,240,240);
-  art.restore();
+  function maskActor(){
+   art.save();
+   art.scale(240/size,240/size);art.translate(-x,-y);
+   art.clip(edge,'evenodd');
+   art.resetTransform();art.clearRect(0,0,240,240);
+   art.restore();
+  }
+  maskActor();
   at(b,x*100/width,y*100/height);
   b.style.width=size*100/width+'%';b.style.height=size*100/height+'%';
   b.setAttribute('aria-label','ここを こする');b.append(actor);$('scene').append(b);
-  let marker;
+  let marker,stopHint=()=>{};
   if(target){
    marker=el('button');marker.setAttribute('aria-label',pic.name+' の ヒント');
-   let motion;
+   let frame,still;
+   stopHint=()=>{
+    if(!still)return;
+    cancelAnimationFrame(frame);
+    art.clearRect(0,0,240,240);art.drawImage(still,0,0);still=null;
+   };
    marker.onclick=()=>{
     if(b.disabled||current!==round)return;
-    GameCues.play('hint');motion?.cancel();
-    motion=actor.animate(matchMedia('(prefers-reduced-motion: reduce)').matches
-     ?[{opacity:.55},{opacity:1}]
-     :['none','translateY(-16%) rotate(-9deg)','rotate(7deg)','translateY(-8%) rotate(-4deg)','none'].map(transform=>({transform})),
-     {duration:580,easing:'ease-out'});
+    stopHint();GameCues.play('hint');
+    // Keep previous rubs and the foreground fixed while the whole picture peeks out.
+    still=sheet();still.getContext('2d').drawImage(actor,0,0);
+    const start=performance.now(),quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function peek(now){
+     const t=Math.max(0,(now-start)/740);
+     if(t>=1||current!==round||b.disabled){stopHint();return}
+     const pulse=Math.sin(Math.PI*t);
+     art.clearRect(0,0,240,240);
+     if(quiet){
+      art.globalAlpha=1-.55*pulse;art.drawImage(still,0,0);art.globalAlpha=1;
+     }else{
+      paint(17*pulse,.13*pulse*Math.sin(4*Math.PI*t));maskActor();
+     }
+     frame=requestAnimationFrame(peek);
+    }
+    frame=requestAnimationFrame(peek);
    };
    const icon=sheet();icon.getContext('2d').drawImage(pic.c,0,0);marker.append(icon);$('targets').append(marker);
   }
   function reveal(){
    if(b.disabled)return;
-   art.clearRect(0,0,240,240);art.drawImage(pic.c,0,0);
+   stopHint();art.clearRect(0,0,240,240);art.drawImage(pic.c,0,0);
    b.className='found';b.disabled=true;b.setAttribute('aria-label',pic.name);
    if(!round.done)GameCues.play(marker?'found':'miss');
    if(marker){marker.disabled=true;marker.setAttribute('aria-label',pic.name);marker.className='found';round.left--}
@@ -218,6 +238,7 @@
   let last,travel=0;
   function rub(e){
    if(b.disabled)return;
+   stopHint();
    const r=b.getBoundingClientRect(),px=(e.clientX-r.left)*240/r.width,py=(e.clientY-r.top)*240/r.height;
    if(px<0||px>240||py<0||py>240){last=null;return}
    // Restore only the rubbed circle, without accumulating translucent ink.
@@ -239,7 +260,7 @@
   $('menu').hidden=!!current;$('game').hidden=!current;
   $('end').hidden=!saved;$('again').hidden=$('choose').hidden=!!saved;
   $('hint').className=current?.done?'win':'';
-  $('hint').textContent=current?.done?'みつけたね！':saved?'こすってみよう':'どこかな？';
+  $('hint').textContent=current?.done?'みつけたね！':saved?'こすってみよう':'えを おすと ゆれるよ！';
  }
  // Keep the recent views per board, including when returning from the menu.
  // The tutorial uses neither the draw nor the history.

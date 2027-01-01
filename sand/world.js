@@ -1,7 +1,7 @@
 // One fixed grid per session. Each cell is updated at most once per 30 Hz tick.
 const SandWorld=(()=>{
  const W=180,H=150,N=W*H;
- const [AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW,GRAVEL]=Array.from({length:25},(_,i)=>i);
+ const [AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW,GRAVEL,BLIZZARD]=Array.from({length:26},(_,i)=>i);
  const palette=['#eac28b','#ff5879','#ff9948','#ffdf43','#93da42','#23cdac','#46bafd','#136bff','#be71e7','#ff8bcc','#fcf8ed','#705665'];
  const directions=[[1,0],[0,1],[-1,0],[0,-1]];
  const rand=n=>Math.floor(Math.random()*n);
@@ -9,7 +9,7 @@ const SandWorld=(()=>{
  const mobile=t=>t===GRAVEL||t===SAND||t===SOIL||t===SEED||t===WATER||t===LAVA||t===FIRE||t===STEAM||t===ASH||t===POP||t===ROCKET||t===CORN||t===SALT||t===BRINE||t===COTTON||t===SNOW;
  function create(sound=()=>{}){
   const grid=new Uint8Array(N),attr=new Uint16Array(N),heat=new Uint8Array(N),moved=new Uint32Array(N);
-  const clouds=[],tools=[],plants=[],effects=[];
+  const flakes=[],clouds=[],tools=[],plants=[],effects=[];
   let time=0,copies=0,iceContacts=0,freezeInterval=36;
   const flying=new Map();
   // Local grid axes. Scan from the low edge so a whole column can fall together.
@@ -93,7 +93,44 @@ const SandWorld=(()=>{
     set(i,g.t,g.v);heat[i]=g.h;fuel[i]=g.f;
    }
   }
+  // A cold gust has a short lifetime even in moving air. It never occupies
+  // a grid cell, so it can also cool the centre of a solid pile of corn.
+  function cool(i){
+   switch(grid[i]){
+    case FIRE:set(i,AIR);break;
+    case WATER:set(i,ICE);break;
+    case LAVA:set(i,GRAVEL,12);break;
+    case CORN:case ROCK:heat[i]=0;break;
+   }
+  }
+  function chillCloud(x,y,r){
+   for(const c of clouds)if(c.t===RAIN&&(x-c.x)**2+(y-c.y)**2<=(r+9)**2)c.t=SNOW;
+  }
+  function drift(){
+   for(let i=flakes.length-1;i>=0;i--){
+    const f=flakes[i];
+    f.x+=gx*.55+Math.sin(f.life*.22+f.phase)*.58;
+    f.y+=gy*.55;
+    const x=Math.round(f.x),y=Math.round(f.y);
+    if(--f.life<=0||!inside(x,y)){
+     flakes[i]=flakes[flakes.length-1];flakes.pop();continue;
+    }
+    chillCloud(x,y,0);
+    const j=x+y*W;
+    if(grid[j]){cool(j);f.life=1}
+   }
+  }
   function paint(x,y,r,t,color){
+   if(t===BLIZZARD){
+    chillCloud(x,y,r);
+    disk(x,y,r,cool);
+    for(let i=0;i<r*3&&flakes.length<600;i++){
+     const phase=Math.random()*Math.PI*2,d=Math.random()*r;
+     flakes.push({x:x+d*Math.cos(phase),y:y+d*Math.sin(phase),life:26+rand(24),phase});
+    }
+    return;
+   }
+   if(!t)for(const f of flakes)if((f.x-x)**2+(f.y-y)**2<=r*r)f.life=1;
    disk(x,y,r,(i)=>{
     if(!t)set(i,AIR);
     else if(t===FIRE&&grid[i]===ROCKET)ignite(i);
@@ -137,7 +174,7 @@ const SandWorld=(()=>{
     }
     if(time%(c.t===STORM?11:3)===0){
      const x=c.x+rand(17)-8,y=c.y+5;
-     if(inside(x,y)&&!grid[x+y*W])put(x,y,WATER);
+     if(inside(x,y)&&!grid[x+y*W])put(x,y,c.t===SNOW?SNOW:WATER);
     }
     if(c.t===STORM&&time>=c.next)strike(c);
    }
@@ -458,7 +495,10 @@ const SandWorld=(()=>{
     }
    }
   }
-  function blow({x,y,dir}){
+  // Accumulate fan velocity for the vortex pass. A particle may only move
+  // once per tick, so overlapping winds must agree before moving it.
+  const windX=new Float32Array(N),windY=new Float32Array(N);
+  function blow({x,y,dir},collect=false){
    const [dx,dy]=directions[dir],reach=92;
    // Process the leading edge first so a gust can lift a layer off a pile.
    for(let d=reach-1;d>=0;d--){
@@ -468,7 +508,12 @@ const SandWorld=(()=>{
      if(!inside(a,b))continue;
      const i=a+b*W;
      if(!mobile(grid[i])||moved[i]===time)continue;
-     const steps=Math.floor(strength*(1-(k/radius)**2)+Math.random());
+     const speed=strength*(1-(k/radius)**2);
+     if(collect){
+      windX[i]+=dx*speed;windY[i]+=dy*speed-(dx?speed*.24:0);
+      continue;
+     }
+     const steps=Math.floor(speed+Math.random());
      if(!steps)continue;
      const lift=dx&&Math.random()<.8*(1-d/reach)?1:0;
      let target=i;
@@ -486,7 +531,7 @@ const SandWorld=(()=>{
   }
   // Counterclockwise in screen coordinates. Wind curls inward at the rim
   // and turns outward near the quiet eye, so grains keep circulating.
-  function typhoon({x,y}){
+  function typhoon({x,y},mixed){
    const reach=104;
    const left=Math.max(0,x-reach),right=Math.min(W-1,x+reach);
    for(let b=Math.max(0,y-reach);b<=Math.min(H-1,y+reach);b++){
@@ -497,11 +542,14 @@ const SandWorld=(()=>{
      if(!grid[i]||moved[i]===time||!mobile(grid[i]))continue;
      const u=a-x,d=Math.sqrt(u*u+v*v);
      if(d<4||d>=reach)continue;
-     const n=Math.floor(5.5*(1-d/reach)+Math.random());
-     if(!n)continue;
-     const inward=Math.max(-.65,Math.min(.52,(d-29)/32));
-     const dx=v-u*inward,dy=-u-v*inward;
+     // Pull in sooner, with a small outward current close to the eye.
+     const inward=Math.max(-.48,Math.min(.64,(d-23)/32));
+     const speed=5.5*(1-d/reach),scale=speed/(d*Math.sqrt(1+inward*inward));
+     const dx=(v-u*inward)*scale+(mixed?windX[i]:0);
+     const dy=(-u-v*inward)*scale+(mixed?windY[i]:0);
      const length=Math.sqrt(dx*dx+dy*dy);
+     const n=Math.min(7,Math.floor(length+Math.random()));
+     if(!n){if(mixed&&(windX[i]||windY[i]))moved[i]=time;continue}
      let dest=i;
      for(let k=1;k<=n;k++){
       const tx=a+Math.round(k*dx/length),ty=b+Math.round(k*dy/length);
@@ -509,7 +557,16 @@ const SandWorld=(()=>{
       if(!inside(tx,ty)||grid[j])break;
       dest=j;
      }
+     if(dest===i){
+      // Slide one cell along a blocked face instead of locking the next row.
+      const horizontal=Math.abs(dx)>=Math.abs(dy);
+      const sx=Math.sign(dx),sy=Math.sign(dy)*W;
+      for(const step of horizontal?[sx,sy]:[sy,sx]){
+       if(step&&onBoard(i,i+step)&&!grid[i+step]){dest=i+step;break}
+      }
+     }
      if(dest!==i)swap(i,dest);
+     else if(mixed&&(windX[i]||windY[i]))moved[i]=time;
     }
    }
   }
@@ -608,8 +665,15 @@ const SandWorld=(()=>{
     effects.splice(j,1);
     if(e.type==='launch'){const stars=fx('shell',e.x,e.y,78+rand(19),e.color);if(stars){stars.kind=rand(4);stars.inner=palette[1+rand(9)]}sound('fireworks')}
    }
+   if(flakes.length)drift();
    weather();grow();
    if(flying.size)for(const [i,p] of [...flying])if(flying.get(i)===p)fly(i,p);
+   const mixed=tools.some(o=>o.on&&o.t==='typhoon')&&tools.some(o=>o.on&&o.t==='fan');
+   if(mixed){
+    windX.fill(0);windY.fill(0);
+    for(const o of tools)if(o.on&&o.t==='fan')blow(o,true);
+    for(const o of tools)if(o.on&&o.t==='typhoon')typhoon(o,true);
+   }
    for(let k=tools.length-1;k>=0;k--){
     const o=tools[k];
     if(!o.on)continue;
@@ -622,7 +686,7 @@ const SandWorld=(()=>{
       tools.splice(k,1);blast(o);fx('blast',o.x,o.y,22,'#ffac30');sound('boom');
      }else if(o.life%30===0)sound(o.life/30);
     }else if(o.t==='fan')blow(o);
-    else if(o.t==='typhoon')typhoon(o);
+    else if(o.t==='typhoon'&&!mixed)typhoon(o,false);
     else if(o.t==='hole')absorb(o);
    }
    if(stir)agitate();
@@ -636,7 +700,7 @@ const SandWorld=(()=>{
     }
    }
   }
-  return {grid,attr,heat,tools,clouds,effects,plants,cloud,near,strike,paint,grab,drop,put,tick,gravity,mix,settle,get mixing(){return stir>0},get time(){return time}};
+  return {grid,attr,heat,tools,clouds,flakes,effects,plants,cloud,near,strike,paint,grab,drop,put,tick,gravity,mix,settle,get mixing(){return stir>0},get time(){return time}};
  }
- return {W,H,create,palette,directions,AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW,GRAVEL};
+ return {W,H,create,palette,directions,AIR,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,STEAM,ASH,SALT,BRINE,COTTON,SNOW,GRAVEL,BLIZZARD};
 })();

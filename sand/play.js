@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const {W,H,palette,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,SALT,BRINE,COTTON,SNOW,GRAVEL}=SandWorld;
+const {W,H,palette,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,RAIN,STORM,ROCKET,CORN,COPY,STEM,PETAL,POP,SALT,BRINE,COTTON,SNOW,GRAVEL,BLIZZARD}=SandWorld;
 const $=id=>document.getElementById(id),field=$('field'),ctx=field.getContext('2d');
 const portrait=matchMedia('(orientation:portrait)');
 const sound=BlockSound,controls=new Map(),images={},touches=new Map();
@@ -11,14 +11,14 @@ let current=0,world,pen=16,color=0,material=SAND,dir=0,paused=false,voice=true,e
 let frame=0,previous=0,elapsed=0,dirty=true,page=0,tipTimer,initial=true;
 const materials=[
  [SAND,'すな','sand'],[SOIL,'つち','soil'],[SEED,'たね','seed'],[WOOD,'き','wood'],[ROCK,'いし','rock'],[ICE,'こおり',[13,9]],
- [WATER,'みず',[5,14]],[RAIN,'あまぐも','rain'],[STORM,'かみなりぐも','storm'],[FIRE,'ひ','fire'],[LAVA,'ようがん','lava'],
+ [WATER,'みず',[5,14]],[RAIN,'あまぐも','rain'],[STORM,'かみなりぐも','storm'],[BLIZZARD,'ふぶき',null],[FIRE,'ひ','fire'],[LAVA,'ようがん','lava'],
  [ROCKET,'はなび','rocket'],[CORN,'ポップコーン',[23,8]],[COPY,'コピーき','copy'],
  [SALT,'しお','salt'],[COTTON,'わた','cotton'],
- ['bomb','ばくだん','bomb'],['fan','せんぷうき','fan'],['typhoon','たいふう','typhoon'],['hole','ブラックホール','hole'],['erase','けしごむ','erase']
+ ['bomb','ばくだん','bomb'],['fan','せんぷうき','fan'],['typhoon','たつまき','typhoon'],['hole','ブラックホール','hole'],['erase','けしごむ','erase']
 ];
 
-const englishTools=['Sand','Soil','Seed','Wood','Rock','Ice','Water','Rain cloud','Storm cloud','Fire','Lava','Fireworks','Popcorn','Copier','Salt','Cotton','Bomb','Fan','Typhoon','Black hole','Eraser'];
-const englishColors=['Sand','Red','Orange','Yellow','Lime','Green','Sky blue','Blue','Purple','Pink','White','Black','Rainbow'];
+const englishTools=['Sand','Soil','Seed','Wood','Rock','Ice','Water','Rain cloud','Storm cloud','Blizzard','Fire','Lava','Fireworks','Popcorn','Copier','Salt','Cotton','Bomb','Fan','Tornado','Black hole','Eraser'];
+const englishColors=['Sand','Red','Orange','Yellow','Lime','Green','Sky blue','Blue','Purple','Pink','White','Black','Rainbow'].map((name,i)=>i?name+' sand':name);
 const scenesEN={
  bottle:['Rainbow bottle','Switch on tilt or press an arrow.'],
  free:['Free play','Pick a tool and draw!'],house:['House fire','Pour water on the roof.'],
@@ -69,7 +69,7 @@ function fitPalette(){
 }
 function layout(follow=false){
  const buttons=$('materials').children;
- const i=Array.prototype.indexOf.call(buttons,controls.get(material));
+ const i=Array.prototype.indexOf.call(buttons,isCloud(material)?cloudButton:controls.get(material));
  if(follow&&i>=0)page=Math.floor(i/capacity);
  const pages=pageCount();
  page=Math.min(page,pages-1);
@@ -82,7 +82,11 @@ function tip(text){
  tipTimer=setTimeout(()=>$('tip').style.opacity=0,4200);
 }
 function select(t,say=true){
+ closeClouds();
  material=t;
+ cloudButton.setAttribute('aria-pressed',isCloud(t));
+ cloudButton.firstChild.src=images[t===STORM?STORM:RAIN].src;
+ cloudLabel();
  for(const [key,b] of controls)b.setAttribute('aria-pressed',key===t);
  $('direction').hidden=t!=='fan';
  $('colors').classList.toggle('inactive',t!==SAND);
@@ -95,48 +99,77 @@ function select(t,say=true){
  if(say&&t==='bomb')tip(tr('おさえていると そのばで ドカン','Hold to blow it up here!'));
  if(say){sound.speak(controls.get(t).getAttribute('aria-label'));cue('choose')}
 }
-// Use the same white cloud bands and turquoise eye for the button and the field.
-function drawTyphoon(c,phase,wind){
- c.save();
- c.lineCap='round';
- if(wind){
-  // The inner gusts turn faster, always in the direction of the grains.
-  for(let k=0;k<9;k++){
-   const r=15+k*4.5,a=k*2.4-phase*14/r;
-   c.strokeStyle=k%2?'#ffffffad':'#329fcb70';c.lineWidth=1.1-k*.065;
-   c.beginPath();c.arc(0,0,r,a,a+10/r);c.stroke();
-  }
+function drawTyphoon(c,phase){
+ c.save();c.lineWidth=.9;c.strokeStyle='#195782';c.lineCap='round';
+ for(let j=5;j>=0;j--){
+  const r=11-j*1.72,y=j*3.65-9,x=Math.sin(phase*.5+j*.82)*j*.78;
+  c.beginPath();c.ellipse(x,y,r,2.4+j*-.15,-.11,0,Math.PI*2);
+  c.fillStyle=j%2?'#5ccce9':'#b1f3fc';c.fill();c.stroke();
+  const p=phase+j*1.4;
+  c.beginPath();c.ellipse(x,y,r*.81,1.36,-.11,p,p+1.6);
+  c.strokeStyle='white';c.stroke();c.strokeStyle='#195782';
  }
- c.rotate(-phase);
- // Two tapered arms curl around the clear eye.
- c.lineJoin='round';
- c.strokeStyle='#117ea8';c.lineWidth=1.1;c.fillStyle='#fff';
- c.beginPath();c.moveTo(-13,3);
- c.bezierCurveTo(-6,16,11,8,7,-2);
- c.quadraticCurveTo(10,-4,13,-3);
- c.bezierCurveTo(6,-16,-11,-8,-7,2);
- c.quadraticCurveTo(-10,4,-13,3);
- c.closePath();c.fill();c.stroke();
- for(let k=0;k<2;k++){
-  c.fillStyle='#83e6f2';c.beginPath();c.moveTo(-10,5);
-  c.bezierCurveTo(-3,12,9,6,6,-1);
-  c.bezierCurveTo(6,4,0,8,-10,5);c.fill();
-  c.rotate(Math.PI);
- }
- c.beginPath();c.arc(0,0,3.6,0,Math.PI*2);c.fillStyle='#21c6d4';c.fill();c.stroke();
- c.beginPath();c.arc(-.9,-1,1.3,0,Math.PI*2);c.fillStyle='#edffff';c.fill();
  c.restore();
 }
+function crystal(c,x,y,r){
+ c.save();c.translate(x,y);c.lineCap='round';
+ for(const color of ['#3183c7','#ffffff']){
+  c.strokeStyle=color;c.lineWidth=r*(color==='#ffffff'?.19:.39);
+  c.beginPath();
+  for(let i=0;i<6;i++){
+   c.moveTo(0,0);c.lineTo(0,-r);
+   c.moveTo(-r*.23,-r*.8);c.lineTo(0,-r*.56);c.lineTo(r*.23,-r*.8);
+   c.rotate(Math.PI/3);
+  }
+  c.stroke();
+ }
+ c.restore();
+}
+const isCloud=t=>t===RAIN||t===STORM;
+const cloudMenu=$('cloudMenu');
+let cloudButton;
+function cloudLabel(){
+ const name=isCloud(material)?controls.get(material).getAttribute('aria-label'):tr('くも','Clouds');
+ cloudButton.lastChild.textContent=name+' ▾';
+ cloudButton.classList.toggle('long',name.length>=6);
+ cloudButton.setAttribute('aria-label',tr('くも','Clouds'));
+}
+function closeClouds(){
+ cloudMenu.hidden=true;cloudButton.setAttribute('aria-expanded','false');
+}
+function toggleClouds(){
+ if(!cloudMenu.hidden){closeClouds();return}
+ cloudMenu.hidden=false;cloudButton.setAttribute('aria-expanded','true');
+ const b=cloudButton.getBoundingClientRect(),w=cloudMenu.offsetWidth;
+ const left=Math.max(6,Math.min(innerWidth-w-6,b.left+(b.width-w)/2));
+ cloudMenu.style.left=left+'px';
+ cloudMenu.style.top=b.top-cloudMenu.offsetHeight-9+'px';
+ cloudMenu.style.setProperty('--arrow',b.left+b.width/2-left+'px');
+}
+document.addEventListener('pointerdown',e=>{
+ if(!cloudMenu.hidden&&!cloudMenu.contains(e.target)&&!cloudButton.contains(e.target))closeClouds();
+},true);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!cloudMenu.hidden){closeClouds();cloudButton.focus()}
+});
+window.addEventListener('resize',closeClouds);
 for(const [key,label,art] of materials){
- const b=button($(typeof key==='string'?'tools':'materials'),label,()=>select(material===key?null:key));
+ if(key===RAIN){
+  cloudButton=button($('materials'),'くも',toggleClouds);
+  cloudButton.setAttribute('aria-controls','cloudMenu');
+  const img=new Image();img.alt='';img.className='art';
+  cloudButton.append(img,document.createElement('span'));
+ }
+ const root=isCloud(key)?cloudMenu:$(typeof key==='string'?'tools':'materials');
+ const b=button(root,label,()=>select(material===key?null:key));
  controls.set(key,b);
  if(label.length>=6)b.classList.add('long');
- const img=document.createElement(key==='typhoon'?'canvas':typeof art==='string'?'img':'span');
+ const img=document.createElement(key==='typhoon'||key===BLIZZARD?'canvas':typeof art==='string'?'img':'span');
  img.className='art';
- if(key==='typhoon'){
+ if(key==='typhoon'||key===BLIZZARD){
   img.width=img.height=192;img.setAttribute('aria-hidden','true');
   const c=img.getContext('2d');c.translate(96,96);c.scale(6.8,6.8);
-  drawTyphoon(c,.95,false);
+  if(key===BLIZZARD)crystal(c,0,0,11);else drawTyphoon(c,.95);
  }else if(typeof art==='string'){
   img.alt='';img.src=art==='bomb'?'word-art/bomb.webp':'sand/'+art+'.webp';images[key]=img;
   img.onload=()=>{dirty=true};
@@ -154,7 +187,7 @@ $('page').onclick=()=>{page=(page+1)%pageCount();layout()};
 setupBrush($('sizes'),size=>{pen=size});
 $('sizes').querySelector('[data-brush="16"]').click();
 $('direction').onclick=()=>{dir=(dir+1)%4;$('direction').textContent=tr('かぜ ','Wind ')+['→','↓','←','↑'][dir];sound.speak(tr(['みぎ','した','ひだり','うえ'],['Right','Down','Left','Up'])[dir])};
-const colors=['すな','あか','オレンジ','きいろ','きみどり','みどり','みずいろ','あお','むらさき','ピンク','しろ','くろ','にじいろ'];
+const colors=['すな','あかいすな','オレンジのすな','きいろいすな','きみどりのすな','みどりのすな','みずいろのすな','あおいすな','むらさきのすな','ピンクのすな','しろいすな','くろいすな','にじのすな'];
 colors.forEach((name,i)=>{
  const fill=palette[i]||'linear-gradient(125deg,#ff6489,#ffdc31,#69d782,#3eafff,#be71e7)';
  const b=button($('colors'),name,()=>{
@@ -303,9 +336,18 @@ function render(c,w,id){
    c.restore();
   }
  }
+ c.save();c.fillStyle='#fff';
+ for(const f of w.flakes){
+  c.globalAlpha=Math.min(1,f.life/9);
+  c.fillRect(f.x-.54,f.y-.54,1.08,1.08);
+  if((f.life+Math.floor(f.phase*7))%17<3){
+   c.fillRect(f.x-.32,f.y-2,.64,4);c.fillRect(f.x-2,f.y-.32,4,.64);
+  }
+ }
+ c.restore();
  for(const o of w.clouds){
-  sprite(o.t,o.x,o.y,23);
-
+  sprite(o.t===SNOW?RAIN:o.t,o.x,o.y,23);
+  if(o.t===SNOW)crystal(c,o.x,o.y+4,4.5);
  }
  for(const {x,y,t,life,on,dir} of w.tools){
   c.save();c.translate(x,y);
@@ -313,7 +355,7 @@ function render(c,w,id){
   if(t==='bomb'){
    c.scale(.25,.25);drawBomb(c,images.bomb,0,0,53,Math.ceil(life/30));
   }else if(t==='typhoon'){
-   drawTyphoon(c,on?time*.14:.95,on);
+   drawTyphoon(c,on?time*.14:.95);
   }else if(t==='hole'){
    if(on)c.rotate(time*.11);
    c.fillStyle='#8545c7';c.beginPath();c.arc(0,0,7.7,0,Math.PI*2);c.fill();
@@ -483,6 +525,7 @@ $('language').onclick=()=>{
   const b=controls.get(id),label=tr(ja,englishTools[i]);
   b.lastElementChild.textContent=label;b.setAttribute('aria-label',label);b.classList.toggle('long',label.length>=6);
  }
+ cloudLabel();
  Array.from($('sizes').children).forEach((b,i)=>b.setAttribute('aria-label',tr(['とてもほそい','ほそい','ふつう','ふとい'],['Tiny','Small','Medium','Large'])[i]));
  Array.from($('colors').children).forEach((b,i)=>b.setAttribute('aria-label',tr(colors[i],englishColors[i])));
  for(const map of SandScenes.maps){
@@ -525,7 +568,7 @@ field.onpointerdown=e=>{
  dirty=true;
  if(t!=='erase'){
   if(obj){if(obj.t==='bomb')obj.held=true;touches.set(e.pointerId,{obj,x,y});return}
-  if(cloud){touches.set(e.pointerId,{cloud,start:performance.now()});return}
+  if(cloud&&t!==BLIZZARD){touches.set(e.pointerId,{cloud,start:performance.now()});return}
   if(t===null){
    const grains=world.grab(x,y,({10:3,16:5,24:8,36:12})[pen]);
    for(const g of grains)g.color=g.t===SNOW?0xfffffcf7:g.t===SAND?tones[g.v]:rgba[g.i];
@@ -572,7 +615,7 @@ function clearTouches(){for(const p of touches.values()){
 function syncSounds(){
  const active=effects&&!paused&&!document.hidden&&!$('picker').open&&!$('audio').open;
  sound.effect('grain',.36,active&&Array.from(touches.values()).some(p=>typeof p.t==='number'&&![RAIN,STORM,COPY].includes(p.t)));
- sound.effect('rain',.23,active&&world.clouds.length>0);
+ sound.effect('rain',.23,active&&world.clouds.some(c=>c.t!==SNOW));
  sound.effect('rumble',.43,active&&world.tools.some(o=>o.t==='hole'&&o.on),.72);
  sound.effect('crackle',.37,active&&world.grid.includes(FIRE));
 }

@@ -369,3 +369,28 @@ load(12);w.tools.push({t:'typhoon',x:38,y:98,on:true},{t:'typhoon',x:145,y:65,on
 run(160);assert.deepEqual(inventory(),full);
 assert.ok(w.grid.every((t,i)=>t===ROCK||t===WOOD?t===bottleWalls[i]:!t||i%W>=32&&i%W<=148&&i>=25*W&&i<139*W));
 console.log('PASS typhoon direction, falloff, stop, lift, conservation and bottle walls');
+
+// Blizzard bursts are transient. Snow only falls from transformed rain clouds.
+load(0);
+for(const [x,t,after] of [[20,FIRE,0],[40,WATER,ICE],[60,LAVA,GRAVEL],[80,CORN,CORN],[100,POP,POP]]){
+ w.put(x,40,t);const j=40*W+x;w.heat[j]=45;
+ w.paint(x,40,2,S.BLIZZARD);assert.equal(w.grid[j],after);
+ if(t===CORN)assert.equal(w.heat[j],0);
+}
+assert.ok(w.flakes.length);run(60);assert.equal(w.flakes.length,0);
+load(0);w.cloud(40,25,S.RAIN);w.cloud(90,25,S.STORM);
+for(const x of [40,90])w.paint(x,25,2,S.BLIZZARD);
+assert.deepEqual(w.clouds.map(c=>c.t),[S.SNOW,S.STORM]);
+run(6);assert.ok(count(S.SNOW)>0);
+function crossedWind(reverse){
+ seed=729;load(0);
+ const pair=[{t:'typhoon',x:90,y:70,on:true},{t:'fan',dir:0,x:48,y:111,on:true}];
+ w.tools.push(...(reverse?pair.reverse():pair));
+ for(let x=52;x<81;x++)for(let y=102;y<118;y++)w.put(x,y,SAND);
+ run(48);
+ assert.equal(count(SAND),29*16);
+ assert.ok(w.grid.slice(0,85*W).includes(SAND));
+ return w.grid.slice();
+}
+assert.deepEqual(crossedWind(true),crossedWind(false));
+console.log('PASS cold gusts, snow clouds and overlapping winds in both placement orders');

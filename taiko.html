@@ -5,18 +5,18 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'">
 <title>どんどんたいこ｜あそびランド</title>
-<link rel="stylesheet" href="taiko/game.css?v=24">
+<link rel="stylesheet" href="taiko/game.css?v=29">
 <link rel="stylesheet" href="lab/return.css?v=2">
 <script defer src="security.js?v=340"></script>
 <script defer src="word-card-art.js?test=sticker-v268-20261215"></script>
 <script defer src="lab/game-clip.js?v=1"></script>
 <script defer src="hold.js?v=340"></script>
 <script defer src="taiko/custom-songs.js?v=23"></script>
-<script defer src="taiko/beat.js?v=19"></script>
-<script defer src="taiko/art.js?v=28"></script>
+<script defer src="taiko/beat.js?v=29"></script>
+<script defer src="taiko/art.js?v=29"></script>
 <script defer src="custom-media.js?v=340"></script>
 <script defer src="taiko/cast.js?v=21"></script>
-<script defer src="taiko/game.js?v=27"></script>
+<script defer src="taiko/game.js?v=29"></script>
 <main>
 <div id="scenery" aria-hidden="true"></div>
 <section id="menu">
@@ -41,6 +41,7 @@
    <label><input type="checkbox" id="muteDrum"> たいこの おとを けす</label>
   </div>
   <div id="levels"><button>はじめて</button><button>かんたん</button><button>ふつう</button><button>むずかしい</button></div>
+  <button id="friends" aria-haspopup="dialog" aria-controls="picker"><span>おどる なかま</span><span id="preview"></span></button>
   <button id="optionsOpen" aria-haspopup="dialog" aria-controls="options"><span>せってい</span><span id="summary"></span><span aria-hidden="true">›</span></button>
   <button id="start" class="primary" disabled>あそぶ ▶</button>
  </div>
@@ -63,8 +64,8 @@
 </main>
 <dialog id="options" class="paper" aria-label="せってい">
   <h2>ごほうび</h2>
-  <div id="gifts"><button>くるま</button><button>おかし</button><button>キラキラ</button></div>
-  <div class="row"><button id="friends" aria-haspopup="dialog" aria-controls="picker"><span>おどる なかま</span><span id="preview"></span></button></div>
+  <div id="gifts"><button>くるま</button><button>おかし</button><button>キラキラ</button><button>おまかせ</button></div>
+  <button id="demo" role="switch" aria-checked="false">おてほん　なし</button>
   <button class="volume">♫ おとの おおきさ</button>
   <button id="optionsDone" class="primary">きめた</button>
 </dialog>
