@@ -8,21 +8,21 @@
 <meta name="theme-color" content="#f44837">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>かずつみき｜あそびランド</title>
-<link rel="stylesheet" href="blocks/play.css?v=323">
+<link rel="stylesheet" href="blocks/play.css?v=388">
 <script defer src="vendor/matter.min.js?v=0.20.0"></script>
 <script defer src="blocks/geometry.js?v=380"></script>
 <script defer src="blocks/sound.js?v=380"></script>
 <script defer src="blocks/lesson.js?v=323"></script>
 <script defer src="bomb.js?v=326"></script>
 <script defer src="blocks/skin.js?v=380"></script>
-<script defer src="blocks/play.js?v=383"></script>
+<script defer src="blocks/play.js?v=388"></script>
 </head>
 <body>
 <header>
  <a href="./" id="home"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>もどる</a>
  <h1>かずつみき</h1>
  <button id="exit" hidden>× おわる</button>
- <div class="tools"><button id="help" aria-label="あそびかた" aria-haspopup="dialog">？<span>あそびかた</span></button>
+ <div class="tools"><button id="voice" type="button">あ</button><button id="help" aria-label="あそびかた" aria-haspopup="dialog">？<span>あそびかた</span></button>
  <button id="repeat" hidden aria-label="もういちど きく">きく</button>
  <button id="options" aria-label="せってい" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><g fill="white"><circle cx="9" cy="6" r="2.5"/><circle cx="16" cy="12" r="2.5"/><circle cx="7" cy="18" r="2.5"/></g></svg></button>
  </div>
@@ -45,8 +45,7 @@
 </footer>
 <dialog id="settings" aria-label="せってい">
  <form method="dialog"><strong>せってい</strong><button>× とじる</button></form>
- <p>よみあげ</p>
- <div class="voices"><button data-voice="ja">にほんご</button><button data-voice="en">English</button><button data-voice="off">なし</button></div>
+ <p>よみあげ <button id="narration"></button></p>
  <p>こうかおん <button id="preview">ためす</button><button id="effects"></button></p>
  <p>ぜんぶの かず <button id="total"></button></p>
  <p id="fieldSize" hidden>ひろばの ひろさ <button id="wide"></button></p>

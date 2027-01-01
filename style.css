@@ -38,8 +38,8 @@ button,img{ -webkit-user-drag:none }
 #kana{overflow:hidden!important;overscroll-behavior:none;touch-action:none;display:flex;flex-direction:column;min-height:0}
 #kana.hidden{display:none!important}
 #kana .kana-top,#kana .kana-switch,#kana #kanaStatus{flex-shrink:0}
-#kana .kana-grid{flex:1 1 0;min-height:0;height:auto!important;overflow:hidden;touch-action:none}
-#kana .kana-grid button{touch-action:manipulation}
+:is(#kana,#tracePicker) .kana-grid:not(.latin){flex:1 1 0;min-height:0;height:auto!important;overflow:hidden;touch-action:none}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button{touch-action:manipulation}
 #kana .kana-switch{flex-shrink:0}
 #kana .kana-compose{flex:1 1 auto;min-width:0}
 
@@ -59,19 +59,19 @@ html,body,#app{height:100%;overflow:hidden;overscroll-behavior:none}
 
 :root{--kana-col1:#ffb7b7;--kana-col2:#ffdb9e;--kana-col3:#fff0a5;--kana-col4:#c9e8ad;--kana-col5:#a9e5db;--kana-col6:#b4dbff;--kana-col7:#c7c8ff;--kana-col8:#e1c4fa;--kana-col9:#ffc6df;--kana-col10:#ffd4ac;}
 /* v6: colorful kana keys and the わ・を・゛・゜・ん row */
-#kana .kana-grid{min-height:0;flex:1 1 0}
-#kana .kana-grid button:not(.kana-special):not(:disabled){background:var(--kana-color,#ffcf6c)}
-#kana .kana-grid button:not(.kana-special):active{filter:brightness(.78)}
-#kana .kana-grid button:nth-child(10n + 1){--kana-color:var(--kana-col1)}
-#kana .kana-grid button:nth-child(10n + 2){--kana-color:var(--kana-col2)}
-#kana .kana-grid button:nth-child(10n + 3){--kana-color:var(--kana-col3)}
-#kana .kana-grid button:nth-child(10n + 4){--kana-color:var(--kana-col4)}
-#kana .kana-grid button:nth-child(10n + 5){--kana-color:var(--kana-col5)}
-#kana .kana-grid button:nth-child(10n + 6){--kana-color:var(--kana-col6)}
-#kana .kana-grid button:nth-child(10n + 7){--kana-color:var(--kana-col7)}
-#kana .kana-grid button:nth-child(10n + 8){--kana-color:var(--kana-col8)}
-#kana .kana-grid button:nth-child(10n + 9){--kana-color:var(--kana-col9)}
-#kana .kana-grid button:nth-child(10n){--kana-color:var(--kana-col10)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin){min-height:0;flex:1 1 0}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:not(.kana-special):not(:disabled){background:var(--kana-color,#ffcf6c)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:not(.kana-special):active{filter:brightness(.78)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:nth-child(10n + 1){--kana-color:var(--kana-col1)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:nth-child(10n + 2){--kana-color:var(--kana-col2)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:nth-child(10n + 3){--kana-color:var(--kana-col3)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:nth-child(10n + 4){--kana-color:var(--kana-col4)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:nth-child(10n + 5){--kana-color:var(--kana-col5)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:nth-child(10n + 6){--kana-color:var(--kana-col6)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:nth-child(10n + 7){--kana-color:var(--kana-col7)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:nth-child(10n + 8){--kana-color:var(--kana-col8)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:nth-child(10n + 9){--kana-color:var(--kana-col9)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:nth-child(10n){--kana-color:var(--kana-col10)}
 #kana .kana-wa-row{display:flex;gap:7px;justify-content:center;align-items:stretch;flex:0 0 auto;height:clamp(34px,7vh,49px);margin-top:5px}
 #kana .kana-wa-row button{min-width:clamp(42px,8vw,78px);padding:2px 10px;border:3px solid white;border-radius:11px;background:#ffd7a2;font-size:clamp(18px,2.6vw,30px)}
 #kana .kana-wa-row .kana-mark{background:#f8a6d1;color:#742956}
@@ -84,9 +84,9 @@ html,body,#app{height:100%;overflow:hidden;overscroll-behavior:none}
 #coloring .brush-buttons{gap:7px}
 #coloring .brush-choice{width:52px;height:52px;min-width:52px;min-height:52px;border-radius:13px}
 #coloring .brush-dot{max-width:30px;max-height:30px}
-#kana .kana-grid{grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));min-height:0}
-#kana .kana-grid .kana-mark{background:#f8a6d1!important;color:#742956}
-#kana .kana-grid .kana-mark:disabled{opacity:.5}
+:is(#kana,#tracePicker) .kana-grid:not(.latin){grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));min-height:0}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) .kana-mark{background:#f8a6d1!important;color:#742956}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) .kana-mark:disabled{opacity:.5}
 @media(max-height:650px) and (orientation:landscape){#coloring .paint-tools>button{min-height:43px;padding:7px 9px;font-size:14px}#coloring .brush-choice{width:45px;height:45px;min-width:45px;min-height:45px}}
 
 /* v8: palette labels above color swatches, retain fixed-screen layout */
@@ -99,8 +99,8 @@ html,body,#app{height:100%;overflow:hidden;overscroll-behavior:none}
 @media(max-height:650px) and (orientation:landscape){#coloring .palette-side{gap:4px}#coloring .color-name-display{min-height:37px;padding:1px 4px}}
 
 /* v9: persistent appearance for kana diacritic buttons, including disabled state. */
-#kana .kana-grid .kana-mark,#kana .kana-grid .kana-mark:disabled{background:#ffe6c5!important;color:#7b3425!important;opacity:1!important;filter:none;}
-#kana .kana-grid .kana-mark:active:not(:disabled){filter:brightness(.78)!important;}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) .kana-mark,:is(#kana,#tracePicker) .kana-grid:not(.latin) .kana-mark:disabled{background:#ffe6c5!important;color:#7b3425!important;opacity:1!important;filter:none;}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) .kana-mark:active:not(:disabled){filter:brightness(.78)!important;}
 .home-version{position:absolute;bottom:clamp(8px,2vh,18px);left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:5px 10px;background:#fffbe6e8;border-radius:13px;font-size:clamp(10px,1.1vw,13px);color:#684d39;font-weight:800;max-width:95%;white-space:nowrap;}
 #home .hero{position:relative;}
 .home-version button{font-size:clamp(11px,1.3vw,14px);padding:6px 10px;border-radius:9px;background:#ffe091;}
@@ -112,12 +112,12 @@ html,body,#app{height:100%;overflow:hidden;overscroll-behavior:none}
 #paintNameSwitch #paintColorName{font-size:clamp(16px,2.3vw,25px)}
 #paintNameSwitch #paintColorEnglish{font-size:clamp(10px,1.3vw,14px)}
 /* Marks have a fixed pastel shade even when no previous kana is present */
-#kana .kana-grid button.kana-mark,#kana .kana-grid button.kana-mark:disabled{background:#ffe6c5!important;color:#7b3425!important;opacity:1!important;}
-#kana .kana-grid button.kana-mark:active:not(:disabled){background:#e8bb90!important;}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button.kana-mark,:is(#kana,#tracePicker) .kana-grid:not(.latin) button.kana-mark:disabled{background:#ffe6c5!important;color:#7b3425!important;opacity:1!important;}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button.kana-mark:active:not(:disabled){background:#e8bb90!important;}
 
 /* v11: the small っ / ー keys match the pastel shade of the や column, regardless of state. */
-#kana .kana-grid button.kana-special:not(.kana-mark),#kana .kana-grid button.kana-special:not(.kana-mark):disabled{background:#eee0fa!important;color:#6a3b88!important;opacity:1!important;filter:none;}
-#kana .kana-grid button.kana-special:not(.kana-mark):active:not(:disabled){background:#d5b5ee!important;}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button.kana-special:not(.kana-mark),:is(#kana,#tracePicker) .kana-grid:not(.latin) button.kana-special:not(.kana-mark):disabled{background:#eee0fa!important;color:#6a3b88!important;opacity:1!important;filter:none;}
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button.kana-special:not(.kana-mark):active:not(:disabled){background:#d5b5ee!important;}
 
 /* v12: painting actions stay together below the canvas */
 #coloring .paint-side{position:relative}
@@ -439,9 +439,9 @@ main>#game:not(.hidden){
  #game .reference img{width:55px!important;max-width:55px!important}
 }
 /* Inactive kana keys all share one appearance, including marks and small/long characters. */
-#kana .kana-grid button:disabled,
-#kana .kana-grid button.kana-special:disabled,
-#kana .kana-grid button.kana-mark:disabled,
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:disabled,
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button.kana-special:disabled,
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button.kana-mark:disabled,
 #kana #kanaSmall:disabled,
 #kana #kanaLong:disabled{
  background:#ece8df!important;
@@ -453,9 +453,9 @@ main>#game:not(.hidden){
  outline:0!important;
  text-shadow:none!important;
 }
-#kana .kana-grid button:disabled:active,
-#kana .kana-grid button.kana-special:disabled:active,
-#kana .kana-grid button.kana-mark:disabled:active{
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button:disabled:active,
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button.kana-special:disabled:active,
+:is(#kana,#tracePicker) .kana-grid:not(.latin) button.kana-mark:disabled:active{
  background:#ece8df!important;color:#9c9891!important;
 }
 
@@ -644,46 +644,46 @@ main>#game:not(.hidden){
 #abc.hidden{display:none!important}
 #abc .kana-top,#abc .kana-switch,#abcStatus{flex-shrink:0}
 #abc .kana-compose{min-width:0;flex:1}
-#abc .kana-grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));flex:1 1 0;height:auto!important;min-height:0;overflow:hidden}
-#abc .kana-grid button{font-size:clamp(22px,4.5vw,54px);touch-action:manipulation}
-#abcGrid button:nth-child(6n+1){background:#ffb7b7}#abcGrid button:nth-child(6n+2){background:#ffdb9e}#abcGrid button:nth-child(6n+3){background:#fff0a5}#abcGrid button:nth-child(6n+4){background:#c9e8ad}#abcGrid button:nth-child(6n+5){background:#a9e5db}#abcGrid button:nth-child(6n){background:#b4dbff}
-#abcGrid button:disabled,#kana #kanaGrid.small-mode button:disabled{background:#dedede!important;border-color:#f2f2f2!important;color:#999!important;opacity:1!important;filter:none!important}
+:is(#abc,#tracePicker) .kana-grid:not(.japanese){grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));flex:1 1 0;height:auto!important;min-height:0;overflow:hidden}
+:is(#abc,#tracePicker) .kana-grid:not(.japanese) button{font-size:clamp(22px,4.5vw,54px);touch-action:manipulation}
+:is(#abcGrid,#traceLetters.latin) button:nth-child(6n+1){background:#ffb7b7}:is(#abcGrid,#traceLetters.latin) button:nth-child(6n+2){background:#ffdb9e}:is(#abcGrid,#traceLetters.latin) button:nth-child(6n+3){background:#fff0a5}:is(#abcGrid,#traceLetters.latin) button:nth-child(6n+4){background:#c9e8ad}:is(#abcGrid,#traceLetters.latin) button:nth-child(6n+5){background:#a9e5db}:is(#abcGrid,#traceLetters.latin) button:nth-child(6n){background:#b4dbff}
+:is(#abcGrid,#traceLetters.latin) button:disabled,#kana #kanaGrid.small-mode button:disabled{background:#dedede!important;border-color:#f2f2f2!important;color:#999!important;opacity:1!important;filter:none!important}
 #abcStatus{min-height:18px;margin:3px}
 #kana .kana-tabs [data-kana-tab="voiced"]{margin-left:clamp(8px,2vw,26px)}
 #kana .kana-tabs [data-kana-tab="small"]{min-width:42px}
 /* Real text, with the same warm contour used by the neighboring picture cards. */
-#home .home-letter-icon{
+:is(#home,#traceMenu) .home-letter-icon{
  display:block;position:relative;isolation:isolate;
  font-family:"Hiragino Maru Gothic ProN","Arial Rounded MT Bold",system-ui,sans-serif;
  line-height:1;font-weight:900;overflow:visible;white-space:nowrap;
 }
-#home .home-letter-icon span{
+:is(#home,#traceMenu) .home-letter-icon span{
  display:block;position:absolute;top:var(--glyph-y);left:var(--glyph-x);
  transform:translate(-50%,-50%) rotate(var(--glyph-tilt));
  font-size:inherit;color:#f9cf62;text-shadow:none;
  -webkit-text-stroke:clamp(1.15px,.091em,3px) #633b25;paint-order:stroke fill;
 }
-#home .home-letter-icon span:nth-child(1){--glyph-x:28%;--glyph-y:33%;--glyph-tilt:-8deg;color:#f79681}
-#home .home-letter-icon span:nth-child(2){--glyph-x:71%;--glyph-y:28%;--glyph-tilt:8deg}
-#home .home-letter-icon span:nth-child(3){--glyph-x:53%;--glyph-y:71%;--glyph-tilt:-5deg;color:#86cbe8}
+:is(#home,#traceMenu) .home-letter-icon span:nth-child(1){--glyph-x:28%;--glyph-y:33%;--glyph-tilt:-8deg;color:#f79681}
+:is(#home,#traceMenu) .home-letter-icon span:nth-child(2){--glyph-x:71%;--glyph-y:28%;--glyph-tilt:8deg}
+:is(#home,#traceMenu) .home-letter-icon span:nth-child(3){--glyph-x:53%;--glyph-y:71%;--glyph-tilt:-5deg;color:#86cbe8}
 /* All six live glyphs use rounded joins, so thickening does not add spikes to the contours. */
-#home .home-letter-icon :is(.abc-round-a,.home-round-glyph){-webkit-text-stroke-width:0}
-#home :is(.abc-round-a,.home-round-glyph) svg{display:block;width:1em;height:1em;overflow:visible}
-#home :is(.abc-round-a,.home-round-glyph) text{
+:is(#home,#traceMenu) .home-letter-icon :is(.abc-round-a,.home-round-glyph){-webkit-text-stroke-width:0}
+:is(#home,#traceMenu) :is(.abc-round-a,.home-round-glyph) svg{display:block;width:1em;height:1em;overflow:visible}
+:is(#home,#traceMenu) :is(.abc-round-a,.home-round-glyph) text{
  font-size:100px;fill:currentColor;stroke:#633b25;stroke-width:12px;
  stroke-linejoin:round;paint-order:stroke fill;
 }
 /* Use the original inline glyph's metrics; anchor the outlined copy to its alphabetic baseline. */
-#home .home-round-glyph .glyph-metrics{visibility:hidden;font-style:normal}
-#home .home-round-glyph .glyph-baseline{position:relative;display:inline-block;width:0;height:0;vertical-align:baseline}
-#home .home-round-glyph svg{position:absolute;right:0;bottom:0}
+:is(#home,#traceMenu) .home-round-glyph .glyph-metrics{visibility:hidden;font-style:normal}
+:is(#home,#traceMenu) .home-round-glyph .glyph-baseline{position:relative;display:inline-block;width:0;height:0;vertical-align:baseline}
+:is(#home,#traceMenu) .home-round-glyph svg{position:absolute;right:0;bottom:0}
 /* Kana is displayed at .51 of the art slot, ABC .59. Match the visible CSS stroke width. */
-#home .kana-icon .home-round-glyph text{stroke-width:13.88px}
-#home .abc-icon span:nth-child(2){color:#a4dd93}
-#home .kana-icon span:nth-child(2){color:#8ed2df}
-#home .kana-icon span:nth-child(3){color:#d8b8ef}
+:is(#home,#traceMenu) .kana-icon .home-round-glyph text{stroke-width:13.88px}
+:is(#home,#traceMenu) .abc-icon span:nth-child(2){color:#a4dd93}
+:is(#home,#traceMenu) .kana-icon span:nth-child(2){color:#8ed2df}
+:is(#home,#traceMenu) .kana-icon span:nth-child(3){color:#d8b8ef}
 @supports not (paint-order:stroke fill){
- #home .home-letter-icon span{-webkit-text-stroke-width:clamp(.7px,.061em,1.8px)}
+ :is(#home,#traceMenu) .home-letter-icon span{-webkit-text-stroke-width:clamp(.7px,.061em,1.8px)}
 }
 @media(max-width:600px){#kana .kana-switch{gap:8px}#kana .kana-tabs{gap:3px}#kana .kana-tabs button{padding:6px 7px}#kana .kana-tabs [data-kana-tab="small"]{min-width:30px}#kana .kana-tabs [data-kana-tab="voiced"]{margin-left:5px}}
 
@@ -693,13 +693,13 @@ main>#game:not(.hidden){
 #hintHelp:before{content:'';position:absolute;right:34px;top:-6px;width:10px;height:10px;transform:rotate(45deg);background:#fff9e9;border-left:1px solid #d7b27e;border-top:1px solid #d7b27e}
 
 /* Keep uppercase on the left and lowercase on the right. */
-#abcGrid button{position:relative;display:flex;justify-content:center;align-items:center;padding-inline:2px;white-space:nowrap}
-#abcGrid .abc-primary{font-size:1em;font-weight:800;line-height:1.1}
-#abcGrid .abc-secondary{position:absolute;right:2px;bottom:1px;font-size:.42em;font-weight:800;line-height:1;opacity:.45;pointer-events:none;white-space:nowrap}
-@media(max-width:480px){#abcGrid button{font-size:clamp(17px,4.5vw,30px);gap:.08em}}
+:is(#abcGrid,#traceLetters.latin) button{position:relative;display:flex;justify-content:center;align-items:center;padding-inline:2px;white-space:nowrap}
+:is(#abcGrid,#traceLetters.latin) .abc-primary{font-size:1em;font-weight:800;line-height:1.1}
+:is(#abcGrid,#traceLetters.latin) .abc-secondary{position:absolute;right:2px;bottom:1px;font-size:.42em;font-weight:800;line-height:1;opacity:.45;pointer-events:none;white-space:nowrap}
+@media(max-width:480px){:is(#abcGrid,#traceLetters.latin) button{font-size:clamp(17px,4.5vw,30px);gap:.08em}}
 
-#abcGrid button{font-size:clamp(17px,3.7vw,46px)}
-@media(max-width:480px){#abcGrid button{font-size:clamp(16px,4.5vw,30px)}}
+:is(#abcGrid,#traceLetters.latin) button{font-size:clamp(17px,3.7vw,46px)}
+@media(max-width:480px){:is(#abcGrid,#traceLetters.latin) button{font-size:clamp(16px,4.5vw,30px)}}
 
 
 #abcDictationOpen{font-size:12px;padding:5px 11px;border-radius:14px;background:#f8e0b5}
@@ -719,11 +719,11 @@ main>#game:not(.hidden){
 #abc .kana-compose::-webkit-scrollbar{display:none}
 
 /* Fixed-width Latin letters on the ABC learning board. */
-#abcGrid button,#abcText,#abcDictation{font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace}
+:is(#abcGrid,#traceLetters.latin) button,#abcText,#abcDictation{font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace}
 
 /* Optional hiragana hints on the katakana board. */
 #kanaGrid button{position:relative}
-#kanaGrid .kana-hira-hint{position:absolute;right:2px;bottom:1px;font-size:.42em;line-height:1;opacity:.45;pointer-events:none;white-space:nowrap}
+:is(#kanaGrid,#traceLetters) .kana-hira-hint{position:absolute;right:2px;bottom:1px;font-size:.42em;line-height:1;opacity:.45;pointer-events:none;white-space:nowrap}
 #kana .kana-bottom-actions{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;flex-shrink:0;position:relative}
 #kanaHiraToggle{margin-left:auto;font-size:clamp(11px,1.8vw,14px);padding:5px 8px;white-space:nowrap}
 #kanaHiraToggle[hidden]{display:inline-block!important;visibility:hidden;pointer-events:none}
@@ -736,8 +736,8 @@ main>#game:not(.hidden){
  #kana .kana-top .kana-compose,#abc .kana-top .kana-compose{flex:0 0 100%;width:100%;min-width:0;min-height:44px;max-height:44px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
  #kana .kana-top .kana-compose::-webkit-scrollbar,#abc .kana-top .kana-compose::-webkit-scrollbar{display:none}
  #kana .kana-top>button,#abc .kana-top>button{flex:1 1 auto;min-width:0;white-space:nowrap;font-size:clamp(12px,3.4vw,16px);padding:7px 4px;min-height:34px}
- #kana .kana-grid,#abc .kana-grid{flex:1 1 0;min-height:0;height:auto!important}
- #kana .kana-grid button,#abc .kana-grid button{min-height:0}
+ :is(#kana,#tracePicker) .kana-grid:not(.latin),:is(#abc,#tracePicker) .kana-grid:not(.japanese){flex:1 1 0;min-height:0;height:auto!important}
+ :is(#kana,#tracePicker) .kana-grid:not(.latin) button,:is(#abc,#tracePicker) .kana-grid:not(.japanese) button{min-height:0}
 }
 
 /* Optional word play (only after deliberately switching modes). */
@@ -756,7 +756,7 @@ main>#game:not(.hidden){
 .word-label strong{color:#d94d3b}
 .word-label .word-homograph{font-size:.72em;color:#795f4a;white-space:nowrap}
 #kana.word-mode .kana-top,#abc.word-mode .kana-top,#kana.word-mode #kanaStatus,#abc.word-mode #abcStatus,#kana.word-mode #kanaDictationOpen,#abc.word-mode #abcDictationOpen{display:none!important}
-#kanaGrid button.word-selected,#abcGrid button.word-selected{outline:3px solid #ed8050;outline-offset:-3px}
+#kanaGrid button.word-selected,:is(#abcGrid,#traceLetters.latin) button.word-selected{outline:3px solid #ed8050;outline-offset:-3px}
 @media(orientation:landscape) and (max-height:520px){.word-card img,.word-picture{height:clamp(25px,9dvh,54px);font-size:clamp(22px,8dvh,48px)}.word-panel{padding:3px;gap:1px}.word-heading{font-size:14px}.word-label{font-size:13px}.word-card{padding:2px}}
 
 /* Square sprite viewport; both axes use the same scale. */
@@ -822,7 +822,7 @@ main>#game:not(.hidden){
 .practice-tools select{max-width:100%;min-width:0;width:clamp(90px,25vw,220px)}
 #kana.practice-mode .kana-top,#abc.practice-mode .kana-top,#kana.practice-mode #kanaStatus,#abc.practice-mode #abcStatus{display:none!important}
 .practice-mode .kana-bottom-actions>button:not(.practice-entry){display:none!important}
-#kanaGrid button.practice-key,#abcGrid button.practice-key{outline:4px solid #ed7b13!important;outline-offset:-4px;box-shadow:inset 0 0 0 7px #fff2a5!important}
+#kanaGrid button.practice-key,:is(#abcGrid,#traceLetters.latin) button.practice-key{outline:4px solid #ed7b13!important;outline-offset:-4px;box-shadow:inset 0 0 0 7px #fff2a5!important}
 @media(max-height:470px){.practice-art{width:48px}.practice-panel{padding:3px}.practice-status{font-size:10px}.practice-tools button,.practice-tools select{font-size:10px;padding:2px 4px;min-height:20px}}
 
 
@@ -864,56 +864,56 @@ main>#game:not(.hidden){
 #kana .kana-tabs [data-kana-tab="voiced"]{margin-left:0}
 #kana .kana-tabs [data-kana-tab="combo"]{margin-left:clamp(6px,2vw,22px)}
 #kana .kana-tabs button{white-space:nowrap}
-#kana .kana-grid.combo-mode{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:4px}
-#kana .kana-grid.combo-mode button{font-size:clamp(14px,3vw,32px)}
-#kana .kana-grid.combo-mode{grid-template-columns:repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}
-#kana .kana-grid.combo-mode button:nth-child(6n+1){grid-column:1}
-#kana .kana-grid.combo-mode button:nth-child(6n+2){grid-column:2}
-#kana .kana-grid.combo-mode button:nth-child(6n+3){grid-column:3}
-#kana .kana-grid.combo-mode button:nth-child(6n+4){grid-column:5}
-#kana .kana-grid.combo-mode button:nth-child(6n+5){grid-column:6}
-#kana .kana-grid.combo-mode button:nth-child(6n+6){grid-column:7}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:4px}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button{font-size:clamp(14px,3vw,32px)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode{grid-template-columns:repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(6n+1){grid-column:1}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(6n+2){grid-column:2}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(6n+3){grid-column:3}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(6n+4){grid-column:5}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(6n+5){grid-column:6}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(6n+6){grid-column:7}
 @media(orientation:landscape){
-#kana .kana-grid.combo-mode{grid-template-columns:repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
-#kana .kana-grid.combo-mode button:nth-child(9n+1){grid-column:1}
-#kana .kana-grid.combo-mode button:nth-child(9n+2){grid-column:2}
-#kana .kana-grid.combo-mode button:nth-child(9n+3){grid-column:3}
-#kana .kana-grid.combo-mode button:nth-child(9n+4){grid-column:5}
-#kana .kana-grid.combo-mode button:nth-child(9n+5){grid-column:6}
-#kana .kana-grid.combo-mode button:nth-child(9n+6){grid-column:7}
-#kana .kana-grid.combo-mode button:nth-child(9n+7){grid-column:9}
-#kana .kana-grid.combo-mode button:nth-child(9n+8){grid-column:10}
-#kana .kana-grid.combo-mode button:nth-child(9n+9){grid-column:11}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode{grid-template-columns:repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(9n+1){grid-column:1}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(9n+2){grid-column:2}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(9n+3){grid-column:3}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(9n+4){grid-column:5}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(9n+5){grid-column:6}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(9n+6){grid-column:7}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(9n+7){grid-column:9}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(9n+8){grid-column:10}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(9n+9){grid-column:11}
 }
 @media(orientation:landscape) and (min-width:1000px){
-#kana .kana-grid.combo-mode{grid-template-columns:repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
-#kana .kana-grid.combo-mode button:nth-child(12n+1){grid-column:1}
-#kana .kana-grid.combo-mode button:nth-child(12n+2){grid-column:2}
-#kana .kana-grid.combo-mode button:nth-child(12n+3){grid-column:3}
-#kana .kana-grid.combo-mode button:nth-child(12n+4){grid-column:5}
-#kana .kana-grid.combo-mode button:nth-child(12n+5){grid-column:6}
-#kana .kana-grid.combo-mode button:nth-child(12n+6){grid-column:7}
-#kana .kana-grid.combo-mode button:nth-child(12n+7){grid-column:9}
-#kana .kana-grid.combo-mode button:nth-child(12n+8){grid-column:10}
-#kana .kana-grid.combo-mode button:nth-child(12n+9){grid-column:11}
-#kana .kana-grid.combo-mode button:nth-child(12n+10){grid-column:13}
-#kana .kana-grid.combo-mode button:nth-child(12n+11){grid-column:14}
-#kana .kana-grid.combo-mode button:nth-child(12n+12){grid-column:15}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode{grid-template-columns:repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr)) 7px repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+1){grid-column:1}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+2){grid-column:2}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+3){grid-column:3}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+4){grid-column:5}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+5){grid-column:6}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+6){grid-column:7}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+7){grid-column:9}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+8){grid-column:10}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+9){grid-column:11}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+10){grid-column:13}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+11){grid-column:14}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12n+12){grid-column:15}
 }
 @media(max-width:420px){#kana .kana-switch{gap:4px}#kana .kana-tabs{gap:2px}#kana .kana-tabs button{padding:5px 4px;min-width:25px}#kanaScript{min-width:0;font-size:12px}#kana .kana-tabs [data-kana-tab="small"]{min-width:25px}#kana .kana-tabs [data-kana-tab="combo"]{margin-left:5px;font-size:12px}}
 
-#kana .kana-grid.combo-mode button:nth-child(1),#kana .kana-grid.combo-mode button:nth-child(2),#kana .kana-grid.combo-mode button:nth-child(3){--kana-color:var(--kana-col2)}
-#kana .kana-grid.combo-mode button:nth-child(4),#kana .kana-grid.combo-mode button:nth-child(5),#kana .kana-grid.combo-mode button:nth-child(6){--kana-color:var(--kana-col3)}
-#kana .kana-grid.combo-mode button:nth-child(7),#kana .kana-grid.combo-mode button:nth-child(8),#kana .kana-grid.combo-mode button:nth-child(9){--kana-color:var(--kana-col4)}
-#kana .kana-grid.combo-mode button:nth-child(10),#kana .kana-grid.combo-mode button:nth-child(11),#kana .kana-grid.combo-mode button:nth-child(12){--kana-color:var(--kana-col5)}
-#kana .kana-grid.combo-mode button:nth-child(13),#kana .kana-grid.combo-mode button:nth-child(14),#kana .kana-grid.combo-mode button:nth-child(15){--kana-color:var(--kana-col6)}
-#kana .kana-grid.combo-mode button:nth-child(16),#kana .kana-grid.combo-mode button:nth-child(17),#kana .kana-grid.combo-mode button:nth-child(18){--kana-color:var(--kana-col7)}
-#kana .kana-grid.combo-mode button:nth-child(19),#kana .kana-grid.combo-mode button:nth-child(20),#kana .kana-grid.combo-mode button:nth-child(21){--kana-color:var(--kana-col9)}
-#kana .kana-grid.combo-mode button:nth-child(22),#kana .kana-grid.combo-mode button:nth-child(23),#kana .kana-grid.combo-mode button:nth-child(24){--kana-color:var(--kana-col2)}
-#kana .kana-grid.combo-mode button:nth-child(25),#kana .kana-grid.combo-mode button:nth-child(26),#kana .kana-grid.combo-mode button:nth-child(27){--kana-color:var(--kana-col3)}
-#kana .kana-grid.combo-mode button:nth-child(28),#kana .kana-grid.combo-mode button:nth-child(29),#kana .kana-grid.combo-mode button:nth-child(30){--kana-color:var(--kana-col6)}
-#kana .kana-grid.combo-mode button:nth-child(31),#kana .kana-grid.combo-mode button:nth-child(32),#kana .kana-grid.combo-mode button:nth-child(33){--kana-color:var(--kana-col6)}
-#kana .kana-grid.combo-mode button:nth-child(34),#kana .kana-grid.combo-mode button:nth-child(35),#kana .kana-grid.combo-mode button:nth-child(36){--kana-color:var(--kana-col4)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(1),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(2),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(3){--kana-color:var(--kana-col2)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(4),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(5),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(6){--kana-color:var(--kana-col3)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(7),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(8),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(9){--kana-color:var(--kana-col4)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(10),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(11),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(12){--kana-color:var(--kana-col5)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(13),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(14),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(15){--kana-color:var(--kana-col6)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(16),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(17),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(18){--kana-color:var(--kana-col7)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(19),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(20),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(21){--kana-color:var(--kana-col9)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(22),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(23),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(24){--kana-color:var(--kana-col2)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(25),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(26),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(27){--kana-color:var(--kana-col3)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(28),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(29),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(30){--kana-color:var(--kana-col6)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(31),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(32),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(33){--kana-color:var(--kana-col6)}
+:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(34),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(35),:is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button:nth-child(36){--kana-color:var(--kana-col4)}
 
 /* The Japanese syllabary starts at the right; retain per-key colors and text direction. */
 #kana #kanaGrid{direction:rtl}
@@ -1162,7 +1162,7 @@ main>#game:not(.hidden){
  #app :is(#kana,#abc) .kana-compose{min-height:34px;max-height:36px;line-height:1.2;font-size:20px}
  #app :is(#kana,#abc) .kana-grid{gap:3px;min-height:125px}
  #app :is(#kana,#abc) .kana-grid button{border-width:2px;font-size:clamp(14px,4.8dvh,22px)}
- #app #kana .kana-grid.combo-mode button{font-size:clamp(11px,1.8vw,16px)}
+ #app :is(#kana,#tracePicker) .kana-grid:not(.latin).combo-mode button{font-size:clamp(11px,1.8vw,16px)}
  #app :is(#kana,#abc) .kana-bottom-actions{gap:4px;padding:0;margin:0}
  #app :is(#kana,#abc) .kana-bottom-actions button{font-size:11px;min-height:30px;padding:4px 5px}
  #app :is(#kanaStatus,#abcStatus){margin:0;min-height:14px;font-size:11px}
@@ -1507,7 +1507,7 @@ main>#game:not(.hidden){
  position:relative;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
  width:100%;gap:var(--space);align-items:stretch;grid-auto-rows:1fr;
 }
-#app #home .home-choices .home-tile{
+#app :is(#home,#traceMenu) .home-choices .home-tile{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;
  min-height:var(--home-choice-height);width:100%;padding:5px 2px;
  border:3px solid white;border-radius:clamp(16px,2.6vw,28px);
@@ -1516,18 +1516,18 @@ main>#game:not(.hidden){
  color:#563721;line-height:1.12;text-shadow:0 1px #ffffff80;text-align:center;text-decoration:none;
  font-weight:900;touch-action:manipulation;transition:transform .12s;-webkit-tap-highlight-color:transparent;
 }
-#app #home .home-tile:active{transform:translateY(3px)}
-#app #home .home-tile:focus-visible{outline:3px solid #603f2e;outline-offset:2px}
-#app #home .home-tile.puzzle{--tile-light:#91e9ff;--tile-dark:#4aa5f4}
-#app #home .home-tile.paint{--tile-light:#ffed95;--tile-dark:#ffba48}
-#app #home .home-tile.kana{--tile-light:#ffd1e7;--tile-dark:#f9a3cb}
-#app #home .home-tile.abc{--tile-light:#c6f5a0;--tile-dark:#7cda74}
-#app #home .home-tile.soft{--tile-light:#ffe1ec;--tile-dark:#ff9eb9}
-#app #home .home-tile.shaved{--tile-light:#ccf3ff;--tile-dark:#80cee9}
-#app #home .home-tile.trace{--tile-light:#eae4ff;--tile-dark:#c6b3ff}
-#app #home .home-tile.taiko{--tile-light:#ffcfb9;--tile-dark:#ff897a}
-#app #home .home-tile.gems{--tile-light:#f8daff;--tile-dark:#bc9aff}
-#app #home .home-tile.sandbox{--tile-light:#ffe4af;--tile-dark:#efa771}
+#app :is(#home,#traceMenu) .home-tile:active{transform:translateY(3px)}
+#app :is(#home,#traceMenu) .home-tile:focus-visible{outline:3px solid #603f2e;outline-offset:2px}
+#app :is(#home,#traceMenu) .home-tile.puzzle{--tile-light:#91e9ff;--tile-dark:#4aa5f4}
+#app :is(#home,#traceMenu) .home-tile.paint{--tile-light:#ffed95;--tile-dark:#ffba48}
+#app :is(#home,#traceMenu) .home-tile.kana{--tile-light:#ffd1e7;--tile-dark:#f9a3cb}
+#app :is(#home,#traceMenu) .home-tile.abc{--tile-light:#c6f5a0;--tile-dark:#7cda74}
+#app :is(#home,#traceMenu) .home-tile.soft{--tile-light:#ffe1ec;--tile-dark:#ff9eb9}
+#app :is(#home,#traceMenu) .home-tile.shaved{--tile-light:#ccf3ff;--tile-dark:#80cee9}
+#app :is(#home,#traceMenu) .home-tile.trace{--tile-light:#eae4ff;--tile-dark:#c6b3ff}
+#app :is(#home,#traceMenu) .home-tile.taiko{--tile-light:#ffcfb9;--tile-dark:#ff897a}
+#app :is(#home,#traceMenu) .home-tile.gems{--tile-light:#f8daff;--tile-dark:#bc9aff}
+#app :is(#home,#traceMenu) .home-tile.sandbox{--tile-light:#ffe4af;--tile-dark:#efa771}
 #launchStatus:not([hidden]){
  position:fixed;z-index:9999;top:50%;left:50%;transform:translate(-50%,-50%);
  display:flex;align-items:center;gap:.65em;padding:.8em 1.15em;pointer-events:none;
@@ -1537,16 +1537,16 @@ main>#game:not(.hidden){
 #launchStatus.busy::before{content:'';width:1em;height:1em;border:.2em solid #ffd68b;border-top-color:#ed523e;border-radius:50%;animation:launch-spin .9s linear infinite}
 @keyframes launch-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#launchStatus.busy::before{animation:none}}
-#app #home .home-tile.blocks{--tile-light:#c3f7e7;--tile-dark:#65d7bb}
-#app #home .home-tile.stickers{--tile-light:#fff6cb;--tile-dark:#ffd989}
-#app #home .home-tile .home-art{
+#app :is(#home,#traceMenu) .home-tile.blocks{--tile-light:#c3f7e7;--tile-dark:#65d7bb}
+#app :is(#home,#traceMenu) .home-tile.stickers{--tile-light:#fff6cb;--tile-dark:#ffd989}
+#app :is(#home,#traceMenu) .home-tile .home-art{
  width:var(--home-art-size);height:var(--home-art-size);min-height:0;flex:0 0 auto;
  object-fit:contain;pointer-events:none;
 }
-#app #home .home-sprite{background-size:400% 400%;background-repeat:no-repeat}
-#app #home .home-tile .home-letter-icon{font-size:calc(var(--home-art-size)*.51);padding:0}
-#app #home .home-tile .abc-icon{font-size:calc(var(--home-art-size)*.59)}
-#app #home .home-tile-name{min-height:2.22em;display:block;max-width:100%;white-space:normal}
+#app :is(#home,#traceMenu) .home-sprite{background-size:400% 400%;background-repeat:no-repeat}
+#app :is(#home,#traceMenu) .home-tile .home-letter-icon{font-size:calc(var(--home-art-size)*.51);padding:0}
+#app :is(#home,#traceMenu) .home-tile .abc-icon{font-size:calc(var(--home-art-size)*.59)}
+#app :is(#home,#traceMenu) .home-tile-name{min-height:2.22em;display:block;max-width:100%;white-space:normal}
 #app #home .home-tile-name small{display:block;font-size:.69em;margin-top:.14em;color:#644a2d}
 @media(orientation:portrait) and (max-width:699px){
  #app #home .home-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1641,28 +1641,66 @@ main>#game:not(.hidden){
 #updateClose{min-width:120px;min-height:48px;background:#ffda80}
 @media(prefers-reduced-motion:reduce){#updateDialog .update-spinner{animation:none}}
 #traceGallery.letters :is(#traceTiles,#traceGalleryHelp,#traceGalleryTitle),#tracePicker[hidden],#traceCompose[hidden],#traceStrip[hidden]{display:none!important}
-#tracePicker{width:min(100%,920px);margin:auto;display:grid;gap:clamp(6px,1.2dvh,14px)}
+#tracePicker{width:100%;height:100%;margin:auto;display:flex;flex-direction:column;gap:clamp(6px,1.2dvh,14px)}
 #tracePicker :is(.trace-switch,#traceCompose){display:flex;gap:6px;justify-content:center;align-items:center;min-width:0}
-#tracePicker button,#practiceTrace{background:#ffe0a3;color:#673b22;border:2px solid white;box-shadow:0 3px #d6a663}
-#tracePicker button{min-height:44px;min-width:0;padding:3px 8px;font-size:clamp(14px,2.4vmin,22px);border-radius:14px}
+#tracePicker :is(.trace-switch,#traceCompose) button,.practice-trace{background:#ffe0a3;color:#673b22;border:2px solid white;box-shadow:0 3px #d6a663}
+#tracePicker :is(.trace-switch,#traceCompose) button{min-height:44px;min-width:0;padding:3px 8px;font-size:clamp(14px,2.4vmin,22px);border-radius:14px}
 #tracePicker .trace-switch button{flex:1;max-width:220px}
-#tracePicker button[aria-pressed=true],#tracePicker #traceWrite,#practiceTrace{background:#94e8da;box-shadow:0 3px #48a798}
+#tracePicker :is(.trace-switch,#traceCompose) button[aria-pressed=true],#tracePicker #traceWrite,.practice-trace{background:#94e8da;box-shadow:0 3px #48a798}
 #traceDraft{flex:1;min-width:0;white-space:nowrap;overflow:auto;background:white;text-align:center;font-weight:bold;font-size:clamp(19px,3vmin,28px);border-radius:13px;padding:6px}
-#traceLetters{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.72vmin,9px);padding-bottom:6px}
-#traceLetters.few{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,530px);justify-self:center}
-#tracePicker #traceLetters button{padding:0;min-height:clamp(44px,9dvh,84px);border-radius:clamp(8px,2vmin,18px);font-size:clamp(17px,4.4vmin,40px);font-weight:800}
 #traceStrip{position:relative;flex:none;max-width:100%;display:flex;align-self:center;align-items:center;gap:4px;overflow-x:auto;touch-action:pan-x;padding:2px}
 #traceStrip span{flex:none;display:grid;place-items:center;width:clamp(39px,8vmin,76px);aspect-ratio:1;background:#fffdf5;color:#976d52;border-radius:12px;font-size:clamp(20px,4vmin,32px);border:2px solid #efd7ab}
 #traceStrip span.current{border-color:#008d8c;background:#e6fffb}
 #traceStrip canvas{width:100%;height:auto;pointer-events:none}
 @media(max-height:500px){
  #tracePicker{gap:5px}
- #tracePicker button{min-height:35px}
- #tracePicker #traceLetters button{min-height:clamp(32px,9dvh,44px);font-size:21px}
+ #tracePicker :is(.trace-switch,#traceCompose) button{min-height:35px}
  #traceDraft{padding:3px}
 }
 
 .practice-heading{display:flex;justify-content:space-between;align-items:center;gap:5px}
-#practiceTrace{flex:none;min-height:44px;min-width:82px;font-weight:bold;font-size:clamp(14px,2vmin,19px);padding:3px 10px;border-radius:15px}
-#tracePicker button{-webkit-tap-highlight-color:transparent}
-@media(max-height:500px){#practiceTrace{min-height:30px;min-width:72px}}
+.practice-trace{flex:none;min-height:44px;min-width:82px;font-weight:bold;font-size:clamp(14px,2vmin,19px);padding:3px 10px;border-radius:15px}
+#tracePicker :is(.trace-switch,#traceCompose) button{-webkit-tap-highlight-color:transparent}
+@media(max-height:500px){.practice-trace{min-height:30px;min-width:72px}}
+
+#app #traceMenu .home-choices{
+ --home-art-size:clamp(50px,min(13vmin,12dvh),112px);
+ --home-choice-height:clamp(85px,24dvh,200px);
+ display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2.2vmin,22px);
+ max-width:1050px;margin:2dvh auto;
+}
+#app #traceMenu .home-choices .home-tile{width:30%;min-height:var(--home-choice-height);gap:7px;font-size:clamp(14px,2.6vmin,24px)}
+#app #traceMenu .home-tile-name{min-height:0}
+#app #traceMenu .shapes-icon span{font-size:1.25em;-webkit-text-stroke:clamp(1px,.06em,2.5px) #633b25}
+#app #traceMenu .shapes-icon span:first-child{--glyph-x:32%;--glyph-y:39%}
+#app #traceMenu .shapes-icon span:nth-child(2){--glyph-x:65%;--glyph-y:35%}
+#app #traceMenu .shapes-icon span:last-child{--glyph-y:65%;color:#8de5ae}
+#traceLetters button:not(:disabled){filter:saturate(1.35)}
+@media(orientation:portrait){
+ #app #traceMenu .home-choices .home-tile{width:44%;min-height:clamp(90px,21dvh,195px)}
+ #app #traceMenu .home-choices{--home-art-size:min(19vw,12dvh,105px)}
+}
+#tracePicker [hidden]{display:none!important}
+#traceSwitch{display:flex;gap:6px;justify-content:center;align-items:center;margin:0}
+#traceSwitch button{min-height:40px;padding:4px 8px;white-space:nowrap;font-size:clamp(13px,2.1vmin,20px)}
+#traceScript{background:#f8a6d1;color:#742956;border:2px solid white}
+#traceSwitch .kana-tabs{gap:4px}
+#tracePicker .kana-grid{display:grid;gap:clamp(3px,.65vmin,8px);min-height:0;flex:1;padding-bottom:5px}
+#traceLetters.japanese{direction:rtl}
+#tracePicker .kana-grid button{position:relative;direction:ltr;min-width:0;min-height:0;padding:0;border-radius:clamp(7px,2vmin,17px);border:2px solid white;font-weight:800;line-height:1.1}
+#tracePicker #traceLetters.japanese:not(.combo-mode) button{font-size:clamp(16px,min(5.4vw,7dvh),54px)}
+#tracePicker #traceLetters button:disabled{background:#dfdfdf;opacity:1;color:#999}
+#tracePicker .kana-grid.combo-mode button{font-size:clamp(13px,min(4vw,4.7dvh),32px)}
+#tracePicker .kana-grid.latin button{font-size:clamp(22px,min(7vw,7dvh),56px)}
+#app .kana-compose .trace-shortcut{display:inline-block;vertical-align:middle;padding:3px 8px;min-height:30px;margin-left:8px;font-size:14px;background:#94e8da;color:#215555;line-height:1}
+@media(max-width:430px),(max-height:500px){
+ #traceSwitch button{font-size:12px;padding:3px 5px;min-height:30px}
+ #traceSwitch .kana-tabs{gap:2px}
+ #tracePicker{gap:5px}
+}
+.trace-flight{position:fixed;z-index:70;pointer-events:none;height:auto}
+#traceFinish:not([hidden]){position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;padding:2vmin;background:radial-gradient(ellipse,#fff 25%,#fff6ae 80%,#ffca70);border-radius:20px;overflow:hidden}
+#traceFinish strong{font-size:clamp(22px,6vmin,56px);color:#f04e32;text-shadow:0 3px white}
+#traceResult{display:grid;align-content:center;justify-content:center;min-height:0;width:100%;height:60%;background:#fffefa;border-radius:5vmin;box-shadow:0 6px #ffcf60}
+#traceResult canvas{width:100%;height:100%}
+#tracing .trace-toolbar{position:relative;z-index:15}

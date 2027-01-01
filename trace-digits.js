@@ -14,13 +14,24 @@ const GuidedTrace=(()=>{
   [['M300 90 C170 90 149 222 300 288','C491 371 432 510 300 510 C168 510 109 371 300 288 C451 222 430 90 300 90']],
   [['M425 214 C425 51 171 51 171 214 C171 378 425 378 425 214','L425 508']]
  ];
+ // Split at full cycles so checkpoints are evenly spaced in phase.
+ function cycles(count,point){
+  return Array.from({length:count},(_,turn)=>{
+   let path='';
+   for(let i=turn?1:0;i<=80;i++){
+    const t=turn+i/80,[x,y]=point(t,2*Math.PI*t);
+    path+=(turn||i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2);
+   }
+   return path;
+  });
+ }
  const shapes=[
    ['まっすぐ','M95 300 L505 300'],
    ['たて','M300 90 L300 510'],
    ['ジグザグ','M90 150 L210 430','L330 150','L450 430'],
-   ['なみ','M70 320 Q160 110 250 320','T430 320','T530 320'],
+   ['なみ',...cycles(3,(t,a)=>[65+470*t/3,300-103*Math.sin(a)])],
    ['カーブ','M110 480 Q50 90 490 125'],
-   ['ぐるぐる','M300 300 C120 110 80 460 300 470','C540 480 550 140 310 125'],
+   ['ぐるぐる',...cycles(2,(t,a)=>[300+(18+99*t)*Math.cos(a),300-(18+99*t)*Math.sin(a)])],
    ['まる','M300 110 A190 190 0 0 1 300 490','A190 190 0 0 1 300 110'],
    ['さんかく','M300 100 L510 470','L90 470','L300 100'],
    ['しかく','M125 125 L475 125','L475 475','L125 475','L125 125'],
@@ -76,7 +87,13 @@ const GuidedTrace=(()=>{
   const base=theme||(Number.isNaN(n)?'#168cc4':n===0?'#354d70':
    BlockShapes.paint(n,n===7?Math.round(t*6):n===9?Math.round((1-t)*8):0)[0]);
   const rgb=parseInt(base.slice(1),16);
-  const shade=n===7?0:theme ? .08-.41*t : .42-.67*t;
+  if(theme){
+   const channels=[16,8,0].map(k=>(rgb>>k)&255),low=Math.min(...channels);
+   const range=Math.max(1,Math.max(...channels)-low);
+   const floor=105-97*t,ceiling=255-38*t;
+   return 'rgb('+channels.map(v=>Math.round(floor+(ceiling-floor)*(v-low)/range)).join(',')+')';
+  }
+  const shade=n===7?0:.42-.67*t;
   return 'rgb('+[16,8,0].map(shift=>Math.round(((rgb>>shift)&255)*(1-Math.abs(shade))+255*Math.max(0,shade))).join(',')+')';
  }
  // Colour only the yellow paint of the existing ほし card. The eyes,
@@ -110,7 +127,7 @@ const GuidedTrace=(()=>{
   }
   ctx.putImageData(pixels,0,0);return canvas;
  }
- function game(c,{strokes,label,car,theme,letter},ink,message,finish){
+ function game(c,{strokes,label,car,theme,letter},ink,message,finish,short=false){
   ink.clearRect(0,0,600,600);ink.lineWidth=28;
   ink.lineCap=ink.lineJoin='round';
   const guides=strokes.map(row=>new Path2D(row.join('')));
@@ -155,6 +172,12 @@ const GuidedTrace=(()=>{
    return true;
   }
   let next=0,earned=0,previous=null,frame=0,stopped=false,lastPop=-1;
+  // Checkpoint only the last completed stroke. Lifting the pen can pause a stroke.
+  const saved=document.createElement('canvas');
+  saved.width=saved.height=600;
+  const checkpoint=saved.getContext('2d');
+  let restart=0,banked=0,finale=null;
+  const flight=short?250:470,gap=short?115:240,burst=short?230:480;
   const start=performance.now(),step=Math.min(85,1280/dots.length),flies=[],sounds=new Set();
   function unlock(){
    try{
@@ -167,12 +190,16 @@ const GuidedTrace=(()=>{
    node.connect(gain).connect(audio.destination);sounds.add(node);
    node.onended=()=>{sounds.delete(node);node.disconnect();gain.disconnect()};
   }
-  async function sparkle(){
+  async function sparkle(accent=false){
    const epoch=soundEpoch;
    const buffer=await loadClip(clips[sparkleIndex++%2]);
    if(!buffer||stopped||epoch!==soundEpoch||document.hidden)return;
    const src=audio.createBufferSource(),gain=audio.createGain();
-   src.buffer=buffer;gain.gain.value=.68;track(src,gain);src.start();
+   const at=audio.currentTime,duration=accent?(short ? .24:.43):.92;
+   src.buffer=buffer;
+   gain.gain.setValueAtTime(accent ? .35:.54,at);
+   gain.gain.linearRampToValueAtTime(0,at+duration);
+   track(src,gain);src.start();src.stop(at+duration);
   }
   // Use the last audible note, not the number of skipped dots. Limit each
   // step to one neighbouring key, even when a move crosses half the board.
@@ -221,6 +248,12 @@ const GuidedTrace=(()=>{
   function schedule(){
    if(!stopped&&!frame&&!document.hidden)frame=requestAnimationFrame(draw);
   }
+  function complete(skip){
+   if(!finale||finale.done)return false;
+   finale.done=true;
+   if(skip)stopSounds();
+   finish(skip);return true;
+  }
   function draw(now){
    frame=0;
    const elapsed=now-start,quiet=reduced.matches,preview=!quiet&&elapsed<dots.length*step+230;
@@ -255,37 +288,78 @@ const GuidedTrace=(()=>{
    }
 
    for(let i=flies.length-1;i>=0;i--){
-    const f=flies[i],t=Math.min(1,Math.max(0,(now-f.at)/560));
+    const f=flies[i],t=Math.min(1,Math.max(0,(now-f.at)/flight));
     if(t===1||quiet){flies.splice(i,1);continue}
 
     const u=t*t*(3-2*t);
-    star(f.x+(slot(f.index)-f.x)*u,f.y+(34-f.y)*u,26+12*Math.sin(t*Math.PI),true,u*2*Math.PI);
+    star(f.x+(slot(f.index)-f.x)*u,f.y+(43-f.y)*u,26+12*Math.sin(t*Math.PI),true,u*2*Math.PI);
    }
-   for(let i=0;i<total;i++)if(!flies.some(f=>f.index===i))star(slot(i),34,26,i<earned);
-   if(preview||flies.length||(!quiet&&earned<total))schedule();
+   const dt=finale&&!finale.done?now-finale.at:-1;
+   const hop=u=>quiet||u<=0||u>=1?0:Math.sin(u*Math.PI);
+   if(dt>=0){
+    const beat=Math.min(total,Math.floor(dt/gap));
+    if(beat>finale.beat){
+     finale.beat=beat;
+     if(audio)sparkle(true).catch(()=>{});
+    }
+   }
+   for(let i=0;i<total;i++){
+    if(flies.some(f=>f.index===i))continue;
+    const jump=hop(dt/gap-i)+hop((dt-total*gap)/burst);
+    const size=i>=earned?1:dt<0?pulse:1+.62*jump;
+    star(slot(i),43,26*size,i<earned);
+   }
+   if(dt>=total*gap+burst)complete(false);
+   if(preview||flies.length||!quiet||finale&&!finale.done)schedule();
+  }
+  function reject(){
+   ink.clearRect(0,0,600,600);ink.drawImage(saved,0,0);
+   next=restart;earned=banked;previous=null;waitForLift=true;
+   for(let i=flies.length-1;i>=0;i--)if(flies[i].index>=banked)flies.splice(i,1);
+   if(car){choosing=true;anchor=-1;dots=route}
+   note=-1;stopSounds();schedule();
+   message(car?'もういちど なぞってね':'みどりから もういちど！');
+  }
+  function end(){
+   if(waitForLift&&next>restart){
+    checkpoint.clearRect(0,0,600,600);checkpoint.drawImage(ink.canvas,0,0);
+    restart=next;banked=earned;
+   }
+   previous=null;
   }
   function move(p){
-   if(stopped||next===dots.length&&!previous)return;
-   const from=previous||p;previous=p;
-   // The visible trail follows the finger, independently of the generous
-   // hit radius. Never connect separate touches, even between strokes.
+   if(stopped||finale?.done)return;
+   const from=previous||p;
+   if(waitForLift||finale){
+    // Keep the tail of the actual stroke up to the tip, never a stray line.
+    if(!previous||distance(p,dots[next-1])>50){previous=null;return}
+   }else if(choosing&&!choose(p)){
+    if(anchor>=0)previous=origin;
+    return;
+   }else if(dots[next].start&&!previous&&distance(p,dots[next])>60)return;
+   previous=p;
    ink.strokeStyle=colors[Math.min(next,last)];
    ink.beginPath();ink.moveTo(from.x,from.y);ink.lineTo(p.x,p.y);ink.stroke();
    schedule();
-   if(waitForLift||next===dots.length)return;
-   if(choosing&&!choose(p))return;
+   if(waitForLift||finale)return;
    const steps=Math.max(1,Math.ceil(distance(from,p)/9));
    for(let i=1;i<=steps;i++){
     const q={x:from.x+(p.x-from.x)*i/steps,y:from.y+(p.y-from.y)*i/steps};
     const d=dots[next];
     // Only the next dot is reachable. No jump across the loop of 8 or 9.
-    if(distance(q,d)>(d.start?60:letter&&d.star?31:49))continue;
+    const offset=distance(q,d);
+    if(offset>108){reject();return}
+    if(offset>(d.start?60:letter&&d.star?31:49))continue;
+    // A dot above i or j is shorter than the finger tolerance.
+    if(d.star&&letter&&dots[next-1].start&&distance(d,dots[next-1])<24&&offset>23)continue;
     next++;pop(d.star).catch(()=>{});schedule();
     if(d.star)flies.push({...d,at:performance.now(),index:earned++});
     if(next===dots.length){
-     message('できたね！　★ '+earned+' / '+total);finish();return;
+     message('できたね！　★ '+earned+' / '+total);
+     finale={at:performance.now()+(reduced.matches?0:flight),beat:-1,done:false};
+     return;
     }
-    if(dots[next].start){waitForLift=!!letter;message('つぎの みどりから！');return}
+    if(dots[next].start){waitForLift=true;message('つぎの みどりから！');return}
     message('★ '+earned+' / '+total+'　てんを つなごう');
    }
   }
@@ -305,7 +379,10 @@ const GuidedTrace=(()=>{
   schedule();message(car?(closed?'すきな ところから なぞってね':'どちらの はしからでも いいよ'):'みどりから なぞってね');
   document.addEventListener('visibilitychange',visibility);
   return {
-   begin(p){unlock();waitForLift=false;previous=null;if(choosing)anchor=-1;move(p)},move,
+   begin(p){
+    if(finale)return;
+    unlock();end();waitForLift=false;if(choosing)anchor=-1;move(p);
+   },move,end,skip:()=>complete(true),
    stop(){stopped=true;cancelAnimationFrame(frame);stopSounds();document.removeEventListener('visibilitychange',visibility)}
   };
  }

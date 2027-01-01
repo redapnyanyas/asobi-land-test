@@ -14,7 +14,7 @@ let space=false,bounce=false,clock=0,previous=0,dents=[],lesson;
 let showTotal=true,voice='ja',effects=true,expires=0,particles=[],history=[],dirty=true;
 const tablet=matchMedia('(min-width:700px) and (min-height:560px)');
 const wideKey='asobi-block-wide:'+location.pathname;
-let wide=!tablet.matches;
+let wide=false,narrate=true;
 try{
   const saved=localStorage.getItem(wideKey);
   if(saved==='0'||saved==='1')wide=saved==='1';
@@ -57,7 +57,11 @@ function settings(){
   $('fieldSize').hidden=false;
   $('wide').setAttribute('aria-pressed',wide);
   $('wide').textContent=wide?'ひろびろ':'ふつう';
-  for(const b of document.querySelectorAll('[data-voice]')) b.setAttribute('aria-pressed',b.dataset.voice===voice);
+  $('voice').textContent=voice==='ja'?'あ':'A';
+  $('voice').setAttribute('aria-label',voice==='ja'?'にほんご。おすと えいご':'えいご。おすと にほんご');
+  $('voice').classList.toggle('muted',!narrate);
+  $('narration').setAttribute('aria-pressed',narrate);
+  $('narration').textContent=narrate?'あり':'なし';
   $('preview').disabled=!effects;
   for(const [id,on] of [['effects',effects],['total',showTotal],['sum',showTotal]]) {
     $(id).setAttribute('aria-pressed',on);
@@ -72,9 +76,12 @@ $('wide').onclick=()=>{
 if(tablet.addEventListener)tablet.addEventListener('change',settings);
 else tablet.addListener(settings);
 $('options').onclick=()=>{cancel();sound.stop();$('settings').showModal()};
-for(const b of document.querySelectorAll('[data-voice]')) b.onclick=()=>{
-  voice=b.dataset.voice;sound.setVoice(voice);settings();if(selected)sound.say([Math.abs(selected)]);
-};
+function setLanguage(){
+  sound.setVoice(narrate?voice:'off');settings();
+  if(narrate&&selected)sound.say([Math.abs(selected)]);
+}
+$('voice').onclick=()=>{voice=voice==='ja'?'en':'ja';setLanguage()};
+$('narration').onclick=()=>{narrate=!narrate;setLanguage()};
 $('effects').onclick=()=>{effects=!effects;sound.effects(effects);settings();sound.drop()};
 $('sum').onclick=$('total').onclick=()=>{showTotal=!showTotal;settings()};
 settings();
@@ -904,15 +911,15 @@ document.addEventListener('visibilitychange',()=>document.hidden?pause():resume(
 lesson=BlockLesson({
   save(){
     cancel();sound.stop();
-    const state={board:snapshot(),history,showTotal,voice,effects,found:[...discovered]};
+    const state={board:snapshot(),history,showTotal,voice,narrate,effects,found:[...discovered]};
     history=[];
     return state;
   },
   load(state){
     cancel();sound.stop();
-    history=state.history;showTotal=state.showTotal;voice=state.voice;effects=state.effects;
+    history=state.history;showTotal=state.showTotal;voice=state.voice;narrate=state.narrate;effects=state.effects;
     discovered.clear();for(const n of state.found)discovered.add(n);
-    sound.setVoice(voice);sound.effects(effects);settings();restore(state.board);
+    sound.setVoice(narrate?voice:'off');sound.effects(effects);settings();restore(state.board);
   },
   scene(action){
     cancel();sound.stop();history=[];restore();

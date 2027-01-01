@@ -951,7 +951,7 @@ let kanaMicMessage='';
 let kanaInterimText='';
 function kanaRefresh(){
  const str=kanaString(),full=Array.from(str).length>=20;
- $('kanaText').textContent=str;$('kanaText').scrollLeft=$('kanaText').scrollWidth;
+ composition('kana',str);
  $('kanaSmall').textContent=kanaValue('っ');
  $('kanaScript').textContent=katakana?'カタカナ':'ひらがな';
  const hintToggle=$('kanaHiraToggle');hintToggle.hidden=!katakana;hintToggle.textContent=kanaHiraHint?'ひらがなをかくす':'ひらがなをだす';hintToggle.setAttribute('aria-pressed',String(kanaHiraHint));
@@ -974,7 +974,30 @@ function kanaRefresh(){
 // For a compound-kana key, speak precisely the characters on its button.
 function kanaSayUnit(s){say(kanaValue(s));}
 function kanaAdd(s){if(kanaRecording)return;const remaining=20-Array.from(kanaString()).length;if(remaining<Array.from(s).length)return;const part=s;if(!part)return;kanaUnits.push(toHira(part));kanaRefresh();kanaSayUnit(part)}
-function renderKana(){const root=$('kanaGrid');root.replaceChildren();root.classList.toggle('small-mode',['small','voiced','semi'].includes(kanaTab));root.classList.toggle('combo-mode',kanaTab==='combo');const values=kanaTab==='combo'?combos:basicRows.join('').split('');values.forEach(ch=>{const b=document.createElement('button');if(kanaTab==='small'){const smallMap={つ:'っ',や:'ゃ',ゆ:'ゅ',よ:'ょ',あ:'ぁ',い:'ぃ',う:'ぅ',え:'ぇ',お:'ぉ'};ch=smallMap[ch]||'　'}else if(kanaTab==='voiced'||kanaTab==='semi'){const source=kanaTab==='voiced'?'かきくけこさしすせそたちつてとはひふへほ':'はひふへほ';const target=kanaTab==='voiced'?'がぎぐげござじずぜぞだぢづでどばびぶべぼ':'ぱぴぷぺぽ';ch=target[source.indexOf(ch)]||'　'}if(ch==='　'){b.disabled=true;b.dataset.empty='true';b.textContent='';}else{b.textContent=kanaValue(ch);if(katakana&&kanaHiraHint&&toKata(ch)!==ch){const hint=document.createElement('span');hint.className='kana-hira-hint';hint.textContent=toHira(ch);hint.setAttribute('aria-hidden','true');b.append(hint)}if(ch==='ー'||ch==='゛'||ch==='゜')b.classList.add('kana-special');if(ch==='゛'||ch==='゜'){b.classList.add('kana-mark');b.onclick=()=>kanaMark(ch)}else b.onclick=()=>kanaAdd(ch);b.dataset.wordKey=ch;if(wordMode.kana){b.onclick=()=>chooseWord('kana',ch);b.classList.toggle('word-selected',wordChoice.kana===ch)}}root.append(b)});if(wordMode.kana&&!Array.from(root.children).some(b=>b.dataset.wordKey===wordChoice.kana)){const first=Array.from(root.children).find(b=>wordItems('kana',b.dataset.wordKey,false).length);if(first){wordChoice.kana=first.dataset.wordKey;first.classList.add('word-selected')}}document.querySelectorAll('[data-kana-tab]').forEach(b=>b.classList.toggle('chosen',b.dataset.kanaTab===kanaTab));kanaRefresh();renderWordCards('kana')}
+// Both the language board and tracing keep the same slots, including blanks.
+function fillKana(root,tab,kata,hints,onKey){
+ root.replaceChildren();root.classList.toggle('small-mode',['small','voiced','semi'].includes(tab));root.classList.toggle('combo-mode',tab==='combo');
+ const map={small:{つ:'っ',や:'ゃ',ゆ:'ゅ',よ:'ょ',あ:'ぁ',い:'ぃ',う:'ぅ',え:'ぇ',お:'ぉ'},voiced:kanaVoicedMap,semi:kanaSemiMap}[tab];
+ for(const raw of tab==='combo'?combos:basicRows.join('')){
+  const ch=map?map[raw]||'　':raw,b=document.createElement('button');root.append(b);
+  if(ch==='　'){b.disabled=true;b.dataset.empty='true';continue}
+  const label=kata?toKata(ch):ch;
+  b.textContent=label;b.dataset.wordKey=ch;
+  if(kata&&hints&&label!==ch){
+   const hint=document.createElement('span');hint.className='kana-hira-hint';hint.textContent=ch;hint.setAttribute('aria-hidden','true');b.append(hint);
+  }
+  if('ー゛゜'.includes(ch))b.classList.add('kana-special');
+  if('゛゜'.includes(ch))b.classList.add('kana-mark');
+  onKey(b,ch,label);
+ }
+}
+function renderKana(){
+ const root=$('kanaGrid');
+ fillKana(root,kanaTab,katakana,kanaHiraHint,(b,ch)=>{
+  if(wordMode.kana){b.onclick=()=>chooseWord('kana',ch);b.classList.toggle('word-selected',wordChoice.kana===ch)}
+  else b.onclick=()=>b.classList.contains('kana-mark')?kanaMark(ch):kanaAdd(ch);
+ });
+ if(wordMode.kana&&!Array.from(root.children).some(b=>b.dataset.wordKey===wordChoice.kana)){const first=Array.from(root.children).find(b=>wordItems('kana',b.dataset.wordKey,false).length);if(first){wordChoice.kana=first.dataset.wordKey;first.classList.add('word-selected')}}document.querySelectorAll('[data-kana-tab]').forEach(b=>b.classList.toggle('chosen',b.dataset.kanaTab===kanaTab));kanaRefresh();renderWordCards('kana')}
 document.querySelectorAll('[data-kana-tab]').forEach(b=>b.onclick=()=>{kanaTab=b.dataset.kanaTab;renderKana()});
 
 $('kanaScript').onclick=()=>{katakana=!katakana;renderKana()};
@@ -1169,58 +1192,90 @@ function tracePresets(){
 function renderTraceManage(){const root=$('traceManage');root.replaceChildren();traceItems.forEach(it=>makeTile(root,it.data,()=>{},async()=>{await exOp('trace','readwrite',s=>s.delete(it.id));await refreshExtra()}))}
 extraUploads('trace',()=>traceItems);
 // The same letter path and key colour serve single letters, typed words and cards.
-let traceWord=null,traceCompose=false,traceDraft='',traceSet='basic';
-const traceRows={
- basic:basicRows.map(row=>row.replace(/[゛゜]/g,'　')),
- voiced:voicedRows,
- small:['ぁぃぅぇぉ','ゃゅょっー']
-};
-function letterTheme(ch){
- const base=TraceKana.base(ch);
- const col=basicRows.join('').indexOf(base)%10;
- return getComputedStyle(document.documentElement).getPropertyValue('--kana-col'+(col+1)).trim()||'#ffb7b7';
+let traceWord=null,traceCompose=false,traceDraft=[],traceSet='basic',traceKata=false,traceLower=false;
+for(const tile of document.querySelectorAll('#traceMenu [data-art]')){
+ tile.prepend($(tile.dataset.art).querySelector('.home-art').cloneNode(true));
+}
+const traceTabs=document.querySelector('#kana .kana-tabs').cloneNode(true);
+$('traceSwitch').append(traceTabs);
+for(const b of traceTabs.children){
+ const tab=b.dataset.kanaTab;
+ b.removeAttribute('data-kana-tab');b.dataset.traceTab=tab;
+ b.onclick=()=>{traceSet=tab;traceBoard()};
 }
 function letterOption(label){
- return {label,theme:letterTheme(label),letter:true,strokes:TraceKana.strokes(label)};
+ const base=toHira(TraceKana.base(label));
+ const col=/[a-z]/i.test(label)?(label.toUpperCase().charCodeAt(0)-65)%6:basicRows.join('').indexOf(base)%10;
+ const theme=getComputedStyle(document.documentElement).getPropertyValue('--kana-col'+(col+1)).trim();
+ return {label,theme,letter:true,strokes:TraceKana.strokes(label)};
+}
+function marked(ch,mark){
+ const map=mark==='゛'?kanaVoicedMap:kanaSemiMap;
+ const undo=mark==='゛'?kanaUnvoiceMap:kanaUnsemiMap;
+ const plain=toHira(ch);
+ const value=undo[plain]||map[TraceKana.base(plain)];
+ return value&&(plain===ch?value:toKata(value));
 }
 function traceDraftView(){
+ const draft=traceDraft.join('');
  $('traceCompose').hidden=!traceCompose;
- $('traceDraft').textContent=traceDraft||'ことばを つくろう';
+ $('traceDraft').textContent=draft||'ことばを つくろう';
  $('traceDraft').scrollLeft=$('traceDraft').scrollWidth;
- $('traceErase').disabled=$('traceWrite').disabled=!traceDraft;
+ $('traceErase').disabled=$('traceWrite').disabled=!draft;
  $('traceOne').setAttribute('aria-pressed',String(!traceCompose));
  $('traceMany').setAttribute('aria-pressed',String(traceCompose));
- for(const b of $('traceLetters').children)b.disabled=traceCompose&&traceDraft.length>=20;
+ for(const b of $('traceLetters').children){
+  const ch=b.dataset.wordKey;
+  b.disabled=!ch||('゛゜'.includes(ch)?!traceCompose||!marked(draft.slice(-1),ch):
+   traceCompose&&draft.length+ch.length>(traceLevel===8?40:20));
+ }
 }
 function traceBoard(){
- const root=$('traceLetters'),rows=traceRows[traceSet];
- root.replaceChildren();root.classList.toggle('few',traceSet!=='basic');
- for(const b of document.querySelectorAll('[data-letter-set]'))b.setAttribute('aria-pressed',String(b.dataset.letterSet===traceSet));
- rows.forEach((row,y)=>[...row].forEach((ch,x)=>{
-  if(ch==='　')return;
-  const key=document.createElement('button');
-  key.textContent=ch;key.style.gridColumn=String(x+1);key.style.gridRow=String(y+1);
-  key.style.backgroundColor=letterTheme(ch);
-  key.onclick=()=>{
-   if(traceCompose){if(traceDraft.length<20)traceDraft+=ch;traceDraftView();return}
-   const list=rows.flatMap(r=>[...r]).filter(k=>k!=='　');
-   traceWord=null;traceOptions=list.map(letterOption);traceIndex=list.indexOf(ch);traceStart();
+ const root=$('traceLetters'),latin=traceLevel===8;
+ root.classList.toggle('latin',latin);root.classList.toggle('japanese',!latin);
+ traceTabs.hidden=latin;
+ $('traceScript').textContent=latin?(traceLower?'こもじ abc':'おおもじ ABC'):(traceKata?'カタカナ':'ひらがな');
+ for(const b of traceTabs.children)b.classList.toggle('chosen',b.dataset.traceTab===traceSet);
+ const choices=[];
+ function key(button,ch,label){
+  if(!'゛゜'.includes(ch))choices.push(label);
+  button.onclick=()=>{
+   if(traceCompose){
+    if('゛゜'.includes(ch)){
+     const before=traceDraft.pop();
+     if(before)traceDraft.push(before.slice(0,-1)+(marked(before.slice(-1),ch)||before.slice(-1)));
+    }else traceDraft.push(label);
+    traceDraftView();return;
+   }
+   if(label.length>1){beginTraceWord(label);return}
+   traceWord=null;traceOptions=choices.map(letterOption);traceIndex=choices.indexOf(label);traceStart();
   };
-  root.append(key);
- }));
+ }
+ if(latin){
+  root.classList.remove('small-mode','combo-mode');fillABC(root,traceLower,key);
+ }else fillKana(root,traceSet,traceKata,kanaHiraHint,key);
  traceDraftView();
 }
-for(const b of document.querySelectorAll('[data-letter-set]'))b.onclick=()=>{traceSet=b.dataset.letterSet;traceBoard()};
+$('traceScript').onclick=()=>{if(traceLevel===8)traceLower=!traceLower;else traceKata=!traceKata;traceBoard()};
 $('traceOne').onclick=()=>{traceCompose=false;traceDraftView()};
 $('traceMany').onclick=()=>{traceCompose=true;traceDraftView()};
-$('traceErase').onclick=()=>{traceDraft=traceDraft.slice(0,-1);traceDraftView()};
-$('traceWrite').onclick=()=>beginTraceWord(traceDraft,false);
-function beginTraceWord(word,practice){
- // Only kana supported by the local keyboard can select a path.
- const keys=Object.values(traceRows).flat().join('').replace(/　/g,'');
- if(!word||word.length>20||[...word].some(ch=>!keys.includes(ch)))return;
+$('traceErase').onclick=()=>{traceDraft.pop();traceDraftView()};
+$('traceWrite').onclick=()=>beginTraceWord(traceDraft.join(''));
+function traceable(word){
+ return word.length>0&&word.length<=40&&[...word].every(TraceKana.supports);
+}
+function composition(id,value){
+ const area=$(id+'Text');area.textContent=value;
+ if(traceable(value)&&!wordMode[id]&&!(id==='kana'&&(kanaRecording||kanaGuideExample))){
+  const b=document.createElement('button');b.className='trace-shortcut';b.textContent='なぞる';
+  b.onclick=()=>beginTraceWord(value,id);area.append(b);
+ }
+ area.scrollLeft=area.scrollWidth;
+}
+function beginTraceWord(word,from=null){
+ if(!traceable(word))return;
  traceOptions=[...word].map(letterOption);traceIndex=0;
- traceWord={practice,completed:false};
+ traceWord={from,completed:false};
  const strip=$('traceStrip');strip.replaceChildren();
  strip.setAttribute('aria-label',word);
  for(const ch of word){
@@ -1253,28 +1308,102 @@ function recordLetter(){
  }
  const ctx=image.getContext('2d');ctx.clearRect(0,0,144,144);ctx.drawImage(traceInk,0,0,144,144);
 }
-function finishGuided(){
- if(traceWord){
-  traceWord.completed=true;recordLetter();$('traceNext').disabled=false;
-  if(traceIndex<traceOptions.length-1){traceMessage('かけたね！　つぎへ ▶');return}
-  traceMessage('ぜんぶ かけたね！');
+const traceQuiet=matchMedia('(prefers-reduced-motion: reduce)');
+const traceStage=traceCanvas.closest('.trace-stage');
+let traceFlight=null;
+function fitTraceResult(){
+ const root=$('traceResult'),n=root.childElementCount;
+ if(!n||$('traceFinish').hidden)return;
+ let size=0,columns=1;
+ for(let cols=1;cols<=n;cols++){
+  const edge=Math.min(root.clientWidth/cols,root.clientHeight/Math.ceil(n/cols));
+  if(edge>size){columns=cols;size=edge}
  }
- traceCelebrate();traceClap();
+ // Keep short words together even on portrait phones.
+ if(n<=6&&root.clientWidth/n>=75){columns=n;size=Math.min(root.clientWidth/n,root.clientHeight)}
+ root.style.gridTemplateColumns='repeat('+columns+', '+Math.floor(size)+'px)';
+ root.style.gridAutoRows=Math.floor(size)+'px';
 }
+function celebrateWord(skip){
+ const root=$('traceResult'),letters=[];
+ for(const tile of $('traceStrip').children){
+  tile.classList.remove('current');
+  const src=tile.querySelector('canvas'),copy=src.cloneNode();
+  copy.getContext('2d').drawImage(src,0,0);letters.push(copy);
+ }
+ root.replaceChildren(...letters);
+ $('traceFinish').hidden=false;fitTraceResult();
+ $('traceNext').disabled=false;traceMessage('ぜんぶ かけたね！');
+ guidedGame.stop();
+ if(skip)return;
+ traceCelebrate();traceClap();
+ if(traceQuiet.matches||!root.animate)return;
+ const gap=Math.min(300,2400/letters.length);
+ letters.forEach((letter,i)=>letter.animate([
+  {opacity:0,transform:'translateY(25%) scale(.3)'},
+  {opacity:1,transform:'translateY(-10%) scale(1.26)',offset:.6},
+  {opacity:1,transform:'scale(1)'}
+ ],{duration:gap*1.2,delay:i*gap,fill:'backwards'}));
+ root.animate([{transform:'scale(.73)'},{transform:'scale(1.04)',offset:.62},{transform:'scale(1)'}],
+  {duration:510,delay:gap*(letters.length+.25),fill:'backwards'});
+}
+function finishGuided(skip){
+ if(!traceWord){
+  if(!skip){traceCelebrate();traceClap()}
+  return;
+ }
+ const token=traceToken,strip=$('traceStrip'),tile=strip.children[traceIndex];
+ const last=traceIndex===traceOptions.length-1;
+ traceWord.completed=true;
+ function land(){
+  if(token!==traceToken)return;
+  traceFlight?.remove();traceFlight=null;
+  traceCanvas.style.visibility='';recordLetter();
+  if(!last){traceIndex++;traceStart();return}
+  celebrateWord(skip);
+ }
+ if(skip||traceQuiet.matches||!traceCanvas.animate){land();return}
+ strip.scrollLeft=tile.offsetLeft-(strip.clientWidth-tile.offsetWidth)/2;
+ const dest=tile.getBoundingClientRect(),r=drawingRect(traceCanvas);
+ const dx=dest.left+dest.width/2-r.left-r.size/2,dy=dest.top+dest.height/2-r.top-r.size/2;
+ const ink=traceFlight=traceInk.cloneNode();
+ ink.getContext('2d').drawImage(traceInk,0,0);
+ ink.className='trace-flight';ink.style.left=r.left+'px';ink.style.top=r.top+'px';ink.style.width=r.size+'px';
+ document.body.append(ink);traceCanvas.style.visibility='hidden';
+ ink.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+dest.width/r.size+')'}],
+  {duration:340,easing:'cubic-bezier(.42,0,.32,1)',fill:'forwards'}).onfinish=land;
+}
+function shortenTrace(){
+ if(!guidedGame)return;
+ if(traceFlight){traceFlight.getAnimations().forEach(a=>a.finish());return}
+ if(guidedGame.skip())return;
+ if(!$('traceFinish').hidden)$('traceResult').getAnimations({subtree:true}).forEach(a=>a.finish());
+ if($('tracing').querySelector('.trace-confetti-layer')||!$('traceFinish').hidden){
+  GameCues.stop();$('tracing').querySelector('.trace-confetti-layer')?.remove();
+ }
+}
+$('traceFinish').onpointerdown=shortenTrace;
+traceStage.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||traceActive||!guidedGame)return;
+ const game=guidedGame;
+ shortenTrace();
+ if(game!==guidedGame||!$('traceFinish').hidden)e.stopPropagation();
+},true);
+window.addEventListener('resize',fitTraceResult);
 document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
  const level=Number(b.dataset.traceLevel);
  traceLevel=level;traceIndex=0;traceWord=null;
- $('tracePicker').hidden=level!==7;
- $('traceGallery').classList.toggle('letters',level===7);
+ $('tracePicker').hidden=level<7;
+ $('traceGallery').classList.toggle('letters',level>=7);
  const preset=level===4,guided=level===1||level===6,root=$('traceTiles'),help=$('traceGalleryHelp');
  root.replaceChildren();root.classList.toggle('digits',guided);
  root.classList.toggle('routes',level===1);
  $('traceKanaCredit').hidden=!preset;
  show('traceGallery');
- if(level===7){
+ if(level>=7){
   $('lock').classList.add('hidden');help.textContent='';
-  $('traceGalleryTitle').textContent='ひらがな';
-  traceCompose=false;traceDraft='';traceSet='basic';traceBoard();return;
+  $('traceGalleryTitle').textContent=level===8?'ABC':'あいうえお';
+  traceCompose=false;traceDraft=[];traceKata=traceLower=false;traceSet='basic';traceBoard();return;
  }
  if(guided){
   $('lock').classList.add('hidden');
@@ -1310,6 +1439,10 @@ function traceMessage(text){if($('traceStatus').textContent!==text)$('traceStatu
 function traceStop(){tracePointer=null;traceActive=false;tracePrev=null;traceCarFrom=null}
 function stopGuided(){
  if(!guidedGame)return;
+ traceFlight?.getAnimations().forEach(a=>a.cancel());
+ traceFlight?.remove();traceFlight=null;traceCanvas.style.visibility='';
+ $('traceFinish').hidden=true;$('traceResult').replaceChildren();
+ $('traceResult').getAnimations?.().forEach(a=>a.cancel());
  guidedGame.stop();guidedGame=null;GameCues.stop();
 }
 function traceStart(){
@@ -1320,7 +1453,7 @@ function traceStart(){
  label.textContent=o.label;label.style.fontFamily=o.kana?'AsobiTraceKana':'';$('tracing').classList.toggle('digit',!!o.strokes);
  if(o.strokes){
   traceToken++;traceReference=null;
-  guidedGame=GuidedTrace.game(tx,o,ix,traceMessage,finishGuided);
+  guidedGame=GuidedTrace.game(tx,o,ix,traceMessage,finishGuided,!!traceWord&&traceOptions.length>1);
  }else traceDrawBase();
  show('tracing');showTraceProgress();
 }
@@ -1382,7 +1515,7 @@ traceCanvas.addEventListener('pointermove',e=>{
 for(const t of ['pointerup','pointercancel','lostpointercapture'])traceCanvas.addEventListener(t,e=>{
  if(e.pointerId!==tracePointer)return;
  if(t==='pointerup'&&guidedGame)traceInput(pointOnCanvas(e,traceCanvas));
- recordLetter();
+ guidedGame?.end();
  traceStop();
 });
 function traceCarAt(p,trackDirection=true){
@@ -1488,7 +1621,7 @@ goBack=function(){
  if(screen==='abc'){
   abcUnits=[];abcInputMessage='';$('abcDictation').value='';$('abcDictationWrap').hidden=true;abcRefresh();
  }
- if(screen==='tracing'&&traceWord?.practice){traceWord=null;show('kana');return}
+ if(screen==='tracing'&&traceWord?.from){const from=traceWord.from;traceWord=null;show(from);return}
  if(screen==='tracing'&&guidedGame){traceWord=null;show('traceGallery');$('lock').classList.add('hidden');return}
  oldBack();
 };
@@ -1614,8 +1747,27 @@ function abcReadInput(s){
  const custom=customWords.find(item=>item.name.replace(/[^a-z]/gi,'').toLowerCase()===word);
  abcSpeak(custom?.name||known||word);
 }
-function abcRefresh(){ $('abcText').textContent=abcLower?abcUnits.join('').toLowerCase():abcUnits.join('').toUpperCase();$('abcText').scrollLeft=$('abcText').scrollWidth;$('abcSound').textContent=speakEnabled?'🔊':'🔇';$('abcStatus').textContent=abcUnits.length>=40?'40もじまでだよ':abcInputMessage;for(const b of $('abcGrid').querySelectorAll('button'))b.disabled=(!wordMode.abc&&abcUnits.length>=40)||b.dataset.empty==='true';}
-function renderABC(){const root=$('abcGrid');root.replaceChildren();for(let n=0;n<30;n++){const b=document.createElement('button');if(n<26){const letter=String.fromCharCode((abcLower?97:65)+n);b.setAttribute('aria-label',letter);for(const lower of [false,true]){const span=document.createElement('span');span.textContent=String.fromCharCode((lower?97:65)+n);span.className=lower===abcLower?'abc-primary':'abc-secondary';span.setAttribute('aria-hidden','true');b.append(span)}b.dataset.wordKey=letter.toUpperCase();b.classList.toggle('word-selected',wordMode.abc&&wordChoice.abc===b.dataset.wordKey);b.onclick=()=>{if(wordMode.abc){chooseWord('abc',letter.toUpperCase());return}if(abcUnits.length<40){abcInputMessage='';abcUnits.push(letter);abcRefresh();abcSpeakLetters(letter)}}}else{b.dataset.empty='true';b.disabled=true;}root.append(b)}$('abcScript').textContent=abcLower?'こもじ abc':'おおもじ ABC';abcRefresh();renderWordCards('abc')}
+function abcRefresh(){ composition('abc',abcLower?abcUnits.join('').toLowerCase():abcUnits.join('').toUpperCase());$('abcSound').textContent=speakEnabled?'🔊':'🔇';$('abcStatus').textContent=abcUnits.length>=40?'40もじまでだよ':abcInputMessage;for(const b of $('abcGrid').querySelectorAll('button'))b.disabled=(!wordMode.abc&&abcUnits.length>=40)||b.dataset.empty==='true';}
+function fillABC(root,lower,onKey){
+ root.replaceChildren();
+ for(let n=0;n<30;n++){
+  const b=document.createElement('button');root.append(b);
+  if(n>=26){b.dataset.empty='true';b.disabled=true;continue}
+  const letter=String.fromCharCode((lower?97:65)+n);
+  b.setAttribute('aria-label',letter);b.dataset.wordKey=letter.toUpperCase();
+  for(const small of [false,true]){
+   const span=document.createElement('span');span.textContent=String.fromCharCode((small?97:65)+n);
+   span.className=small===lower?'abc-primary':'abc-secondary';span.setAttribute('aria-hidden','true');b.append(span);
+  }
+  onKey(b,b.dataset.wordKey,letter);
+ }
+}
+function renderABC(){
+ fillABC($('abcGrid'),abcLower,(b,key,letter)=>{
+  b.classList.toggle('word-selected',wordMode.abc&&wordChoice.abc===key);
+  b.onclick=()=>{if(wordMode.abc){chooseWord('abc',key);return}if(abcUnits.length<40){abcInputMessage='';abcUnits.push(letter);abcRefresh();abcSpeakLetters(letter)}};
+ });
+ $('abcScript').textContent=abcLower?'こもじ abc':'おおもじ ABC';abcRefresh();renderWordCards('abc')}
 $('openABC').onclick=()=>{setWordMode('abc',false);show('abc')};$('abcScript').onclick=()=>{abcLower=!abcLower;renderABC()};$('abcDelete').onclick=()=>{abcUnits.pop();abcInputMessage='';abcRefresh()};$('abcClear').onclick=()=>{abcUnits=[];abcInputMessage='';abcRefresh()};$('abcPlay').onclick=()=>abcReadInput(abcUnits.join(''));$('abcSound').onclick=()=>{speakEnabled=!speakEnabled;if(!speakEnabled){++speechQueueToken;window.speechSynthesis?.cancel()}abcRefresh()};
 
 $('abcDictationOpen').onclick=()=>{const field=$('abcDictation');$('abcDictationWrap').hidden=false;field.focus()};
@@ -1738,7 +1890,7 @@ initWordManager();
    ?wordTables.kana['い'].filter(item=>item[0]==='いぬ').map(item=>({item,units:unitsFor('kana',item[0])}))
    :pool(id,id==='kana'||selectedWord!==null);
   state.index=-1;state.hint=true;state.done=false;
-  const u=ui[id];fillPracticeSelect(id);
+  const u=ui[id];fillPracticeSelect(id);u.panel.querySelector('.practice-trace').disabled=!state.items.length;
   $(id+'DictationWrap').hidden=true;$(id).classList.add('practice-mode');u.panel.hidden=false;u.entry.textContent='れんしゅうを おわる';u.hint.textContent='ヒント ON';u.hint.setAttribute('aria-pressed','true');if(state.items.length){const selected=state.items.findIndex(e=>e.item[0]===selectedWord&&(e.item[2]??null)===selectedImage);if(selected>=0)pick(selected);else if(selectedWord!==null){stop();return}else random()}else{state.units=[];state.pos=0;state.done=true;u.picture.replaceChildren();u.model.textContent='';u.progress.replaceChildren();u.status.textContent='れんしゅうできる カスタムえカードを とうろくしてね';mark()}
  }
  for(const id of ['kana','abc']){
@@ -1747,14 +1899,14 @@ initWordManager();
   const tools=make('div','practice-tools'),select=make('select');select.setAttribute('aria-label','れんしゅうする ことば');select.onchange=()=>pick(Number(select.value));
   const hint=button('ヒント ON',()=>{state.hint=!state.hint;hint.textContent=state.hint?'ヒント ON':'ヒント OFF';hint.setAttribute('aria-pressed',String(state.hint));render()});
   tools.append(select,button('🎲 ランダム',random),hint,button('↻ もういちど',()=>pick(state.index)));
-  if(id==='kana'){
-   const heading=make('div','practice-heading');
-   const write=button('なぞる',()=>{
-    if(state.id==='kana'&&state.units.length&&!kanaGuideExample)beginTraceWord(state.units.join(''),true);
-   });
-   write.id='practiceTrace';write.setAttribute('aria-label','ひらがなで なぞる');
-   heading.append(model,write);body.append(heading);
-  }else body.append(model);
+  const heading=make('div','practice-heading');
+  const write=button('なぞる',()=>{
+   if(state.id!==id||!state.units.length||kanaGuideExample)return;
+   const text=state.units.join('');
+   beginTraceWord(id==='kana'?kanaValue(text):abcLower?text.toLowerCase():text,id);
+  });
+  write.id=id==='kana'?'practiceTrace':'abcPracticeTrace';write.className='practice-trace';
+  heading.append(model,write);body.append(heading);
   body.append(progress,status,tools);panel.append(picture,body);root.insertBefore(panel,$(id+'Words'));
   const entry=button('✏️ ことばれんしゅう',()=>start(id));entry.className='practice-entry';root.querySelector('.kana-bottom-actions').append(entry);
   ui[id]={panel,picture,model,progress,status,select,hint,entry};
