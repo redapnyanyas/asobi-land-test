@@ -120,7 +120,8 @@ const TaikoBeat=(()=>{
   return notes;
  }
  function round(song,level){
-  const notes=chart(song,level),wide=windows[level];
+  const notes=chart(song,level),wide=windows[level],rollGoal=5;
+  let bonus=0;
   let hits=0,extra=0,combo=0,max=0,total=0,last=-Infinity;
   function advance(t){
    for(const n of notes)if(!n.done&&t>n.at+(n.duration||wide)){
@@ -137,22 +138,23 @@ const TaikoBeat=(()=>{
    const rank=n.duration?0:delta<=wide*.38?0:delta<=wide*.74?1:2;
    if(first){hits++;max=Math.max(max,++combo)}
    n.count++;
-   if(n.duration){
-    total+=.2;
-    if(n.count===5)n.done=true;
-   }else{n.done=true;total+=[1,.75,.4][rank]}
-   return {rank,roll:n.duration>0,count:n.count};
+   // Only advance() closes a roll. Extra strokes never add combos.
+   const points=n.duration&&n.count>rollGoal?10:0;
+   if(points)bonus+=points;
+   else if(n.duration)total+=1/rollGoal;
+   else{n.done=true;total+=[1,.75,.4][rank]}
+   return {rank,roll:n.duration>0,count:n.count,bonus:points};
   }
   function stats(){
    const penalty=Math.max(0,extra-Math.ceil(notes.length*.12));
-   const score=Math.round(10000*total/(notes.length+penalty*1.7));
-   return {score,hits,combo,max,full:hits===notes.length&&notes.every(n=>!n.duration||n.count===5)&&!penalty};
+   const score=Math.round(10000*total/(notes.length+penalty*1.7))+bonus;
+   return {score,hits,combo,max,full:hits===notes.length&&notes.every(n=>!n.duration||n.count>=rollGoal)&&!penalty};
   }
   let spacing=Infinity;
   if(song.tracks)for(let i=1;i<notes.length;i++){
    spacing=Math.min(spacing,notes[i].at-notes[i-1].at-notes[i-1].duration);
   }
-  return {notes,advance,tap,stats,travel:travel[level],wide,spacing};
+  return {notes,rollGoal,advance,tap,stats,travel:travel[level],wide,spacing};
  }
  function render(ac,song){
   const beat=60/song.tempo,rate=24000;

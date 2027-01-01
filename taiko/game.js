@@ -86,7 +86,7 @@
   gifts[1].querySelector('canvas').art=scene()==='halloween'?treats[0]:art.themes[1][0];
   [levels,gifts,songButtons].forEach((list,i)=>list.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===[level,gift,songs.indexOf(song)][i]))));
   $('selectedIcon').art=song.art;
-  $('best').textContent='ベスト '+setting(bestKey(),10000)+' てん';
+  $('best').textContent='ベスト '+setting(bestKey(),Number.MAX_SAFE_INTEGER)+' てん';
   $('currentSong').textContent=song.name;
   $('currentSong').classList.toggle('longTitle',song.name.length>14);
   revealSong();
@@ -192,7 +192,7 @@
   Object.assign(g,{x,y,rim,tapAt:t});
   const hit=g.round.tap(t,rim);
   if(hit){
-   g.judge=hit.roll?hit.count+' れんだ！':['ぴったり！','いいね！','おしい！'][hit.rank];
+   g.judge=hit.bonus?'＋'+hit.bonus+'てん！':hit.roll?hit.count+' れんだ！':['ぴったり！','いいね！','おしい！'][hit.rank];
    g.judgeAt=t;g.rank=hit.rank;
    if(hit.count===1&&g.round.stats().combo%5===0)g.partyAt=t;
    reward(t,hit.rank);
@@ -220,7 +220,7 @@
  };
  function finish(){
   state='result';sound.stop();sound.session(true);
-  const {score,max,full}=g.round.stats(),best=setting(bestKey(),10000);
+  const {score,max,full}=g.round.stats(),best=setting(bestKey(),Number.MAX_SAFE_INTEGER);
   const record=score>best&&save(bestKey(),score);
   screen('result');
   $('win').textContent=full?'★ フルコンボ！ ★':g.earned?'じょうずに できたね！':'おしまい！';

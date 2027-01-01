@@ -1,4 +1,4 @@
-const CACHE='asobi-v366-test-gem-rescue-20270101';
+const CACHE='asobi-v367-test-taiko-roll-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=357','./family-cloud.js?v=357','./family.js?v=357',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -324,7 +324,7 @@ const ASSETS=[
  './stamp-firetruck.png',
  './index.html',
  './style.css?v=350',
- './taiko.html?v=23',
+ './taiko.html?v=24',
  './rhythm.html?v=26',
  './lab/return.css?v=2',
  './lab/game-clip.js?v=1',
@@ -339,10 +339,10 @@ const ASSETS=[
  './taiko/home.webp',
  './taiko/game.css?v=22',
  './taiko/cast.js?v=21',
- './taiko/game.js?v=22',
+ './taiko/game.js?v=23',
  './taiko/custom-songs.js?v=23',
- './taiko/beat.js?v=16',
- './taiko/art.js?v=21',
+ './taiko/beat.js?v=17',
+ './taiko/art.js?v=22',
  './taiko/day.webp?v=1',
  './taiko/night.webp?v=1',
  './taiko/winter.webp?v=3',

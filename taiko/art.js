@@ -440,7 +440,7 @@ const TaikoArt=(()=>{
    if(n.duration){
     const left=Math.max(goal,x),right=x+n.duration*speed;
     box(c,left-r,mid-r,right-left+2*r,2*r,r,'#ffbc24','#ffed9c',3);
-    label(c,String(5-n.count),left,mid,r*1.12,'#703309',null);
+    label(c,n.count>=round.rollGoal?'★':String(round.rollGoal-n.count),left,mid,r*1.12,'#703309',null);
    }else note(c,x,mid,r,n.rim);
   }
   c.restore();
