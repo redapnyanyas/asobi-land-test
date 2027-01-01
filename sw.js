@@ -1,4 +1,4 @@
-const CACHE='asobi-v380-test-blocks-30-20270101';
+const CACHE='asobi-v381-test-taiko-credits-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=375','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
