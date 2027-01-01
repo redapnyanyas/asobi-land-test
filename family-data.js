@@ -5,7 +5,7 @@ const FamilyData=(()=>{
   ['パズル','asobi-land-v1','pictures'],['ぬりえ','asobi-land-extra-v1','color'],
   ['なぞりがき','asobi-land-extra-v1','trace'],['スタンプ','asobi-land-extra-v1','stamp'],
   ['絵カード','asobi-custom-word-cards','cards'],['スクラッチ','asobi-scratch-v1','sheets'],
-  ['きせかえ','asobi-dress-characters-v1','characters'],['太鼓のカスタム曲']
+  ['きせかえ','asobi-dress-characters-v1','characters'],['太鼓のカスタム曲'],['ソフトクリームのかざり']
  ];
  const vault='asobi-family-v1:'+new URL('.',location.href).pathname;
  const bytes=s=>new TextEncoder().encode(s);
@@ -47,7 +47,23 @@ const FamilyData=(()=>{
   check(Array.isArray(rows)&&rows.length<=10&&new Set(rows.map(r=>r.name)).size===rows.length);
   return rows.map(r=>TaikoCustom.validate(r));
  }
- const read=()=>Promise.all(tables.slice(0,7).map((_,i)=>transaction(i,'readonly',s=>s.getAll())).concat([songs(localStorage.getItem(songKey)??'[]')]));
+ const softKey='soft_customs';
+ const softRaw=()=>localStorage.getItem(softKey)??'[]';
+ async function toppings(raw){
+  const rows=JSON.parse(raw);
+  check(Array.isArray(rows)&&rows.length<=2500);
+  const result=[],used=new Set();
+  for(const [rank,r] of rows.entries()){
+   check(r&&AsobiSecurity.storedImage(r.data));
+   // Legacy decorations have no ID. Keep it across browser image re-encoding.
+   let id=r.id??await digest(r.data);
+   while(used.has(id))id=await digest(id);
+   used.add(id);
+   result.push(clean(8,{...r,id,rank}));
+  }
+  return result;
+ }
+ const read=()=>Promise.all(tables.slice(0,7).map((_,i)=>transaction(i,'readonly',s=>s.getAll())).concat([songs(localStorage.getItem(songKey)??'[]'),toppings(softRaw())]));
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const key=(i,r)=>i===7?r.name:i===4?r.key:r.id;
  function clean(i,r){
@@ -58,7 +74,11 @@ const FamilyData=(()=>{
    return song;
   }
   let item;
-  if(i===4){
+  if(i===8){
+   check(typeof r.id==='string'&&/^[a-f0-9]{64}$/.test(r.id)&&Number.isSafeInteger(r.rank)&&r.rank>=0&&r.rank<2500);
+   check(typeof r.name==='string'&&r.name.length<=128&&typeof r.data==='string'&&r.data.length<=524288);
+   item={id:r.id,name:r.name,data:r.data,rank:r.rank};
+  }else if(i===4){
    check(customWordName(r.name)===r.name&&customWordKey(r.name)===r.key);
    item={key:r.key,name:r.name,value:r.value};
   }else if(i===5){
@@ -96,6 +116,7 @@ const FamilyData=(()=>{
    if(file.type==='image/webp')check(new DataView(await file.slice(0,8).arrayBuffer()).getUint32(4,true)+8===file.size);
    const im=await AsobiSecurity.load(file),c=document.createElement('canvas');
    check(im.width<=4096&&im.height<=4096&&im.width*im.height<=16777216);
+   if(i===8)check(im.width<=240&&im.height<=240);
    if(i===6)check(im.width===768&&im.height===1152);
    c.width=im.width;c.height=im.height;
    c.getContext('2d').drawImage(im,0,0);
@@ -117,7 +138,14 @@ const FamilyData=(()=>{
   return map;
  }
  // Compare in the same write transaction. Never clear a store on an outdated read.
- function replace(i,was,next){
+ async function replace(i,was,next){
+  if(i===8){
+   const raw=softRaw();
+   check(same(await toppings(raw),was)&&raw===softRaw(),'かざりが変更されました。再同期してください。');
+   try{localStorage.setItem(softKey,JSON.stringify(next))}
+   catch{throw Error('かざりを保存できません。端末の空き容量を確認してください。')}
+   return;
+  }
   if(i===7){
    check(same(songs(localStorage.getItem(songKey)??'[]'),was));
    const raw=JSON.stringify(next);songs(raw);localStorage.setItem(songKey,raw);return;
@@ -130,7 +158,9 @@ const FamilyData=(()=>{
    };
   });
  }
- function ordered(i,rows){return i===7?rows:rows.sort((a,b)=>indexedDB.cmp(key(i,a),key(i,b)))}
+ function ordered(i,rows){
+  if(i===8)return rows.sort((a,b)=>a.rank-b.rank).map((r,rank)=>{r.rank=rank;return r});
+  return i===7?rows:rows.sort((a,b)=>indexedDB.cmp(key(i,a),key(i,b)))}
  async function recover(){
   const journal=await get('journal');if(!journal)return;
   await inspect(journal.before);

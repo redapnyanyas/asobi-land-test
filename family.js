@@ -127,7 +127,7 @@
   connected=!!a?.active;
   if(!a){
    delete button.dataset.state;status('この端末だけに保存中');
-   note(body,'同期するのはパズル、ぬりえ、なぞりがき、スタンプ、絵カード、スクラッチ、きせかえの登録素材と太鼓のカスタム曲（演奏・4難易度の譜面）です。音量や難易度は端末別です。');
+   note(body,'同期するのはパズル、ぬりえ、なぞりがき、スタンプ、絵カード、スクラッチ、きせかえの登録素材、ソフトクリーム屋さんのカスタムかざりと太鼓のカスタム曲（演奏・4難易度の譜面）です。音量や難易度は端末別です。');
    const d=section('最初のiPadでの準備');
    note(d,'専用の無料Firebaseプロジェクトにウェブアプリを追加。Authentication の Google を有効にし、承認済みドメインに '+location.hostname+' を追加します。Firestore は標準・本番モードで作成します。');
    note(d,'Google Cloud のウェブ用 OAuth クライアントに次の承認済みリダイレクトURIを追加します。');

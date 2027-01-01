@@ -1,6 +1,6 @@
-const CACHE='asobi-v368-test-gem-burst-20270101';
+const CACHE='asobi-v369-test-soft-sync-20270101';
 const ASSETS=[
- './family.css?v=357','./family-data.js?v=357','./family-cloud.js?v=357','./family.js?v=357',
+ './family.css?v=357','./family-data.js?v=369','./family-cloud.js?v=369','./family.js?v=369',
  './family.rules','./family-login.html','./family-login.js?v=357',
  './cues/popcorn.mp3',
  './sand/map-free.webp',
