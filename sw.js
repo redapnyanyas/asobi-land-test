@@ -1,4 +1,4 @@
-const CACHE='asobi-v367-test-taiko-roll-20270101';
+const CACHE='asobi-v368-test-gem-burst-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=357','./family-cloud.js?v=357','./family.js?v=357',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -325,7 +325,7 @@ const ASSETS=[
  './index.html',
  './style.css?v=350',
  './taiko.html?v=24',
- './rhythm.html?v=26',
+ './rhythm.html?v=27',
  './lab/return.css?v=2',
  './lab/game-clip.js?v=1',
  './word-art/sports-car.webp',
@@ -350,8 +350,8 @@ const ASSETS=[
  './taiko/taiko.mp3',
  './taiko/taikofuti.mp3',
  './rhythm/style.css?v=23',
- './rhythm/play.js?v=26',
- './rhythm/lights.js?v=26',
+ './rhythm/play.js?v=27',
+ './rhythm/lights.js?v=27',
  './rhythm/red.webp',
  './rhythm/violet.webp',
  './rhythm/blue.webp',

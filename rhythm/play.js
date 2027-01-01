@@ -95,12 +95,12 @@ function prepareEffects(){
   if(!clip.buffer)clip.load(ac).then(buffer=>{clip.buffer=buffer}).catch(()=>{});
  }
 }
-function playClip(key,shot){
+function playClip(key,shot,volume=1){
  const clip=clips[key];
  if(!fx||!clip?.buffer||!ac||ac.state==='closed')return;
  const node=ac.createBufferSource(),gain=ac.createGain();
  node.buffer=clip.buffer;
- gain.gain.value=clip.gain;
+ gain.gain.value=clip.gain*volume;
  if(key==='disperse'){
   gain.gain.setValueAtTime(clip.gain,ac.currentTime+.35);
   gain.gain.linearRampToValueAtTime(0,ac.currentTime+.9);
@@ -122,7 +122,7 @@ function impact(shot,key){
   gain.gain.linearRampToValueAtTime(0,t+.035);
   node.stop(t+.04);flights.delete(shot);
  }
- if(key)playClip(key);
+ if(key)playClip(key,null,shot.white ? .55 : 1);
 }
 function clear(keepPlayback=false){
  cancelAnimationFrame(frame);stopCheer(keepPlayback);
@@ -143,7 +143,7 @@ let introDuration=0;
 function play(){
  clear();
  introDuration=reduce.matches ? .85 : 2.25;
- lane=LightLane.create(level,straightEnd,impact);score=hits=until=elapsed=0;lastTap=-1;
+ lane=LightLane.create(level,straightEnd,impact,shot=>playClip('flight',shot));score=hits=until=elapsed=0;lastTap=-1;
  $('score').textContent='000000';$('name').textContent=levels[level].textContent;
  timer.max=LightLane.limit;$('journey').hidden=!level;
  $('menu').hidden=$('panel').hidden=true;
@@ -196,7 +196,7 @@ function hit(i){
  introDuration=0; // An early tap finishes the entrance and still fires.
  const shot=lane.fire(i);
  if(!shot)return;
- lastTap=elapsed;playClip('flight',shot);
+ lastTap=elapsed;
  keys[i].animate([{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:240});
 }
 keys.forEach((b,i)=>{
@@ -553,11 +553,12 @@ function draw(){
    }
    ctx.globalAlpha=1;
    if(age>.09){
-    const t=(age-.09)/.09;
+    const t=Math.min(1,(age-.09)/.09);
     ctx.strokeStyle='rgba(255,255,255,'+(1-t)+')';
     ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,8+18*t,0,2*Math.PI);ctx.stroke();
    }
   }
+  ctx.globalAlpha=Math.min(1,Math.max(0,(.18-age)/.09));
   halo(x,y,21,'#bfeaff');halo(x,y,13,'#ffffff');circle(x,y,6,'#ffffff');
   ctx.restore();
  }

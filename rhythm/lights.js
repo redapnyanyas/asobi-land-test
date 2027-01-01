@@ -2,7 +2,7 @@
 // Distance along the tube, measured in light spacings from the launcher.
 const LightLane=(()=>{
  const length=43,limit=40;
- function create(level,straightEnd,onImpact=()=>{}){
+ function create(level,straightEnd,onImpact=()=>{},onLaunch=()=>{}){
   // v15 distance at time t was u*(4+31*u), with u=t/2. Split the
   // clock exactly at the bend, even for frames that straddle it.
   const straightRate=1.5,curveRate=1.25,curveBoost=1.25;
@@ -19,17 +19,14 @@ const LightLane=(()=>{
   const lights=[],shots=[],effects=[],misses=[];
   let tail=level?9:1,group=0,previous=-1,left=0,elapsed=0,done=false,won=false;
   let settling=false,fade=null;
-  // Keep the same colours and groups when the train backs into the spiral.
-  const reserve=[];
-  const pulseDuration=.18,pulseCount=4,push=2.25;
+  const pulseDuration=.18,pulseCount=4;
   let rescue=null;
+  function launchWhite(index){
+   rescue={white:true,index,age:0,d:0,hit:false};
+   onLaunch(rescue);
+  }
   function fill(){
    while(tail<=length){
-    if(reserve.length){
-     const n=reserve.pop();
-     n.d=tail++;lights.push(n);
-     continue;
-    }
     if(!left){
      group++;
      // A repeated colour still starts a distinct, separately hittable tube.
@@ -45,7 +42,7 @@ const LightLane=(()=>{
   function fire(k){
    if(done||settling||!lights.length||shots.length>=8)return null;
    const shot={k,d:0,age:0};
-   shots.push(shot);
+   shots.push(shot);onLaunch(shot);
    return shot;
   }
   function advance(dt){
@@ -55,7 +52,7 @@ const LightLane=(()=>{
     const step=Math.min(dt,1/120,level&&!settling?limit-elapsed:Infinity);
     dt-=step;
     if(!settling)elapsed+=step;
-    const speed=settling||level===0?0:level===1?Math.min(3,1+elapsed/80):Math.min(6,2.5+elapsed/45);
+    const speed=settling||rescue||level===0?0:level===1?Math.min(3,1+elapsed/80):Math.min(6,2.5+elapsed/45);
     // The same projectile keeps travelling through the rest of the run.
     // Its far end still approaches at the lane speed until the two meet.
     for(let i=effects.length-1;i>=0;i--){
@@ -70,29 +67,28 @@ const LightLane=(()=>{
     for(const n of lights)n.d-=step*speed;
     tail-=step*speed;
     if(level&&!settling){
+     fill();
      if(!rescue&&lights[0]?.d<=0&&elapsed<limit-1e-9){
-      rescue={index:0,age:0,d:0};
+      launchWhite(0);
       awards.push({points:-10,count:0});
      }
-     if(rescue){
-      // Each white pulse catches the leading light, then drives it back.
-      const r=rescue;
-      const travel=t=>Math.max(0,Math.min(1,(t-.09)/.09));
-      const before=travel(r.age);
-      r.age+=step;
-      const delta=speed*step+push*(travel(r.age)-before);
-      for(const n of lights)n.d+=delta;
-      tail+=delta;
-      while(lights.length&&lights.at(-1).d>length){
-       reserve.push(lights.pop());tail--;
-      }
-      r.d=(lights[0]?.d??0)*Math.min(1,r.age/.09);
-      if(r.age>=pulseDuration-1e-9){
-       if(++r.index===pulseCount)rescue=null;
-       else {r.age=0;r.d=0}
+    }
+    // Pause the incoming train during the volley. Each hit removes just
+    // one light, even inside a long tube, without awarding player points.
+    if(rescue){
+     const r=rescue;
+     r.age+=step;
+     if(!r.hit){
+      r.d=Math.max(0,lights[0]?.d??0)*Math.min(1,r.age/.09);
+      if(r.age>=.09){
+       r.hit=true;
+       onImpact(r,lights.shift()?'match':null);
       }
      }
-     fill();
+     if(r.age>=pulseDuration){
+      if(r.index+1<pulseCount&&lights.length)launchWhite(r.index+1);
+      else rescue=null;
+     }
     }
     for(const shot of shots)fly(shot,step);
     while(shots.length&&(!lights.length||shots[0].d>=lights[0].d)){
@@ -113,9 +109,9 @@ const LightLane=(()=>{
     }
     if(level&&elapsed>=limit-1e-9){
      // Freeze the lane at zero. Shots and matching sweeps still score normally.
-     rescue=null;settling=true;
+     settling=true;
      elapsed=limit;
-     if(shots.length||effects.some(e=>e.shot.d<e.end))continue;
+     if(rescue||shots.length||effects.some(e=>e.shot.d<e.end))continue;
      if(fade===null){
       // Present the first frame even after a long animation frame.
       fade=0;
@@ -131,7 +127,7 @@ const LightLane=(()=>{
    }
    return awards;
   }
-  return {lights,shots,effects,misses,fire,advance,get rescue(){return rescue},get fade(){return fade},get growing(){return level>0&&(reserve.length?reserve.at(-1).group===lights.at(-1)?.group:left>0)},get done(){return done},get won(){return won},
+  return {lights,shots,effects,misses,fire,advance,get rescue(){return rescue},get fade(){return fade},get growing(){return level>0&&left>0},get done(){return done},get won(){return won},
    get remaining(){return level?(won?0:limit-elapsed):null}};
  }
  return {length,limit,create};
