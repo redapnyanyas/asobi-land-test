@@ -12,6 +12,10 @@ let width,height,scale,dpr,selected=1,pieces=[],walls=[],floor,gesture,lastTap,f
 const discovered=new Set(),kicks=new Map();
 let space=false,bounce=false,clock=0,previous=0,dents=[],lesson;
 let showTotal=true,voice='ja',effects=true,expires=0,particles=[],history=[],dirty=true;
+const tablet=matchMedia('(min-width:700px) and (min-height:560px)');
+const wideKey='asobi-block-wide:'+location.pathname;
+let wide=false;
+try{wide=localStorage.getItem(wideKey)==='1'}catch{}
 const sum=()=>pieces.reduce((n,p)=>n+(p.bomb?0:p.cells.length),0);
 function update(){
   $('count').textContent=sum();
@@ -47,6 +51,9 @@ for(let n=1;n<=6;n++){
 choose(1);
 BlockSkin.init(()=>{dirty=true});
 function settings(){
+  $('fieldSize').hidden=!tablet.matches;
+  $('wide').setAttribute('aria-pressed',wide);
+  $('wide').textContent=wide?'ひろびろ':'ふつう';
   for(const b of document.querySelectorAll('[data-voice]')) b.setAttribute('aria-pressed',b.dataset.voice===voice);
   $('preview').disabled=!effects;
   for(const [id,on] of [['effects',effects],['total',showTotal],['sum',showTotal]]) {
@@ -54,6 +61,13 @@ function settings(){
     if(id!=='sum') $(id).textContent=on?'あり':'なし';
   }
 }
+$('wide').onclick=()=>{
+  wide=!wide;
+  try{localStorage.setItem(wideKey,wide?'1':'0')}catch{}
+  settings();resize();
+};
+if(tablet.addEventListener)tablet.addEventListener('change',settings);
+else tablet.addListener(settings);
 $('options').onclick=()=>{cancel();sound.stop();$('settings').showModal()};
 for(const b of document.querySelectorAll('[data-voice]')) b.onclick=()=>{
   voice=b.dataset.voice;sound.setVoice(voice);settings();if(selected)sound.say([Math.abs(selected)]);
@@ -224,12 +238,16 @@ function tickBombs(){
 }
 $('undo').onclick=()=>{
   cancel();sound.stop();
-  if(history.length){restore(history.pop());lesson.success('undo')}
+  if(history.length){
+    const state=history.pop();
+    if(!pieces.length)resize(state.items);
+    restore(state);lesson.success('undo');
+  }
 };
 $('reset').onclick=()=>{
   cancel();sound.stop();
   if(lesson.active){lesson.retry();return}
-  remember();restore();sound.clear();
+  remember();restore();resize();sound.clear();
 };
 
 // Queue a normal impulse for after Matter resolves each collision. Corners
@@ -300,7 +318,7 @@ function limit(p){
   const dy=Math.max(-b.top,Math.min(0,height-b.bottom));
   if(Math.abs(dx)>.02 || Math.abs(dy)>.02) Body.translate(p.body,{x:dx,y:dy});
 }
-function resize(){
+function resize(contents=pieces){
   const rect=field.getBoundingClientRect();
   if(!rect.width || !rect.height)return;
   cancel();
@@ -308,7 +326,9 @@ function resize(){
   dpr=Math.min(devicePixelRatio||1,2.5);
   field.width=Math.round(rect.width*dpr);field.height=Math.round(rect.height*dpr);
   let size=Math.min(rect.width/8.4,rect.height/8.2,68);
-  for(const p of pieces){
+  // Leave room for ten columns, gaps and the number above the tallest tower.
+  if(wide && tablet.matches)size=Math.min(size,Math.max(44,Math.min(rect.width/15,rect.height/12,56)));
+  for(const p of contents){
     const b=box(p.cells);
     const span=Math.hypot(b.right-b.left+1,b.bottom-b.top+1);
     size=Math.min(size,Math.min(rect.width,rect.height)/span);
@@ -656,6 +676,33 @@ function drawBadges(){
   }
   ctx.restore();
 }
+// Score only the skin's painted pixels, ignoring the opaque block behind it.
+// The badge stays inside its own magnetic cell, even on a two-column face.
+const badgePositions=new WeakMap();
+function badgePosition(skin,c){
+  let positions=badgePositions.get(skin);
+  if(!positions){positions=new Map();badgePositions.set(skin,positions)}
+  if(positions.has(c))return positions.get(c);
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=unit;
+  const g=tile.getContext('2d');
+  g.translate((.5-c.x)*unit,(.5-c.y)*unit);
+  BlockSkin.draw(g,skin,unit);
+  const pixels=g.getImageData(0,0,unit,unit).data;
+  let best,minimum=Infinity;
+  for(const [x,y] of [[14,14],[-14,14],[14,-14],[-14,-14],[0,14],[0,-14],[14,0],[-14,0]]){
+    let cost=0;
+    for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){
+      if(i*i+j*j>49)continue;
+      const index=(unit/2+y+j)*unit+unit/2+x+i;
+      cost+=pixels[index*4+3];
+    }
+    if(cost<minimum){minimum=cost;best={x,y}}
+    if(!cost)break;
+  }
+  positions.set(c,best);
+  return best;
+}
 function magnetBadge(){
   ctx.beginPath();ctx.arc(0,0,6.4,0,Math.PI*2);
   ctx.fillStyle='#fff';ctx.fill();
@@ -710,7 +757,8 @@ function drawPiece(p,held=false){
     }
     if(pulse)ctx.translate(1.5*Math.sin(time*.061),Math.cos(time*.079));
     if(skin){
-      ctx.rotate(p.body.angle);ctx.translate(14,14);
+      const pos=badgePosition(skin,c);
+      ctx.rotate(p.body.angle);ctx.translate(pos.x,pos.y);
       magnetBadge();ctx.restore();continue;
     }
     ctx.fillStyle='#fff9ec';ctx.beginPath();ctx.arc(-3,-2,18,0,Math.PI*2);ctx.fill();

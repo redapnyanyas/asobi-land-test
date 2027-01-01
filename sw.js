@@ -1,4 +1,4 @@
-const CACHE='asobi-v381-test-taiko-credits-20270101';
+const CACHE='asobi-v382-test-blocks-wide-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=375','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -79,13 +79,13 @@ const ASSETS=[
  './word-art/saturn.webp',
  './word-art/trampoline.webp',
  './word-art/bomb.webp',
- './blocks.html?test=blocks-v380',
+ './blocks.html?test=blocks-v382',
  './vendor/matter.min.js?v=0.20.0',
  './blocks/play.css?v=323',
  './blocks/geometry.js?v=380',
  './blocks/sound.js?v=380',
  './blocks/skin.js?v=380',
- './blocks/play.js?v=380',
+ './blocks/play.js?v=382',
  './blocks/impact-light-firm.wav',
  './blocks/impact-medium-soft.wav',
  './blocks/pop-large-out.wav',
