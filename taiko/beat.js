@@ -88,9 +88,10 @@ const TaikoBeat=(()=>{
   }
   return {id:'birthday',name:'ハッピーバースデー',art:'partyCake',tempo:100,bars:12,tracks:[tune,piano],charts};
  }
- const songs=[{id:'bells',name:'ジングルベル',art:'bell',tempo:136,
+ const songs=[{id:'free',name:'じゆうに たたく',art:'drum',free:true},
+  {id:'bells',name:'ジングルベル',art:'bell',tempo:136,
   line:'333-333-35123---4444433332325---333-333-35123---44444333355421--',chords:'1111415511114151'},
-  birthday(),{id:'free',name:'じゆうに たたく',art:'drum',free:true},
+  birthday(),
   {id:'mountain',name:'やまのまおう',art:'ghost',tempo:120,melody:mountain},...nursery];
  const windows=[.40,.28,.18,.13],travel=[2.7,2.25,1.9,1.55];
  function mountainChart(song,level){

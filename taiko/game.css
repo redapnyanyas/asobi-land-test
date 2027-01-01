@@ -44,6 +44,9 @@ h1 span{color:#ffcf42}
  font-size:clamp(13px,3.5vmin,21px);touch-action:pan-y
 }
 #songs button[aria-pressed=true]{background:#ffe278;border-color:#a54717}
+#songs button.freePlay{background:#bcf5e7;border-color:#167968;color:#114f49;box-shadow:0 4px #126457,inset 0 0 0 3px #fff}
+#songs button.freePlay[aria-pressed=true]{background:#65e4c7;border-color:#075f54;box-shadow:0 4px #075f54,inset 0 0 0 3px #e5fff8}
+#songs button.freePlay:active{box-shadow:0 1px #126457}
 #songs button:active{box-shadow:0 1px #864731}
 #songs button:focus-visible{outline-offset:-5px}
 #songs canvas{max-height:178px}

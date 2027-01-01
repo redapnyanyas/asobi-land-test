@@ -15,6 +15,7 @@
  const levels=[...$('levels').children],gifts=[...$('gifts').children],songButtons=[];
  function addSongButton(item){
   const b=document.createElement('button'),name=document.createElement('span');
+  if(item.free)b.classList.add('freePlay');
   name.textContent=item.name;
   name.classList.toggle('longTitle',item.name.length>14);
   b.append(icon(item.art),name);
