@@ -633,6 +633,10 @@ for(const [k,j,e,file,desc] of [
  ['ば','ばくだん','Bomb','bomb','ばくはつして おおきな おとが する もの'],
  ['ど','どせい','Saturn','saturn','おおきな わの ある わくせい'],
  ['と','とらんぽりん','Trampoline','trampoline','うえに のって とびはねる どうぐ'],
+ ['す','すぽーつかー','Sports car','sports-car','はやく はしれる くるま'],
+ ['も','もんすたーとらっく','Monster truck','monster-truck','とても おおきな たいやの とらっく'],
+ ['ちょ','ちょこれーとけーき','Chocolate cake','chocolate-cake','ちょこれーとを つかった けーき'],
+ ['ぶ','ぶろーち','Brooch','brooch','ふくの むねに つける かざり'],
  ['あ','あんぱん','Red bean bun','anpan','あんこを つつんだ ぱん'],
  ['しょ','しょくぱん','Sliced bread',null,'かたに いれて やく、おおきな ぱん'],
  ['か','かれーぱん','Curry bread','curry-bread','かれーが はいった ぱん'],
@@ -645,7 +649,7 @@ for(const [k,j,e,file,desc] of [
  ['か','かまめし','Kamameshi','kamameshi','かまで おこめと ぐを いっしょに たいた りょうり'],
  ['て','てんどん','Tendon','tendon','ごはんに てんぷらを のせた りょうり']
 ]){
- const fallback=['magnet','bomb','saturn','trampoline','sandbox'].includes(file)?'':'🍞';
+ const fallback=['magnet','bomb','saturn','trampoline','sandbox','sports-car','monster-truck','chocolate-cake','brooch'].includes(file)?'':'🍞';
  if(!wordTables.kana[k].some(x=>x[0]===j))wordTables.kana[k].push([j,fallback]);
  if(!wordTables.abc[e[0]].some(x=>x[0]===e))wordTables.abc[e[0]].push([e,fallback]);
  if(file)revisedPresetImages[j]=revisedPresetImages[e]='./word-art/'+file+'.webp';

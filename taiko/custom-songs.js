@@ -4,6 +4,15 @@
 // Charts: [start, 1=don/2=ka/3=roll, roll length]. All times are ticks.
 const TaikoCustom=(()=>{
  const limit=10,maxSize=65536,key='asobi:taiko:1:customSongs';
+ const icons={
+  ruby:'ルビー',star:'ほし',rabbit:'うさぎ',bear:'くま',penguin:'ペンギン',fox:'きつね',panda:'パンダ',dog:'いぬ',cat:'ねこ',chick:'ひよこ',
+  car:'くるま',fire:'しょうぼうしゃ',police:'パトカー',ambulance:'きゅうきゅうしゃ',bus:'バス',
+  'sports-car':'スポーツカー','monster-truck':'モンスタートラック','gold-dump':'ダンプカー',
+  partyCake:'ケーキ','chocolate-cake':'チョコレートケーキ','deluxe-parfait':'パフェ',
+  'rainbow-diamond':'にじの ダイヤ','rainbow-heart':'にじの ハート',brooch:'ブローチ',
+  ghost:'おばけ',bat:'こうもり',witchCat:'まほうねこ',bell:'すず',deer:'トナカイ'
+ };
+ const cardId=id=>typeof id==='string'&&id.length<=66&&/^cards:(?:[ぁ-ゖー]+|[a-z][a-z '-]*)$/u.test(id);
  const check=ok=>{if(!ok)throw Error('形式が正しくないか、対応していない曲です。')};
  const int=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
  function rows(data){
@@ -37,10 +46,16 @@ const TaikoCustom=(()=>{
     previous=at+len;
    }
   }
-  return {format:data.format,name,tempo,bars,tracks,charts,credit};
+  const song={format:data.format,name,tempo,bars,tracks,charts,credit};
+  if(data.icon!==undefined){
+   check(typeof data.icon==='string'&&(Object.hasOwn(icons,data.icon)||cardId(data.icon)));
+   song.icon=data.icon;
+   check(JSON.stringify(song).length<=maxSize);
+  }
+  return song;
  }
  function gameSong(data){
-  return {...data,id:'custom:'+data.name,art:'ruby'};
+  return {...data,id:'custom:'+data.name,art:Object.hasOwn(icons,data.icon)?data.icon:'ruby'};
  }
  function library(){
   const $=id=>document.getElementById(id);
@@ -64,7 +79,51 @@ const TaikoCustom=(()=>{
   function error(e){
    status.textContent=e.name==='Error'?e.message:'ファイルを読み込めませんでした。';
   }
-  function connect(onChange){
+  function connect(onChange,crew){
+   const picker=$('songIcons'),grid=$('iconList'),message=$('iconStatus');
+   let observer;
+   picker.onclose=()=>{observer?.disconnect();observer=null;grid.replaceChildren()};
+   $('closeIcons').onclick=()=>picker.close();
+   async function pick(item,added=false){
+    grid.replaceChildren();message.textContent='';
+    $('closeIcons').textContent=added?'あとで':'もどる';
+    picker.showModal();
+    const rows=new Map();
+    const watch=observer=new IntersectionObserver(changes=>{
+     for(const {target,isIntersecting} of changes){
+      if(!isIntersecting){target.firstChild.width=1;continue}
+      const row=rows.get(target);
+      crew.picture(row).then(image=>{
+       if(!target.isConnected)return;
+       if(image){TaikoArt.icon(target.firstChild,image);target.disabled=false}
+       else{watch.unobserve(target);target.disabled=true;target.textContent="？"}
+      });
+     }
+    },{root:grid});
+    function add(row){
+     const b=document.createElement('button'),canvas=document.createElement('canvas');
+     b.setAttribute('aria-label',row.name);b.setAttribute('aria-pressed',String(row.id===(item.icon||'ruby')));
+     canvas.width=canvas.height=1;b.disabled=!row.art;
+     b.append(canvas);grid.append(b);rows.set(b,row);watch.observe(b);
+     b.onclick=()=>{
+      try{
+       const updated=validate({...item,icon:row.id});
+       commit(entries.map(s=>s===item?updated:s));
+       picker.close();redraw();onChange(entries.map(gameSong));
+      }catch(e){message.textContent=e.message}
+     };
+    }
+    const cards=await crew.library().catch(()=>null);
+    if(observer!==watch||!picker.open)return;
+    if(!cards)message.textContent='絵カードを読み込めませんでした。';
+    if(cards?.length){
+     const heading=document.createElement('h3');heading.textContent='カスタム えカード';grid.append(heading);
+     for(const row of cards)if(cardId(row.id))add(row);
+     const end=document.createElement('h3');end.textContent='いつもの え';grid.append(end);
+    }
+    for(const [id,name] of Object.entries(icons))add({id,name,art:id});
+    grid.scrollTop=0;
+   }
    function redraw(){
     list.replaceChildren();
     for(const item of entries){
@@ -78,7 +137,9 @@ const TaikoCustom=(()=>{
        redraw();onChange(entries.map(gameSong));status.textContent='削除しました。';
       }catch(e){error(e)}
      };
-     row.append(label,remove);list.append(row);
+     const edit=document.createElement('button');edit.textContent='アイコン';
+     edit.setAttribute('aria-label',item.name+' のアイコン');edit.onclick=()=>pick(item);
+     row.append(label,edit,remove);list.append(row);
     }
    }
    bindHold($('manageSongs'),REGISTER_HOLD_MS,()=>{
@@ -96,13 +157,14 @@ const TaikoCustom=(()=>{
      if(!dialog.open)return;
      const existing=entries.find(s=>s.name===data.name);
      if(existing){
-      if(JSON.stringify(existing)!==JSON.stringify(data))throw Error('同じ名前の別の曲があります。上書きしませんでした。');
+      if(JSON.stringify({...existing,icon:undefined})!==JSON.stringify({...data,icon:undefined}))throw Error('同じ名前の別の曲があります。上書きしませんでした。');
      }else{
       if(entries.length>=limit)throw Error('登録できる曲は10曲までです。');
       commit([...entries,data]);
      }
      dialog.close();
      onChange(entries.map(gameSong),'custom:'+data.name);
+     if(!existing)pick(data,true);
     }catch(e){error(e)}
     finally{input.disabled=false}
    };

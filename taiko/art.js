@@ -6,6 +6,7 @@ const TaikoArt=(()=>{
   ruby:[7,9],star:[5,7],ghost:['s',0],bat:['s',1],witchCat:['s',3],partyCake:['s',12],bell:['s',6],deer:['s',4]};
  const defaults=['rabbit','bear','penguin','fox','panda','dog','cat','chick'];
  const themes=[['car','police','fire','ambulance','bus'],['candy','cake','pudding','cookie','choco'],['ruby','star','blue','pink','green']];
+ const bundles=[['sports-car','monster-truck','gold-dump'],['partyCake','chocolate-cake','deluxe-parfait'],['rainbow-diamond','rainbow-heart','brooch']];
  const pics=new Map(),sheets=new Map(),ink='#633b25',tau=2*Math.PI;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function surface(el){
@@ -45,12 +46,15 @@ const TaikoArt=(()=>{
    draw(c,name,116,116,88,-.25);
    pics.set(name+'Candy',el);
   }
+  await Promise.all(bundles.flat().filter(k=>!pics.has(k)).map(async k=>{
+   pics.set(k,tile(await load('word-art/'+k+'.webp')));
+  }));
   // Bake the decorations once. Each bundle costs one image draw during play.
-  for(const key of ['bus','partyCake','ruby']){
-   for(const value of [10,100]){
+  for(const value of [10,100]){
+   for(const key of value===10?bundles.flat():['bus','partyCake','ruby']){
     const el=document.createElement('canvas');el.width=el.height=232;
     const c=el.getContext('2d');
-    draw(c,key,116,114,202);
+    draw(c,key,116,114,228);
     star(c,33,54,26,'#ffb000');star(c,190,38,32,'#ffb000');
     if(value===100)star(c,116,42,36,'#ffda29',5);
     box(c,87,158,141,66,25,ink);
@@ -264,7 +268,23 @@ const TaikoArt=(()=>{
    c.restore();
   }
  }
- function prize(c,key,i,x,y,s,phase,car){
+ const big=key=>key.endsWith('10')||key.endsWith('100');
+ function prize(c,key,i,x,y,s,phase,car,age=1){
+  if(big(key)){
+   const f=reduced.matches?1:clamp(age/.58);
+   s*=1.5;
+   if(f<1){
+    const pulse=Math.sin(f*Math.PI);
+    s*=1+.16*pulse;
+    c.save();c.globalAlpha*=pulse;
+    oval(c,x,y,s*.53,s*.53,'#fff29599','#fffce4',s*.04);
+    for(let j=0;j<6;j++){
+     const a=j*tau/6+f*.4,r=s*(.42+.31*f);
+     star(c,x+Math.cos(a)*r,y+Math.sin(a)*r,s*.14,j%2?'#fff':'#ffbd00');
+    }
+    c.restore();
+   }
+  }
   const {turn,lift,step}=groove(phase,i,car);
   draw(c,key,x+step*s*.55,y-lift*s*(car?.21:.12),s,turn*(car?1:.72));
  }
@@ -273,18 +293,23 @@ const TaikoArt=(()=>{
   const ground=base-size*.285,step=Math.min(size*.47,w*.131);
   box(c,0,ground,w,base-ground,0,'#527586');
   for(let i=0;i<w;i+=34)box(c,i,ground+size*.14,18,2,1,'#ffecc5');
-  const limit=Math.min(12,Math.max(1,Math.floor(w/(step*1.16))));
+  let bundled=0;
+  while(bundled<items.length&&big(items[bundled].key))bundled++;
+  const large=bundled>0;
+  const limit=Math.min(12,Math.max(1,Math.floor(w/(step*(large?1.55:1.16)))));
   const span=w+step;
+  // Keep the latest bundle visible when there are more cars than slots.
+  const first=Math.max(0,bundled-limit);
   // Place each new arrival halfway between two older cars. Existing cars
   // keep their own positions and speed, even while the parade fills up.
   for(let i=0;i<Math.min(items.length,limit);i++){
-   const it=items[i],a=clamp((phase*beat-it.t)/.35);
+   const it=items[first+i],a=clamp((phase*beat-it.t)/.35);
    const power=2**Math.floor(Math.log2(Math.max(1,i)));
-   const slot=i?((i-power)*2+1)/(2*power):0;
+   const slot=large?i/limit:i?((i-power)*2+1)/(2*power):0;
    const u=reduced.matches?(i+.5)/limit:((phase-g.firstPrize/beat)/12+slot+.05)%1;
    const x=reduced.matches?w*(1-u):span*(1-u)-step/2;
    c.save();c.globalAlpha=1-(1-a)**3;
-   prize(c,it.key,i,x,base-size*.134+step*(1-a)**2,step,phase,true);
+   prize(c,it.key,i,x,base-size*.134+step*((1-a)**2-(big(it.key)?.24:0)),step,phase,true,phase*beat-it.t);
    c.restore();
   }
  }
@@ -303,9 +328,10 @@ const TaikoArt=(()=>{
   if(road)parade(c,w,base,g,phase,size);
   else{
    const d=Math.min(size*.31,w/15);
-   for(let i=0;i<Math.min(14,prizes.length);i++){
-    const item=prizes[i],x=w/2+(i%2?-1:1)*(.5+Math.floor(i/2))*d;
-    prize(c,item.key,i,x,base-d*.5,d,phase,false);
+   const pitch=prizes.some(it=>big(it.key))?d*1.52:d;
+   for(let i=0;i<Math.min(14,prizes.length,2*Math.floor(w/(2*pitch)));i++){
+    const item=prizes[i],x=w/2+(i%2?-1:1)*(.5+Math.floor(i/2))*pitch;
+    prize(c,item.key,i,x,base-d*(big(item.key)?.75:.5),d,phase,false,t-item.t);
    }
    for(let i=items.length-1;i>=0;i--){
     const it=items[i],a=clamp((t-it.t)/1.24);
@@ -314,7 +340,7 @@ const TaikoArt=(()=>{
     const x=w*(.08+.84*((i+1)*.618%1))+Math.sin(tau*a)*size*.12;
     const y=ground*a*a;
     c.save();c.globalAlpha=Math.min(1,(1-a)*6,a*7);
-    draw(c,it.key,x,y,size*.46,a*3);
+    draw(c,it.key,x,y,size*(big(it.key)?.69:.46),a*3);
     if(gift===2)star(c,x+size*.19,y-size*.1,size*.1,'#fff9a6');
     c.restore();
    }
@@ -464,6 +490,7 @@ const TaikoArt=(()=>{
   const t=reduced.matches?6:seconds;
   const cols=Math.max(1,Math.ceil(Math.sqrt(n*w/h))),rows=Math.ceil(n/cols);
   const s=Math.min(h*.61/Math.max(1,rows),w*.91/cols,w*.25,h*.35);
+  const unit=items.some(it=>big(it.key))?s/1.5:s;
   const floor=h*.94,base=floor-s*rows;
   const cnt=dancers(cast,round);
   const animal=Math.min(h*.235,w/(cast.length*1.09+.3));
@@ -485,15 +512,15 @@ const TaikoArt=(()=>{
    const off=gift?(cols-len)/2:Math.floor((cols-len)/2);
    const x=w/2+(i%cols+off-(cols-1)*.5)*s,y=floor-s*(row+.53);
    const f=Math.min(1,age/.53);
-   if(!gift)prize(c,items[i].key,i,x+(w+s-x)*(1-f)**2,y+s*.045,s*.91,t/g.beat,true);
+   if(!gift)prize(c,items[i].key,i,x+(w+s-x)*(1-f)**2,y+s*.045,unit*.91,t/g.beat,true,age-.39);
    else{
     const bounce=Math.min(1,Math.max(0,(age-.53)/.25));
-    prize(c,items[i].key,i,x,(y+s)*f*f-s-s*.28*Math.sin(Math.PI*bounce),s,t/g.beat,false);
+    prize(c,items[i].key,i,x,(y+s)*f*f-s-s*.28*Math.sin(Math.PI*bounce),unit,t/g.beat,false,age-.39);
    }
   }
   if(gift===2){box(c,w*.46,h*.83,w*.08,h*.14,5,'#ffcd42',ink,2);oval(c,w*.5,h*.89,4,5,ink)}
   if(round.stats().full)for(let i=0;i<32;i++)star(c,w*(i*.618%1),h*((i*.371+t*.4)%1),Math.min(w,h)*.036,['#ffbb27','#f87047','#42bcac'][i%3],5);
  }
- return {rimHit,dancers,init,custom,icon,poster,stage,result,defaults,themes};
+ return {rimHit,dancers,init,custom,icon,poster,stage,result,defaults,themes,bundles};
 })();
 

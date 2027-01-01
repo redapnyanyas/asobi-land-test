@@ -276,3 +276,14 @@ progress::-webkit-progress-value{background:#f2583e;border-radius:10px}
 #songs button .longTitle{font-size:.87em;line-height:1.2}
 @media(max-width:740px){#songs button .longTitle{font-size:11px;line-height:1.2;-webkit-line-clamp:4}}
 @media(max-height:420px){#customSongs[open]{gap:4px;padding:8px}#customSongs p{font-size:12px}}
+
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%}
+#choices,dialog{overscroll-behavior:contain}
+#mySongs span{flex:1;min-width:0}
+#songIcons[open]{width:min(94vw,570px);height:min(92dvh,640px);grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px}
+#iconList{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:9px;padding:5px;overflow:auto;overscroll-behavior:contain;align-content:start;touch-action:pan-y}
+#iconList h3{grid-column:1/-1;margin:6px 0;font-size:1em}
+#iconList button{height:70px;padding:4px}
+#iconList button[aria-pressed=true]{background:#fff0a7;border-color:#cf451e;box-shadow:0 0 0 3px #ffbd30}
+#iconStatus{font-size:14px;margin:0}

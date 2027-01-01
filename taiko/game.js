@@ -26,8 +26,25 @@
   songs=[...TaikoBeat.songs,...items];
   for(const b of songButtons.splice(TaikoBeat.songs.length))b.remove();
   items.forEach(addSongButton);
+  loadIcons();
   selectSong(songs.find(item=>item.id===id)||songs[0],!!selected);
- });
+ },crew);
+ async function loadIcons(){
+  const current=songs,ids=new Set(current.map(s=>s.icon).filter(id=>id?.startsWith('cards:')));
+  if(!ids.size)return;
+  const rows=await crew.library(ids).catch(()=>[]);
+  for(const row of rows){
+   const image=await crew.picture(row);
+   if(current!==songs)return;
+   if(!image)continue;
+   current.forEach((item,i)=>{
+    if(item.icon!==row.id)return;
+    item.art=image;songButtons[i].firstChild.art=image;
+    if(song===item)$('selectedIcon').art=image;
+   });
+  }
+  menuArt();
+ }
  function selectSong(item,setup){
   song=item;save('song',song.id);
   if(setup)screen('setup');
@@ -82,6 +99,11 @@
   if(!$('play').hidden)art.icon($('earned').firstChild,rewards()[0]);
  }
  new ResizeObserver(resize).observe(document.querySelector('main'));
+ // Keep native scrolling inside the song list and compact setup panel only.
+ document.querySelector('main').addEventListener('touchmove',e=>{
+  const panel=e.target.closest('#songs,#choices');
+  if(e.cancelable&&(!panel||panel.scrollHeight<=panel.clientHeight))e.preventDefault();
+ },{passive:false});
  const friends=$('friends');
  friends.onclick=crew.open;
  function volume(){sound.volume(+$('bgm').value,+$('se').value)}
@@ -129,7 +151,8 @@
   for(const value of [10,100]){
    if(g.earned%value)break;
    stack.splice(-9);
-   key=['bus','partyCake','ruby'][gift]+value;
+   const options=art.bundles[gift];
+   key=(value===10?options[Math.floor(Math.random()*options.length)]:['bus','partyCake','ruby'][gift])+value;
   }
   const item={key,t,rank};
   stack.push(item);
@@ -201,7 +224,7 @@
  window.addEventListener('pagehide',menu);
  choose();resize();friends.disabled=true;
  Promise.all([art.init(),crew.load().catch(()=>notice('なかまを よみこめなかったよ'))]).then(()=>{
-  ready=true;choose();$('start').disabled=friends.disabled=false;
+  ready=true;choose();loadIcons();$('start').disabled=friends.disabled=false;
  }).catch(()=>notice('えを よみこめなかったよ　もういちど ひらいてね'));
 })();
 

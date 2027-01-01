@@ -213,5 +213,5 @@ function TaikoCast({art,read,save,choose}){
   }
   active=number;sets=next;cast=list;picker.close();choose();
  };
- return {open,load,get active(){return active},get cast(){return cast}};
+ return {open,load,library,picture,get active(){return active},get cast(){return cast}};
 }
