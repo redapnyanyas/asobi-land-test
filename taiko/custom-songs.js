@@ -25,7 +25,7 @@ const TaikoCustom=(()=>{
   const {name,tempo,bars,tracks,charts,credit=''}=data;
   check(typeof name==='string'&&name.trim()===name&&name.length>0&&name.length<=24&&!/[<>\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(name));
   check(typeof credit==='string'&&credit.length<=200);
-  check(int(tempo,50,200)&&int(bars,1,180)&&bars*240/tempo<=180);
+  check(int(tempo,50,200)&&int(bars,1,180)&&bars*240/tempo<=210);
   check(Array.isArray(tracks)&&int(tracks.length,1,2)&&Array.isArray(charts)&&charts.length===4);
   const end=bars*48,unit=5/tempo;
   for(const track of tracks){
