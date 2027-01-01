@@ -1,7 +1,7 @@
 // Local coordinates are cell centres, in units of one square.
 const BlockShapes = (()=>{
   const palette = ['','#f13543','#ff8e25','#ffdf19','#51ba3c','#19bcdc','#683db5','','#eb199c','#aaa'];
-  const rainbow = ['#ee3344','#ff911a','#ffdf16','#72d538','#39c7ec','#4544c6','#ab56d8'];
+  const rainbow = ['#b069d6','#7047eb','#50d8f9','#5ddb06','#f0ec1d','#f68e2b','#f03c2e'];
   function paint(n,i) {
     if (n===20) return ['#ffca8d','#ed7812'];
     if (n>=10 && i>=n-10) return ['#fffdfb','#ee3841'];

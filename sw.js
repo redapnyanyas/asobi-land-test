@@ -1,4 +1,4 @@
-const CACHE='asobi-v376-test-sand-typhoon-20270101';
+const CACHE='asobi-v377-test-blocks-rainbow-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=375','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -79,10 +79,10 @@ const ASSETS=[
  './word-art/saturn.webp',
  './word-art/trampoline.webp',
  './word-art/bomb.webp',
- './blocks.html?test=blocks-v375',
+ './blocks.html?test=blocks-v377',
  './vendor/matter.min.js?v=0.20.0',
  './blocks/play.css?v=323',
- './blocks/geometry.js?v=323',
+ './blocks/geometry.js?v=377',
  './blocks/sound.js?v=334',
  './blocks/skin.js?v=375',
  './blocks/play.js?v=375',
