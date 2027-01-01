@@ -45,6 +45,7 @@ for(let n=1;n<=6;n++){
   $('numbers').insertBefore(b,$('magnet'));
 }
 choose(1);
+BlockSkin.init(()=>{dirty=true});
 function settings(){
   for(const b of document.querySelectorAll('[data-voice]')) b.setAttribute('aria-pressed',b.dataset.voice===voice);
   $('preview').disabled=!effects;
@@ -618,6 +619,42 @@ field.addEventListener('contextmenu',e=>e.preventDefault());
 function square(x,y,size,r){
   ctx.beginPath();ctx.roundRect(x,y,size,size,r);
 }
+// Keep badges upright and move them beside a stack when its top is covered.
+const badges=[],occupied=[];
+function drawBadges(){
+  ctx.save();
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const drawn=[];
+  for(const {top,rise,n} of badges){
+    const r=13;
+    let best,score=Infinity;
+    for(const [dx,dy] of [[0,-1],[-1,-1],[1,-1],[-1,0],[1,0],[0,1]]){
+      const x=clamp(top.x+dx*(rise+r),r,width-r);
+      const y=clamp(top.y+dy*(rise+r),r,height-r);
+      let cost=0;
+      for(const a of occupied)cost+=Math.max(0,unit/2+r-Math.hypot(a.x-x,a.y-y));
+      for(const a of drawn)cost+=2*Math.max(0,2*r-Math.hypot(a.x-x,a.y-y));
+      if(cost<score){score=cost;best={x,y}}
+      if(!cost)break;
+    }
+    drawn.push(best);
+    const {x,y}=best;
+    ctx.beginPath();ctx.arc(x,y,r-1,0,Math.PI*2);
+    ctx.fillStyle='#fff';ctx.fill();
+    ctx.strokeStyle='#66443355';ctx.lineWidth=1.4;ctx.stroke();
+    ctx.font='900 '+(n===10?16:20)+'px ui-rounded, sans-serif';
+    ctx.fillStyle='#382521';ctx.fillText(n,x,y+1);
+  }
+  ctx.restore();
+}
+function magnetBadge(){
+  ctx.beginPath();ctx.arc(0,0,6.4,0,Math.PI*2);
+  ctx.fillStyle='#fff';ctx.fill();
+  ctx.beginPath();ctx.moveTo(-3,-2);ctx.lineTo(-3,1);
+  ctx.arc(0,1,3,Math.PI,0,true);ctx.lineTo(3,-2);
+  ctx.lineWidth=2.7;ctx.strokeStyle='#d81729';ctx.stroke();
+  ctx.fillStyle='#1253af';ctx.fillRect(-4.35,-4,2.7,2.5);ctx.fillRect(1.65,-4,2.7,2.5);
+}
 function drawPiece(p,held=false){
   if(p.bomb){
     const {x,y}=p.body.position;
@@ -627,6 +664,7 @@ function drawPiece(p,held=false){
   ctx.save();
   ctx.translate(p.body.position.x,p.body.position.y);ctx.rotate(p.body.angle);
   ctx.translate(-unit*p.cx,-unit*p.cy);
+  const skin=BlockSkin.layout(p.cells);
   const edge=unit/2;
   for(const c of p.cells){
     const x=c.x*unit-edge,y=c.y*unit-edge;
@@ -637,12 +675,13 @@ function drawPiece(p,held=false){
     const x=c.x*unit-edge,y=c.y*unit-edge;
     const [fill,border]=paint(n,i);
     square(x+.8,y+.8,unit-1.6,5);
-    ctx.fillStyle=fill;ctx.fill();
+    ctx.fillStyle=skin?.[i].fill || fill;ctx.fill();
     ctx.strokeStyle=border;ctx.lineWidth=2;ctx.stroke();
     ctx.beginPath();ctx.moveTo(x+6,y+4);ctx.lineTo(x+unit-6,y+4);
     ctx.strokeStyle='#ffffff62';ctx.lineWidth=3;ctx.stroke();
     ctx.beginPath();ctx.moveTo(x+5,y+unit-4);ctx.lineTo(x+unit-5,y+unit-4);
     ctx.strokeStyle='#5929071f';ctx.lineWidth=4;ctx.stroke();
+    if(skin?.[i].art)ctx.drawImage(skin[i].art,x+1,y+1,unit-2,unit-2);
   }
   ctx.restore();
   const active=held && gesture?.magnetic && !gesture.trash;
@@ -661,9 +700,26 @@ function drawPiece(p,held=false){
       }
     }
     if(pulse)ctx.translate(1.5*Math.sin(time*.061),Math.cos(time*.079));
+    if(skin){
+      ctx.rotate(p.body.angle);ctx.translate(14,14);
+      magnetBadge();ctx.restore();continue;
+    }
     ctx.fillStyle='#fff9ec';ctx.beginPath();ctx.arc(-3,-2,18,0,Math.PI*2);ctx.fill();
     if(magnetImage.naturalWidth)ctx.drawImage(magnetImage,-22,-21,38,38);
     ctx.restore();
+  }
+  if(BlockSkin.enabled()){
+    let top;
+    for(const c of p.cells){
+      const a=point(p,c);
+      occupied.push(a);
+      if(!top || a.y<top.y-1 || (Math.abs(a.y-top.y)<=1 && a.x<top.x))top=a;
+    }
+    if(skin){
+      const angle=p.body.angle;
+      badges.push({top,n,rise:edge*(Math.abs(Math.cos(angle))+Math.abs(Math.sin(angle)))});
+      return;
+    }
   }
   // Put the value inside the uppermost square so it stays readable in a stack.
   const plain=p.cells.filter(c=>!c.magnet);
@@ -694,13 +750,21 @@ function draw(now){
   ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
   ctx.clearRect(0,0,width+1,height+1);
   if(bounce)drawRails(now);
+  badges.length=occupied.length=0;
   for(const p of pieces)drawPiece(p);
   const g=gesture;
   if(g?.moved && !g.done){
     if(g.p){
       const m=g.match;
       ctx.globalAlpha=g.trash?.38:.88;
-      if(m)drawPiece({...m.p,cells:m.moved},true);
+      if(m && BlockSkin.enabled()){
+        // Keep the moving face in its own frame until the seam actually joins.
+        const at=point(m.p,m.moved[0]),from=point(g.p,g.p.cells[0]);
+        const delta=Math.round((g.p.body.angle-m.p.body.angle)/quarter)*quarter;
+        const angle=m.p.body.angle+delta;
+        const offset=turn({x:g.p.body.position.x-from.x,y:g.p.body.position.y-from.y},angle-g.p.body.angle);
+        drawPiece({...g.p,body:{angle,position:{x:at.x+offset.x,y:at.y+offset.y}}},true);
+      }else if(m)drawPiece({...m.p,cells:m.moved},true);
       else {
         ctx.save();
         const t=(now-g.snapAt)/180;
@@ -720,6 +784,7 @@ function draw(now){
       }
     }
   }
+  if(badges.length)drawBadges();
   particles=particles.filter(({pos,start,angle,color})=>{
     const t=(now-start)/440;
     if(t>=1)return false;

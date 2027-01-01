@@ -14,7 +14,8 @@
 <script defer src="blocks/sound.js?v=334"></script>
 <script defer src="blocks/lesson.js?v=323"></script>
 <script defer src="bomb.js?v=326"></script>
-<script defer src="blocks/play.js?v=328"></script>
+<script defer src="blocks/skin.js?v=374"></script>
+<script defer src="blocks/play.js?v=374"></script>
 </head>
 <body>
 <header>
@@ -48,6 +49,9 @@
  <div class="voices"><button data-voice="ja">にほんご</button><button data-voice="en">English</button><button data-voice="off">なし</button></div>
  <p>こうかおん <button id="preview">ためす</button><button id="effects"></button></p>
  <p>ぜんぶの かず <button id="total"></button></p>
+ <p>かお・もよう <button id="skinLoad">よみこむ</button><button id="skinToggle"></button></p>
+ <input type="file" id="skinFile" accept=".json,application/json" hidden>
+ <div id="skinStatus" role="status" hidden></div>
 </dialog>
 <dialog id="guide" aria-label="あそびかた">
  <form method="dialog"><strong>あそびかた</strong><button>× とじる</button></form>
