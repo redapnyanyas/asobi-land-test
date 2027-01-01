@@ -422,3 +422,17 @@ for(let n=0;n<20;n++){
 }
 assert.equal(count(SAND),4900);assert.ok(changing/20>3000);
 console.log('PASS wind-driven snow, evaporation, airborne heat and dense swirl');
+
+// Sand directly in front of a right-facing fan must not be sucked back
+// towards it as it crosses the upper left quadrant of a close vortex.
+for(const x of [45,55,65,70]){
+ load(0);
+ w.tools.push({t:'typhoon',x:90,y:75,on:true},{t:'fan',dir:0,x,y:75,on:true});
+ for(let a=x+6;a<=x+36;a+=3)for(let b=65;b<=85;b+=4){
+  w.put(a,b,SAND);run(1);
+  const j=w.grid.indexOf(SAND);
+  assert.ok(j%W>=a,'backflow at '+[x,a,b]);
+  w.put(j%W,Math.floor(j/W),S.AIR);
+ }
+}
+console.log('PASS fan jet against the swirl');

@@ -250,10 +250,6 @@ h1:focus{outline:none}
  grid-template-columns:repeat(var(--cols),minmax(0,1fr));
  grid-template-rows:repeat(var(--rows),minmax(0,var(--height)));
 }
-.tray.is-wide-shelf{--cols:6}
-.tray.is-wide-shelf[data-capacity="15"]{--rows:3;--cols:5}
-.tray.is-wide-shelf[data-capacity="18"]{--rows:3}
-.tray.is-wide-shelf[data-capacity="24"]{--rows:3;--cols:8}
 #freePlay:has(#album[data-scene=field]) .tray:not(.is-wide-shelf):not(.is-custom){--cols:5}
 .sticker-choice{
  padding:2px;min-width:0;min-height:0;border-color:#ead3b5;background:white;
@@ -279,9 +275,6 @@ h1:focus{outline:none}
  .free-layout{grid-template-columns:minmax(0,1fr) clamp(232px,32vw,334px);grid-template-rows:minmax(0,1fr)}
  .tray-wrap{grid-template-areas:"choose" "filter" "cards" "edit";grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
  .tray{--height:1fr}
- .tray.is-wide-shelf[data-capacity="12"]{--rows:3;--cols:4}
- .tray.is-wide-shelf[data-capacity="24"]{--rows:6;--cols:4}
- .tray.is-wide-shelf[data-capacity="18"]{--rows:3;--cols:6}
  .shelf-head,.tray-wrap .actions{justify-content:center}
  .shelf-head button,.tray-wrap .actions button{font-size:clamp(.69rem,4.8cqw,.97rem)}
  #selectTip{left:auto;right:6px;top:50%;bottom:auto;transform:translateY(-50%)}
@@ -399,7 +392,14 @@ dialog .actions button{font-size:.81rem}
 @keyframes quiz-banner-in{from{opacity:0;transform:translate(-50%,-50%) scale(.82)}70%{transform:translate(-50%,-50%) scale(1.045)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes quiz-confetti-fall{from{opacity:0;transform:translateY(-3rem) rotate(0)}10%{opacity:1}85%{opacity:1}to{opacity:0;transform:translateY(105dvh) rotate(var(--twist))}}
 @media(prefers-reduced-motion:reduce){.quiz-spark,.quiz-grand strong,.quiz-grand span{animation:none}}
-/* Leave extra room between rows instead of stretching the stickers. */
+@media(orientation:landscape) and (min-width:750px) and (min-height:600px){
+ .free-layout{grid-template-columns:minmax(0,1fr) clamp(264px,29vw,480px)}
+}
+@media(orientation:portrait){
+ .tray.is-wide-shelf{--height:clamp(72px,10vw,99px)}
+}
+.tray.is-wide-shelf .sticker-choice .art{width:min(100cqw,100cqh)}
+/* Keep sticker buttons square at every page zoom. */
 #freePlay .tray{
  container-type:size;
  grid-template-rows:repeat(var(--rows),minmax(0,1fr));

@@ -1171,9 +1171,9 @@ extraUploads('trace',()=>traceItems);
 document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
  const level=Number(b.dataset.traceLevel);
  traceLevel=level;traceIndex=0;
- const preset=level===4,guided=level<=3||level===6,root=$('traceTiles'),help=$('traceGalleryHelp');
+ const preset=level===4,guided=level===1||level===6,root=$('traceTiles'),help=$('traceGalleryHelp');
  root.replaceChildren();root.classList.toggle('digits',guided);
- root.classList.toggle('routes',level<=3);
+ root.classList.toggle('routes',level===1);
  $('traceKanaCredit').hidden=!preset;
  show('traceGallery');
  if(guided){
@@ -1220,7 +1220,7 @@ function traceStart(){
  label.textContent=o.label;label.style.fontFamily=o.kana?'AsobiTraceKana':'';$('tracing').classList.toggle('digit',!!o.strokes);
  if(o.strokes){
   traceToken++;traceReference=null;
-  guidedGame=GuidedTrace.game(tx,o.strokes,ix,traceMessage,()=>{traceCelebrate();traceClap()});
+  guidedGame=GuidedTrace.game(tx,o,ix,traceMessage,()=>{traceCelebrate();traceClap()});
  }else traceDrawBase();
  show('tracing');
 }
@@ -1382,11 +1382,27 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.ad
 // CacheStorage is shared with other projects under the same origin.
 (()=>{
  const btn=$('appUpdate'),status=$('updateStatus');
+ const dialog=$('updateDialog'),percent=$('updatePercent'),close=$('updateClose');
+ const service=navigator.serviceWorker,original=service?.controller;
+ dialog.addEventListener('cancel',e=>{if(btn.disabled)e.preventDefault()});
+ close.onclick=()=>dialog.close();
  function activated(worker){
   return new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>finish(false),60000);
+   const timer=setTimeout(()=>finish(false),90000);
+   const poll=setInterval(requestProgress,250);
+   function requestProgress(){
+    if(worker.state==='installing')worker.postMessage({type:'UPDATE_PROGRESS'});
+   }
+   function progress(e){
+    if(e.source!==worker||e.data?.type!=='UPDATE_PROGRESS')return;
+    const {done,total}=e.data;
+    if(Number.isInteger(total)&&total>0&&Number.isInteger(done)&&done>=0&&done<=total){
+     percent.textContent=Math.min(99,Math.floor(done*100/total))+'%';
+    }
+   }
    function finish(ok){
-    clearTimeout(timer);
+    clearTimeout(timer);clearInterval(poll);
+    service.removeEventListener('message',progress);
     worker.removeEventListener('statechange',check);
     ok?resolve():reject(Error('update incomplete'));
    }
@@ -1395,24 +1411,45 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.ad
     else if(worker.state==='redundant')finish(false);
     else if(worker.state==='installed')worker.postMessage({type:'SKIP_WAITING'});
    }
-   worker.addEventListener('statechange',check);check();
+   service.addEventListener('message',progress);
+   worker.addEventListener('statechange',check);requestProgress();check();
   });
  }
+ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  btn.addEventListener('click',async()=>{
-  if(btn.disabled)return;
-  btn.disabled=true;status.textContent='こうしんを かくにんちゅう…';
+  if(btn.disabled||dialog.open)return;
+  btn.disabled=true;close.hidden=true;dialog.classList.add('busy');
+  status.textContent='こうしんちゅう';percent.textContent='かくにんちゅう';
+  dialog.showModal();
+  let timeout;
   try{
    if(!navigator.onLine)throw Error('offline');
-   if('serviceWorker' in navigator){
-    const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
-    if(!reg.installing&&!reg.waiting)await reg.update();
+   if(service){
+    const check=async()=>{
+     const reg=await service.register('./sw.js',{scope:'./'});
+     if(!reg.installing&&!reg.waiting)await reg.update();
+     return reg;
+    };
+    const reg=await Promise.race([check(),new Promise((_,reject)=>{
+     timeout=setTimeout(()=>reject(Error('timeout')),30000);
+    })]);
+    clearTimeout(timeout);
     const worker=reg.installing||reg.waiting||(reg.active?.state==='activating'?reg.active:null);
-    if(worker){status.textContent='あたらしい あそびを よみこみちゅう…';await activated(worker)}
+    if(worker)await activated(worker);
+    else if(reg.active&&reg.active===original){
+     status.textContent='さいしんばんだよ';percent.textContent='100%';
+     await delay(800);dialog.close();btn.disabled=false;return;
+    }
    }
-   status.textContent='よみこみなおします';
+   status.textContent='よみこみなおします';percent.textContent='100%';
+   await delay(300);
    const u=new URL(location.href);u.searchParams.delete('refresh');
    if(u.href===location.href)location.reload();else location.replace(u.href);
-  }catch{status.textContent='こうしんできなかったよ。あとで ためしてね';btn.disabled=false;}
+  }catch{
+   clearTimeout(timeout);dialog.classList.remove('busy');
+   status.textContent='こうしんできなかったよ。あとで ためしてね';
+   btn.disabled=false;close.hidden=false;close.focus({preventScroll:true});
+  }
  });
 })();
 

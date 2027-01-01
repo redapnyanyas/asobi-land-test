@@ -1,7 +1,8 @@
-const CACHE='asobi-v385-test-swirl-trace-20270102';
+const CACHE='asobi-v386-test-trace-wind-20270102';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=375','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
+ './cues/trace-key.mp3',
  './cues/popcorn.mp3',
  './sand/map-free.webp',
  './sand/map-bottle.webp',
@@ -30,12 +31,12 @@ const ASSETS=[
  './brush.js?v=326',
  './bomb.js?v=326',
  './cues.js?v=326',
- './sand.html?v=385',
- './sand/world.js?v=385',
+ './sand.html?v=386',
+ './sand/world.js?v=386',
  './sand/play.css?v=385',
  './sand/scenes.js?v=351',
  './sand/tilt.js?v=351',
- './sand/play.js?v=385',
+ './sand/play.js?v=386',
  './word-art/sandbox.webp',
  './sand/can.webp',
  './sand/copy.webp',
@@ -131,9 +132,9 @@ const ASSETS=[
  './sticker-dining-room.webp',
  './sticker-zoo-park.webp',
  './sticker-aquarium-walkway.webp?v=293',
- './stickers.html?test=stickers-v383',
- './stickers.css?test=stickers-v349',
- './stickers.js?v=383',
+ './stickers.html?test=stickers-v386',
+ './stickers.css?test=stickers-v386',
+ './stickers.js?v=386',
  './dress-custom.js?v=340',
  './dress-up.js?v=349',
  './sticker-art/dress-base.webp?v=346',
@@ -325,10 +326,10 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?v=385',
- './taiko.html?v=29',
- './rhythm.html?v=28',
- './lab/return.css?v=2',
+ './style.css?v=386',
+ './taiko.html?v=30',
+ './rhythm.html?v=29',
+ './lab/return.css?v=3',
  './lab/game-clip.js?v=1',
  './word-art/sports-car.webp',
  './word-art/monster-truck.webp',
@@ -379,8 +380,8 @@ const ASSETS=[
  './scratch-outline.js?test=scratch-v282-20261215',
  './scratch-art/patrol-coloring.svg',
  './scratch-art/patrol-coloring-dry.svg',
- './trace-digits.js?v=385',
- './extras.js?v=385',
+ './trace-digits.js?v=386',
+ './extras.js?v=386',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
@@ -544,6 +545,7 @@ for(const path of ASSETS){
  const map=path==='./'||u.pathname.endsWith('.html')?pages:files;
  if(!map.has(u.pathname)||!u.search)map.set(u.pathname,u.href);
 }
+let downloaded=0;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  // Leave room for the game the player opens during an install or update.
@@ -551,6 +553,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   for(let i=0;i<ASSETS.length;i+=16){
    const batch=ASSETS.slice(i,i+16);
    await cache.addAll(batch.map(path=>new Request(new URL(path,root),{cache:'no-cache',priority:'low'})));
+   downloaded+=batch.length;
   }
  }catch(error){
   await caches.delete(CACHE);
@@ -564,7 +567,13 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  }
  await self.clients.claim();
 })()));
-self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')event.waitUntil(self.skipWaiting())});
+self.addEventListener('message',event=>{
+ if(!event.source?.url?.startsWith(root))return;
+ if(event.data?.type==='SKIP_WAITING')event.waitUntil(self.skipWaiting());
+ if(event.data?.type==='UPDATE_PROGRESS'){
+  event.source.postMessage({type:'UPDATE_PROGRESS',done:downloaded,total:ASSETS.length});
+ }
+});
 async function navigate(request,canonical){
  // Use only the exact bundled revision. Keep the home page and explicit reloads live.
  if(canonical&&request.cache!=='reload'&&canonical!==root&&canonical!==new URL('index.html',root).href){

@@ -111,6 +111,21 @@ function drawSwirl(c,phase){
  c.lineWidth=.9;c.strokeStyle='#f0ffff';c.stroke(spiral);
  c.restore();
 }
+function drawGusts(c,time){
+ c.save();c.strokeStyle='#fff';c.lineCap='round';
+ for(let band=0;band<4;band++){
+  const r=18+band*16,a=band*2.4-time*(.13/(band+1));
+  c.globalAlpha=.88-band*.16;c.lineWidth=1.1-band*.1;
+  c.beginPath();
+  for(let i=0;i<3;i++){
+   const angle=a+i*2*Math.PI/3;
+   c.moveTo(r*Math.cos(angle),r*Math.sin(angle));
+   c.arc(0,0,r,angle,angle+11/r);
+  }
+  c.stroke();
+ }
+ c.restore();
+}
 // Keep the frame, post, grille and hub still. The blades spin behind the hub.
 function propeller(c,phase){
  c.save();c.translate(-1.04,-1.48);
@@ -375,6 +390,7 @@ function render(c,w,id){
   if(t==='bomb'){
    c.scale(.25,.25);drawBomb(c,images.bomb,0,0,53,Math.ceil(life/30));
   }else if(t==='typhoon'){
+   if(on)drawGusts(c,time);
    drawSwirl(c,on?time*.14:.95);
   }else if(t==='hole'){
    if(on)c.rotate(time*.11);

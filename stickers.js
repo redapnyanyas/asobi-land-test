@@ -112,12 +112,20 @@
  };
  const mapFamily=scene=>scene==='town'||Object.hasOwn(pictureCrops,scene);
  const wideMap=window.matchMedia('(min-width:750px) and (min-height:600px)');
- // Keep the same tap-sized rows; extra space buys more rows, not smaller stickers.
+ // Fit square buttons to the actual shelf, including split view and page zoom.
+ function shelfGrid(){
+  if(!wideMap.matches)return [4,2];
+  const tray=$('tray'),w=tray.clientWidth,h=tray.clientHeight;
+  if(innerWidth<=innerHeight){
+   return [Math.min(13,Math.max(7,Math.round(w/94))),innerHeight>=1380?4:innerHeight>=930?3:2];
+  }
+  const cols=Math.min(6,Math.max(3,Math.round(w/79)));
+  const rows=Math.min(12,Math.max(3,Math.round(h/Math.max(65,w/cols))));
+  return [cols,rows];
+ }
  function shelfCapacity(){
-  const w=window.innerWidth,h=window.innerHeight;
-  if(w<750||h<600)return 8;
-  if(w<=h)return h>=1000?24:h>=900?18:12;
-  return w>=1050&&h>=720?24:w>=980&&h>=650?18:w>=850&&h>=650?15:12;
+  const [cols,rows]=shelfGrid();
+  return cols*rows;
  }
  // A wide phone can show the whole park too, without switching to a tablet-sized shelf.
  const panorama=window.matchMedia('(min-width:750px) and (min-height:600px), (orientation:landscape) and (min-aspect-ratio:3/2)');
@@ -151,6 +159,8 @@
  // Main play state is always retained while optional practice uses its own state.
  const initial=()=>({custom:{active:false,index:null,group:'',page:0,size:shelfCapacity(),cards:[],choice:null,loading:false,error:false,request:0},scene:'table',gardenLast:'field',townPart:'work',picturePart:{table:'tea',zoo:'left',aquarium:'shallows'},flipped:false,albums:perScene(()=>[]),lastCleared:perScene(()=>null),stock:{filter:{},page:{},item:{},size:shelfCapacity()},pages:perScene(()=>0),chosen:perScene(()=>null),...newQuizRound(),sorted:new Map(),quizChoice:null,note:quizHint,wrong:null});
  const live=initial();
+ const firstScene=sceneTabs[Math.floor(Math.random()*sceneTabs.length)][1];
+ live.scene=firstScene==='garden'?live.gardenLast:firstScene;
  let state=live,mode='menu',tutorial=null;
  const currentPage=()=>state.pages[state.scene];
  const stockKey=()=>garden.has(state.scene)?'garden':state.scene;
@@ -356,7 +366,15 @@
  });
  window.addEventListener('blur',resetPointer);
  window.addEventListener('pagehide',()=>{resetPointer();stopStickerName();});
- window.addEventListener('resize',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity()&&syncStockCapacity())renderFree();});
+ function fitShelf(){
+  if(mode!=='free')return;
+  const tray=$('tray'),layout=shelfGrid().join('x');
+  const active=state.custom.active?state.custom:state.stock;
+  if(tray.dataset.layout===layout&&active.size===shelfCapacity())return;
+  resetPointer();if(!syncCustomCapacity())renderFree();
+ }
+ new ResizeObserver(fitShelf).observe($('tray'));
+ window.addEventListener('resize',()=>{resetPointer();fitShelf()});
  panorama.addEventListener('change',()=>{resetPointer();if(mode==='free')renderFree();});
  wideMap.addEventListener('change',()=>{resetPointer();if(mode==='free'&&!syncCustomCapacity())renderFree();});
  compactField.addEventListener('change',()=>{
@@ -540,8 +558,8 @@
    }));
   }
   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.hasAttribute('data-wide-all')?allShowing():!allShowing()&&Number(b.dataset.stockIndex)===currentPage()));
-  showShelfControls();
   const list=sceneItems();
+  showShelfControls(list.length);
   $('tray').replaceChildren(...list.map((item,n)=>{
    const b=document.createElement('button');b.type='button';b.className='sticker-choice';
    b.dataset.sticker=n;
@@ -692,13 +710,12 @@
   if(custom.loading||next<0||next>=Math.ceil(count/custom.size))return;
   resetPointer();custom.page=next;loadCustomPage(state);
  }
- function showShelfControls(){
+ function showShelfControls(count){
   const custom=state.custom,paged=pagedKey(),size=shelfCapacity(),tray=$('tray');
   $('stickerPages').hidden=custom.active||garden.has(state.scene);
   $('customPages').hidden=!custom.active;
   tray.classList.toggle('is-wide-shelf',wideMap.matches);
   tray.classList.toggle('is-custom',custom.active);
-  tray.dataset.capacity=String(size);
   const toggle=$('customToggle');
   toggle.hidden=Boolean(tutorial);
   toggle.textContent=custom.active?'きほん':'カスタム';
@@ -708,6 +725,20 @@
   const pages=custom.active?Math.ceil((custom.index?.get(custom.group)?.length||0)/size):paged?stockPages():field?fieldPages():0;
   const page=custom.active?custom.page:field?fieldPage():paged?stockPage():0,loading=custom.active&&custom.loading;
   $('shelfPager').hidden=pages<2;
+  let [cols,rows]=shelfGrid();
+  tray.dataset.layout=cols+'x'+rows;
+  // A single short collection can use larger tiles without changing pagination.
+  if(wideMap.matches&&innerWidth>innerHeight&&pages<2&&count){
+   const w=tray.clientWidth,h=tray.clientHeight;
+   let best=Math.min(w/cols,h/rows,122);
+   for(let c=cols-1;c>=3;c--){
+    const r=Math.max(Math.ceil(count/c),Math.round(h/Math.min(122,w/c)));
+    const side=Math.min(w/c,h/r,122);
+    if(side>best){cols=c;rows=r;best=side}
+   }
+  }
+  tray.style.setProperty('--cols',wideMap.matches?String(cols):'');
+  tray.style.setProperty('--rows',wideMap.matches?String(rows):'');
   $('shelfPrev').disabled=loading||page<=0;
   $('shelfNext').disabled=loading||page+1>=pages;
   $('shelfCount').textContent=pages?(page+1)+' / '+pages:'';

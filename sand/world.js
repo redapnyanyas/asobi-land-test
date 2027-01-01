@@ -110,6 +110,7 @@ const SandWorld=(()=>{
   function drift(){
    for(let i=flakes.length-1;i>=0;i--){
     const f=flakes[i];
+    let fanX=0,fanY=0,spinX=0,spinY=0;
     let dx=gx*.55+Math.sin(f.life*.22+f.phase)*.58,dy=gy*.55;
     for(const o of tools){
      if(!o.on)continue;
@@ -118,18 +119,20 @@ const SandWorld=(()=>{
       const [ax,ay]=directions[o.dir],d=u*ax+v*ay,k=v*ax-u*ay;
       if(d<0||d>=fanReach)continue;
       const speed=fanPower(d)*Math.max(0,1-(k/fanRadius(d))**2);
-      dx+=ax*speed;dy+=(ay-(ax?.24:0))*speed;
+      fanX+=ax*speed;fanY+=(ay-(ax?.24:0))*speed;
      }else if(o.t==='typhoon'){
       const d=Math.hypot(u,v);
       if(d<4||d>=reach)continue;
       const pull=inward(d),scale=swirlScale(d,pull);
-      dx+=(v-u*pull)*scale;dy+=(-u-v*pull)*scale;
+      spinX+=(v-u*pull)*scale;spinY+=(-u-v*pull)*scale;
      }else if(o.t==='hole'){
       const d=Math.hypot(u,v);
       if(d<5){f.life=1;break}
       const speed=pull(d,42)/d;dx-=u*speed;dy-=v*speed;
      }
     }
+    const weight=swirlWeight(fanX,fanY);
+    dx+=fanX+spinX*weight;dy+=fanY+spinY*weight;
     // Check every crossed cell so strong wind cannot blow through a wall.
     const n=Math.max(1,Math.min(8,Math.ceil(Math.hypot(dx,dy))));
     const scale=1/Math.max(n,Math.hypot(dx,dy));
@@ -541,6 +544,9 @@ const SandWorld=(()=>{
   const fanReach=92,fanRadius=d=>11+d*.27,fanPower=d=>6*(1-d/fanReach)**1.45;
   const reach=104,inward=d=>Math.max(-.48,Math.min(.64,(d-23)/32));
   const swirlScale=(d,p)=>5.5*(1-d/reach)/(d*Math.sqrt(1+p*p));
+  // The core of the jet deflects the vortex. At the fringe it bends
+  // back into the circulating air instead of forming a pocket at the fan.
+  const swirlWeight=(x,y)=>1/(1+.85*(x*x+y*y));
   const carriedAt=new Uint32Array(N);
   function catchHeat(i){
    if(grid[i]===ROCKET&&!attr[i])attr[i]=9+rand(12);
@@ -605,7 +611,8 @@ const SandWorld=(()=>{
      const u=a-x,d=Math.sqrt(u*u+v*v);
      if(d<4||d>=reach)continue;
      // Pull in sooner, with a small outward current close to the eye.
-     const radial=inward(d),scale=swirlScale(d,radial);
+     const radial=inward(d),weight=mixed?swirlWeight(windX[i],windY[i]):1;
+     const scale=swirlScale(d,radial)*weight;
      const dx=(v-u*radial)*scale+(mixed?windX[i]:0);
      const dy=(-u-v*radial)*scale+(mixed?windY[i]:0);
      const length=Math.sqrt(dx*dx+dy*dy);
@@ -628,6 +635,7 @@ const SandWorld=(()=>{
       for(const step of [forward,forward+side*sign,forward-side*sign,side*sign,-side*sign]){
        const j=i+step;
        if(!onBoard(i,j)||grid[j])continue;
+       if(weight<.35&&(j%W-a)*windX[i]+(Math.floor(j/W)-b)*windY[i]<-.5)continue;
        if(Math.abs(step)>1&&Math.abs(step)!==W&&grid[i+forward]&&grid[j-forward])continue;
        dest=j;break;
       }

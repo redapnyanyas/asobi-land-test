@@ -8,3 +8,12 @@ main:has(#menu:not([hidden])) :is(#lab,#home):target{
 @media (orientation:portrait){
  main:has(:is(#lab,#home):target) #menu h1{padding-inline:42px;font-size:min(7.6vw,2em)}
 }
+
+main:has(#menu:not([hidden])) #home:target{
+ width:88px;border-radius:22px;font-size:17px;font-weight:bold;white-space:nowrap;
+}
+@media (orientation:portrait) and (max-width:560px){
+ main:has(#home:target) #menu h1{
+  padding-inline:0;transform:none;font-size:min(6vw,calc((100vw - 194px)/8.2));
+ }
+}
