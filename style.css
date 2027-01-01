@@ -1028,6 +1028,18 @@ main>#game:not(.hidden){
 #traceMenu .trace-levels button:nth-child(3){background:#ffcbe2}
 #traceMenu .trace-levels button:nth-child(4){background:#c4efb1}
 #traceMenu .trace-levels button:nth-child(5){background:#e0d5ff}
+#traceMenu [data-trace-level="6"]{background:#9be8e2;color:#09545a}
+#app #traceTiles.digits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1vw,16px);width:100%;max-width:min(850px,150dvh);margin:1em auto}
+#traceTiles.digits button{padding:0;min-width:0;aspect-ratio:1;border-radius:22%;background:#dcf7ff;border:3px solid white;box-shadow:0 4px #68bccc;color:#185980;font-size:clamp(28px,min(9vw,14dvh),76px)}
+#traceTiles.digits button:nth-child(even){background:#fff1cb;box-shadow:0 4px #ffad4a;color:#b94915}
+#app #tracing.digit #traceLabel{font-size:clamp(21px,4vmin,32px);color:#185980;flex-basis:auto}
+#tracing.digit #traceDone{display:none}
+#tracing.digit #traceStatus{color:#995019;font-weight:800}
+@media(max-width:580px) and (orientation:portrait){
+ #app #traceTiles.digits{grid-template-columns:repeat(3,minmax(0,1fr));max-width:min(94%,45dvh)}
+ #traceTiles.digits button:last-child{grid-column:2}
+ #traceTiles.digits button{font-size:clamp(32px,12vw,56px)}
+}
 #app main>#tracing:not(.hidden){display:flex;flex-direction:column;min-height:0;gap:5px;overflow:hidden!important}
 #tracing .trace-toolbar{flex:none;gap:clamp(4px,1vw,12px);flex-wrap:wrap}
 #tracing .trace-toolbar button{padding:8px 10px;min-height:39px;font-size:clamp(13px,1.8vw,19px)}
@@ -1037,7 +1049,7 @@ main>#game:not(.hidden){
 @media(max-width:580px){
  #app #traceMenu .trace-levels{grid-template-columns:repeat(2,minmax(0,1fr))}
  #traceMenu .trace-levels button{font-size:16px;padding:8px}
- #traceMenu .trace-levels button:last-child{grid-column:1/-1}
+
  #traceLabel{flex-basis:100%;text-align:center;font-size:14px}
  #tracing .trace-toolbar button{font-size:12px;padding:5px}
 }

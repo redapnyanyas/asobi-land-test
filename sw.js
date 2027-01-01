@@ -1,4 +1,4 @@
-const CACHE='asobi-v383-test-demo-blizzard-20270101';
+const CACHE='asobi-v384-test-trace-digits-20270101';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=375','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -324,7 +324,7 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?v=350',
+ './style.css?v=384',
  './taiko.html?v=29',
  './rhythm.html?v=28',
  './lab/return.css?v=2',
@@ -378,7 +378,8 @@ const ASSETS=[
  './scratch-outline.js?test=scratch-v282-20261215',
  './scratch-art/patrol-coloring.svg',
  './scratch-art/patrol-coloring-dry.svg',
- './extras.js?v=361',
+ './trace-digits.js?v=384',
+ './extras.js?v=384',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',

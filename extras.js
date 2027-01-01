@@ -1145,11 +1145,9 @@ $('kanaMic').onclick=()=>{
   kanaRefresh();
  }
 };
-/* Leave the iPad's Pencil-only gate intact, including Safari's desktop
-   presentation. The iPhone exception is based on the device, not layout. */
 const traceOnPhone=/^iPhone$/i.test(navigator.platform||'')||/\biPhone\b/i.test(navigator.userAgent||'');
-const traceAcceptsPointer=type=>type==='pen'||(traceOnPhone&&type==='touch');
-const tracePrompt=traceOnPhone?'ゆびで なぞってね':'Apple Pencilで なぞってね';
+const traceAcceptsPointer=type=>type==='pen'||type==='touch';
+const tracePrompt='ゆびや ペンで なぞってね';
 const traceCanvas=$('traceCanvas'),tx=traceCanvas.getContext('2d');const traceInk=document.createElement('canvas');traceInk.width=traceInk.height=600;const ix=traceInk.getContext('2d',{willReadFrequently:true});const traceTarget=document.createElement('canvas');traceTarget.width=traceTarget.height=600;const mx=traceTarget.getContext('2d',{willReadFrequently:true});let traceLevel=1,traceIndex=0,traceOptions=[],traceActive=false,tracePrev=null,tracePath=null,traceProgress=0;
 const traceKanaChars='あいうえおかきくけこさしすせそ';
 let traceSamples=null,traceKanaLoading=null;
@@ -1175,12 +1173,22 @@ document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
  const level=Number(b.dataset.traceLevel);
  traceLevel=level;traceIndex=0;
  if(level<=3){traceOptions=traceDefs[level].map(([label,path])=>({label,path}));traceStart();return}
- const preset=level===4,root=$('traceTiles'),help=$('traceGalleryHelp');
- root.replaceChildren();
+ const preset=level===4,digits=level===6,root=$('traceTiles'),help=$('traceGalleryHelp');
+ root.replaceChildren();root.classList.toggle('digits',digits);
  $('traceGalleryTitle').textContent=preset?'もじと え':'じゆうなぞり';
  help.textContent=preset?'よみこみちゅう…':'🔒 を1びょう おして おてほんを とうろくできるよ';
  $('traceKanaCredit').hidden=!preset;
  show('traceGallery');
+ if(digits){
+  $('lock').classList.add('hidden');
+  $('traceGalleryTitle').textContent='すうじを えらぼう';help.textContent='';
+  traceOptions=DigitTrace.paths.map((_,i)=>({label:String(i),digit:i}));
+  traceOptions.forEach(({label},i)=>{
+   const tile=document.createElement('button');tile.textContent=label;
+   tile.onclick=()=>{traceIndex=i;traceStart()};root.append(tile);
+  });
+  return;
+ }
  try{
   const options=preset?await tracePresets():traceItems.map((it,i)=>({label:'おてほん '+(i+1),image:it.data}));
   if(screen!=='traceGallery'||traceLevel!==level)return;
@@ -1195,17 +1203,27 @@ document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
   if(screen==='traceGallery'&&traceLevel===level)help.textContent='もじを よみこめなかったよ。もどって もういちど ひらいてね。';
  }
 });
-let traceReference=null,tracePointer=null,traceMark=null,traceToken=0,traceFrame=0;
+let digitGame=null,traceReference=null,tracePointer=null,traceMark=null,traceToken=0,traceFrame=0;
 const traceCar=$('traceCar');
 if(traceOnPhone)traceCar.classList.add('phone-car');
 let traceCarFrom=null,traceCarAngle=0,traceCarRight=false;
 function traceMessage(text){if($('traceStatus').textContent!==text)$('traceStatus').textContent=text}
 function traceStop(){tracePointer=null;traceActive=false;tracePrev=null;traceCarFrom=null}
+function stopDigit(){
+ if(!digitGame)return;
+ digitGame.stop();digitGame=null;GameCues.stop();
+}
 function traceStart(){
+ stopDigit();
  traceStop();traceMark=null;traceCarAngle=0;traceCarRight=false;traceCar.style.display='none';traceProgress=0;
  $('tracing').querySelectorAll('.trace-confetti-layer').forEach(el=>el.remove());
  const o=traceOptions[traceIndex],label=$('traceLabel');
- label.textContent=o.label;label.style.fontFamily=o.kana?'AsobiTraceKana':'';traceDrawBase();show('tracing');
+ label.textContent=o.label;label.style.fontFamily=o.kana?'AsobiTraceKana':'';$('tracing').classList.toggle('digit',o.digit!==undefined);
+ if(o.digit!==undefined){
+  traceToken++;traceReference=null;tracePath=null;
+  digitGame=DigitTrace.game(tx,o.digit,traceMessage,()=>{traceCelebrate();traceClap()});
+ }else traceDrawBase();
+ show('tracing');
 }
 function traceDrawBase(){
  const token=++traceToken,o=traceOptions[traceIndex];traceReference=null;
@@ -1269,19 +1287,26 @@ function traceSegment(p){
  if(traceProgress>440)traceMessage('✨ たくさん かけたね！');
 }
 traceCanvas.addEventListener('pointerdown',e=>{
- if(!traceReference||traceActive)return;
- if(!traceAcceptsPointer(e.pointerType)){traceMessage(traceOnPhone?'ゆびで なぞってね':'Apple Pencilを つかってね');return}
+ if((!traceReference&&!digitGame)||traceActive)return;
+ if(!traceAcceptsPointer(e.pointerType)){traceMessage(tracePrompt);return}
  if(e.pointerType==='touch'&&!e.isPrimary)return;
  e.preventDefault();traceCanvas.setPointerCapture(e.pointerId);
- tracePointer=e.pointerId;traceActive=true;tracePrev=null;traceSegment(pointOnCanvas(e,traceCanvas));
+ tracePointer=e.pointerId;traceActive=true;tracePrev=null;
+ const p=pointOnCanvas(e,traceCanvas);
+ if(digitGame)digitGame.begin(p);else traceSegment(p);
 });
 traceCanvas.addEventListener('pointermove',e=>{
  if(!traceActive||e.pointerId!==tracePointer||!traceAcceptsPointer(e.pointerType))return;
  e.preventDefault();const rect=drawingRect(traceCanvas);
- for(const ev of strokeSamples(e))traceSegment(pointOnCanvas(ev,traceCanvas,rect));
+ for(const ev of strokeSamples(e)){
+  const p=pointOnCanvas(ev,traceCanvas,rect);
+  if(digitGame)digitGame.move(p);else traceSegment(p);
+ }
 });
 for(const t of ['pointerup','pointercancel','lostpointercapture'])traceCanvas.addEventListener(t,e=>{
- if(e.pointerId===tracePointer)traceStop();
+ if(e.pointerId!==tracePointer)return;
+ if(t==='pointerup'&&digitGame)digitGame.move(pointOnCanvas(e,traceCanvas));
+ traceStop();
 });
 function traceCarAt(p,trackDirection=true){
  if(trackDirection){
@@ -1346,7 +1371,7 @@ document.addEventListener('asobi-leave',({detail:id})=>{
   bucketOwner=bucketBase=bucketSeen=bucketQueue=null;tintedStampMasks.clear();
  }
  if(id==='tracing'){
-  traceToken++;traceStop();traceReference=null;traceMark=null;
+  stopDigit();traceToken++;traceStop();traceReference=null;traceMark=null;
   $('tracing').querySelectorAll('.trace-confetti-layer').forEach(el=>el.remove());
  }
  if(id==='kana'||id==='abc'||id==='coloring')quietBoard();
@@ -1362,6 +1387,7 @@ goBack=function(){
  if(screen==='abc'){
   abcUnits=[];abcInputMessage='';$('abcDictation').value='';$('abcDictationWrap').hidden=true;abcRefresh();
  }
+ if(screen==='tracing'&&traceLevel===6){show('traceGallery');$('lock').classList.add('hidden');return}
  if(screen==='tracing'&&traceLevel<=3){show('traceMenu');return}
  oldBack();
 };
