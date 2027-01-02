@@ -1194,7 +1194,14 @@ extraUploads('trace',()=>traceItems);
 // The same letter path and key colour serve single letters, typed words and cards.
 let traceWord=null,traceCompose=false,traceDraft=[],traceSet='basic',traceKata=false,traceLower=false;
 for(const tile of document.querySelectorAll('#traceMenu [data-art]')){
- tile.prepend($(tile.dataset.art).querySelector('.home-art').cloneNode(true));
+ const icon=$(tile.dataset.art).querySelector('.home-art').cloneNode(true);
+ if(tile.dataset.glyphs){
+  Array.from(icon.children).forEach((span,i)=>{
+   for(const part of span.querySelectorAll('.glyph-metrics,text'))part.textContent=tile.dataset.glyphs[i];
+  });
+  icon.classList.add(tile.dataset.traceLevel==='1'?'shapes-icon':'numbers-icon');
+ }
+ tile.prepend(icon);
 }
 const traceTabs=document.querySelector('#kana .kana-tabs').cloneNode(true);
 $('traceSwitch').append(traceTabs);

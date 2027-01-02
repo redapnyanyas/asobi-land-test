@@ -5,18 +5,18 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'">
 <title>どんどんたいこ｜あそびランド</title>
-<link rel="stylesheet" href="taiko/game.css?v=29">
+<link rel="stylesheet" href="taiko/game.css?v=30">
 <link rel="stylesheet" href="lab/return.css?v=3">
 <script defer src="security.js?v=340"></script>
 <script defer src="word-card-art.js?test=sticker-v268-20261215"></script>
 <script defer src="lab/game-clip.js?v=1"></script>
 <script defer src="hold.js?v=340"></script>
-<script defer src="taiko/custom-songs.js?v=23"></script>
+<script defer src="taiko/custom-songs.js?v=24"></script>
 <script defer src="taiko/beat.js?v=29"></script>
 <script defer src="taiko/art.js?v=29"></script>
 <script defer src="custom-media.js?v=340"></script>
 <script defer src="taiko/cast.js?v=21"></script>
-<script defer src="taiko/game.js?v=29"></script>
+<script defer src="taiko/game.js?v=30"></script>
 <main>
 <div id="scenery" aria-hidden="true"></div>
 <section id="menu">
@@ -77,6 +77,15 @@
  <p role="status" id="importStatus"></p>
  <div id="mySongs"></div>
  <button id="closeSongs">もどる</button>
+</dialog>
+<dialog id="songTitleDialog" class="paper" aria-labelledby="songTitleLabel">
+ <form id="songTitleForm">
+  <label for="songTitle" id="songTitleLabel">曲名を変更</label>
+  <input id="songTitle" type="text" maxlength="24" autocomplete="off" aria-describedby="titleHint titleStatus" enterkeyhint="done">
+  <small id="titleHint">24文字まで</small>
+  <p id="titleStatus" role="alert"></p>
+  <div><button id="cancelTitle" type="button">キャンセル</button><button id="saveTitle" type="submit" class="primary">保存</button></div>
+ </form>
 </dialog>
 <dialog id="songIcons" class="paper" aria-labelledby="iconHeading">
  <h2 id="iconHeading">きょくの アイコン</h2>

@@ -3,7 +3,8 @@
 // v1 uses 4/4, 12 ticks per quarter. Tracks: [start, length, MIDI pitch].
 // Charts: [start, 1=don/2=ka/3=roll, roll length]. All times are ticks.
 const TaikoCustom=(()=>{
- const limit=10,maxSize=65536,key='asobi:taiko:1:customSongs';
+ const storage='asobi:taiko:1:',limit=10,maxSize=65536,key=storage+'customSongs';
+ const songId=name=>'custom:'+name;
  const icons={
   ruby:'ルビー',star:'ほし',rabbit:'うさぎ',bear:'くま',penguin:'ペンギン',fox:'きつね',panda:'パンダ',dog:'いぬ',cat:'ねこ',chick:'ひよこ',
   car:'くるま',fire:'しょうぼうしゃ',police:'パトカー',ambulance:'きゅうきゅうしゃ',bus:'バス',
@@ -20,10 +21,11 @@ const TaikoCustom=(()=>{
   for(const row of data)check(Array.isArray(row)&&row.length===3&&row.every(Number.isSafeInteger));
   return data;
  }
+ const validName=name=>typeof name==='string'&&name.trim()===name&&name.length>0&&name.length<=24&&!/[<>\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(name);
  function validate(data){
   check(data&&data.format==='asobi-taiko-v1');
   const {name,tempo,bars,tracks,charts,credit=''}=data;
-  check(typeof name==='string'&&name.trim()===name&&name.length>0&&name.length<=24&&!/[<>\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(name));
+  check(validName(name));
   check(typeof credit==='string'&&credit.length<=200);
   check(int(tempo,50,200)&&int(bars,1,180)&&bars*240/tempo<=210);
   check(Array.isArray(tracks)&&int(tracks.length,1,2)&&Array.isArray(charts)&&charts.length===4);
@@ -55,7 +57,7 @@ const TaikoCustom=(()=>{
   return song;
  }
  function gameSong(data){
-  return {...data,id:'custom:'+data.name,art:Object.hasOwn(icons,data.icon)?data.icon:'ruby'};
+  return {...data,id:songId(data.name),art:Object.hasOwn(icons,data.icon)?data.icon:'ruby'};
  }
  function library(){
   const $=id=>document.getElementById(id);
@@ -70,11 +72,34 @@ const TaikoCustom=(()=>{
    check(new Set(valid.map(s=>s.name)).size===valid.length);
    entries=valid;
   }catch{blocked=true}
-  function commit(next){
+  function checkSnapshot(){
    if(blocked||localStorage.getItem(key)!==snapshot)throw Error('保存内容を確認できません。開き直してください。');
+  }
+  function commit(next){
+   checkSnapshot();
    const raw=JSON.stringify(next);
    try{localStorage.setItem(key,raw)}catch{throw Error('保存できません。端末の空き容量をご確認ください。')}
    snapshot=raw;entries=next;
+  }
+  // Scores are local and keyed by title. Stage them first so a storage
+  // failure never leaves an updated title without its original scores.
+  function rename(item,updated){
+   checkSnapshot();
+   const moves=item.charts.map((_,i)=>{
+    const scoreKey=name=>storage+songId(name)+':'+i;
+    const from=scoreKey(item.name),to=scoreKey(updated.name);
+    return {from,to,value:localStorage.getItem(from),prior:localStorage.getItem(to)};
+   });
+   const write=(k,v)=>v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
+   const changed=[];
+   try{
+    for(const m of moves)if(m.value!==m.prior){write(m.to,m.value);changed.push(m)}
+    commit(entries.map(s=>s===item?updated:s));
+   }catch(e){
+    for(const m of changed.reverse())write(m.to,m.prior);
+    throw e;
+   }
+   for(const m of moves)localStorage.removeItem(m.from);
   }
   function error(e){
    status.textContent=e.name==='Error'?e.message:'ファイルを読み込めませんでした。';
@@ -124,6 +149,41 @@ const TaikoCustom=(()=>{
     for(const [id,name] of Object.entries(icons))add({id,name,art:id});
     grid.scrollTop=0;
    }
+   const titleDialog=$('songTitleDialog'),title=$('songTitle'),warning=$('titleStatus');
+   let pending=null;
+   function editName(item,adding=false){
+    pending={item,adding};
+    $('songTitleLabel').textContent=adding?'登録する曲名':'曲名を変更';
+    $('saveTitle').textContent=adding?'登録':'保存';
+    title.value=item.name;
+    warning.textContent=adding&&entries.some(s=>s.name===item.name)?'同じ曲名があります。別の名前で登録できます。':'';
+    titleDialog.showModal();title.focus();title.select();
+   }
+   $('cancelTitle').onclick=()=>titleDialog.close();
+   titleDialog.onclose=()=>{if(!titleDialog.open)pending=null};
+   title.oninput=()=>{warning.textContent=''};
+   $('songTitleForm').onsubmit=e=>{
+    e.preventDefault();
+    if(!pending||!titleDialog.open||!dialog.open)return;
+    const {item,adding}=pending,name=title.value.trim();
+    if(!validName(name)){warning.textContent='1〜24文字で入力してください。山かっこ < > は使えません。';return}
+    if(entries.some(s=>s!==item&&s.name===name)){warning.textContent='同じ曲名があります。別の名前にしてください。';return}
+    if(!adding&&name===item.name){titleDialog.close();return}
+    let updated;
+    try{
+     updated=validate({...item,name});
+     if(JSON.stringify(updated).length>maxSize)throw Error('曲のデータが大きすぎます。名前を短くしてください。');
+     if(adding)commit([...entries,updated]);
+     else rename(item,updated);
+    }catch(e){warning.textContent=e.name==='Error'?e.message:'保存できませんでした。';return}
+    titleDialog.close();
+    if(adding){
+     dialog.close();onChange(entries.map(gameSong),songId(name));pick(updated,true);
+    }else{
+     redraw();onChange(entries.map(gameSong),null,{from:songId(item.name),to:songId(name)});
+     status.textContent='曲名を変更しました。';
+    }
+   };
    function redraw(){
     list.replaceChildren();
     for(const item of entries){
@@ -139,7 +199,11 @@ const TaikoCustom=(()=>{
      };
      const edit=document.createElement('button');edit.textContent='アイコン';
      edit.setAttribute('aria-label',item.name+' のアイコン');edit.onclick=()=>pick(item);
-     row.append(label,edit,remove);list.append(row);
+     const renameButton=document.createElement('button');
+     renameButton.textContent='曲名変更';renameButton.className='renameSong';
+     renameButton.setAttribute('aria-label',item.name+' の曲名変更');
+     renameButton.onclick=()=>editName(item);
+     row.append(label,renameButton,edit,remove);list.append(row);
     }
    }
    bindHold($('manageSongs'),REGISTER_HOLD_MS,()=>{
@@ -156,15 +220,11 @@ const TaikoCustom=(()=>{
      const data=validate(JSON.parse(await file.text()));
      if(!dialog.open)return;
      const existing=entries.find(s=>s.name===data.name);
-     if(existing){
-      if(JSON.stringify({...existing,icon:undefined})!==JSON.stringify({...data,icon:undefined}))throw Error('同じ名前の別の曲があります。上書きしませんでした。');
-     }else{
-      if(entries.length>=limit)throw Error('登録できる曲は10曲までです。');
-      commit([...entries,data]);
+     if(existing&&JSON.stringify({...existing,icon:undefined})===JSON.stringify({...data,icon:undefined})){
+      dialog.close();onChange(entries.map(gameSong),songId(existing.name));return;
      }
-     dialog.close();
-     onChange(entries.map(gameSong),'custom:'+data.name);
-     if(!existing)pick(data,true);
+     if(entries.length>=limit)throw Error('登録できる曲は10曲までです。');
+     editName(data,true);
     }catch(e){error(e)}
     finally{input.disabled=false}
    };

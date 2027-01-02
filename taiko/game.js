@@ -22,8 +22,8 @@
   b.onclick=()=>selectSong(item,true);$('songs').append(b);songButtons.push(b);
  }
  songs.forEach(addSongButton);
- custom.connect((items,selected)=>{
-  const id=selected||song.id;
+ custom.connect((items,selected,renamed)=>{
+  const id=selected||(renamed?.from===song.id?renamed.to:song.id);
   songs=[...TaikoBeat.songs,...items];
   for(const b of songButtons.splice(TaikoBeat.songs.length))b.remove();
   items.forEach(addSongButton);

@@ -1671,7 +1671,10 @@ main>#game:not(.hidden){
 }
 #app #traceMenu .home-choices .home-tile{width:30%;min-height:var(--home-choice-height);gap:7px;font-size:clamp(14px,2.6vmin,24px)}
 #app #traceMenu .home-tile-name{min-height:0}
-#app #traceMenu .shapes-icon span{font-size:1.25em;-webkit-text-stroke:clamp(1px,.06em,2.5px) #633b25}
+#app #traceMenu .shapes-icon span{font-size:1.25em}
+#app #traceMenu .shapes-icon .home-round-glyph text{stroke-width:11.1px}
+#app #traceMenu :is(.shapes-icon,.numbers-icon) span:nth-child(2){color:#f9cf62}
+#app #traceMenu .numbers-icon span:last-child{color:#86cbe8}
 #app #traceMenu .shapes-icon span:first-child{--glyph-x:32%;--glyph-y:39%}
 #app #traceMenu .shapes-icon span:nth-child(2){--glyph-x:65%;--glyph-y:35%}
 #app #traceMenu .shapes-icon span:last-child{--glyph-y:65%;color:#8de5ae}

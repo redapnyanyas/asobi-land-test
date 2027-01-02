@@ -279,6 +279,23 @@ progress::-webkit-progress-value{background:#f2583e;border-radius:10px}
 #mySongs{overflow:auto;overscroll-behavior:contain;max-height:38dvh}
 #mySongs>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px;border-top:1px solid #d0ae72;font-size:14px;text-align:left;overflow-wrap:anywhere}
 #mySongs button{flex:none}
+#mySongs .renameSong{background:#d5f7ee}
+#customSongs[open]{min-width:0;grid-template-columns:minmax(0,1fr)}
+#songTitleForm{display:grid;gap:8px;min-width:0}
+#songTitleForm label{justify-content:center;font-size:1.2em}
+#songTitle{width:100%;font:inherit;font-size:max(16px,1em);color:var(--ink);border:2px solid #946540;border-radius:12px;background:white;padding:6px 10px;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#songTitleForm div{display:flex;gap:10px}
+#songTitleForm button{flex:1}
+#titleStatus{color:#a62920;font-size:14px;margin:0}
+#titleStatus:empty{display:none}
+@media(max-width:440px){
+ #mySongs>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-block:9px}
+ #mySongs span{grid-column:1/-1}
+ #mySongs button{padding-inline:2px}
+}
+@media(max-height:400px){
+ #customSongs[open]{grid-template-rows:auto auto auto auto auto minmax(72px,1fr) auto;overflow:auto}
+}
 #currentSong,#song,#songs button span{overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 #currentSong,#songs button span{-webkit-line-clamp:3;text-wrap:balance}
 #songs button .longTitle{font-size:.87em;line-height:1.2}
