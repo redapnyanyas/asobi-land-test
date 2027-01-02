@@ -1,6 +1,6 @@
 'use strict';
 /* Extra games use their own object stores so existing puzzle images are untouched. */
-const EXDB='asobi-land-extra-v1';let exdb=null, colorItems=[],traceItems=[];
+const EXDB='asobi-land-extra-v1';let exdb=null, colorItems=[],traceItems=[],traceCursor=null,traceParentFrom='traceMenu';
 function exOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(EXDB,2);r.onupgradeneeded=()=>{for(const name of ['color','trace','stamp'])if(!r.result.objectStoreNames.contains(name))r.result.createObjectStore(name,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function exOp(store,mode,fn){return new Promise((res,rej)=>{const req=fn(exdb.transaction(store,mode).objectStore(store));req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)})}
 const exId=()=>String(Date.now())+'-'+Math.random();
@@ -17,7 +17,10 @@ function simpleArt(type){const c=document.createElement('canvas');c.width=c.heig
 function kanaArt(ch){const c=document.createElement('canvas');c.width=c.height=1200;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='white';x.fillRect(0,0,600,600);x.font='440px AsobiTraceKana';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#111';x.fillText(ch,300,310);return c.toDataURL('image/png')}
 let paperImage;
 const colorPreset=[['はくし',()=>{if(paperImage)return paperImage;const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);return paperImage=c.toDataURL('image/png')}],['くるま',()=> 'coloring-car.webp?v=293'],['はたらくくるま',()=> 'coloring-vehicles.webp?v=293'],['どらごん',()=> 'coloring-dragon.webp']];
-async function refreshExtra(){if(!exdb){if(screen==='colorGallery')renderColors();return;}colorItems=(await exOp('color','readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));traceItems=(await exOp('trace','readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));AsobiMedia.sorted(colorItems);AsobiMedia.sorted(traceItems);if(['colorGallery','colorParent'].includes(screen))renderColors();if(screen==='traceParent')renderTraceManage();await refreshStamps()}
+async function refreshExtra(){if(!exdb){if(screen==='colorGallery')renderColors();return;}colorItems=(await exOp('color','readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));const rows=(await exOp('trace','readonly',s=>s.getAll())).filter(x=>x&&AsobiSecurity.storedImage(x.data));
+ traceCursor=rows.find(r=>r.id===TraceCustom.cursorId&&r.data.length<=524288&&r.data.startsWith('data:image/png;'))||null;
+ traceItems=rows.filter(r=>r.id!==TraceCustom.cursorId);
+ AsobiMedia.sorted(colorItems);AsobiMedia.sorted(traceItems);if(['colorGallery','colorParent'].includes(screen))renderColors();if(screen==='traceParent')renderTraceManage();await refreshStamps()}
 function renderColors(){const root=$('colorTiles');root.replaceChildren();
  colorPreset.forEach(([label,get])=>{
   const src=get();makeTile(root,src,()=>beginPaint(src));
@@ -1189,7 +1192,13 @@ function tracePresets(){
  }
  return traceKanaLoading;
 }
-function renderTraceManage(){const root=$('traceManage');root.replaceChildren();traceItems.forEach(it=>makeTile(root,it.data,()=>{},async()=>{await exOp('trace','readwrite',s=>s.delete(it.id));await refreshExtra()}))}
+TraceCustom.install();
+function renderTraceManage(){
+ const img=$('traceAvatarPreview');
+ img.hidden=$('traceClear').hidden=!traceCursor;
+ if(traceCursor)img.src=traceCursor.data;else img.removeAttribute('src');
+ $('traceImportStatus').textContent='';
+ const root=$('traceManage');root.replaceChildren();traceItems.forEach(it=>makeTile(root,it.data,()=>{},async()=>{await exOp('trace','readwrite',s=>s.delete(it.id));await refreshExtra()}))}
 extraUploads('trace',()=>traceItems);
 // The same letter path and key colour serve single letters, typed words and cards.
 let traceWord=null,traceCompose=false,traceDraft=[],traceSet='basic',traceKata=false,traceLower=false;
@@ -1354,6 +1363,7 @@ function celebrateWord(skip){
   {duration:510,delay:gap*(letters.length+.25),fill:'backwards'});
 }
 function finishGuided(skip){
+ if(traceCar.classList.contains('avatar')){traceMark=null;traceCar.style.display='none'}
  if(!traceWord){
   if(!skip){traceCelebrate();traceClap()}
   return;
@@ -1424,7 +1434,10 @@ document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
  $('traceGalleryTitle').textContent=preset?'もじと え':'じゆうなぞり';
  help.textContent=preset?'よみこみちゅう…':'🔒 を1びょう おして おてほんを とうろくできるよ';
  try{
-  const options=preset?await tracePresets():traceItems.map((it,i)=>({label:'おてほん '+(i+1),image:it.data}));
+  const options=preset?await tracePresets():traceItems.map((it,i)=>{
+   if(it.drawing)try{return {...TraceCustom.option(it.drawing),image:it.data}}catch{}
+   return {label:'おてほん '+(i+1),image:it.data};
+  });
   if(screen!=='traceGallery'||traceLevel!==level)return;
   traceOptions=options;
   root.replaceChildren();
@@ -1457,9 +1470,13 @@ function traceStart(){
  $('tracing').querySelectorAll('.trace-confetti-layer').forEach(el=>el.remove());
  const o=traceOptions[traceIndex],label=$('traceLabel');
  label.textContent=o.label;label.style.fontFamily=o.kana?'AsobiTraceKana':'';$('tracing').classList.toggle('digit',!!o.strokes);
+ const avatar=!!(traceCursor&&o.strokes&&!o.car);
+ traceCar.replaceChildren();traceCar.classList.toggle('avatar',avatar);
+ $('tracing').classList.toggle('drawing',!!o.drawing);
+ if(avatar){const img=new Image();img.alt='';img.src=traceCursor.data;traceCar.append(img)}
  if(o.strokes){
   traceToken++;traceReference=null;
-  guidedGame=GuidedTrace.game(tx,o,ix,traceMessage,finishGuided,!!traceWord&&traceOptions.length>1,traceCarAt);
+  guidedGame=GuidedTrace.game(tx,o,ix,traceMessage,finishGuided,!!traceWord&&traceOptions.length>1,o.car||avatar?traceCarAt:null);
  }else traceDrawBase();
  show('tracing');showTraceProgress();
 }
@@ -1524,6 +1541,7 @@ for(const t of ['pointerup','pointercancel','lostpointercapture'])traceCanvas.ad
  traceStop();
 });
 function traceCarAt(p,trackDirection=true,headingTo=null){
+ if(!p){traceMark=traceCarFrom=null;traceCar.style.display='none';return}
  if(headingTo)traceCarFrom=p;
  if(trackDirection){
   if(!traceCarFrom)traceCarFrom=p;
@@ -1637,7 +1655,12 @@ goBack=function(){
   abcUnits=[];abcInputMessage='';$('abcDictation').value='';$('abcDictationWrap').hidden=true;abcRefresh();
  }
  if(screen==='tracing'&&traceWord?.from){const from=traceWord.from;traceWord=null;show(from);return}
- if(screen==='tracing'&&guidedGame){traceWord=null;show('traceGallery');$('lock').classList.add('hidden');return}
+ if(screen==='traceParent'){
+  if(traceParentFrom==='traceMenu')show('traceMenu');
+  else document.querySelector('[data-trace-level="5"]').click();
+  return;
+ }
+ if(screen==='tracing'&&guidedGame){traceWord=null;show('traceGallery');$('lock').classList.toggle('hidden',traceLevel!==5);return}
  oldBack();
 };
 $('back').onclick=()=>goBack();

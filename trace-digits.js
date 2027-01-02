@@ -158,8 +158,8 @@ const GuidedTrace=(()=>{
   }
   ctx.putImageData(pixels,0,0);return canvas;
  }
- function game(c,{strokes,label,car,theme,letter},ink,message,finish,short=false,placeCar=null){
-  ink.clearRect(0,0,600,600);ink.lineWidth=28;
+ function game(c,{strokes,label,car,theme,letter,drawing},ink,message,finish,short=false,placeCar=null){
+  ink.clearRect(0,0,600,600);ink.lineWidth=drawing?17:28;
   ink.lineCap=ink.lineJoin='round';
   const guides=strokes.map(row=>new Path2D(row.join('')));
   let route=sample(strokes);
@@ -213,13 +213,14 @@ const GuidedTrace=(()=>{
   saved.width=saved.height=600;
   const checkpoint=saved.getContext('2d');
   let restart=0,banked=0,finale=null,dirty=false;
-  let savedTip=null,retryTip=null,returnTrip=null;
+  let savedTip=null,retryTip=null,returnTrip=null,lastDrawingHit=null;
   // Some strokes can share a tip, or retrace a stem without lifting the pen.
   // After an oval or bowl the pen can also continue down the right edge.
   const joins=new Map();
   for(let i=1;i<route.length;i++){
    if(!route[i].start)continue;
    const tip=route[i-1],start=route[i];
+   if(drawing)continue;
    if(distance(tip,start)<38)joins.set(i,{tip,start});
    else if(/^[adgqu]$/.test(label)){
     let mid=i;
@@ -317,7 +318,7 @@ const GuidedTrace=(()=>{
    }
    c.restore();
   }
-  const slot=i=>300+(i-(total-1)/2)*58;
+  const slot=i=>300+(i-(total-1)/2)*Math.min(58,530/Math.max(1,total-1));
   function schedule(){
    if(!stopped&&!frame&&!document.hidden)frame=requestAnimationFrame(draw);
   }
@@ -331,7 +332,7 @@ const GuidedTrace=(()=>{
    frame=0;
    const elapsed=now-start,quiet=reduced.matches,preview=!quiet&&elapsed<dots.length*step+230;
    c.fillStyle='white';c.fillRect(0,0,600,600);
-   c.lineCap=c.lineJoin='round';c.lineWidth=39;c.strokeStyle='#eef6fe';
+   c.lineCap=c.lineJoin='round';c.lineWidth=drawing?25:39;c.strokeStyle='#eef6fe';
    for(const path of guides)c.stroke(path);
    c.drawImage(ink.canvas,0,0);
    const pulse=quiet?1:swell(elapsed);
@@ -343,15 +344,18 @@ const GuidedTrace=(()=>{
     const age=phase-(i-next)*delay;
     return age>0&&age<Math.PI/.007?swell(age):1;
    }
+   let upcoming=false;
    for(let i=next;i<dots.length;i++){
     const d=dots[i],age=quiet||next?240:elapsed-i*step;
     if(age<0)break;
+    if(drawing&&i>next&&d.start&&!upcoming){upcoming=true;c.globalAlpha=.48}
     const scale=age<140?1.3*age/140:1+.3*Math.max(0,1-(age-140)/90);
     if(d.star){
-     if(i!==next||choosing||retryTip)star(d.x,d.y,27*scale*(age<230?1:pulse),true);
+     if(i!==next||choosing||retryTip)star(d.x,d.y,(drawing?19:27)*scale*(age<230?1:pulse),true);
     }
-    else circle(d.x,d.y,10*scale*hint(i),colors[i]);
+    else circle(d.x,d.y,(drawing?7:10)*scale*hint(i),colors[i]);
    }
+   if(upcoming)c.globalAlpha=1;
    if(choosing&&!closed){
     for(const d of [route[0],route[last]])circle(d.x,d.y,16*(d===route[0]?hint(0):1),'#008d8c');
    }
@@ -395,7 +399,7 @@ const GuidedTrace=(()=>{
     if(flies.some(f=>f.index===i))continue;
     const jump=hop(dt/gap-i)+hop((dt-total*gap)/burst);
     const size=i>=earned?1:dt<0?pulse:1+.62*jump;
-    star(slot(i),43,26*size,i<earned);
+    star(slot(i),43,(total>9?21:26)*size,i<earned);
    }
    if(dt>=total*gap+burst)complete(false);
    if(returnTrip||preview||flies.length||!quiet||finale&&!finale.done)schedule();
@@ -411,9 +415,9 @@ const GuidedTrace=(()=>{
    idleSince=performance.now();
    next=restart;earned=banked;previous=null;waitForLift=true;dirty=false;
    for(let i=flies.length-1;i>=0;i--)if(flies[i].index>=banked)flies.splice(i,1);
-   retryTip=savedTip;
+   retryTip=savedTip;lastDrawingHit=null;
    stopSounds();
-   if(car&&placeCar){
+   if(placeCar){
     const to=retryTip||dots[next],duration=Math.min(340,170+distance(p,to)*.44);
     returnTrip={from:p,to,aim:retryTip?dots[next]:dots[next+1],at:performance.now(),duration};
     try{whoosh(duration)}catch{}
@@ -484,6 +488,7 @@ const GuidedTrace=(()=>{
     const join=joins.get(next);
     if(!join||!nearJoin(p,join))return;
    }
+   if(placeCar&&!car)placeCar(p);
    const originPoint=from,steps=Math.max(1,Math.ceil(distance(from,p)/9));
    for(let i=1;i<=steps;i++){
     const q={x:originPoint.x+(p.x-originPoint.x)*i/steps,y:originPoint.y+(p.y-originPoint.y)*i/steps};
@@ -496,8 +501,15 @@ const GuidedTrace=(()=>{
     }
     const d=dots[next],offset=distance(q,d);
     if(offset>108&&!nearTurn(q)){reject(p);return}
-    if(offset>(d.start?60:letter&&d.star?31:49))continue;
+    // A face can contain loops narrower than the normal 49 px tolerance.
+    const tolerance=drawing?(d.star?19:25):letter&&d.star?31:49;
+    if(offset>(d.start?60:tolerance))continue;
     if(d.star&&letter&&dots[next-1].start&&distance(d,dots[next-1])<24&&offset>23)continue;
+    // Repeated events at the centre of a small circle cannot finish it.
+    if(drawing){
+     if(!d.start&&lastDrawingHit&&distance(q,lastDrawingHit)<9)continue;
+     lastDrawingHit=q;
+    }
     next++;pop(d.star).catch(()=>{});schedule();
     if(d.star)flies.push({...d,at:performance.now(),index:earned++});
     if(next===dots.length||dots[next].start){
@@ -511,7 +523,9 @@ const GuidedTrace=(()=>{
       return;
      }
      saveProgress();
-     if(!through){waitForLift=true;message('つぎの みどりから！');return}
+     if(!through){
+      if(placeCar&&!car)placeCar(null);
+      waitForLift=true;message('つぎの みどりから！');return}
      from=q;
     }else if(d.star||next-restart>=3){
      // Save only the validated prefix, even if this event ends off the path.

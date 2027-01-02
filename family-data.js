@@ -107,6 +107,10 @@ const FamilyData=(()=>{
   }else{
    check(typeof r.id==='string'&&/^[a-zA-Z0-9._-]{1,100}$/.test(r.id));
    item={id:r.id,data:r.data};
+   if(i===2){
+    if(r.id===TraceCustom.cursorId)check(!r.drawing&&typeof r.data==='string'&&r.data.length<=524288&&r.data.startsWith('data:image/png;'));
+    else if(r.drawing!==undefined)item.drawing=TraceCustom.validate(r.drawing);
+   }
    if(i===0&&Number.isFinite(r.created))item.created=r.created;
   }
   if(i<5&&Number.isFinite(r.rank))item.rank=r.rank;
@@ -126,6 +130,7 @@ const FamilyData=(()=>{
    if(file.type==='image/webp')check(new DataView(await file.slice(0,8).arrayBuffer()).getUint32(4,true)+8===file.size);
    const im=await AsobiSecurity.load(file),c=document.createElement('canvas');
    check(im.width<=4096&&im.height<=4096&&im.width*im.height<=16777216);
+   if(i===2&&r.id===TraceCustom.cursorId)check(im.width<=256&&im.height<=256);
    if(i===8)check(im.width<=240&&im.height<=240);
    if(i===6)check(im.width===768&&im.height===1152);
    c.width=im.width;c.height=im.height;

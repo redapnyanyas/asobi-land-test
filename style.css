@@ -1714,3 +1714,15 @@ main>#game:not(.hidden){
  margin-right:.25em;background:url("word-art/home-trace-a.webp") center/contain no-repeat;
 }
 :is(.trace-shortcut,.practice-trace,#traceWrite){white-space:nowrap}
+#traceCar.avatar{background:none;width:clamp(32px,8vmin,60px);height:auto;filter:drop-shadow(0 1px 2px #fff)}
+#traceCar.avatar img{display:block;width:100%;max-height:10vmin;object-fit:contain}
+#app #tracing.drawing #traceLabel{font-size:clamp(13px,2.6vmin,23px);overflow-wrap:anywhere}
+.trace-config{max-width:640px;margin:auto;padding:10px;background:#fffaf0;border:2px solid #f0bc65;border-radius:20px}
+.trace-config h2{font-size:20px;margin:6px 0}
+.trace-config p{font-size:14px;text-align:left;line-height:1.5;margin:8px}
+.trace-config summary{cursor:pointer;padding:12px 4px}
+.trace-import{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+#traceAvatarPreview{width:74px;height:58px;object-fit:contain}
+#traceSpec{display:block;width:100%;height:140px;font-size:16px;touch-action:pan-y;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+#traceClear[hidden],#traceAvatarPreview[hidden]{display:none!important}
+#traceImportStatus{color:#12654c}

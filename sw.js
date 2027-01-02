@@ -1,6 +1,6 @@
-const CACHE='asobi-v394-test-trace-taiko-20270102';
+const CACHE='asobi-v395-test-trace-custom-20270102';
 const ASSETS=[
- './family.css?v=357','./family-data.js?v=375','./family-cloud.js?v=375','./family.js?v=375',
+ './family.css?v=357','./family-data.js?v=395','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
  './cues/trace-key.mp3',
  './cues/popcorn.mp3',
@@ -326,7 +326,7 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?v=393',
+ './style.css?v=395',
  './taiko.html?v=33',
  './rhythm.html?v=29',
  './lab/return.css?v=3',
@@ -372,7 +372,7 @@ const ASSETS=[
  './rhythm/mystic.mp3',
  './rhythm/mystic-edge.mp3',
  './hold.js?v=340',
- './app.js?v=340',
+ './app.js?v=395',
  './security.js?v=340',
  './custom-media.js?v=340',
  './scratch-paint.css?test=family-v301',
@@ -381,8 +381,8 @@ const ASSETS=[
  './scratch-art/patrol-coloring.svg',
  './scratch-art/patrol-coloring-dry.svg',
  './trace-kana.js?v=388',
- './trace-digits.js?v=394',
- './extras.js?v=393',
+ './trace-custom.js?v=395','./trace-digits.js?v=395',
+ './extras.js?v=395',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
