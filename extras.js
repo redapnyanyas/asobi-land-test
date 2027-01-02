@@ -1460,7 +1460,7 @@ function traceStart(){
  label.textContent=o.label;label.style.fontFamily=o.kana?'AsobiTraceKana':'';$('tracing').classList.toggle('digit',!!o.strokes);
  if(o.strokes){
   traceToken++;traceReference=null;
-  guidedGame=GuidedTrace.game(tx,o,ix,traceMessage,finishGuided,!!traceWord&&traceOptions.length>1);
+  guidedGame=GuidedTrace.game(tx,o,ix,traceMessage,finishGuided,!!traceWord&&traceOptions.length>1,traceCarAt);
  }else traceDrawBase();
  show('tracing');showTraceProgress();
 }
@@ -1499,7 +1499,6 @@ function traceSegment(p){
 }
 function traceInput(p,begin=false){
  if(!guidedGame){traceSegment(p);return}
- if(traceOptions[traceIndex].car)traceCarAt(p);
  if(begin)guidedGame.begin(p);else guidedGame.move(p);
 }
 traceCanvas.addEventListener('pointerdown',e=>{
@@ -1525,11 +1524,13 @@ for(const t of ['pointerup','pointercancel','lostpointercapture'])traceCanvas.ad
  guidedGame?.end();
  traceStop();
 });
-function traceCarAt(p,trackDirection=true){
+function traceCarAt(p,trackDirection=true,headingTo=null){
+ if(headingTo)traceCarFrom=p;
  if(trackDirection){
   if(!traceCarFrom)traceCarFrom=p;
   else{
-   const dx=p.x-traceCarFrom.x,dy=p.y-traceCarFrom.y;
+   const aim=headingTo||p;
+   const dx=aim.x-traceCarFrom.x,dy=aim.y-traceCarFrom.y;
    const span=Math.hypot(dx,dy);
    if(span>=2.5){
     traceCarFrom=p;
@@ -1552,7 +1553,15 @@ function traceCarAt(p,trackDirection=true){
   traceCar.style.display='block';
  });
 }
-window.addEventListener('resize',()=>{traceStop();if(traceMark&&screen==='tracing')traceCarAt(traceMark,false)});
+function alignTraceCar(){
+ if(traceMark&&screen==='tracing')traceCarAt(traceMark,false);
+}
+window.addEventListener('resize',()=>{traceStop();alignTraceCar()});
+// The toolbar and square canvas can finish reflowing after a rotation.
+if(window.ResizeObserver){
+ const observer=new ResizeObserver(alignTraceCar);
+ observer.observe(traceStage);observer.observe(traceCanvas);
+}
 function traceJudge(){
  // Compare sampled reference ink with the child's strokes, with generous 20px tolerance.
  if(!traceReference)return;

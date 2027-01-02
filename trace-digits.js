@@ -127,7 +127,7 @@ const GuidedTrace=(()=>{
   }
   ctx.putImageData(pixels,0,0);return canvas;
  }
- function game(c,{strokes,label,car,theme,letter},ink,message,finish,short=false){
+ function game(c,{strokes,label,car,theme,letter},ink,message,finish,short=false,placeCar=null){
   ink.clearRect(0,0,600,600);ink.lineWidth=28;
   ink.lineCap=ink.lineJoin='round';
   const guides=strokes.map(row=>new Path2D(row.join('')));
@@ -157,7 +157,10 @@ const GuidedTrace=(()=>{
    if(closed){
     if(distance(origin,p)<15)return false;
     const at=k=>route[(anchor+k+last)%last];
-    const dir=distance(p,at(1))<distance(p,at(-1))?1:-1;
+    // A touch can start halfway between two dots. Use its displacement
+    // along the local tangent so a short drag selects the intended direction.
+    const a=at(-1),b=at(1);
+    const dir=(p.x-origin.x)*(b.x-a.x)+(p.y-origin.y)*(b.y-a.y)>=0?1:-1;
     // Move the nearest checkpoint to the finish so the reward count stays fixed.
     let nearest=0;
     for(let i=1;i<last;i++)if(route[i].star&&distance(route[i],route[anchor])<distance(route[nearest],route[anchor]))nearest=i;
@@ -178,6 +181,7 @@ const GuidedTrace=(()=>{
   saved.width=saved.height=600;
   const checkpoint=saved.getContext('2d');
   let restart=0,banked=0,finale=null,dirty=false;
+  let savedTip=null,retryTip=null,returnTrip=null;
   // Some strokes can share a tip, or retrace a stem without lifting the pen.
   // After an oval or bowl the pen can also continue down the right edge.
   const joins=new Map();
@@ -205,9 +209,25 @@ const GuidedTrace=(()=>{
    }catch{}
   }
   let soundEpoch=0,keyReady;
-  function track(node,gain){
-   node.connect(gain).connect(audio.destination);sounds.add(node);
-   node.onended=()=>{sounds.delete(node);node.disconnect();gain.disconnect()};
+  function track(node,gain,filter=null){
+   const output=filter?node.connect(filter):node;
+   output.connect(gain).connect(audio.destination);sounds.add(node);
+   node.onended=()=>{sounds.delete(node);node.disconnect();filter?.disconnect();gain.disconnect()};
+  }
+  // A short sweep of filtered air. Share the game audio context and cleanup.
+  function whoosh(duration){
+   if(!audio||document.hidden)return;
+   const at=audio.currentTime,len=duration/1000;
+   const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+   src.buffer=audio.createBuffer(1,Math.ceil(audio.sampleRate*len),audio.sampleRate);
+   const wave=src.buffer.getChannelData(0);
+   for(let i=0;i<wave.length;i++)wave[i]=2*Math.random()-1;
+   filter.type='bandpass';filter.Q.value=1.6;
+   filter.frequency.setValueAtTime(3000,at);
+   filter.frequency.exponentialRampToValueAtTime(420,at+len);
+   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.33,at+len*.22);
+   gain.gain.exponentialRampToValueAtTime(.001,at+len);
+   track(src,gain,filter);src.start(at);
   }
   async function sparkle(accent=false){
    const epoch=soundEpoch;
@@ -286,21 +306,28 @@ const GuidedTrace=(()=>{
     if(age<0)break;
     const scale=age<140?1.3*age/140:1+.3*Math.max(0,1-(age-140)/90);
     if(d.star){
-     if(i!==next||choosing)star(d.x,d.y,27*scale*(age<230?1:pulse),true);
+     if(i!==next||choosing||retryTip)star(d.x,d.y,27*scale*(age<230?1:pulse),true);
     }
     else circle(d.x,d.y,10*scale,colors[i]);
    }
    if(choosing&&!closed){
     for(const d of [route[0],route[last]])circle(d.x,d.y,16,'#008d8c');
    }
-   const target=choosing?null:dots[next];
+   if(returnTrip){
+    const {from,to,aim,at,duration}=returnTrip;
+    const t=quiet?1:Math.min(1,Math.max(0,(now-at)/duration));
+    const u=t*t*(3-2*t);
+    if(t===1){placeCar(to,true,aim);returnTrip=null}
+    else placeCar({x:from.x+(to.x-from.x)*u,y:from.y+(to.y-from.y)*u});
+   }
+   const target=choosing?null:retryTip||dots[next];
    if(target){
     const r=quiet?25:25+4*Math.sin(elapsed*.009);
     circle(target.x,target.y,r+5,'#06ada834');
     if(target.star)star(target.x,target.y,28*pulse,true);
     else{
      circle(target.x,target.y,19,'#008d8c');
-     const d=dots[next+1];
+     const d=retryTip?dots[next]:dots[next+1];
      c.save();c.translate(target.x,target.y);c.rotate(Math.atan2(d.y-target.y,d.x-target.x));
      c.strokeStyle='white';c.lineWidth=5;c.beginPath();c.moveTo(-4,-8);c.lineTo(5,0);c.lineTo(-4,8);c.stroke();c.restore();
     }
@@ -329,20 +356,28 @@ const GuidedTrace=(()=>{
     star(slot(i),43,26*size,i<earned);
    }
    if(dt>=total*gap+burst)complete(false);
-   if(preview||flies.length||!quiet||finale&&!finale.done)schedule();
+   if(returnTrip||preview||flies.length||!quiet||finale&&!finale.done)schedule();
   }
-  function saveProgress(){
+  function saveProgress(tip=previous){
    if(!dirty||!next||finale)return;
    checkpoint.clearRect(0,0,600,600);checkpoint.drawImage(ink.canvas,0,0);
    restart=next;banked=earned;dirty=false;
+   savedTip=dots[next].start?null:tip;
   }
-  function reject(){
+  function reject(p){
    ink.clearRect(0,0,600,600);ink.drawImage(saved,0,0);
    next=restart;earned=banked;previous=null;waitForLift=true;dirty=false;
    for(let i=flies.length-1;i>=0;i--)if(flies[i].index>=banked)flies.splice(i,1);
+   retryTip=savedTip;
+   stopSounds();
+   if(car&&placeCar){
+    const to=retryTip||dots[next],duration=Math.min(340,170+distance(p,to)*.44);
+    returnTrip={from:p,to,aim:retryTip?dots[next]:dots[next+1],at:performance.now(),duration};
+    try{whoosh(duration)}catch{}
+   }
    if(car&&!restart){choosing=true;anchor=-1;dots=route}
    if(!restart)note=-1;
-   stopSounds();schedule();
+   schedule();
    message(restart?'みどりの つづきから！':car?'もういちど なぞってね':'みどりから もういちど！');
   }
   function end(){
@@ -364,8 +399,11 @@ const GuidedTrace=(()=>{
    return false;
   }
   function move(p){
-   if(stopped||finale?.done)return;
-   let from=previous||p;
+   if(stopped||finale?.done||returnTrip||waitForLift&&!previous)return;
+   if(retryTip&&distance(p,retryTip)>60&&distance(p,dots[next])>55)return;
+   if(car&&placeCar)placeCar(p);
+   let from=previous||retryTip||p;
+   retryTip=null;
    if(waitForLift||finale){
     if(!previous||distance(p,dots[next-1])>50){end();return}
     line(from,p);previous=p;return;
@@ -386,10 +424,10 @@ const GuidedTrace=(()=>{
      if(join.down!=null&&p.y>originPoint.y&&q.y>join.tip.y+10&&Math.abs(q.x-join.tip.x)<54){
       next=join.down;
      }else if(nearJoin(q,join))continue;
-     else{reject();return}
+     else{reject(p);return}
     }
     const d=dots[next],offset=distance(q,d);
-    if(offset>108&&!nearTurn(q)){reject();return}
+    if(offset>108&&!nearTurn(q)){reject(p);return}
     if(offset>(d.start?60:letter&&d.star?31:49))continue;
     if(d.star&&letter&&dots[next-1].start&&distance(d,dots[next-1])<24&&offset>23)continue;
     next++;pop(d.star).catch(()=>{});schedule();
@@ -407,6 +445,9 @@ const GuidedTrace=(()=>{
      saveProgress();
      if(!through){waitForLift=true;message('つぎの みどりから！');return}
      from=q;
+    }else if(d.star||next-restart>=3){
+     // Save only the validated prefix, even if this event ends off the path.
+     line(from,q);saveProgress(q);from=q;
     }
     message('★ '+earned+' / '+total+'　てんを つなごう');
    }
@@ -430,6 +471,7 @@ const GuidedTrace=(()=>{
   return {
    begin(p){
     if(finale)return;
+    if(returnTrip){placeCar(returnTrip.to,true,returnTrip.aim);returnTrip=null;stopSounds()}
     unlock();end();waitForLift=false;if(choosing)anchor=-1;move(p);
    },move,end,skip:()=>complete(true),
    stop(){stopped=true;cancelAnimationFrame(frame);stopSounds();document.removeEventListener('visibilitychange',visibility)}

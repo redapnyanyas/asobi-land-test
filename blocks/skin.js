@@ -112,17 +112,22 @@ const BlockSkin=(()=>{
     const at=(x,y)=>sorted.find(c=>c.x===x && c.y===y);
     const hat=n===21 || n===26 || n===30;
     const low=n>10 && n!==21 && n!==30,neck=n===3 || n===20 || n===26;
-    const middle=(left+right)/2;
+    const middle=(left+right)/2,three=right-left===2;
     const result=[],taken=new Set();
     function put(art,x,y,w=1,h=1){
       if(art)result.push({art,x,y,w,h});
     }
     // Choose a solid pair, preferably a 2x2 square, close to the desired end.
     // A missing corner must never leave an eye over empty space.
+    const solid=row=>at(left,row) && at(middle,row) && at(right,row);
     let best,score=Infinity;
     for(const {x,y} of sorted){
-      const w=at(x+1,y)?2:1;
-      const h=w===2 && n!==6 && at(x,y+1) && at(x+1,y+1)?2:1;
+      // Three columns share a centre line, including partial stacks. Prefer
+      // a full row there, falling back to a single centre cell on thin shapes.
+      if(three && x!==middle)continue;
+      const w=three?(solid(y)?3:1):at(x+1,y)?2:1;
+      const below=three?solid(y+1):at(x,y+1) && at(x+1,y+1);
+      const h=w>1 && n!==6 && below?2:1;
       const tie=neck && (at(x,y+h) || (w===2 && at(x+1,y+h)));
       let distance=low?bottom-y-h+1:y-top;
       if(n===24)distance=Math.abs(y+(h-1)/2-(top+bottom)/2);
@@ -130,8 +135,8 @@ const BlockSkin=(()=>{
       if(n===26 || n===28)distance=Math.abs(distance-2);
       if(n===29)distance=Math.abs(distance-1);
       const cost=(neck && !tie?100:0)+(w===1?50:0)+distance*3+
-        Math.abs(x+(w-1)/2-middle)+(w===2 && h===1?4:0);
-      if(cost<score){score=cost;best={x,y,w,h,tie}}
+        (three?0:Math.abs(x+(w-1)/2-middle))+(w>1 && h===1?4:0);
+      if(cost<score){score=cost;best={x:w===3?left:x,y,w,h,tie}}
     }
     const {x,y,w,h,tie}=best;
     let cx=x+(w-1)/2;
@@ -146,8 +151,8 @@ const BlockSkin=(()=>{
     }
     for(let i=0;i<w;i++)for(let j=0;j<h;j++)taken.add(at(x+i,y+j));
     // Keep a shallow row readable without stretching eyes to double width.
-    const fw=h===2?1.84:w===2?1.42:1;
-    if((n===20 || n===26) && !tie){
+    const fw=h===2?1.84:w>1?1.42:1;
+    if((n===20 || n===26 || (n===3 && three)) && !tie){
       // Even a horizontal bar needs its bow below the chin, clear of the hat.
       put(set[0],cx,cy-.13,fw*.82,.74);
       put(set[1],cx,cy+.27,.8,.45);
@@ -155,12 +160,12 @@ const BlockSkin=(()=>{
       put(set[0],cx,cy,fw,h===2?1.84:1);
       if(neck){
         const c=tie || sorted.find(c=>!taken.has(c));
-        const both=w===2 && at(x,y+h) && at(x+1,y+h);
+        const both=w===3?solid(y+h):w===2 && at(x,y+h) && at(x+1,y+h);
         if(c){
           const center=n===26 && at(cx,c.y);
           put(set[1],center||both?cx:c.x,c.y,neck && both && n!==3?1.36:1);
           taken.add(c);
-          if(both)taken.add(at(x+1,c.y));
+          if(both)for(let i=0;i<w;i++)taken.add(at(x+i,c.y));
           if(center)taken.add(center);
         }
       }
@@ -187,13 +192,14 @@ const BlockSkin=(()=>{
     if(n===6 || n===17){
       const free=sorted.filter((c,i)=>!taken.has(c) && (n!==17 || i>=n-10));
       if(n===6)free.sort((a,b)=>a.x-b.x || a.y-b.y);
-      // A two-by-two face can leave only six white cells for seven marks.
-      // In that case share one cell, keeping both marks away from the eyes.
-      const extra=n===17 && free.length===6;
+      // A centred face can use part of all three cells. Share the
+      // remaining cells when needed to keep every mark clear of the eyes.
+      const marks=n===17?7:set.slice(1).filter(Boolean).length;
+      const shift=three ? .2:.16,size=three ? .6:.66;
       free.forEach((c,i)=>{
-        if(extra && i===0){
-          put(set[1],c.x-.16,c.y-.16,.66,.66);
-          put(set[7],c.x+.16,c.y+.16,.66,.66);
+        if(i<marks-free.length){
+          put(set[i+1],c.x-shift,c.y-shift,size,size);
+          put(set[free.length+i+1],c.x+shift,c.y+shift,size,size);
         }else put(set[i+1],c.x,c.y);
       });
     }
