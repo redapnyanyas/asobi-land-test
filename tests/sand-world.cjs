@@ -23,14 +23,20 @@ w.paint(2,140,1,0);assert.equal(count(COPY),0);
 load(0);w.put(65,149,ICE);w.put(66,149,WATER);w.put(67,149,ROCK);run(210);assert.equal(count(ICE),2);
 w.paint(65,146,3,FIRE);run(2);assert.ok(count(ICE)<2);
 load(1);let old=count(WOOD);run(55);assert.ok(count(WOOD)<old);
-// Presets are initial conditions. A tap in full lava cannot spawn more.
-load(2);const rocks=count(ROCK),lava=count(LAVA);
-assert.ok(w.grid.every((t,i)=>t!==ROCK||!w.attr[i]));
-for(let y=48;y<=124;y++)assert.equal(w.grid[y*W+90],LAVA);
-w.paint(90,124,2,LAVA);run(170);
-assert.equal(count(LAVA),lava);assert.equal(count(ROCK),rocks);
-w.paint(90,82,2,0);run(60);
-assert.equal(w.grid[82*W+90],LAVA);
+// The pond alone cannot protect the house. Cool the moving lava on the slope.
+for(const tool of [null,S.BLIZZARD,WATER]){
+ load(2);const wood=count(WOOD),lava=count(LAVA),rocks=count(ROCK);
+ assert.ok(wood && w.grid[119*W+112]===WATER);
+ w.paint(43,70,2,LAVA);assert.equal(count(LAVA),lava);
+ run(90);assert.equal(count(WOOD),wood);
+ for(let i=90;i<420;i++){
+  const sweep=Math.sin(i*.1);
+  if(tool)w.paint(88+Math.round(13*sweep),88+Math.round(17*sweep),2,tool);
+  w.tick();
+ }
+ run(330);assert.equal(count(ROCK),rocks);
+ assert.ok(tool?count(WOOD)===wood:count(WOOD)<wood);
+}
 load(3);old=count(ICE);run(60);assert.ok(count(ICE)>old);
 load(4);run(30);assert.equal(count(WATER),0);assert.equal(count(SEED),3);
 for(let i=0;i<40;i++){w.paint(55,24,4,WATER);run(1)}

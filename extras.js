@@ -71,8 +71,11 @@ function resetBucketRegions(){if(bucketSerial)bucketOwner.fill(0);bucketSerial=0
 const coupy=[['しろ','#ffffff'],['きいろ','#ffe23c'],['だいだいいろ','#f28a29'],['あか','#e93432'],['ももいろ','#f6a1bb'],['うすだいだい','#f4c59d'],['ちゃいろ','#8e523a'],['こげちゃいろ','#573d34'],['きみどり','#9bc947'],['みどり','#269b50'],['ふかみどり','#156c45'],['みずいろ','#7dd4e7'],['あお','#2876cb'],['ぐんじょういろ','#334aa5'],['むらさき','#8a59ad'],['あかむらさき','#b75493'],['はいいろ','#a0a0a0'],['くろ','#202020'],['おうどいろ','#c6a050'],['やまぶきいろ','#f5ba2f'],['しゅいろ','#ed5837'],['うすむらさき','#c6a2d8'],['あいいろ','#334e80'],['ねずみいろ','#777b7c']];
 const coupyEnglish=["White", "Yellow", "Orange", "Red", "Pink", "Peach", "Brown", "Dark Brown", "Yellow Green", "Green", "Dark Green", "Light Blue", "Blue", "Ultramarine", "Purple", "Red Violet", "Gray", "Black", "Ochre", "Golden Yellow", "Vermilion", "Lavender", "Indigo", "Slate Gray"];
 let speakEnabled=true;let speechQueueToken=0;
-function say(t){if(!speakEnabled||!('speechSynthesis'in window))return;try{const token=++speechQueueToken;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.92;u.pitch=1;const voices=speechSynthesis.getVoices();const jp=voices.find(v=>v.lang==='ja-JP'&&v.localService)||voices.find(v=>v.lang.startsWith('ja'));if(jp)u.voice=jp; // A tiny deferred enqueue avoids iOS cancel/speak races.
- setTimeout(()=>{if(token===speechQueueToken&&speakEnabled)speechSynthesis.speak(u)},75)}catch(e){}}
+function say(t){
+ if(!speakEnabled)return;
+ const token=++speechQueueToken;
+ AsobiVoice.say(t,()=>token===speechQueueToken&&speakEnabled);
+}
 let englishNameMode=false;
 function sayEnglish(t){if(!speakEnabled||!('speechSynthesis' in window))return;try{const token=++speechQueueToken;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;const voices=speechSynthesis.getVoices();const en=voices.find(v=>v.lang.startsWith('en')&&v.localService)||voices.find(v=>v.lang.startsWith('en'));if(en)u.voice=en;setTimeout(()=>{if(token===speechQueueToken&&speakEnabled)speechSynthesis.speak(u)},75)}catch(e){}}
 function paintNameRefresh(){const i=coupy.findIndex(c=>c[1]===paintColor);const ja=i<0?'いろを えらぼう':coupy[i][0],en=i<0?'Choose a color':coupyEnglish[i];$('paintColorName').textContent=englishNameMode?en:ja;$('paintColorEnglish').textContent=englishNameMode?ja:en;$('paintColorName').lang=englishNameMode?'en':'ja';$('paintColorEnglish').lang=englishNameMode?'ja':'en';$('paintLangJa').classList.toggle('selected',!englishNameMode);$('paintLangEn').classList.toggle('selected',englishNameMode);}
@@ -1264,7 +1267,7 @@ function traceBoard(){
     traceDraftView();return;
    }
    if(label.length>1){beginTraceWord(label);return}
-   traceWord=null;traceOptions=choices.map(letterOption);traceIndex=choices.indexOf(label);traceStart();
+   traceWord=null;traceOptions=choices.map(letterOption);traceIndex=choices.indexOf(label);startSingleTrace();
   };
  }
  if(latin){
@@ -1432,7 +1435,7 @@ document.querySelectorAll('[data-trace-level]').forEach(b=>b.onclick=async()=>{
   traceOptions=GuidedTrace.options(level);
   traceOptions.forEach((option,i)=>{
    const tile=document.createElement('button');GuidedTrace.preview(tile,option);
-   tile.onclick=()=>{traceIndex=i;traceStart()};root.append(tile);
+   tile.onclick=()=>{traceIndex=i;startSingleTrace()};root.append(tile);
   });
   return;
  }
@@ -1505,6 +1508,14 @@ function sizeTraceLayers(guided){
   if(ctx.canvas.width!==pixels)ctx.canvas.width=ctx.canvas.height=pixels;
   ctx.setTransform(pixels/600,0,0,pixels/600,0,0);
  }
+}
+function startSingleTrace(){
+ traceStart();
+ const {letter,label}=traceOptions[traceIndex];
+ if(letter){
+  if(/^[a-z]$/i.test(label))abcSpeakLetters(label);
+  else say(label);
+ }else if(traceLevel===6)say('ぜろ いち に さん よん ご ろく なな はち きゅう'.split(' ')[Number(label)]);
 }
 function traceStart(){
  stopGuided();
@@ -1650,7 +1661,7 @@ $('traceReset').onclick=traceStart;
  let pressed=null,lastTap=-Infinity;
  function advance(){
   if(screen!=='tracing'||next.disabled||!traceOptions.length)return;
-  traceIndex=(traceIndex+1)%traceOptions.length;traceStart();
+  traceIndex=(traceIndex+1)%traceOptions.length;startSingleTrace();
  }
  next.addEventListener('pointerdown',e=>{
   if(e.isPrimary&&e.button===0&&!next.disabled&&e.pointerType!=='mouse')pressed=e.pointerId;
@@ -1684,6 +1695,7 @@ document.addEventListener('asobi-leave',({detail:id})=>{
   bucketOwner=bucketBase=bucketSeen=bucketQueue=null;tintedStampMasks.clear();
  }
  if(id==='tracing'){
+  ++speechQueueToken;AsobiVoice.stop();
   stopGuided();traceToken++;traceStop();traceReference=null;traceMark=null;
   $('tracing').querySelectorAll('.trace-confetti-layer').forEach(el=>el.remove());
  }

@@ -19,7 +19,7 @@
   name.textContent=item.name;
   name.classList.toggle('longTitle',item.name.length>14);
   b.append(icon(item.art),name);
-  b.onclick=()=>selectSong(item,true);$('songs').append(b);songButtons.push(b);
+  b.onclick=()=>{selectSong(item,true);AsobiVoice.say(item.name)};$('songs').append(b);songButtons.push(b);
  }
  songs.forEach(addSongButton);
  custom.connect((items,selected,renamed)=>{
@@ -67,6 +67,15 @@
  const scene=()=>({bells:'winter',mountain:'halloween',star:'night'})[song.id]||'day';
  const treats=['ghostCandy','witchCatCandy','batCandy','cookie','choco'];
  const rewards=()=>scene()==='halloween'&&gift===1?treats:art.themes[gift];
+ function fitTitles(){
+  if($('menu').hidden)return;
+  const labels=songButtons.map(b=>b.lastElementChild);
+  for(const label of labels)label.classList.remove('larger','tight');
+  const heights=labels.map(label=>[label.clientHeight,label.scrollHeight]);
+  for(const label of labels)label.classList.add('larger');
+  const tight=labels.filter((label,i)=>label.clientHeight!==heights[i][0]||label.scrollHeight>heights[i][1]+1);
+  for(const label of tight)label.classList.replace('larger','tight');
+ }
  function menuArt(){
   if(!ready)return;
   if(!$('setup').hidden)art.poster($('band'),cast);
@@ -97,11 +106,11 @@
   $('best').textContent=song.free?'おんがくなし・じかんむせいげん':'ベスト '+setting(bestKey(),Number.MAX_SAFE_INTEGER)+' てん';
   $('currentSong').textContent=song.name;
   $('currentSong').classList.toggle('longTitle',song.name.length>14);
-  revealSong();
+  fitTitles();revealSong();
   $('preview').replaceChildren(...cast.slice(0,3).map(icon));menuArt();
  }
  function resize(){
-  revealSong();menuArt();
+  fitTitles();revealSong();menuArt();
   if(state==='paused')drawPlay(g.t);
   if(state==='result'&&!lesson)art.result($('pile'),g,(performance.now()-g.finish)/1000);
   if(!$('play').hidden)art.icon($('earned').firstChild,rewards()[0]);
@@ -135,6 +144,7 @@
  for(const b of document.querySelectorAll('.volume'))b.onclick=()=>$('sound').showModal();
  $('done').onclick=()=>$('sound').close();
  function stop(){
+  AsobiVoice.stop();
   token++;cancelAnimationFrame(frame);clearTimeout(backup);sound.stop();cancelHolds();
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
  }
@@ -361,7 +371,7 @@
  $('pause').onclick=pause;$('back').onclick=$('select').onclick=$('quit').onclick=menu;
  document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)return;
-  cancelHolds();if(state==='loading')menu();else pause();sound.session(false);
+  AsobiVoice.stop();cancelHolds();if(state==='loading')menu();else pause();sound.session(false);
  });
  window.addEventListener('pagehide',menu);
  choose();resize();friends.disabled=true;

@@ -22,7 +22,7 @@ const englishColors=['Sand','Red','Orange','Yellow','Lime','Green','Sky blue','B
 const scenesEN={
  bottle:['Rainbow bottle','Switch on tilt or press an arrow.'],
  free:['Free play','Pick a tool and draw!'],house:['House fire','Pour water on the roof.'],
- volcano:['Volcano','Add lava to the crater.'],ice:['Iceberg','Put lava on the ice.'],
+ volcano:['Volcano island','Use a blizzard or water to stop the lava and save the house!'],ice:['Iceberg','Put lava on the ice.'],
  flowers:['Grow flowers','Pour water into the watering can.'],rainbow:['Rainbow sand','Erase the rock in the middle.'],
  fireworks:['Fireworks','Light the fireworks.'],popcorn:['Popcorn','Light the pink copier.'],
  factory:['Flower factory','Add water, then salt.'],
@@ -318,9 +318,9 @@ function render(c,w,id){
   c.strokeText(text,x,y);c.fillStyle=fill;c.fillText(text,x,y);c.restore();
  }
  if(!w.started&&id===2){
-  label(tr('かこう','Crater'),90,31);
-  label(tr('マグマの みち','Conduit'),90,78);
-  label(tr('マグマだまり','Magma chamber'),90,124);
+  label(tr('かこう','Crater'),44,24);
+  label(tr('マグマの みち','Conduit'),43,79);
+  label(tr('マグマだまり','Magma chamber'),45,110);
  }
  if(id===10){
   // Read the real cells for hints only. No controls, locks or timers.
@@ -360,6 +360,7 @@ function render(c,w,id){
     if(t===WATER){c.fillStyle='#268deb';c.beginPath();c.moveTo(x,cy-5);c.bezierCurveTo(x-9,cy+7,x+9,cy+7,x,cy-5);c.fill()}
     else sprite(t,x,cy,r*1.55);
    }
+   if(id===2)crystal(c,90,84+Math.sin(time*.14),6);
    if(id===4)badge(WATER,54,29,8);
    if(id===4||id===10){
     let shown=0;
@@ -504,7 +505,7 @@ function pause(value){
  for(const b of $('gravity').children)b.disabled=paused;
  previous=elapsed=0;
 }
-const previewPath=map=>'sand/map-'+map.key+'.webp';
+const previewPath=map=>'sand/map-'+map.key+'.webp'+(map.key==='volcano'?'?v=400':'');
 function reset(id){
  const map=SandScenes.maps.find(m=>m.id===id);
  sound.stop();clearTouches();cooldown.clear();pause(false);

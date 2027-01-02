@@ -1,10 +1,10 @@
 const SandScenes=(()=>{
- const {W,H,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,STORM,ROCKET,CORN,COPY,SALT,COTTON}=SandWorld;
+ const {W,H,SAND,WATER,FIRE,ICE,ROCK,SOIL,WOOD,SEED,LAVA,STORM,ROCKET,CORN,COPY,SALT,COTTON,BLIZZARD}=SandWorld;
  const maps=[
   {id:0,key:'free',name:'じゆうあそび',tool:SAND,tip:'すきな ものを えらんで かいてみよう'},
   {id:12,key:'bottle',name:'ゆらゆらボトル',tool:SAND,tip:'「かたむき」を オンにしてみよう'},
   {id:1,key:'house',name:'かじのおうち',tool:WATER,tip:'やねの ひに みずを かけてみよう'},
-  {id:2,key:'volcano',name:'かざんのしま',tool:LAVA,tip:'かこうに ようがんを たしてみよう'},
+  {id:2,key:'volcano',name:'かざんのしま',tool:BLIZZARD,tip:'ふぶきや みずで ようがんを とめて おうちを まもろう！'},
   {id:3,key:'ice',name:'こおりのうみ',tool:LAVA,tip:'こおりに ようがんを のせてみよう'},
   {id:4,key:'flowers',name:'おはなをそだてよう',tool:WATER,tip:'じょうろに みずを いれてみよう'},
   {id:5,key:'rainbow',name:'にじいろのすな',tool:'erase',tip:'まんなかの いしを けそう'},
@@ -59,21 +59,26 @@ const SandScenes=(()=>{
     for(let a=0;a<11;a++){rect(90+a,59+a,1,5,0);rect(90+a,59+a,1,5,FIRE)}
     break;
    case 2:{
-    // The conduit and crater contain the same lava as the palette.
-    rect(0,82,W,H-82,WATER);
-    for(let x=0;x<W;x++){
-     const d=Math.abs(x-90);
-     const rim=d<13?52-d:39+(d-13)*.89;
-     const surface=Math.round(rim+Math.sin(d*.26)*Math.min(1,d/18));
-     for(let y=surface;y<H;y++){
-      put(x,y,ROCK);
-     }
+    // A high left rim sends the overflow down the right slope. The shallow
+    // pond cools the first wave, leaving a short window to save the house.
+    rect(0,126,W,H-126,WATER);
+    for(let x=4;x<=173;x++){
+     const top=x<34?Math.round(28+(34-x)*3.65):
+      x<52?28:x<104?Math.round(48+(x-52)*1.3):
+      x<162?116:116+2*(x-162);
+     rect(x,top,1,H-top,ROCK);
     }
-    const vent=48,roof=108;
-    rect(87,vent,7,roof-vent+1,LAVA);
-    for(let x=78;x<=102;x++)for(let y=42;y<vent;y++)if(!w.grid[y*W+x])put(x,y,LAVA);
-    for(let x=56;x<=124;x++)for(let y=roof;y<=140;y++){
-     if(((x-90)/34)**2+((y-124)/16)**2<=1)put(x,y,LAVA);
+    rect(35,35,17,35,LAVA);
+    rect(40,68,7,36,LAVA);
+    for(let x=25;x<=65;x++)for(let y=93;y<=126;y++)
+     if(((x-45)/20)**2+((y-110)/16)**2<=1)put(x,y,LAVA);
+    rect(105,116,19,7,WATER);
+    rect(134,92,27,24,WOOD);
+    for(let i=-17;i<=17;i++)rect(147+i,76+Math.abs(i),1,19-Math.abs(i),WOOD);
+    rect(155,76,4,12,WOOD);
+    rect(144,103,7,13,0);
+    for(const x of [137,152]){
+     rect(x,97,6,6,0);rect(x+3,97,1,6,WOOD);rect(x,100,6,1,WOOD);
     }
     break;
    }

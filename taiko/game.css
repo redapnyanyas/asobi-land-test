@@ -324,3 +324,9 @@ html,body,dialog{touch-action:pan-y}
 #songGuide #guideStatus{color:#146451}
 #chartRequest{width:100%;height:100%;min-height:0;resize:none;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;overscroll-behavior:contain;color:var(--ink);border:2px solid #d0ae72;border-radius:10px;padding:8px;font:normal 16px/1.45 sans-serif}
 @media(max-height:420px){#songGuide[open]{padding:8px;gap:3px}#songGuide p{font-size:12px}}
+
+/* Preserve the original line boxes so title fitting never takes space from the icon. */
+#songs button span.larger{font-size:1.15em;line-height:1.148}
+#songs button .longTitle.larger{font-size:.96em;line-height:1.0875}
+@media(max-width:740px){#songs button .longTitle.larger{font-size:12px;line-height:1.1}}
+#songs button span.tight{transform:scaleY(1.12)}

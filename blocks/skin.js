@@ -154,6 +154,7 @@ const BlockSkin=(()=>{
       if(hat && !low)distance=Math.abs(distance-1);
       if(n===26 || n===28)distance=Math.abs(distance-2);
       if(n===29)distance=Math.abs(distance-1);
+      if(n>10 && left===right)distance=y-top;
       const cost=(neck && !tie?100:0)+(w===1?50:0)+distance*3+
         (three?0:Math.abs(x+(w-1)/2-middle))+(w>1 && h===1?4:0);
       if(cost<score){score=cost;best={x:w===3?left:x,y,w,h,tie}}

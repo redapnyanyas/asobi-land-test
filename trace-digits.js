@@ -54,7 +54,7 @@ const GuidedTrace=(()=>{
   ctx.stroke(new Path2D(option.strokes[0].join('')));
   tile.append(icon,option.label);
  }
- function sample(strokes){
+ function sample(strokes,drawing){
   const dots=[],path=document.createElementNS('http://www.w3.org/2000/svg','path');
   for(const [strokeIndex,stroke] of strokes.entries()){
    let route='',from=0;
@@ -63,7 +63,9 @@ const GuidedTrace=(()=>{
     const end=path.getTotalLength(),n=Math.max(1,Math.round((end-from)/32));
     for(let k=from?1:0;k<=n;k++){
      const {x,y}=path.getPointAtLength(from+(end-from)*k/n);
-     dots.push({x,y,strokeIndex,start:k===0,star:k===n});
+     // Extra visual dots follow the curve without doubling hit tests or sounds.
+     const mid=drawing&&k?path.getPointAtLength(from+(end-from)*(k-.5)/n):null;
+     dots.push({x,y,mid,strokeIndex,start:k===0,star:k===n});
     }
     from=end;
    }
@@ -165,7 +167,7 @@ const GuidedTrace=(()=>{
   ink.clearRect(0,0,600,600);ink.lineWidth=drawing?10:28;
   ink.lineCap=ink.lineJoin='round';
   const guides=strokes.map(row=>new Path2D(row.join('')));
-  let route=sample(strokes);
+  let route=sample(strokes,drawing);
   const last=route.length-1;
   if(car)theme=shapePalette();
   const colors=route.map((_,i)=>tint(label,i/last,theme));
@@ -236,7 +238,7 @@ const GuidedTrace=(()=>{
    const u=Math.max(0,Math.min(1,((p.x-tip.x)*x+(p.y-tip.y)*y)/(x*x+y*y||1)));
    return distance(p,{x:tip.x+x*u,y:tip.y+y*u})<=54;
   }
-  const flight=short?250:470,gap=short?115:240,burst=short?230:480;
+  const flight=short?250:470,gap=(short?115:240)/(drawing?4:1),burst=short?230:480;
   const start=performance.now(),step=Math.min(85,1280/dots.length),flies=[],sounds=new Set();
   let idleSince=start+dots.length*step+230;
   const swell=ms=>1+.19*Math.max(0,Math.sin(ms*.007))**2;
@@ -337,7 +339,7 @@ const GuidedTrace=(()=>{
    c.fillStyle='white';c.fillRect(0,0,600,600);
    c.lineCap=c.lineJoin='round';c.lineWidth=drawing?16:39;c.strokeStyle='#eef6fe';
    const current=dots[next]?.strokeIndex;
-   if(current!==undefined)c.stroke(guides[current]);
+   for(let i=current??guides.length;i<guides.length;i++)c.stroke(guides[i]);
    c.drawImage(ink.canvas,0,0,600,600);
    const pulse=quiet?1:swell(elapsed);
    // Sweep the remaining dots in the chosen direction, leaving a pause between passes.
@@ -355,6 +357,7 @@ const GuidedTrace=(()=>{
     if(d.star)visibleStars++;
     if(age<0)continue;
     const scale=age<140?1.3*age/140:1+.3*Math.max(0,1-(age-140)/90);
+    if(d.mid&&i>next)circle(d.mid.x,d.mid.y,4.5*scale*hint(i-.5),colors[i]);
     if(d.star){
      if(i!==next||choosing||retryTip)star(d.x,d.y,(drawing?19:27)*scale*(age<230?1:pulse),true);
     }
@@ -373,12 +376,13 @@ const GuidedTrace=(()=>{
    const target=choosing?null:retryTip||dots[next];
    if(target){
     const r=quiet?25:25+4*Math.sin(elapsed*.009);
-    circle(target.x,target.y,r+5,'#06ada834');
+    const arrowScale=drawing?.55:1;
+    circle(target.x,target.y,(r+5)*(target.star?1:arrowScale),'#06ada834');
     if(target.star)star(target.x,target.y,28*pulse,true);
     else{
-     circle(target.x,target.y,19*hint(next),'#008d8c');
+     circle(target.x,target.y,19*arrowScale*hint(next),'#008d8c');
      const d=retryTip?dots[next]:dots[next+1];
-     c.save();c.translate(target.x,target.y);c.rotate(Math.atan2(d.y-target.y,d.x-target.x));
+     c.save();c.translate(target.x,target.y);c.scale(arrowScale,arrowScale);c.rotate(Math.atan2(d.y-target.y,d.x-target.x));
      c.strokeStyle='white';c.lineWidth=5;c.beginPath();c.moveTo(-4,-8);c.lineTo(5,0);c.lineTo(-4,8);c.stroke();c.restore();
     }
    }
