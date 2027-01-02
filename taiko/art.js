@@ -300,7 +300,7 @@ const TaikoArt=(()=>{
   const {turn,lift,step}=groove(phase,i,car);
   draw(c,key,x+step*s*.55,y-lift*s*(car?.21:.12),s,turn*(car?1:.72));
  }
- function parade(c,w,base,g,phase,size){
+ function parade(c,w,base,g,t,phase,size){
   const {prizes:items,beat}=g;
   const ground=base-size*.285,step=Math.min(size*.47,w*.131);
   box(c,0,ground,w,base-ground,0,'#527586');
@@ -315,13 +315,13 @@ const TaikoArt=(()=>{
   // Place each new arrival halfway between two older cars. Existing cars
   // keep their own positions and speed, even while the parade fills up.
   for(let i=0;i<Math.min(items.length,limit);i++){
-   const it=items[first+i],a=clamp((phase*beat-it.t)/.35);
+   const it=items[first+i],a=clamp((t-it.t)/.35);
    const power=2**Math.floor(Math.log2(Math.max(1,i)));
    const slot=large?i/limit:i?((i-power)*2+1)/(2*power):0;
-   const u=reduced.matches?(i+.5)/limit:((phase-g.firstPrize/beat)/12+slot+.05)%1;
+   const u=reduced.matches?(i+.5)/limit:((phase-(g.clock?g.clock.phase(g.firstPrize):g.firstPrize/beat))/12+slot+.05)%1;
    const x=reduced.matches?w*(1-u):span*(1-u)-step*scale/2;
    c.save();c.globalAlpha=1-(1-a)**3;
-   prize(c,it.key,i,x,base-size*.134+step*((1-a)**2-(prizeScale(it.key)-1)*.48),step,phase,true,phase*beat-it.t);
+   prize(c,it.key,i,x,base-size*.134+step*((1-a)**2-(prizeScale(it.key)-1)*.48),step,phase,true,t-it.t);
    c.restore();
   }
  }
@@ -337,7 +337,7 @@ const TaikoArt=(()=>{
    draw(c,'witchCat',w*.65,base*.23-s*.14*sway,s,-sway*.15);
   }
   // Keep rewards below the dancers' feet. New items never resize the older ones.
-  if(road)parade(c,w,base,g,phase,size);
+  if(road)parade(c,w,base,g,t,phase,size);
   else{
    const d=Math.min(size*.31,w/15);
    const scale=largest(prizes),pitch=scale>1?d*(scale+.02):d;
@@ -440,7 +440,7 @@ const TaikoArt=(()=>{
   const {combo}=round.stats(),motion=!reduced.matches;
   const laneH=Math.min(h*.37,w*.23),base=h-laneH,mid=base+laneH*.5;
   const goal=Math.max(laneH*.65,w*.17),speed=(w-goal)/round.travel;
-  const r=Math.min(laneH*.36,round.spacing*speed*.44,beat*speed*(g.halloween&&level===3?.215:level<2?.78:.43)),phase=t/beat;
+  const r=Math.min(laneH*.36,round.spacing*speed*.44,beat*speed*(g.halloween&&level===3?.215:level<2?.78:.43)),phase=g.clock?g.clock.phase(t):t/beat;
   const plan=layout(cast,w,base),{textY,textSize}=plan;
   concert(c,w,base,g,t,phase,plan);
   box(c,2,base+2,w-4,laneH-4,laneH*.28,'#343757','#673824',4);
@@ -455,8 +455,12 @@ const TaikoArt=(()=>{
     note(c,x,mid,radius*(motion?1-.2*clamp((t-it.t)/.18):.8),it.rim);
    });
   }else{
-   for(let i=goal+speed*beat*(Math.ceil(phase)-phase);i<w-10;i+=speed*beat)
-    oval(c,i,mid,2,2,'#ffffff70');
+   for(let k=Math.ceil(phase);k<=phase+round.travel*200/60+1;k++){
+    const when=g.clock?g.clock.seconds(k*12):k*beat;
+    const x=goal+speed*(when-t);
+    if(x>=w-10)break;
+    oval(c,x,mid,2,2,'#ffffff70');
+   }
    const soon=until<.24&&until>-.14;
    oval(c,goal,mid,r*1.18,r*1.18,soon?'#ffe07a':'#776368','#ffec97',3);
    oval(c,goal,mid,r*.84,r*.84,null,'#ffe98a',2);

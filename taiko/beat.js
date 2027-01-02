@@ -136,8 +136,8 @@ const TaikoBeat=(()=>{
  }
  function chart(song,level){
   if(song.tracks){
-   const unit=5/song.tempo;
-   return song.charts[level].map(([tick,type,len])=>({at:tick*unit,rim:type===2,duration:len*unit,count:0}));
+   const clock=TaikoCustom.timeline(song);
+   return song.charts[level].map(([tick,type,len])=>({at:clock.seconds(tick),rim:type===2,duration:clock.duration(tick,len),count:0}));
   }
   if(song.division)return rhymeChart(song,level);
   if(song.id==='mountain')return mountainChart(song,level);
@@ -198,10 +198,11 @@ const TaikoBeat=(()=>{
   }
   return {notes,rollGoal,advance,tap,stats,travel:travel[level],wide,spacing};
  }
- function render(ac,song){
+ function render(ac,song,clock){
   const beat=60/song.tempo,rate=24000;
-  const beats=song.tracks?song.bars*4:song.melody?song.melody.length/2:song.line.length/(song.division||1);
-  const buf=ac.createBuffer(1,Math.ceil((beats*beat+1)*rate),rate),out=buf.getChannelData(0);
+  const beats=song.tracks?0:song.melody?song.melody.length/2:song.line.length/(song.division||1);
+  const length=song.tracks?clock.seconds(song.bars*48):beats*beat;
+  const buf=ac.createBuffer(1,Math.ceil((length+1)*rate),rate),out=buf.getChannelData(0);
   const hz=d=>392*2**([0,2,4,5,7,9,11][d-1]/12);
   function tone(at,f,gain,len){
    const offset=Math.round(at*rate),w=2*Math.PI*f/rate;
@@ -213,9 +214,9 @@ const TaikoBeat=(()=>{
   }
   if(song.tracks){
    // Cache one plucked-piano sample per pitch for this render only.
-   const unit=beat/12,release=Math.round(rate*.09),bank=new Map();
-   for(const part of song.tracks)for(const [,len,n] of part){
-    const size=Math.round(len*unit*rate)+release;
+   const release=Math.round(rate*.09),bank=new Map();
+   for(const part of song.tracks)for(const [at,len,n] of part){
+    const size=Math.round(clock.duration(at,len)*rate)+release;
     if((bank.get(n)?.length||0)<size)bank.set(n,{length:size});
    }
    for(const [n,{length}] of bank){
@@ -229,7 +230,7 @@ const TaikoBeat=(()=>{
    }
    song.tracks.forEach((part,index)=>{
     for(const [at,len,n] of part){
-     const v=bank.get(n),start=Math.round(at*unit*rate),size=Math.round(len*unit*rate)+release;
+     const v=bank.get(n),start=Math.round(clock.seconds(at)*rate),size=Math.round(clock.duration(at,len)*rate)+release;
      const gain=(index?.18:.31)*(at%12?.88:1);
      for(let i=0;i<size;i++)out[start+i]+=gain*v[i]*Math.min(1,(size-i)/release);
     }
@@ -358,11 +359,12 @@ const TaikoBeat=(()=>{
   }
   function start(song){
    if(song.free)return {at:now(),beat:.5,end:Infinity};
-   if(songKey!==song){buf=render(ac,song);songKey=song}
+   const clock=song.tracks?TaikoCustom.timeline(song):null;
+   if(songKey!==song){buf=render(ac,song,clock);songKey=song}
    const beat=60/song.tempo,at=ac.currentTime+.09+beat*4;
    for(let i=4;i>0;i--)play(clips[2],music,at-i*beat);
    play(buf,music,at);
-   return {at,beat,end:buf.duration};
+   return {at,beat,end:buf.duration,clock:song.tempoChanges?clock:null};
   }
   // Align input event timestamps and animation to the same audible timeline.
   function now(ms=performance.now()){

@@ -1,6 +1,6 @@
 'use strict';
 // Songs remain local unless family sync is enabled. No URLs, markup, media blobs or executable fields.
-// v1 uses 4/4, 12 ticks per quarter. Tracks: [start, length, MIDI pitch].
+// v1 and v2 use 4/4, 12 ticks per quarter. Tracks: [start, length, MIDI pitch].
 // Charts: [start, 1=don/2=ka/3=roll, roll length]. All times are ticks.
 const TaikoCustom=(()=>{
  const storage='asobi:taiko:1:',limit=30,maxSize=65536,key=storage+'customSongs';
@@ -22,14 +22,51 @@ const TaikoCustom=(()=>{
   return data;
  }
  const validName=name=>typeof name==='string'&&name.trim()===name&&name.length>0&&name.length<=24&&!/[<>\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(name);
+ // Both the renderer and the judge use the same elapsed times. A change
+ // applies from its tick onward, including inside held notes and rolls.
+ function timeline({tempo,tempoChanges=[]}){
+  const sections=[{tick:0,time:0,unit:5/tempo}];
+  for(const [tick,bpm] of tempoChanges){
+   const last=sections[sections.length-1];
+   sections.push({tick,time:last.time+(tick-last.tick)*last.unit,unit:5/bpm});
+  }
+  function section(key,value){
+   let lo=0,hi=sections.length;
+   while(lo+1<hi){
+    const mid=(lo+hi)>>1;
+    if(sections[mid][key]<=value)lo=mid;else hi=mid;
+   }
+   return sections[lo];
+  }
+  function seconds(tick){
+   const s=section('tick',tick);
+   return s.time+(tick-s.tick)*s.unit;
+  }
+  function phase(time){
+   const s=section('time',time);
+   return (s.tick+(time-s.time)/s.unit)/12;
+  }
+  const duration=(at,len)=>seconds(at+len)-seconds(at);
+  return {seconds,phase,duration};
+ }
  function validate(data){
-  check(data&&data.format==='asobi-taiko-v1');
+  check(data&&(data.format==='asobi-taiko-v1'||data.format==='asobi-taiko-v2'));
   const {name,tempo,bars,tracks,charts,credit=''}=data;
   check(validName(name));
   check(typeof credit==='string'&&credit.length<=200);
-  check(int(tempo,50,200)&&int(bars,1,180)&&bars*240/tempo<=210);
+  check(int(tempo,50,200)&&int(bars,1,180));
+  const end=bars*48,{tempoChanges=[]}=data;
+  check(Array.isArray(tempoChanges)&&tempoChanges.length<end);
+  if(data.format==='asobi-taiko-v2'&&!tempoChanges.length)throw Error('テンポ変更の位置とBPMを指定してください。');
+  let lastTick=0;
+  for(const change of tempoChanges){
+   if(!Array.isArray(change)||change.length!==2||!int(change[0],lastTick+1,end-1)||!int(change[1],50,200))
+    throw Error('テンポ変更は曲の途中で、開始tickの小さい順にBPMを50〜200で指定してください。');
+   lastTick=change[0];
+  }
+  const clock=timeline(data);
+  if(clock.seconds(end)>210+1e-9)throw Error('演奏時間はテンポ変更を含めて3分30秒までです。');
   check(Array.isArray(tracks)&&int(tracks.length,1,2)&&Array.isArray(charts)&&charts.length===4);
-  const end=bars*48,unit=5/tempo;
   for(const track of tracks){
    let last=-1,active=[];
    for(const [at,len,pitch] of rows(track)){
@@ -43,17 +80,23 @@ const TaikoCustom=(()=>{
    let previous=-Infinity;
    for(const [at,type,len] of rows(chart)){
     check(at>=0&&int(type,1,level<2?1:3)&&at<end);
-    check(type===3?len*unit>=.45&&len<=48&&at+len<=end:len===0);
-    check((at-previous)*unit>=[.8,.56,.36,.26][level]-.00001);
-    previous=at+len;
+    check(type===3?len<=48&&at+len<=end&&clock.duration(at,len)>=.45-1e-9:len===0);
+    check(clock.seconds(at)-previous>=[.8,.56,.36,.26][level]-.00001);
+    previous=clock.seconds(at+len);
    }
   }
   const song={format:data.format,name,tempo,bars,tracks,charts,credit};
+  // Older clients must reject a variable-tempo song instead of silently
+  // stripping its timing information during a library edit.
+  if(tempoChanges.length){
+   song.format='asobi-taiko-v2';
+   song.tempoChanges=tempoChanges;
+  }
   if(data.icon!==undefined){
    check(typeof data.icon==='string'&&(Object.hasOwn(icons,data.icon)||cardId(data.icon)));
    song.icon=data.icon;
-   check(JSON.stringify(song).length<=maxSize);
   }
+  if(tempoChanges.length||data.icon!==undefined)check(JSON.stringify(song).length<=maxSize);
   return song;
  }
  function gameSong(data){
@@ -269,5 +312,5 @@ const TaikoCustom=(()=>{
   }
   return {songs:entries.map(gameSong),connect};
  }
- return {library,validate,limit,parseSongs};
+ return {library,validate,limit,parseSongs,timeline};
 })();

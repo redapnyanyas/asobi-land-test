@@ -11,9 +11,9 @@
 <script defer src="word-card-art.js?test=sticker-v268-20261215"></script>
 <script defer src="lab/game-clip.js?v=1"></script>
 <script defer src="hold.js?v=340"></script>
-<script defer src="taiko/custom-songs.js?v=401"></script>
-<script defer src="taiko/beat.js?v=29"></script>
-<script defer src="taiko/art.js?v=29"></script>
+<script defer src="taiko/custom-songs.js?v=402"></script>
+<script defer src="taiko/beat.js?v=402"></script>
+<script defer src="taiko/art.js?v=402"></script>
 <script defer src="custom-media.js?v=397"></script>
 <script defer src="taiko/cast.js?v=21"></script>
 <script defer src="voice.js?v=400"></script>
@@ -105,8 +105,10 @@
 出力はUTF-8の.jsonファイル1個、空白や改行を除いて保存し、ファイル全体で65,536バイト以内。次は構造を示す1小節の例です。
 {"format":"asobi-taiko-v1","name":"曲名","tempo":120,"bars":1,"tracks":[[[0,12,60],[12,12,62],[24,12,64],[36,12,65]]],"charts":[[[0,1,0]],[[0,1,0],[24,1,0]],[[0,1,0],[12,2,0],[24,1,0]],[[0,1,0],[12,2,0],[24,3,24]]],"credit":""}
 
-・formatは固定。nameは前後の空白、山括弧（半角の大小記号）、制御文字を含めず1〜24文字。creditは任意で200文字以内。数値はすべて整数。
-・tempoは四分音符のBPMで50〜200。4/4拍子、1拍12 tick、1小節48 tick、1 tickは5/tempo秒。barsは1〜180小節で、bars×240/tempoが210秒以下。
+・一定テンポならformatは例と同じ「asobi-taiko-v1」。途中でテンポが変わる場合は「asobi-taiko-v2」。nameは前後の空白、山括弧（半角の大小記号）、制御文字を含めず1〜24文字。creditは任意で200文字以内。数値はすべて整数。
+・tempoは曲の最初の四分音符のBPM。4/4拍子、1拍12 tick、1小節48 tick。barsは1〜180小節。
+・テンポが変わる曲は楽譜の変化を保ち、最上位に "tempoChanges":[[48,140],[96,160]] のように [開始tick,変更後のBPM] を追加する。例は2小節目から140、3小節目から160。開始tickは1以上かつ曲末未満で重複なく昇順。全BPMは50〜200。徐々に変わる場合は楽譜に従い、必要な値が不明なら確認する。
+・1 tickはその区間の5/BPM秒。変更をまたぐ音・連打・打点間隔は区間ごとの秒数を合計し、曲全体は210秒以内。
 ・tracksは主旋律と任意の伴奏で1〜2トラック。各音は[開始tick,長さtick（1〜96）,MIDI音高（24〜96）]。各トラック同時に3音まで。休符は空け、タイはつなぎ、裏拍を含む楽譜本来のリズムを保つ。
 ・chartsは「はじめて、かんたん、ふつう、むずかしい」の順で4配列。各打点は[開始tick,種類,長さtick]。1はどん、2はかっ、3は連打。最初の2難易度は1のみ。通常打は長さ0、連打は0.45秒以上かつ48 tick以内。
 ・全難易度で打点は12の倍数、かつ主旋律か伴奏の音が実際に始まる位置だけ。休符や伸ばしているだけの位置に置かない。小節頭を優先し、難易度で密度や種類を変える。

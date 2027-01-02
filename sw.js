@@ -1,4 +1,4 @@
-const CACHE='asobi-v401-test-song-order-20270103';
+const CACHE='asobi-v402-test-tempo-20270103';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=401','./family-cloud.js?v=401','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -329,7 +329,7 @@ const ASSETS=[
  './stamp-firetruck.png',
  './index.html',
  './style.css?v=396',
- './taiko.html?v=401',
+ './taiko.html?v=402',
  './rhythm.html?v=397',
  './lab/return.css?v=3',
  './lab/game-clip.js?v=1',
@@ -348,9 +348,9 @@ const ASSETS=[
  './taiko/game.css?v=401',
  './taiko/cast.js?v=21',
  './taiko/game.js?v=400',
- './taiko/custom-songs.js?v=401',
- './taiko/beat.js?v=29',
- './taiko/art.js?v=29',
+ './taiko/custom-songs.js?v=402',
+ './taiko/beat.js?v=402',
+ './taiko/art.js?v=402',
  './taiko/day.webp?v=1',
  './taiko/night.webp?v=1',
  './taiko/winter.webp?v=3',
