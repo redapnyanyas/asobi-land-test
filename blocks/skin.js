@@ -52,8 +52,28 @@ const BlockSkin=(()=>{
     check(count<=64);
     return data;
   }
+  // Recognise the layered dice skin only. Preserve arbitrary six-cell artwork
+  // and keep all original shapes intact for family sync and export.
+  function diceArt(rows){
+    const face=rows[0].shapes;
+    const dots=face.slice(34,40);
+    if(face.length!==45 || dots.some(([type,,x,y],i)=>
+      type!=='oval' || x!==(i<3?42:58) || y!==20+20*(i%3)) ||
+      !rows.slice(1).every(({shapes},i)=>shapes.length===5-i &&
+        shapes.every(([type])=>type==='oval')))return null;
+    return {
+      eyes:[tile({shapes:face.slice(0,17)}),tile({shapes:face.slice(17,34)})],
+      mouth:tile({shapes:face.slice(40)}),
+      pip:tile({shapes:[['oval',dots[0][1],50,50,19,19]]}),
+      body:rows.slice(1).map(({shapes})=>tile({
+        shapes:shapes.map(([type,,...coords])=>[type,'#885dc9',...coords])
+      }))
+    };
+  }
   function render(data){
-    return data.pieces.map(rows=>rows.map(tile));
+    const sets=data.pieces.map(rows=>rows.map(tile));
+    sets[5].dice=diceArt(data.pieces[5]);
+    return sets;
   }
   function refresh(message=''){
     $('skinToggle').disabled=!tiles;
@@ -139,6 +159,26 @@ const BlockSkin=(()=>{
       if(cost<score){score=cost;best={x:w===3?left:x,y,w,h,tie}}
     }
     const {x,y,w,h,tie}=best;
+    if(set.dice){
+      const {eyes,mouth,pip,body}=set.dice;
+      if(w===2){
+        // A pip per square. Keep the eyes on the outer edges of the pair.
+        const deep=at(x,y+1) && at(x+1,y+1);
+        for(const c of sorted)put(pip,c.x,c.y);
+        const scale=deep?1.62:1;
+        const eyeY=y+(deep ? .5:-.04);
+        for(let i=0;i<2;i++){
+          put(eyes[i],x+i+(2*i-1)*((deep ? .39 : .32)-.32*scale),eyeY+.1*scale,scale,scale);
+        }
+        put(mouth,x+.5,y+(deep?1.065:.03),deep?1.84:1.22,deep?1.38:1);
+      }else{
+        const head=at(w===3?middle:x,y);
+        put(set[0],head.x,head.y);
+        sorted.filter(c=>c!==head).forEach((c,i)=>put(body[i],c.x,c.y));
+      }
+      cache.set(cells,{set,result});
+      return result;
+    }
     let cx=x+(w-1)/2;
     const cy=y+(h-1)/2;
     // Centre the face across a solid odd-width row, never across a gap.

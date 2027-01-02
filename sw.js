@@ -1,4 +1,4 @@
-const CACHE='asobi-v397-test-practice-icon-20270102';
+const CACHE='asobi-v398-test-six-20270102';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=395','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -81,12 +81,12 @@ const ASSETS=[
  './word-art/saturn.webp',
  './word-art/trampoline.webp',
  './word-art/bomb.webp',
- './blocks.html?test=blocks-v391',
+ './blocks.html?test=blocks-v398',
  './vendor/matter.min.js?v=0.20.0',
  './blocks/play.css?v=388',
  './blocks/geometry.js?v=380',
  './blocks/sound.js?v=380',
- './blocks/skin.js?v=391',
+ './blocks/skin.js?v=398',
  './blocks/play.js?v=388',
  './blocks/impact-light-firm.wav',
  './blocks/impact-medium-soft.wav',
