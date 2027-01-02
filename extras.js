@@ -1272,11 +1272,10 @@ function traceable(word){
  return word.length>0&&word.length<=40&&[...word].every(TraceKana.supports);
 }
 function composition(id,value){
- const area=$(id+'Text');area.textContent=value;
- if(traceable(value)&&!wordMode[id]&&!(id==='kana'&&(kanaRecording||kanaGuideExample))){
-  const b=document.createElement('button');b.className='trace-shortcut';b.textContent='なぞる';
-  b.onclick=()=>beginTraceWord(value,id);area.append(b);
- }
+ const area=$(id+'Text'),shortcut=$(id+'Trace');
+ area.textContent=value;
+ shortcut.disabled=!traceable(value)||wordMode[id]||(id==='kana'&&(kanaRecording||kanaGuideExample));
+ shortcut.onclick=shortcut.disabled?null:()=>beginTraceWord(value,id);
  area.scrollLeft=area.scrollWidth;
 }
 function beginTraceWord(word,from=null){

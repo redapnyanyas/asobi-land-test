@@ -12,7 +12,7 @@ const GuidedTrace=(()=>{
   [['M383 90 Q205 217 179 354','C143 545 422 562 426 386 C430 237 237 232 179 354']],
   [['M165 104 L165 206'],['M165 104 L436 104','Q319 281 265 506']],
   [['M300 90 C170 90 149 222 300 288','C491 371 432 510 300 510 C168 510 109 371 300 288 C451 222 430 90 300 90']],
-  [['M425 214 C425 51 171 51 171 214 C171 378 425 378 425 214','L425 508']]
+  [['M425 214 C425 51 171 51 171 214 C171 378 425 378 425 214','L369 508']]
  ];
  // Split at full cycles so checkpoints are evenly spaced in phase.
  function cycles(count,point){
@@ -36,7 +36,7 @@ const GuidedTrace=(()=>{
    ['さんかく','M300 100 L510 470','L90 470','L300 100'],
    ['しかく','M125 125 L475 125','L475 475','L125 475','L125 125'],
    ['ほし','M300 90 L360 250 L530 250','L390 355 L450 525','L300 420 L150 525','L210 355 L70 250','L240 250 L300 90'],
-   ['ハート','M300 480 C130 330 60 240 155 150 C220 90 280 140 300 190','C340 90 440 100 480 180 C540 290 400 410 300 480']
+   ['ハート','M300 190 C340 90 440 100 480 180 C540 290 400 410 300 480','C130 330 60 240 155 150 C220 90 280 140 300 190']
  ];
  function options(level){
   return level===6?paths.map((strokes,i)=>({label:String(i),strokes})):
@@ -81,8 +81,34 @@ const GuidedTrace=(()=>{
   }).then(bytes=>audio.decodeAudioData(bytes)).catch(()=>{buffers.delete(url);return null}));
   return buffers.get(url);
  }
- // Follow the same colour choices as かずつみき. Zero has no block.
+ // Pick once per new board. Retries within the same drawing keep its colours.
+ const rainbow=[0xf52145,0xff7300,0xfaca00,0x00b957,0x00bcf5,0x3042ec,0xa51de3];
+ const palettes=[
+  [0xf4214f],[0xff6300],[0x00aa63],[0x1264ed],[0x9226df],
+  // WebGradients (itmeo, MIT; notice in index.html)
+  [0x6a11cb,0x2575fc], // Deep Blue
+  [0x0250c5,0xd43f8d], // Night Party
+  [0xf83600,0xf9d423], // Phoenix Start
+  [0xb721ff,0x21d4fd], // October Silence
+  [0xcc208e,0x6713d2], // Plum Bath
+  [0x00dbde,0xfc00ff], // North Miracle
+  [0x007adf,0x00ecbc], // Aqua Guidance
+  [0xff1265,0xff5224,0xffb200],
+  [0x00bf8a,0x008cff,0x7421ee,0xfa1681]
+ ];
+ let lastPalette;
+ function shapePalette(){
+  const choices=palettes.filter(p=>p!==lastPalette);
+  lastPalette=lastPalette!==rainbow&&Math.random()<.25?rainbow:choices[Math.floor(Math.random()*choices.length)];
+  return lastPalette;
+ }
+ function blend(palette,t){
+  const x=t*(palette.length-1),i=Math.floor(x),f=x-i,a=palette[i],b=palette[i+1]??a;
+  return 'rgb('+[16,8,0].map(k=>Math.round(((a>>k)&255)*(1-f)+((b>>k)&255)*f)).join(',')+')';
+ }
+ // Numbers follow かずつみき. Zero has no block.
  function tint(label,t,theme){
+  if(Array.isArray(theme))return blend(theme,t);
   const n=Number(label);
   const base=theme||(Number.isNaN(n)?'#168cc4':n===0?'#354d70':
    BlockShapes.paint(n,n===7?Math.round(t*6):n===9?Math.round((1-t)*8):0)[0]);
@@ -117,7 +143,8 @@ const GuidedTrace=(()=>{
  function starCard(source,label,theme){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
   const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(128,128);
-  const shades=Array.from({length:128},(_,x)=>tint(label,label==='7'?x/127:.32,theme).match(/\d+/g).map(Number));
+  const gradient=label==='7'||Array.isArray(theme);
+  const shades=Array.from({length:128},(_,x)=>tint(label,gradient?x/127:.32,theme).match(/\d+/g).map(Number));
   pixels.data.set(source.data);
   const a=pixels.data;
   for(let i=0;i<a.length;i+=4){
@@ -133,6 +160,7 @@ const GuidedTrace=(()=>{
   const guides=strokes.map(row=>new Path2D(row.join('')));
   let route=sample(strokes);
   const last=route.length-1;
+  if(car)theme=shapePalette();
   const colors=route.map((_,i)=>tint(label,i/last,theme));
   const closed=car&&distance(route[0],route[last])<1;
   // Closed paths were drawn clockwise. Preview counterclockwise, while
@@ -384,8 +412,33 @@ const GuidedTrace=(()=>{
    if(previous)saveProgress();
    previous=null;
   }
+  // The hit tolerance accepts dots ahead of the finger. Project onto nearby
+  // segments so the ink follows the displayed colours, even on a short line.
+  function shapeColor(p){
+   let best=Infinity,position=Math.min(next,last);
+   for(let i=Math.max(1,next-6);i<=Math.min(next,last);i++){
+    const a=dots[i-1],b=dots[i],dx=b.x-a.x,dy=b.y-a.y;
+    const x=p.x-a.x,y=p.y-a.y;
+    const t=Math.max(0,Math.min(1,(x*dx+y*dy)/(dx*dx+dy*dy||1)));
+    const gap=(x-t*dx)**2+(y-t*dy)**2;
+    if(gap<best){best=gap;position=i-1+t}
+   }
+   return blend(theme,position/last);
+  }
   function line(from,p){
-   ink.strokeStyle=colors[Math.min(next,last)];
+   if(car&&theme.length>1){
+    const length=distance(from,p);
+    if(!length)ink.strokeStyle=shapeColor(p);
+    else{
+     // Include the round caps so consecutive short strokes overlap smoothly.
+     const r=ink.lineWidth/(2*length),dx=(p.x-from.x)*r,dy=(p.y-from.y)*r;
+     const a={x:from.x-dx,y:from.y-dy},b={x:p.x+dx,y:p.y+dy};
+     const gradient=ink.createLinearGradient(a.x,a.y,b.x,b.y);
+     gradient.addColorStop(0,shapeColor(a));
+     gradient.addColorStop(1,shapeColor(b));
+     ink.strokeStyle=gradient;
+    }
+   }else ink.strokeStyle=colors[Math.min(next,last)];
    ink.beginPath();ink.moveTo(from.x,from.y);ink.lineTo(p.x,p.y);ink.stroke();
    dirty=true;schedule();
   }

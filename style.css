@@ -715,8 +715,8 @@ main>#game:not(.hidden){
 #abcDictationAdd{background:#ffcf6c;padding:7px 12px}
 #abc .kana-dictation-link,#abcDictationWrap{flex-shrink:0}
 
-#abc .kana-compose{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#abc .kana-compose::-webkit-scrollbar{display:none}
+.kana-entry .kana-compose{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.kana-entry .kana-compose::-webkit-scrollbar{display:none}
 
 /* Fixed-width Latin letters on the ABC learning board. */
 :is(#abcGrid,#traceLetters.latin) button,#abcText,#abcDictation{font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace}
@@ -730,11 +730,11 @@ main>#game:not(.hidden){
 
 #kanaHiraToggle[aria-pressed="true"]{background:#e6d4fa;color:#54386e}
 
+.kana-entry{display:flex;flex:1;min-width:0;align-items:center;gap:6px}
 /* Portrait: full-width text entry above a single row of controls. */
 @media (orientation:portrait){
  #kana .kana-top,#abc .kana-top{display:flex;flex-wrap:wrap;gap:5px;min-height:0;flex:0 0 auto}
- #kana .kana-top .kana-compose,#abc .kana-top .kana-compose{flex:0 0 100%;width:100%;min-width:0;min-height:44px;max-height:44px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
- #kana .kana-top .kana-compose::-webkit-scrollbar,#abc .kana-top .kana-compose::-webkit-scrollbar{display:none}
+ .kana-entry{flex:0 0 100%}
  #kana .kana-top>button,#abc .kana-top>button{flex:1 1 auto;min-width:0;white-space:nowrap;font-size:clamp(12px,3.4vw,16px);padding:7px 4px;min-height:34px}
  :is(#kana,#tracePicker) .kana-grid:not(.latin),:is(#abc,#tracePicker) .kana-grid:not(.japanese){flex:1 1 0;min-height:0;height:auto!important}
  :is(#kana,#tracePicker) .kana-grid:not(.latin) button,:is(#abc,#tracePicker) .kana-grid:not(.japanese) button{min-height:0}
@@ -1695,7 +1695,7 @@ main>#game:not(.hidden){
 #tracePicker #traceLetters button:disabled{background:#dfdfdf;opacity:1;color:#999}
 #tracePicker .kana-grid.combo-mode button{font-size:clamp(13px,min(4vw,4.7dvh),32px)}
 #tracePicker .kana-grid.latin button{font-size:clamp(22px,min(7vw,7dvh),56px)}
-#app .kana-compose .trace-shortcut{flex:none;padding:3px 8px;min-height:30px;margin-left:8px;font-size:14px;background:#94e8da;color:#215555;line-height:1}
+#app .kana-entry .trace-shortcut{flex:none;padding:3px 9px;min-height:44px;font-size:clamp(14px,2vmin,19px);background:#94e8da;color:#215555;line-height:1}
 @media(max-width:430px),(max-height:500px){
  #traceSwitch button{font-size:12px;padding:3px 5px;min-height:30px}
  #traceSwitch .kana-tabs{gap:2px}

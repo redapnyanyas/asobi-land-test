@@ -1,4 +1,4 @@
-const CACHE='asobi-v392-test-trace-icon-20270102';
+const CACHE='asobi-v393-test-trace-colors-20270102';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=375','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -326,7 +326,7 @@ const ASSETS=[
  './stamp-ambulance.png',
  './stamp-firetruck.png',
  './index.html',
- './style.css?v=392',
+ './style.css?v=393',
  './taiko.html?v=32',
  './rhythm.html?v=29',
  './lab/return.css?v=3',
@@ -381,8 +381,8 @@ const ASSETS=[
  './scratch-art/patrol-coloring.svg',
  './scratch-art/patrol-coloring-dry.svg',
  './trace-kana.js?v=388',
- './trace-digits.js?v=391',
- './extras.js?v=391',
+ './trace-digits.js?v=393',
+ './extras.js?v=393',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
