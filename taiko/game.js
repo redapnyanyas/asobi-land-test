@@ -102,7 +102,7 @@
  }
  function resize(){
   revealSong();menuArt();
-  if(state==='paused')art.stage($('stage'),$('drum'),g,g.t);
+  if(state==='paused')drawPlay(g.t);
   if(state==='result')art.result($('pile'),g,(performance.now()-g.finish)/1000);
   if(!$('play').hidden)art.icon($('earned').firstChild,rewards()[0]);
  }
@@ -139,7 +139,7 @@
  for(const b of document.querySelectorAll('.volume'))b.onclick=()=>$('sound').showModal();
  $('done').onclick=()=>$('sound').close();
  function stop(){
-  token++;cancelAnimationFrame(frame);sound.stop();cancelHolds();
+  token++;cancelAnimationFrame(frame);clearTimeout(backup);sound.stop();cancelHolds();
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
  }
  function screen(name){document.querySelector('main').dataset.view=name;for(const key of ['play','result','menu','setup'])$(key).hidden=key!==name}
@@ -162,6 +162,58 @@
    screen('play');state='playing';resize();tick();
   }catch{sound.session(false);menu();notice('おとが でないよ　もういちど おしてね')}
  }
+ let backup;
+ function schedulePlay(){
+  // Some standalone views stop delivering animation frames while audio runs.
+  frame=requestAnimationFrame(()=>{
+   clearTimeout(backup);
+   g.timerMode=false;
+   tick();
+  });
+  backup=setTimeout(()=>{
+   cancelAnimationFrame(frame);
+   if(state!=='playing'||document.hidden)return;
+   g.timerMode=true;
+   tick();
+  },g.timerMode?33:250);
+ }
+ function drawPlay(t){
+  const el=$('stage');
+  if(!g.simpleStage){
+   try{art.stage(el,$('drum'),g,t);return}
+   catch(error){
+    console.warn('Taiko stage fallback',error.name);
+    g.simpleStage=true;
+    el.width=el.clientWidth;el.height=el.clientHeight;
+   }
+  }
+  // Keep the same chart, hit timing and lane geometry without image effects.
+  const c=el.getContext('2d'),w=el.clientWidth,h=el.clientHeight;
+  if(!c||!w||!h)return;
+  c.setTransform(el.width/w,0,0,el.height/h,0,0);
+  c.clearRect(0,0,w,h);
+  const lane=Math.min(h*.37,w*.23),y=h-lane/2;
+  const goal=Math.max(lane*.65,w*.17),speed=(w-goal)/g.round.travel;
+  const r=Math.min(lane*.34,w*.05,g.round.spacing*speed*.44);
+  c.fillStyle='#343757';c.fillRect(0,h-lane,w,lane);
+  function dot(x,radius,color){
+   c.beginPath();c.arc(x,y,radius,0,2*Math.PI);c.fillStyle=color;c.fill();
+  }
+  if(g.free){
+   g.items.slice(-7).forEach((it,i)=>dot(w*(i+1)/8,lane*.25,it.rim?'#44baff':'#ff533a'));
+   return;
+  }
+  dot(goal,r*1.2,'#ffe585');dot(goal,r,'#645878');
+  for(const n of g.round.notes){
+   if(n.done)continue;
+   const x=goal+(n.at-t)*speed;
+   if(x>w+r)break;
+   if(n.duration){
+    const left=Math.max(goal,x);
+    c.fillStyle='#ffbc24';c.fillRect(left-r,y-r,x+n.duration*speed-left+2*r,2*r);
+   }else dot(x,r,n.rim?'#44baff':'#ff533a');
+  }
+ }
  function tick(){
   if(state!=='playing')return;
   const t=g.t=sound.now()-g.at;
@@ -183,8 +235,8 @@
   const count=Math.min(n,Math.max(byTime,byHits));
   while(g.joined.length<count)g.joined.push(t);
   $('time').value=progress;
-  art.stage($('stage'),$('drum'),g,t);
-  frame=requestAnimationFrame(tick);
+  drawPlay(t);
+  schedulePlay();
  }
  function reward(t,rank){
   const list=rewards(),stack=g.prizes;
@@ -237,7 +289,7 @@
  for(const k of ['don','ka'])$(k).onclick=e=>{if(!e.detail&&!e.pointerType)strike(k==='ka',k==='ka'?.9:.5,.4,e.timeStamp)};
  function pause(){
   if(state!=='playing')return;
-  state='paused';cancelAnimationFrame(frame);sound.pause();$('rest').showModal();
+  state='paused';cancelAnimationFrame(frame);clearTimeout(backup);sound.pause();$('rest').showModal();
  }
  sound.interrupt=pause;
  $('rest').oncancel=e=>e.preventDefault();
