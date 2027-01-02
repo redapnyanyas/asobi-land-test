@@ -556,6 +556,7 @@ const GuidedTrace=(()=>{
     if(returnTrip){placeCar(returnTrip.to,true,returnTrip.aim);returnTrip=null;stopSounds()}
     unlock();end();waitForLift=false;if(choosing)anchor=-1;move(p);
    },move,end,skip:()=>complete(true),
+   get guidePoint(){return finale?null:retryTip||dots[next]},
    stop(){stopped=true;cancelAnimationFrame(frame);stopSounds();document.removeEventListener('visibilitychange',visibility)}
   };
  }

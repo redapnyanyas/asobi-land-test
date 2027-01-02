@@ -1363,6 +1363,11 @@ function celebrateWord(skip){
   {duration:510,delay:gap*(letters.length+.25),fill:'backwards'});
 }
 function finishGuided(skip){
+ if(traceLesson){
+  if(traceIndex+1<traceOptions.length){traceIndex++;traceStart()}
+  else traceLesson.coach.finish();
+  return;
+ }
  if(traceCar.classList.contains('avatar')){traceMark=null;traceCar.style.display='none'}
  if(!traceWord){
   if(!skip){traceCelebrate();traceClap()}
@@ -1464,6 +1469,33 @@ function stopGuided(){
  $('traceResult').getAnimations?.().forEach(a=>a.cancel());
  guidedGame.stop();guidedGame=null;GameCues.stop();
 }
+// Use the normal canvas and stroke validator, without replacing a drawing in progress.
+let traceLesson=null;
+function startTracePractice(){
+ if(screen!=='traceMenu'&&screen!=='traceGallery')return;
+ const coach=PlayPractice.create(endTracePractice,()=>{traceIndex=0;traceStart()});
+ traceLesson={from:screen,traceOptions,traceIndex,traceWord,coach};
+ document.body.classList.add('trace-practice');
+ traceWord=null;traceOptions=[GuidedTrace.options(1)[0],GuidedTrace.options(6)[1]];traceIndex=0;
+ traceStart();
+}
+function endTracePractice(){
+ const s=traceLesson;
+ traceLesson=null;s.coach.stop();
+ document.body.classList.remove('trace-practice');
+ traceOptions=s.traceOptions;traceIndex=s.traceIndex;traceWord=s.traceWord;
+ show(s.from);
+ if(s.from==='traceGallery')$('lock').classList.toggle('hidden',traceLevel!==5);
+}
+function traceHint(){
+ const p=guidedGame.guidePoint;
+ if(!p){traceLesson.coach.hide();return}
+ const prompt=traceIndex?'１を したまで なぞろう ↓':'ここから ほしまで なぞろう →';
+ traceLesson.coach.point(prompt,()=>{
+  const r=drawingRect(traceCanvas);
+  return {x:r.left+r.size*p.x/600,y:r.top+r.size*p.y/600,r:Math.max(15,r.size*.06)};
+ });
+}
 function traceStart(){
  stopGuided();
  traceStop();traceMark=null;traceCarAngle=0;traceCarRight=false;traceCar.style.display='none';traceProgress=0;
@@ -1479,6 +1511,7 @@ function traceStart(){
   guidedGame=GuidedTrace.game(tx,o,ix,traceMessage,finishGuided,!!traceWord&&traceOptions.length>1,o.car||avatar?traceCarAt:null);
  }else traceDrawBase();
  show('tracing');showTraceProgress();
+ if(traceLesson){traceLesson.coach.reset();traceHint()}
 }
 function traceDrawBase(){
  const token=++traceToken,o=traceOptions[traceIndex];traceReference=null;
@@ -1525,6 +1558,7 @@ traceCanvas.addEventListener('pointerdown',e=>{
  tracePointer=e.pointerId;traceActive=true;tracePrev=null;
  const p=pointOnCanvas(e,traceCanvas);
  traceInput(p,true);
+ if(traceLesson)traceLesson.coach.hide();
 });
 traceCanvas.addEventListener('pointermove',e=>{
  if(!traceActive||e.pointerId!==tracePointer||!traceAcceptsPointer(e.pointerType))return;
@@ -1539,6 +1573,7 @@ for(const t of ['pointerup','pointercancel','lostpointercapture'])traceCanvas.ad
  if(t==='pointerup'&&guidedGame)traceInput(pointOnCanvas(e,traceCanvas));
  guidedGame?.end();
  traceStop();
+ if(traceLesson)traceHint();
 });
 function traceCarAt(p,trackDirection=true,headingTo=null){
  if(!p){traceMark=traceCarFrom=null;traceCar.style.display='none';return}
@@ -1645,6 +1680,7 @@ document.addEventListener('asobi-leave',({detail:id})=>{
 });
 const oldBack=goBack;
 goBack=function(){
+ if(traceLesson){endTracePractice();return}
  if(screen==='coloring'&&paintPracticeActive){stopPaintPractice();return}
  if(screen==='coloring'&&$('coloring').dataset.picker){closePaintPicker();return}
  if(screen==='coloring'&&!confirm('ぬりえを おわる？ ぬったいろは きえるよ'))return;
@@ -1665,7 +1701,7 @@ goBack=function(){
 };
 $('back').onclick=()=>goBack();
 function suspendPlay(){stopPainting();traceStop();quietBoard();if(screen==='kana')kanaRefresh()}
-window.addEventListener('pagehide',suspendPlay);
+window.addEventListener('pagehide',()=>{if(traceLesson)endTracePractice();suspendPlay()});
 window.addEventListener('blur',()=>{stopPainting();traceStop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendPlay()});
 exOpen().then(d=>{exdb=d;return refreshExtra()}).catch(()=>{if(screen==='colorGallery')renderColors();console.warn('画像登録は利用できませんが、ぬりえは遊べます')});

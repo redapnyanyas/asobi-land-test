@@ -10,9 +10,10 @@
 <script defer src="lab/game-clip.js?v=1"></script>
 <script defer src="cues.js?v=326"></script>
 <script defer src="rhythm/lights.js?v=28"></script>
-<script defer src="rhythm/play.js?v=27"></script>
-<link rel="stylesheet" href="game-help.css?v=396">
-<script defer src="game-help.js?v=396"></script>
+<script defer src="rhythm/play.js?v=397"></script>
+<link rel="stylesheet" href="practice.css?v=397"><script src="practice.js?v=397"></script>
+<link rel="stylesheet" href="game-help.css?v=397">
+<script defer src="game-help.js?v=397"></script>
 <main>
  <header><button id="back">← もどる</button><div id="song"><span id="name"></span></div><strong id="score">000000</strong><button id="pause" aria-label="いちじていし">Ⅱ</button></header>
  <div id="journey" hidden>
@@ -47,10 +48,16 @@
 </main>
 <dialog id="gameGuide" aria-labelledby="gameGuideTitle">
  <div><strong id="gameGuideTitle">あそびかた</strong><button id="gameGuideClose">× とじる</button></div>
- <p><b>いちばん てまえは なにいろ？</b><br>うずまきから伸びる光の列を見て、宝石にいちばん近い先頭の光と同じ色の宝石を１回押します。</p>
- <p><b>光がぶつかるのを見てみよう</b><br>色が合うと、つながった光がまとめて消えます。違う色ははじけるので、もう一度先頭の色を見てみましょう。</p>
- <p><b>かんたん</b><br>光は迫ってきません。ゆっくり色を探して、全部消せたらクリアです。</p>
- <p><b>ふつう・むずかしい</b><br>迫ってくる光から40秒間守ります。「むずかしい」は速くなります。光が届いても白い光が押し戻してくれるので、そのまま続けられます。</p>
+ <article class="practice-menu">
+  <button class="practice-read">📖 あそびかた</button>
+  <button class="practice-start">いっしょに やってみよう<br>（ほうせきの れんしゅう）</button>
+ </article>
+ <article class="practice-text" hidden>
+  <p><b>いちばん まえは なにいろ？</b><br>ほうせきに いちばん ちかい ひかりを みてね。おなじ いろの ほうせきを ポン！</p>
+  <p><b>ひかりが ぶつかると…</b><br>おなじ いろなら つながった ひかりが きえるよ。ちがったら もういちど やってみよう。</p>
+  <p><b>かんたん</b><br>ひかりは とまっているよ。ゆっくり ぜんぶ けそう！</p>
+  <p><b>ふつう・むずかしい</b><br>ひかりが こっちに くるよ。40びょう まもろう！ とどいても しろい ひかりが たすけてくれるよ。「むずかしい」は はやいよ。</p>
+ </article>
 </dialog>
 <dialog id="soundOptions" aria-label="おとの せってい">
  <h2>おとの せってい</h2>

@@ -20,3 +20,4 @@
  .song-heading #songPrompt{padding-inline:6px;font-size:12px}
  .song-heading #gameHelp{padding-inline:5px;font-size:12px}
 }
+#gameGuide p{text-shadow:none}

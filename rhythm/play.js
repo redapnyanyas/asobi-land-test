@@ -139,17 +139,41 @@ function audio(){
  if(fx&&ac)prepareEffects();
  if(musicOn&&ac&&ac.state!=='closed')startMusic();
 }
+let lesson=null;
+function practice(){
+ if(lesson)menu();
+ const saved=level;
+ level=0;
+ lesson={saved,coach:PlayPractice.create(menu,practice)};
+ play();
+}
+$('gameGuide').addEventListener('practice',practice);
+function promptGem(){
+ const key=keys[lane.lights[0].k];
+ lesson.coach.point(key.getAttribute('aria-label')+'を おそう！',()=>{
+  const b=key.getBoundingClientRect();
+  return {x:b.left+b.width/2,y:b.top+b.height/2,r:b.width/2+4};
+ });
+}
 let introDuration=0;
 function play(){
  clear();
  introDuration=reduce.matches ? .85 : 2.25;
  lane=LightLane.create(level,straightEnd,impact,shot=>playClip('flight',shot));score=hits=until=elapsed=0;lastTap=-1;
+ if(lesson){
+  // A short stationary lane with distinct groups. Use the usual collision and sweep.
+  introDuration=0;
+  lane.lights.splice(0,lane.lights.length,...[0,1,2].flatMap((k,group)=>
+   [1,2,3].map(n=>({k,group:group+1,d:group*3+n}))));
+ }
  $('score').textContent='000000';$('name').textContent=levels[level].textContent;
  timer.max=LightLane.limit;$('journey').hidden=!level;
  $('menu').hidden=$('panel').hidden=true;
  state='playing';audio();last=performance.now();tick(last);
+ if(lesson){$('name').textContent='れんしゅう';promptGem()}
 }
 function menu(){
+ if(lesson){level=lesson.saved;lesson.coach.stop();lesson=null}
  clear();state='menu';$('journey').hidden=true;$('menu').hidden=false;$('panel').hidden=true;choose();
 }
 function panel(title,stats,paused){
@@ -162,6 +186,7 @@ function pause(){
  panel('ひとやすみ',levels[level].textContent,true);
 }
 function finish(){
+ if(lesson){state='result';clear();lesson.coach.finish();return}
  state='result';clear(lane.won&&fx);
  const old=record();
  if(score>old)try{localStorage.setItem(key(),String(score))}catch{}
@@ -169,7 +194,8 @@ function finish(){
  panel(title,(score>old?'ベストこうしん！\n':'')+score+' てん　★　'+hits+' こ',false);
  if(lane.won&&fx)celebrate();
 }
-$('start').onclick=$('retry').onclick=play;
+$('start').onclick=play;
+$('retry').onclick=()=>lesson?practice():play();
 $('pause').onclick=pause;$('back').onclick=$('select').onclick=menu;
 $('resume').onclick=()=>{
  if(state!=='paused'||document.hidden)return;
@@ -194,6 +220,7 @@ function burst(el){
 function hit(i){
  if(state!=='playing'||elapsed-lastTap<.08||!lane.lights.length)return;
  introDuration=0; // An early tap finishes the entrance and still fires.
+ if(lesson&&lane.shots.length)return;
  const shot=lane.fire(i);
  if(!shot)return;
  lastTap=elapsed;
@@ -222,6 +249,10 @@ function tick(now){
   until=elapsed+.6;
 
   burst(keys[k]);
+  if(lesson){
+   if(lane.lights.length)promptGem();
+   else lesson.coach.hide();
+  }
  }
  if(!fading&&lane.fade!==null&&lane.lights.length)playClip('disperse');
  if(level){

@@ -2,6 +2,7 @@
 
 (()=>{
  const dialog=$('playGuide'),menu=$('guideMenu');
+ const resetTraceGuide=PlayPractice.bind($('guideTrace'),dialog,startTracePractice);
  function showPanel(panel){
   for(const page of [menu,$('guideTrace'),$('guideKana'),$('guidePaint')])page.hidden=page!==panel;
   dialog.scrollTop=0;
@@ -10,6 +11,7 @@
   const trace=['traceMenu','traceGallery','tracing'].includes(screen);
   if(!trace&&!['kana','coloring','colorGallery'].includes(screen))return;
   cancelHolds();
+  if(trace)resetTraceGuide(screen!=='tracing');
   showPanel(trace?$('guideTrace'):screen==='kana'?$('guideKana'):menu);
   dialog.showModal();
  };

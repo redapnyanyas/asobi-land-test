@@ -1,0 +1,15 @@
+.practice-hint,.practice-ring{position:fixed;z-index:500;pointer-events:none;box-sizing:border-box}
+.practice-hint{max-width:94vw;border:2px solid #965423;background:#fff9de;color:#653913;padding:6px 12px;border-radius:18px;box-shadow:0 2px 5px #43220040;font:800 clamp(14px,2.4vmin,21px)/1.35 system-ui,sans-serif;text-align:center}
+.practice-ring{transform:translate(-50%,-50%);border-radius:50%;border:4px dashed #fff;box-shadow:0 0 0 3px #d04527,inset 0 0 0 2px #d04527,0 0 14px #ffcd44}
+@media(prefers-reduced-motion:no-preference){
+ .practice-ring{animation:practice-pulse 1.2s ease-in-out infinite alternate}
+}
+@keyframes practice-pulse{to{transform:translate(-50%,-50%) scale(1.1)}}
+dialog.practice-result{width:min(92vw,380px);max-height:90dvh;box-sizing:border-box;background:#fffbdf;color:#7c401d;padding:22px;border:0;border-radius:24px;text-align:center;font:800 23px/1.4 system-ui,sans-serif;margin:auto}
+dialog.practice-result[open]{display:grid;gap:14px}
+.practice-result::backdrop{background:#2b153c88}
+dialog.practice-result button,#playGuide .practice-start,#gameGuide .practice-start,#gameGuide .practice-read,#playGuide .practice-read{color:white;background:#14755f;min-height:46px;border:0;border-radius:18px;font:bold clamp(15px,2vmin,19px)/1.4 system-ui,sans-serif;padding:10px;box-shadow:0 3px #075446;width:100%;margin:0}
+#playGuide .practice-read,#gameGuide .practice-read{background:#ffde9d;color:#663122;box-shadow:0 3px #bd7734}
+#playGuide .practice-menu,#gameGuide .practice-menu{display:grid;gap:14px;margin:14px auto}
+#playGuide .practice-menu [hidden],#gameGuide [hidden]{display:none!important}
+body.trace-practice #app #playHelp,body.trace-practice #app #traceNext{display:none!important}

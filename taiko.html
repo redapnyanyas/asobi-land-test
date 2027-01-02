@@ -14,11 +14,12 @@
 <script defer src="taiko/custom-songs.js?v=25"></script>
 <script defer src="taiko/beat.js?v=29"></script>
 <script defer src="taiko/art.js?v=29"></script>
-<script defer src="custom-media.js?v=340"></script>
+<script defer src="custom-media.js?v=397"></script>
 <script defer src="taiko/cast.js?v=21"></script>
-<script defer src="taiko/game.js?v=31"></script>
-<link rel="stylesheet" href="game-help.css?v=396">
-<script defer src="game-help.js?v=396"></script>
+<script defer src="taiko/game.js?v=397"></script>
+<link rel="stylesheet" href="practice.css?v=397"><script src="practice.js?v=397"></script>
+<link rel="stylesheet" href="game-help.css?v=397">
+<script defer src="game-help.js?v=397"></script>
 <main>
 <div id="scenery" aria-hidden="true"></div>
 <section id="menu">
@@ -66,11 +67,17 @@
 </main>
 <dialog id="gameGuide" aria-labelledby="gameGuideTitle">
  <div><strong id="gameGuideTitle">あそびかた</strong><button id="gameGuideClose">× とじる</button></div>
- <p><b>まるが かさなったら、ポン！</b><br>曲を選んで「はじめて」から遊んでみましょう。流れてくる丸が左の輪に重なったら、太鼓を１回たたきます。</p>
- <p><b><span class="don">● 赤はドン</span>　<span class="ka">◎ 青はカッ</span></b><br>赤は太鼓の真ん中、青はふちです。「はじめて」「かんたん」は、どちらをたたいても大丈夫です。</p>
- <p><b>黄色い棒は連打</b><br>棒が輪に重なっている間は何度もたたけます。目標に届いたあともボーナスが入ります。</p>
- <p><b>リズムを聴いてみよう</b><br>曲を選び「せってい」で「おてほん」をありにすると、自動でたたいてくれます。自分で遊ぶときは「なし」に戻します。</p>
- <p><b>じゆうに たたく</b><br>曲の一覧のいちばん上から選べます。流れる丸も採点もなく、好きなリズムで遊べます。</p>
+ <article class="practice-menu">
+  <button class="practice-read">📖 あそびかた</button>
+  <button class="practice-start">いっしょに やってみよう<br>（たいこの れんしゅう）</button>
+ </article>
+ <article class="practice-text" hidden>
+  <p><b>まるが かさなったら ポン！</b><br>きょくを えらんで「はじめて」で あそぼう。ひだりの わっかに まるが きたら たたいてね。</p>
+  <p><b>● あかは まんなかを ドン！</b><br><b class="ka">◎ あおは ふちを カッ！</b><br>「はじめて」と「かんたん」は どこを たたいても いいよ。</p>
+  <p><b>きいろは れんだ！</b><br>きいろい ぼうが かさなっている あいだは、なんども ポン ポン！ ほしが でても たたけるよ。</p>
+  <p><b>おてほんを みよう</b><br>「せってい」で「おてほん」を「あり」に してね。じぶんで たたくときは「なし」に もどそう。</p>
+  <p><b>じゆうに たたく</b><br>きょくの いちばん うえだよ。すきな リズムで たたこう！</p>
+ </article>
 </dialog>
 <dialog id="options" class="paper" aria-label="せってい">
   <h2>ごほうび</h2>

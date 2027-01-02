@@ -103,7 +103,7 @@
  function resize(){
   revealSong();menuArt();
   if(state==='paused')drawPlay(g.t);
-  if(state==='result')art.result($('pile'),g,(performance.now()-g.finish)/1000);
+  if(state==='result'&&!lesson)art.result($('pile'),g,(performance.now()-g.finish)/1000);
   if(!$('play').hidden)art.icon($('earned').firstChild,rewards()[0]);
  }
  new ResizeObserver(resize).observe(document.querySelector('main'));
@@ -143,22 +143,52 @@
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
  }
  function screen(name){document.querySelector('main').dataset.view=name;for(const key of ['play','result','menu','setup'])$(key).hidden=key!==name}
- function menu(){stop();state='menu';screen('menu');choose();$('start').disabled=!ready}
+ let lesson=null;
+ function menu(){
+  const scroll=lesson?.scroll;
+  lesson?.coach.stop();lesson=null;
+  stop();state='menu';screen('menu');choose();$('start').disabled=!ready;
+  if(scroll!=null)$('songs').scrollTop=scroll;
+ }
+ function practice(){
+  if(!ready){notice('もうすこし まってね');return}
+  if(lesson)menu();
+  lesson={coach:PlayPractice.create(menu,practice),scroll:$('songs').scrollTop,step:0};
+  start();
+ }
+ $('gameGuide').addEventListener('practice',practice);
+ function drumHint(note){
+  const text=note.duration?'あと '+(g.round.rollGoal-note.count)+'かい ポン！':note.rim?'あおい ふちを カッ！':'まんなかを ドン！';
+  lesson.coach.point(text,()=>{
+   const b=$('pad').getBoundingClientRect(),w=Math.min(b.width,b.height*1.9);
+   return {x:b.left+b.width/2+(note.rim?.4*w:0),y:b.top+b.height/2-.107*w/1.9,r:Math.max(14,w*.064)};
+  });
+ }
+ // Pause each note on the ring until the child hits it. Only the practice
+ // clock waits. The same note renderer, hit zones and roll counter are used.
+ function practiceTime(now){
+  const note=g.round.notes[lesson.step];
+  const t=Math.min(now-g.at,note.at+note.count*.12);
+  if(t>=note.at&&!lesson.prompted){drumHint(note);lesson.prompted=true}
+  return t;
+ }
  async function start(){
   if(!ready||state==='loading')return;
   $('continue').textContent='つづける ▶';
   stop();state='loading';const roundId=token;$('start').disabled=true;
   try{
-   const free=!!song.free,mute=free&&$('muteDrum').checked;
-   await sound.unlock(free,mute);
+   const free=!lesson&&!!song.free,mute=free&&$('muteDrum').checked;
+   await sound.unlock(free||!!lesson,mute);
    $('time').hidden=$('points').hidden=free;
    if(roundId!==token||document.hidden)return;
    volume();
    gift=giftChoice===3?Math.floor(Math.random()*3):giftChoice;
-   g={free,mute,demo:demo&&!free,next:0,queued:0,level:free?2:level,gift,cast,halloween:scene()==='halloween',round:TaikoBeat.round(song,level),items:[],prizes:[],earned:0,joined:[],partyAt:-10,judgeAt:-10,tapAt:-10,...sound.start(song)};
+   const chart=lesson?{tempo:60,tracks:[],charts:{2:[[12,1,0],[36,2,0],[60,1,24]]}}:song;
+   g={free,mute,demo:!lesson&&demo&&!free,next:0,queued:0,level:free||lesson?2:level,gift,cast,halloween:scene()==='halloween',round:TaikoBeat.round(chart,lesson?2:level),items:[],prizes:[],earned:0,joined:[],partyAt:-10,judgeAt:-10,tapAt:-10,...sound.start(lesson?{free:true}:song)};
+   if(lesson)$('time').hidden=$('points').hidden=true;
    g.joined.push(sound.now()-g.at);
    if(g.demo)g.strokes=TaikoBeat.example(g.round);
-   $('song').textContent=g.demo?'おてほん':song.name;$('earned').replaceChildren(icon(rewards()[0]),document.createTextNode('0'));
+   $('song').textContent=lesson?'れんしゅう':g.demo?'おてほん':song.name;$('earned').replaceChildren(icon(rewards()[0]),document.createTextNode('0'));
    screen('play');state='playing';resize();tick();
   }catch{sound.session(false);menu();notice('おとが でないよ　もういちど おしてね')}
  }
@@ -216,7 +246,7 @@
  }
  function tick(){
   if(state!=='playing')return;
-  const t=g.t=sound.now()-g.at;
+  const t=g.t=lesson?practiceTime(sound.now()):sound.now()-g.at;
   if(g.demo){
    // Schedule sound on the music clock. Draw and judge on the audible timeline.
    while(g.queued<g.strokes.length&&g.strokes[g.queued].at<=t+.28){
@@ -267,6 +297,19 @@
   if(g.level<2)rim=false;
   sound.hit(rim);
   const t=sound.now(Math.abs(ms-performance.now())<250?ms:performance.now())-g.at;
+  if(lesson){
+   const n=g.round.notes[lesson.step];
+   if(g.t<n.at||(!n.duration&&rim!==n.rim))return;
+   judge(g.t,rim,x,y);
+   if(n.duration&&n.count<g.round.rollGoal){drumHint(n);return}
+   n.done=true;
+   lesson.coach.hide();lesson.prompted=false;
+   if(++lesson.step===g.round.notes.length){
+    state='result';cancelAnimationFrame(frame);clearTimeout(backup);
+    drawPlay(g.t);sound.session(false);lesson.coach.finish();
+   }else g.at=sound.now()-g.t;
+   return;
+  }
   judge(t,rim,x,y);
  }
  function judge(t,rim,x,y){
@@ -295,7 +338,7 @@
  $('rest').oncancel=e=>e.preventDefault();
  $('continue').onclick=async()=>{
   const id=token;
-  try{await sound.unlock(g.free,g.mute)}catch{sound.session(false);$('continue').textContent='もういちど おしてね';return}
+  try{await sound.unlock(g.free||!!lesson,g.mute)}catch{sound.session(false);$('continue').textContent='もういちど おしてね';return}
   if(token!==id||state!=='paused'||document.hidden)return;
   $('rest').close();state='playing';tick();
  };
@@ -318,7 +361,7 @@
   }
   animate();
  }
- $('start').onclick=$('retry').onclick=$('again').onclick=()=>{$('points').textContent='0てん';start()};
+ $('start').onclick=$('retry').onclick=$('again').onclick=()=>{$('points').textContent='0てん';if(lesson)practice();else start()};
  $('pause').onclick=pause;$('back').onclick=$('select').onclick=$('quit').onclick=menu;
  document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)return;
