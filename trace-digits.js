@@ -28,6 +28,9 @@ const GuidedTrace=(()=>{
  const shapes=[
    ['まっすぐ','M95 300 L505 300'],
    ['たて','M300 90 L300 510'],
+   ['くるま','M290 185 H350 Q385 185 447 300 L495 312 Q530 320 530 355 V400 H470',
+    'A55 55 0 0 1 360 400 H240','A55 55 0 0 1 130 400 H75 V335 Q75 305 139 300',
+    'L196 209 Q210 185 238 185 H290'],
    ['ジグザグ','M90 150 L210 430','L330 150','L450 430'],
    ['なみ',...cycles(3,(t,a)=>[65+470*t/3,300-103*Math.sin(a)])],
    ['カーブ','M110 480 Q50 90 490 125'],
@@ -53,14 +56,14 @@ const GuidedTrace=(()=>{
  }
  function sample(strokes){
   const dots=[],path=document.createElementNS('http://www.w3.org/2000/svg','path');
-  for(const stroke of strokes){
+  for(const [strokeIndex,stroke] of strokes.entries()){
    let route='',from=0;
    for(const segment of stroke){
     route+=segment;path.setAttribute('d',route);
     const end=path.getTotalLength(),n=Math.max(1,Math.round((end-from)/32));
     for(let k=from?1:0;k<=n;k++){
      const {x,y}=path.getPointAtLength(from+(end-from)*k/n);
-     dots.push({x,y,start:k===0,star:k===n});
+     dots.push({x,y,strokeIndex,start:k===0,star:k===n});
     }
     from=end;
    }
@@ -159,7 +162,7 @@ const GuidedTrace=(()=>{
   ctx.putImageData(pixels,0,0);return canvas;
  }
  function game(c,{strokes,label,car,theme,letter,drawing},ink,message,finish,short=false,placeCar=null){
-  ink.clearRect(0,0,600,600);ink.lineWidth=drawing?17:28;
+  ink.clearRect(0,0,600,600);ink.lineWidth=drawing?10:28;
   ink.lineCap=ink.lineJoin='round';
   const guides=strokes.map(row=>new Path2D(row.join('')));
   let route=sample(strokes);
@@ -210,7 +213,7 @@ const GuidedTrace=(()=>{
   // A pen lift commits partial progress too. Never reset the chosen direction
   // of a shape while restoring a checkpoint on that route.
   const saved=document.createElement('canvas');
-  saved.width=saved.height=600;
+  saved.width=saved.height=ink.canvas.width;
   const checkpoint=saved.getContext('2d');
   let restart=0,banked=0,finale=null,dirty=false;
   let savedTip=null,retryTip=null,returnTrip=null,lastDrawingHit=null;
@@ -332,9 +335,10 @@ const GuidedTrace=(()=>{
    frame=0;
    const elapsed=now-start,quiet=reduced.matches,preview=!quiet&&elapsed<dots.length*step+230;
    c.fillStyle='white';c.fillRect(0,0,600,600);
-   c.lineCap=c.lineJoin='round';c.lineWidth=drawing?25:39;c.strokeStyle='#eef6fe';
-   for(const path of guides)c.stroke(path);
-   c.drawImage(ink.canvas,0,0);
+   c.lineCap=c.lineJoin='round';c.lineWidth=drawing?16:39;c.strokeStyle='#eef6fe';
+   const current=dots[next]?.strokeIndex;
+   if(current!==undefined)c.stroke(guides[current]);
+   c.drawImage(ink.canvas,0,0,600,600);
    const pulse=quiet?1:swell(elapsed);
    // Sweep the remaining dots in the chosen direction, leaving a pause between passes.
    const left=dots.length-next,delay=Math.min(90,2200/Math.max(1,left));
@@ -344,18 +348,18 @@ const GuidedTrace=(()=>{
     const age=phase-(i-next)*delay;
     return age>0&&age<Math.PI/.007?swell(age):1;
    }
-   let upcoming=false;
+   let visibleStars=earned;
    for(let i=next;i<dots.length;i++){
     const d=dots[i],age=quiet||next?240:elapsed-i*step;
-    if(age<0)break;
-    if(drawing&&i>next&&d.start&&!upcoming){upcoming=true;c.globalAlpha=.48}
+    if(d.strokeIndex!==current)break;
+    if(d.star)visibleStars++;
+    if(age<0)continue;
     const scale=age<140?1.3*age/140:1+.3*Math.max(0,1-(age-140)/90);
     if(d.star){
      if(i!==next||choosing||retryTip)star(d.x,d.y,(drawing?19:27)*scale*(age<230?1:pulse),true);
     }
-    else circle(d.x,d.y,(drawing?7:10)*scale*hint(i),colors[i]);
+    else circle(d.x,d.y,(drawing?4.5:10)*scale*hint(i),colors[i]);
    }
-   if(upcoming)c.globalAlpha=1;
    if(choosing&&!closed){
     for(const d of [route[0],route[last]])circle(d.x,d.y,16*(d===route[0]?hint(0):1),'#008d8c');
    }
@@ -395,7 +399,7 @@ const GuidedTrace=(()=>{
      if(audio)sparkle(true).catch(()=>{});
     }
    }
-   for(let i=0;i<total;i++){
+   for(let i=0;i<visibleStars;i++){
     if(flies.some(f=>f.index===i))continue;
     const jump=hop(dt/gap-i)+hop((dt-total*gap)/burst);
     const size=i>=earned?1:dt<0?pulse:1+.62*jump;
@@ -406,12 +410,12 @@ const GuidedTrace=(()=>{
   }
   function saveProgress(tip=previous){
    if(!dirty||!next||finale)return;
-   checkpoint.clearRect(0,0,600,600);checkpoint.drawImage(ink.canvas,0,0);
+   checkpoint.clearRect(0,0,saved.width,saved.height);checkpoint.drawImage(ink.canvas,0,0);
    restart=next;banked=earned;dirty=false;
    savedTip=dots[next].start?null:tip;
   }
   function reject(p){
-   ink.clearRect(0,0,600,600);ink.drawImage(saved,0,0);
+   ink.clearRect(0,0,600,600);ink.drawImage(saved,0,0,600,600);
    idleSince=performance.now();
    next=restart;earned=banked;previous=null;waitForLift=true;dirty=false;
    for(let i=flies.length-1;i>=0;i--)if(flies[i].index>=banked)flies.splice(i,1);

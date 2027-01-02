@@ -1496,12 +1496,23 @@ function traceHint(){
   return {x:r.left+r.size*p.x/600,y:r.top+r.size*p.y/600,r:Math.max(15,r.size*.06)};
  });
 }
+// Keep input and photo scoring in 600-unit coordinates. Allocate once per
+// round so rotating the screen never clears a stroke or its checkpoint.
+function sizeTraceLayers(guided){
+ const side=Math.min(2048,Math.max(600,Math.ceil(Math.min(innerWidth,innerHeight)*(window.devicePixelRatio||1))));
+ for(const ctx of [tx,ix]){
+  const pixels=ctx===ix&&!guided?600:side;
+  if(ctx.canvas.width!==pixels)ctx.canvas.width=ctx.canvas.height=pixels;
+  ctx.setTransform(pixels/600,0,0,pixels/600,0,0);
+ }
+}
 function traceStart(){
  stopGuided();
  traceStop();traceMark=null;traceCarAngle=0;traceCarRight=false;traceCar.style.display='none';traceProgress=0;
  $('tracing').querySelectorAll('.trace-confetti-layer').forEach(el=>el.remove());
  const o=traceOptions[traceIndex],label=$('traceLabel');
  label.textContent=o.label;label.style.fontFamily=o.kana?'AsobiTraceKana':'';$('tracing').classList.toggle('digit',!!o.strokes);
+ sizeTraceLayers(!!o.strokes);
  const avatar=!!(traceCursor&&o.strokes&&!o.car);
  traceCar.replaceChildren();traceCar.classList.toggle('avatar',avatar);
  $('tracing').classList.toggle('drawing',!!o.drawing);
@@ -1541,7 +1552,7 @@ function traceSegment(p){
  const len=Math.hypot(p.x-tracePrev.x,p.y-tracePrev.y);
  for(const c of [tx,ix]){
   c.beginPath();c.moveTo(tracePrev.x,tracePrev.y);c.lineTo(p.x,p.y);
-  c.lineWidth=c===tx?14:34;c.lineCap='round';c.strokeStyle=c===tx?'#f45b48':'#000';c.stroke();
+  c.lineWidth=c===tx?9:34;c.lineCap='round';c.strokeStyle=c===tx?'#f45b48':'#000';c.stroke();
  }
  traceProgress+=len;tracePrev=p;traceCarAt(p);
  if(traceProgress>440)traceMessage('✨ たくさん かけたね！');

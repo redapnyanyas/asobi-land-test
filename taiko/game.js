@@ -107,24 +107,20 @@
   if(!$('play').hidden)art.icon($('earned').firstChild,rewards()[0]);
  }
  new ResizeObserver(resize).observe(document.querySelector('main'));
- // WebKit can start a page pinch in a modal outside main. Never trap
- // someone at a magnification restored by the browser or after rotation.
- const viewport=window.visualViewport;
- const zoomed=()=>viewport?.scale>1.01;
- function syncZoom(){
-  document.documentElement.classList.toggle('zoomed',zoomed());
- }
- viewport?.addEventListener('resize',syncZoom);
- window.addEventListener('pageshow',syncZoom);
- syncZoom();
+ // Guard the whole document, including modal dialogs and scrollable lists.
+ // Keep pointer events for simultaneous drum hits and native single-finger scrolling.
  const gestureOptions={passive:false,capture:true};
- function guardPinch(e){
-  if(!zoomed()&&e.cancelable)e.preventDefault();
+ function guardZoom(e){
+  if(e.cancelable)e.preventDefault();
  }
- for(const event of ['gesturestart','gesturechange'])document.addEventListener(event,guardPinch,gestureOptions);
+ for(const event of ['gesturestart','gesturechange','gestureend','dblclick'])
+  document.addEventListener(event,guardZoom,gestureOptions);
+ document.addEventListener('touchstart',e=>{
+  if(e.touches.length>1)guardZoom(e);
+ },gestureOptions);
  document.addEventListener('touchmove',e=>{
-  if(!e.cancelable||zoomed())return;
-  if(e.touches.length>1){e.preventDefault();return}
+  if(!e.cancelable)return;
+  if(e.touches.length>1){guardZoom(e);return}
   if(!e.target.closest('main'))return;
   const panel=e.target.closest('#songs,#choices');
   if(!panel||panel.scrollHeight<=panel.clientHeight)e.preventDefault();

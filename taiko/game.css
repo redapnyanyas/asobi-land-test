@@ -315,8 +315,6 @@ body{position:fixed;inset:0;width:100%}
 
 /* One-finger scrolling stays native in lists, including modal dialogs. */
 html,body,dialog{touch-action:pan-y}
-/* A restored tab may already be magnified. Allow a pinch back anywhere. */
-html.zoomed,html.zoomed body,html.zoomed body *{touch-action:auto!important}
 .songLimits,#songGuide>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .songLimits small{font-size:12px;text-align:left}
 .songLimits button,#songGuide button{min-height:44px;font-size:15px;padding-inline:10px}
