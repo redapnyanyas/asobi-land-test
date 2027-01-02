@@ -84,8 +84,12 @@ const GuidedTrace=(()=>{
  // Pick once per new board. Retries within the same drawing keep its colours.
  const rainbow=[0xf52145,0xff7300,0xfaca00,0x00b957,0x00bcf5,0x3042ec,0xa51de3];
  const palettes=[
-  [0xf4214f],[0xff6300],[0x00aa63],[0x1264ed],[0x9226df],
   // WebGradients (itmeo, MIT; notice in index.html)
+  [0x209cff,0x68e0cf], // Seashore
+  [0x2af598,0x009efd], // Itmeo Branding
+  [0xfcc5e4,0xfda34b,0xff7882,0xc8699e,0x7046aa,0x0c1db8,0x020f75], // Wide Matrix
+  [0xff0844,0xffb199], // Love Kiss
+  [0x0fd850,0xf9f047], // Hidden Jaguar
   [0x6a11cb,0x2575fc], // Deep Blue
   [0x0250c5,0xd43f8d], // Night Party
   [0xf83600,0xf9d423], // Phoenix Start
@@ -144,12 +148,12 @@ const GuidedTrace=(()=>{
   const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
   const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(128,128);
   const gradient=label==='7'||Array.isArray(theme);
-  const shades=Array.from({length:128},(_,x)=>tint(label,gradient?x/127:.32,theme).match(/\d+/g).map(Number));
+  const shades=Array.from({length:128},(_,y)=>tint(label,gradient?y/127:.32,theme).match(/\d+/g).map(Number));
   pixels.data.set(source.data);
   const a=pixels.data;
   for(let i=0;i<a.length;i+=4){
    if(a[i]<165||a[i+1]<a[i]*.71||a[i+2]>120)continue;
-   const paint=shades[(i/4)%128],light=a[i]/255;
+   const paint=shades[Math.floor(i/512)],light=a[i]/255;
    for(let j=0;j<3;j++)a[i+j]=paint[j]*light;
   }
   ctx.putImageData(pixels,0,0);return canvas;
@@ -230,6 +234,8 @@ const GuidedTrace=(()=>{
   }
   const flight=short?250:470,gap=short?115:240,burst=short?230:480;
   const start=performance.now(),step=Math.min(85,1280/dots.length),flies=[],sounds=new Set();
+  let idleSince=start+dots.length*step+230;
+  const swell=ms=>1+.19*Math.max(0,Math.sin(ms*.007))**2;
   function unlock(){
    try{
     audio??=new (window.AudioContext||window.webkitAudioContext)();
@@ -328,7 +334,15 @@ const GuidedTrace=(()=>{
    c.lineCap=c.lineJoin='round';c.lineWidth=39;c.strokeStyle='#eef6fe';
    for(const path of guides)c.stroke(path);
    c.drawImage(ink.canvas,0,0);
-   const pulse=quiet?1:1+.19*Math.max(0,Math.sin(elapsed*.007))**2;
+   const pulse=quiet?1:swell(elapsed);
+   // Sweep the remaining dots in the chosen direction, leaving a pause between passes.
+   const left=dots.length-next,delay=Math.min(90,2200/Math.max(1,left));
+   const idle=now-idleSince-850;
+   const phase=quiet||preview||previous||returnTrip||finale||idle<0?-1:idle%(left*delay+1750);
+   function hint(i){
+    const age=phase-(i-next)*delay;
+    return age>0&&age<Math.PI/.007?swell(age):1;
+   }
    for(let i=next;i<dots.length;i++){
     const d=dots[i],age=quiet||next?240:elapsed-i*step;
     if(age<0)break;
@@ -336,10 +350,10 @@ const GuidedTrace=(()=>{
     if(d.star){
      if(i!==next||choosing||retryTip)star(d.x,d.y,27*scale*(age<230?1:pulse),true);
     }
-    else circle(d.x,d.y,10*scale,colors[i]);
+    else circle(d.x,d.y,10*scale*hint(i),colors[i]);
    }
    if(choosing&&!closed){
-    for(const d of [route[0],route[last]])circle(d.x,d.y,16,'#008d8c');
+    for(const d of [route[0],route[last]])circle(d.x,d.y,16*(d===route[0]?hint(0):1),'#008d8c');
    }
    if(returnTrip){
     const {from,to,aim,at,duration}=returnTrip;
@@ -354,7 +368,7 @@ const GuidedTrace=(()=>{
     circle(target.x,target.y,r+5,'#06ada834');
     if(target.star)star(target.x,target.y,28*pulse,true);
     else{
-     circle(target.x,target.y,19,'#008d8c');
+     circle(target.x,target.y,19*hint(next),'#008d8c');
      const d=retryTip?dots[next]:dots[next+1];
      c.save();c.translate(target.x,target.y);c.rotate(Math.atan2(d.y-target.y,d.x-target.x));
      c.strokeStyle='white';c.lineWidth=5;c.beginPath();c.moveTo(-4,-8);c.lineTo(5,0);c.lineTo(-4,8);c.stroke();c.restore();
@@ -394,6 +408,7 @@ const GuidedTrace=(()=>{
   }
   function reject(p){
    ink.clearRect(0,0,600,600);ink.drawImage(saved,0,0);
+   idleSince=performance.now();
    next=restart;earned=banked;previous=null;waitForLift=true;dirty=false;
    for(let i=flies.length-1;i>=0;i--)if(flies[i].index>=banked)flies.splice(i,1);
    retryTip=savedTip;
@@ -409,7 +424,7 @@ const GuidedTrace=(()=>{
    message(restart?'みどりの つづきから！':car?'もういちど なぞってね':'みどりから もういちど！');
   }
   function end(){
-   if(previous)saveProgress();
+   if(previous){saveProgress();idleSince=performance.now()}
    previous=null;
   }
   // The hit tolerance accepts dots ahead of the finger. Project onto nearby

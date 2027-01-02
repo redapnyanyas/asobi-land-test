@@ -210,6 +210,21 @@ const TaikoCustom=(()=>{
     status.textContent=blocked?'保存済みの曲を確認できません。元のデータは残しています。':'';
     input.disabled=blocked;redraw();dialog.showModal();
    });
+   const guide=$('songGuide'),prompt=$('chartRequest'),feedback=$('guideStatus');
+   $('guideOpen').onclick=()=>{
+    feedback.textContent='';guide.showModal();prompt.scrollTop=0;
+   };
+   $('guideClose').onclick=()=>guide.close();
+   $('guideCopy').onclick=async()=>{
+    try{
+     await navigator.clipboard.writeText(prompt.value);
+     feedback.textContent='コピーしました。楽譜と一緒にAIに送ってください。';
+    }catch{
+     if(!guide.open)return;
+     prompt.focus();prompt.select();
+     feedback.textContent='選択した文章を長押ししてコピーしてください。';
+    }
+   };
    $('closeSongs').onclick=()=>dialog.close();
    input.onchange=async()=>{
     const file=input.files[0];input.value='';

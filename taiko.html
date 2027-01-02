@@ -5,13 +5,13 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'">
 <title>どんどんたいこ｜あそびランド</title>
-<link rel="stylesheet" href="taiko/game.css?v=30">
+<link rel="stylesheet" href="taiko/game.css?v=31">
 <link rel="stylesheet" href="lab/return.css?v=3">
 <script defer src="security.js?v=340"></script>
 <script defer src="word-card-art.js?test=sticker-v268-20261215"></script>
 <script defer src="lab/game-clip.js?v=1"></script>
 <script defer src="hold.js?v=340"></script>
-<script defer src="taiko/custom-songs.js?v=24"></script>
+<script defer src="taiko/custom-songs.js?v=25"></script>
 <script defer src="taiko/beat.js?v=29"></script>
 <script defer src="taiko/art.js?v=29"></script>
 <script defer src="custom-media.js?v=340"></script>
@@ -73,10 +73,29 @@
  <h2 id="songHeading">きょくの とうろく</h2>
  <p>演奏と4つの譜面が入った登録用JSONを選んでください。端末に保存し、家族の同期を有効にするとトップに戻ったときに共有します。</p>
  <input type="file" id="songFile" aria-label="登録用JSONを選ぶ" accept=".json,application/json">
- <small>1曲3分30秒・64 KBまで ・ 最大10曲</small>
+ <div class="songLimits"><small>1曲3分30秒・64 KBまで<br>最大10曲</small><button id="guideOpen">AIに譜面を頼む</button></div>
  <p role="status" id="importStatus"></p>
  <div id="mySongs"></div>
  <button id="closeSongs">もどる</button>
+</dialog>
+<dialog id="songGuide" class="paper" aria-labelledby="guideTitle">
+ <h2 id="guideTitle">AIに譜面を頼む</h2>
+ <p>下の依頼文をコピーして、楽譜の画像やPDFと一緒にAIに送ります。曲名・主旋律の段・長さは貼り付けた後に変更できます。できたJSONを保存し、前の画面で選んでください。</p>
+ <textarea id="chartRequest" readonly aria-label="AIへの依頼文と登録仕様" spellcheck="false">「あそびランド」の「どんどんたいこ」に登録できる演奏と4難易度の譜面を、添付した楽譜から作ってください。
+曲名は楽譜のタイトル、主旋律は一番上の段、長さは全曲を希望します。上限を超える場合はフレーズの区切りで短くしてください。読めない箇所は推測せず確認してください。
+
+出力はUTF-8の.jsonファイル1個、空白や改行を除いて保存し、ファイル全体で65,536バイト以内。次は構造を示す1小節の例です。
+{"format":"asobi-taiko-v1","name":"曲名","tempo":120,"bars":1,"tracks":[[[0,12,60],[12,12,62],[24,12,64],[36,12,65]]],"charts":[[[0,1,0]],[[0,1,0],[24,1,0]],[[0,1,0],[12,2,0],[24,1,0]],[[0,1,0],[12,2,0],[24,3,24]]],"credit":""}
+
+・formatは固定。nameは前後の空白、山括弧（半角の大小記号）、制御文字を含めず1〜24文字。creditは任意で200文字以内。数値はすべて整数。
+・tempoは四分音符のBPMで50〜200。4/4拍子、1拍12 tick、1小節48 tick、1 tickは5/tempo秒。barsは1〜180小節で、bars×240/tempoが210秒以下。
+・tracksは主旋律と任意の伴奏で1〜2トラック。各音は[開始tick,長さtick（1〜96）,MIDI音高（24〜96）]。各トラック同時に3音まで。休符は空け、タイはつなぎ、裏拍を含む楽譜本来のリズムを保つ。
+・chartsは「はじめて、かんたん、ふつう、むずかしい」の順で4配列。各打点は[開始tick,種類,長さtick]。1はどん、2はかっ、3は連打。最初の2難易度は1のみ。通常打は長さ0、連打は0.45秒以上かつ48 tick以内。
+・全難易度で打点は12の倍数、かつ主旋律か伴奏の音が実際に始まる位置だけ。休符や伸ばしているだけの位置に置かない。小節頭を優先し、難易度で密度や種類を変える。
+・前の打点（連打は終了）から次の開始まで、順に最低0.80、0.56、0.36、0.26秒空ける。
+・各トラックと各難易度はそれぞれ1〜2400件、開始順。開始は0以上かつ曲末（bars×48）未満、終了は曲末以下。保存後に読み直し、全条件と拍の一致を検証してください。</textarea>
+ <p id="guideStatus" role="status"></p>
+ <div><button id="guideClose">もどる</button><button id="guideCopy" class="primary">依頼文をコピー</button></div>
 </dialog>
 <dialog id="songTitleDialog" class="paper" aria-labelledby="songTitleLabel">
  <form id="songTitleForm">
