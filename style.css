@@ -1147,7 +1147,7 @@ main>#game:not(.hidden){
 }
 /* Keep the keyboard usable when a card list or practice prompt is visible. */
 #app :is(#kana,#abc) .kana-switch{min-width:0;flex-shrink:0}
-#app :is(#kana,#abc) .kana-compose{touch-action:pan-x}
+#app :is(#kana,#abc) .kana-compose{display:flex;align-items:center;touch-action:pan-x}
 #app :is(#kana,#abc) .kana-bottom-actions{row-gap:4px}
 #app .word-expand{min-width:34px;min-height:30px;padding:2px 6px}
 #app .word-panel{background:#fffdf1;box-shadow:0 2px 0 #d9ac633d}
@@ -1695,7 +1695,7 @@ main>#game:not(.hidden){
 #tracePicker #traceLetters button:disabled{background:#dfdfdf;opacity:1;color:#999}
 #tracePicker .kana-grid.combo-mode button{font-size:clamp(13px,min(4vw,4.7dvh),32px)}
 #tracePicker .kana-grid.latin button{font-size:clamp(22px,min(7vw,7dvh),56px)}
-#app .kana-compose .trace-shortcut{display:inline-block;vertical-align:middle;padding:3px 8px;min-height:30px;margin-left:8px;font-size:14px;background:#94e8da;color:#215555;line-height:1}
+#app .kana-compose .trace-shortcut{flex:none;padding:3px 8px;min-height:30px;margin-left:8px;font-size:14px;background:#94e8da;color:#215555;line-height:1}
 @media(max-width:430px),(max-height:500px){
  #traceSwitch button{font-size:12px;padding:3px 5px;min-height:30px}
  #traceSwitch .kana-tabs{gap:2px}
@@ -1707,3 +1707,10 @@ main>#game:not(.hidden){
 #traceResult{display:grid;align-content:center;justify-content:center;min-height:0;width:100%;height:60%;background:#fffefa;border-radius:5vmin;box-shadow:0 6px #ffcf60}
 #traceResult canvas{width:100%;height:100%}
 #tracing .trace-toolbar{position:relative;z-index:15}
+
+/* Same tracing cue on the word boards, in practice and in the tracing picker. */
+:is(.trace-shortcut,.practice-trace,#traceWrite)::before{
+ content:"";display:inline-block;width:1.55em;height:1.55em;vertical-align:middle;
+ margin-right:.25em;background:url("word-art/home-trace-a.webp") center/contain no-repeat;
+}
+:is(.trace-shortcut,.practice-trace,#traceWrite){white-space:nowrap}
