@@ -1,4 +1,4 @@
-const CACHE='asobi-v389-test-trace-song-20270102';
+const CACHE='asobi-v390-test-taiko-recovery-20270102';
 const ASSETS=[
  './family.css?v=357','./family-data.js?v=375','./family-cloud.js?v=375','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
@@ -327,7 +327,7 @@ const ASSETS=[
  './stamp-firetruck.png',
  './index.html',
  './style.css?v=389',
- './taiko.html?v=31',
+ './taiko.html?v=32',
  './rhythm.html?v=29',
  './lab/return.css?v=3',
  './lab/game-clip.js?v=1',
@@ -345,7 +345,7 @@ const ASSETS=[
  './taiko/brilliant.webp',
  './taiko/game.css?v=30',
  './taiko/cast.js?v=21',
- './taiko/game.js?v=30',
+ './taiko/game.js?v=31',
  './taiko/custom-songs.js?v=24',
  './taiko/beat.js?v=29',
  './taiko/art.js?v=29',
