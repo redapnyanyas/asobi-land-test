@@ -1,6 +1,6 @@
-const CACHE='asobi-v400-test-island-20270103';
+const CACHE='asobi-v401-test-song-order-20270103';
 const ASSETS=[
- './family.css?v=357','./family-data.js?v=395','./family-cloud.js?v=375','./family.js?v=375',
+ './family.css?v=357','./family-data.js?v=401','./family-cloud.js?v=401','./family.js?v=375',
  './family.rules','./family-login.html','./family-login.js?v=357',
  './cues/trace-key.mp3',
  './cues/popcorn.mp3',
@@ -329,7 +329,7 @@ const ASSETS=[
  './stamp-firetruck.png',
  './index.html',
  './style.css?v=396',
- './taiko.html?v=400',
+ './taiko.html?v=401',
  './rhythm.html?v=397',
  './lab/return.css?v=3',
  './lab/game-clip.js?v=1',
@@ -345,10 +345,10 @@ const ASSETS=[
  './taiko/shinkansen.webp',
  './taiko/wedding-cake.webp',
  './taiko/brilliant.webp',
- './taiko/game.css?v=400',
+ './taiko/game.css?v=401',
  './taiko/cast.js?v=21',
  './taiko/game.js?v=400',
- './taiko/custom-songs.js?v=25',
+ './taiko/custom-songs.js?v=401',
  './taiko/beat.js?v=29',
  './taiko/art.js?v=29',
  './taiko/day.webp?v=1',

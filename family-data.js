@@ -41,12 +41,7 @@ const FamilyData=(()=>{
   for(const [k,v] of Object.entries(updates))v==null?s.delete(k):s.put(v,k);
  });
  const songKey='asobi:taiko:1:customSongs';
- function songs(raw){
-  check(raw.length<=10*65538+1);
-  const rows=JSON.parse(raw);
-  check(Array.isArray(rows)&&rows.length<=10&&new Set(rows.map(r=>r.name)).size===rows.length);
-  return rows.map(r=>TaikoCustom.validate(r));
- }
+ const songs=TaikoCustom.parseSongs;
  const softKey='soft_customs';
  const softRaw=()=>localStorage.getItem(softKey)??'[]';
  async function toppings(raw){

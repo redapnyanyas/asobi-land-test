@@ -100,11 +100,12 @@ const FamilyCloud=(()=>{
   check(typeof manifest==='string'&&bytes(manifest).length<=900000);
   const list=JSON.parse(manifest),map=new Map();let size=0;
   check(Array.isArray(list));
-  const parts=new Set();let skin=false;
+  const parts=new Set();let skin=false,songs=0;
   for(const e of list){
    check(e&&typeof e.id==='string'&&/^[0-9]:[a-f0-9]{64}$/.test(e.id)&&!map.has(e.id)&&
     typeof e.hash==='string'&&/^[a-f0-9]{64}$/.test(e.hash)&&validPart(e.part)&&!parts.has(e.part)&&
     Number.isSafeInteger(e.size)&&e.size>0&&e.size<=33556000&&Number.isInteger(e.n)&&e.n===Math.ceil(e.size/partSize));
+   if(e.id.startsWith('7:'))check(++songs<=TaikoCustom.limit);
    if(e.id.startsWith('9:')){
     check(!skin && e.size<=300000);
     skin=true;
@@ -139,7 +140,22 @@ const FamilyCloud=(()=>{
   const next=new Map(remote),after=tables.map(()=>[]),history=[],uploads=[],deletes=[];
   const primary=seed||account.primary;
   const keys=new Set([...remote.keys(),...local.keys(),...base.keys()]);
-  let count=0,conflict=false;
+  // Song order lives in the manifest and sync history. Moving a song
+  // only rewrites the manifest, never the chart or the local score keys.
+  const songIds=map=>[...map.keys()].filter(id=>id.startsWith('7:'));
+  const mineOrder=songIds(local),theirOrder=songIds(remote),oldOrder=songIds(base);
+  const reordered=(ids,map)=>{
+   const prior=oldOrder.filter(id=>map.has(id));
+   return prior.some((id,i)=>ids[i]!==id);
+  };
+  const mineMoved=!first&&reordered(mineOrder,local);
+  const theirsMoved=!first&&reordered(theirOrder,remote);
+  const useMine=seed||(mineMoved&&(!theirsMoved||primary));
+  const preferred=useMine?mineOrder:theirOrder;
+  const order=new Set([...preferred,...(useMine?theirOrder:mineOrder)]);
+  for(const id of order)keys.delete(id);
+  for(const id of order)keys.add(id);
+  let count=0,conflict=mineMoved&&theirsMoved&&mineOrder.join()!==theirOrder.join();
   for(const id of keys){
    const r=remote.get(id),l=local.get(id),b=base.get(id);
    const mine=l?.hash!==b?.local,theirs=r?.hash!==b?.cloud;
@@ -159,7 +175,12 @@ const FamilyCloud=(()=>{
    check(item&&meta);history.push([id,{local:item.hash,cloud:meta.hash}]);
    after[item.i].push(!first&&item===l?l.source:item.row);
   }
-  check(after[3].length<=100&&after[6].length<=12&&after[7].length<=10,'スタンプ100枚・きせかえ12人・太鼓10曲の上限を確認してください。');
+  check(after[3].length<=100&&after[6].length<=12&&after[7].length<=TaikoCustom.limit,'スタンプ100枚・きせかえ12人・太鼓'+TaikoCustom.limit+'曲の上限を確認してください。');
+  const songOrder=[...order].filter(id=>next.has(id));
+  const moved=songOrder.join()!==theirOrder.join();
+  if(moved)for(const id of songOrder){
+   const value=next.get(id);next.delete(id);next.set(id,value);
+  }
   const manifest=JSON.stringify([...next.values()]);parse(manifest);
   const updates={base:history};
   if(first)updates.original=before;
@@ -177,7 +198,7 @@ const FamilyCloud=(()=>{
     start=end;
    }
   }
-  if(seed||uploads.length||deletes.length){
+  if(seed||moved||uploads.length||deletes.length){
    const guard=cloud?{updateTime:cloud.updateTime}:{exists:false};
    await db.write([db.put(head,{manifest},guard),...deletes.slice(0,400)]);
    for(let i=400;i<deletes.length;i+=400)await db.write(deletes.slice(i,i+400)).catch(()=>{});

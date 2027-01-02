@@ -3,7 +3,7 @@
 // v1 uses 4/4, 12 ticks per quarter. Tracks: [start, length, MIDI pitch].
 // Charts: [start, 1=don/2=ka/3=roll, roll length]. All times are ticks.
 const TaikoCustom=(()=>{
- const storage='asobi:taiko:1:',limit=10,maxSize=65536,key=storage+'customSongs';
+ const storage='asobi:taiko:1:',limit=30,maxSize=65536,key=storage+'customSongs';
  const songId=name=>'custom:'+name;
  const icons={
   ruby:'ルビー',star:'ほし',rabbit:'うさぎ',bear:'くま',penguin:'ペンギン',fox:'きつね',panda:'パンダ',dog:'いぬ',cat:'ねこ',chick:'ひよこ',
@@ -59,18 +59,21 @@ const TaikoCustom=(()=>{
  function gameSong(data){
   return {...data,id:songId(data.name),art:Object.hasOwn(icons,data.icon)?data.icon:'ruby'};
  }
+ function parseSongs(raw){
+  check(typeof raw==='string'&&raw.length<=limit*(maxSize+2)+1);
+  const values=JSON.parse(raw);
+  check(Array.isArray(values)&&values.length<=limit);
+  const valid=values.map(validate);
+  check(new Set(valid.map(s=>s.name)).size===valid.length);
+  return valid;
+ }
  function library(){
   const $=id=>document.getElementById(id);
   const dialog=$('customSongs'),input=$('songFile'),status=$('importStatus'),list=$('mySongs');
   let entries=[],snapshot,blocked=false;
   try{
    snapshot=localStorage.getItem(key);
-   check(snapshot===null||snapshot.length<=limit*(maxSize+2)+1);
-   const values=JSON.parse(snapshot??'[]');
-   check(Array.isArray(values)&&values.length<=limit);
-   const valid=values.map(validate);
-   check(new Set(valid.map(s=>s.name)).size===valid.length);
-   entries=valid;
+   entries=parseSongs(snapshot??'[]');
   }catch{blocked=true}
   function checkSnapshot(){
    if(blocked||localStorage.getItem(key)!==snapshot)throw Error('保存内容を確認できません。開き直してください。');
@@ -186,7 +189,8 @@ const TaikoCustom=(()=>{
    };
    function redraw(){
     list.replaceChildren();
-    for(const item of entries){
+    $('songCount').textContent=entries.length+' / '+limit+'曲';
+    for(const [index,item] of entries.entries()){
      const row=document.createElement('div'),label=document.createElement('span'),remove=document.createElement('button');
      label.textContent=item.name;remove.textContent='削除';
      remove.setAttribute('aria-label',item.name+' を削除');
@@ -203,7 +207,26 @@ const TaikoCustom=(()=>{
      renameButton.textContent='曲名変更';renameButton.className='renameSong';
      renameButton.setAttribute('aria-label',item.name+' の曲名変更');
      renameButton.onclick=()=>editName(item);
-     row.append(label,renameButton,edit,remove);list.append(row);
+     const position=document.createElement('select');
+     position.setAttribute('aria-label',item.name+' の表示順');
+     for(let i=0;i<entries.length;i++)position.add(new Option((i+1)+'番',String(i)));
+     position.selectedIndex=index;
+     position.disabled=entries.length<2;
+     position.onchange=()=>{
+      const to=position.selectedIndex;
+      if(to<0||to===index)return;
+      const next=entries.slice();
+      next.splice(index,1);next.splice(to,0,item);
+      try{commit(next)}catch(e){position.selectedIndex=index;error(e);return}
+      redraw();onChange(entries.map(gameSong));
+      const moved=list.children[to];
+      moved.querySelector('select').focus({preventScroll:true});
+      moved.scrollIntoView({block:'nearest'});
+      status.textContent=to+1+'番に移動しました。';
+     };
+     const heading=document.createElement('div');
+     heading.append(position,label);
+     row.append(heading,renameButton,edit,remove);list.append(row);
     }
    }
    bindHold($('manageSongs'),REGISTER_HOLD_MS,()=>{
@@ -238,7 +261,7 @@ const TaikoCustom=(()=>{
      if(existing&&JSON.stringify({...existing,icon:undefined})===JSON.stringify({...data,icon:undefined})){
       dialog.close();onChange(entries.map(gameSong),songId(existing.name));return;
      }
-     if(entries.length>=limit)throw Error('登録できる曲は10曲までです。');
+     if(entries.length>=limit)throw Error('登録できる曲は'+limit+'曲までです。');
      editName(data,true);
     }catch(e){error(e)}
     finally{input.disabled=false}
@@ -246,5 +269,5 @@ const TaikoCustom=(()=>{
   }
   return {songs:entries.map(gameSong),connect};
  }
- return {library,validate};
+ return {library,validate,limit,parseSongs};
 })();

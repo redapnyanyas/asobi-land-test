@@ -277,8 +277,10 @@ progress::-webkit-progress-value{background:#f2583e;border-radius:10px}
 #songFile::file-selector-button{height:44px;border:2px solid #78452a;border-radius:14px;background:#ffdf72;color:inherit;font:inherit;font-weight:700;padding-inline:12px}
 #importStatus{color:#a62920}
 #mySongs{overflow:auto;overscroll-behavior:contain;max-height:38dvh}
-#mySongs>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px;border-top:1px solid #d0ae72;font-size:14px;text-align:left;overflow-wrap:anywhere}
-#mySongs button{flex:none}
+#mySongs>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:9px 3px;border-top:1px solid #d0ae72;font-size:14px;text-align:left;overflow-wrap:anywhere}
+#mySongs>div>div{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}
+#mySongs select{min-width:82px;height:44px;font:inherit;color:inherit;background:#fff0ac;border:2px solid #946540;border-radius:12px;padding-left:6px}
+#mySongs button{padding-inline:2px;font-size:14px}
 #mySongs .renameSong{background:#d5f7ee}
 #customSongs[open]{min-width:0;grid-template-columns:minmax(0,1fr)}
 #songTitleForm{display:grid;gap:8px;min-width:0}
@@ -288,11 +290,6 @@ progress::-webkit-progress-value{background:#f2583e;border-radius:10px}
 #songTitleForm button{flex:1}
 #titleStatus{color:#a62920;font-size:14px;margin:0}
 #titleStatus:empty{display:none}
-@media(max-width:440px){
- #mySongs>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-block:9px}
- #mySongs span{grid-column:1/-1}
- #mySongs button{padding-inline:2px}
-}
 @media(max-height:400px){
  #customSongs[open]{grid-template-rows:auto auto auto auto auto minmax(72px,1fr) auto;overflow:auto}
 }
