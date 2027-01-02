@@ -128,7 +128,8 @@ const SandWorld=(()=>{
      }else if(o.t==='hole'){
       const d=Math.hypot(u,v);
       if(d<5){f.life=1;break}
-      const speed=pull(d,42)/d;dx-=u*speed;dy-=v*speed;
+      const speed=suction(d);
+      fanX-=u*speed;fanY-=v*speed;
      }
     }
     const weight=swirlWeight(fanX,fanY);
@@ -538,7 +539,7 @@ const SandWorld=(()=>{
     }
    }
   }
-  // Accumulate fan velocity for the vortex pass. A particle may only move
+  // Accumulate fan and black hole velocity for the vortex pass. A particle may only move
   // once per tick, so overlapping winds must agree before moving it.
   const windX=new Float32Array(N),windY=new Float32Array(N);
   const fanReach=92,fanRadius=d=>11+d*.27,fanPower=d=>6*(1-d/fanReach)**1.45;
@@ -704,7 +705,21 @@ const SandWorld=(()=>{
   }
   // Fractional pulls become less frequent near the edge, as with the fan.
   function pull(d,range){
-   return d>=range?0:Math.floor(4*(1-d/range)**1.35+Math.random());
+   return d>=range?0:Math.floor(force(d,range)+Math.random());
+  }
+  function force(d,range){
+   return d>=range?0:4*(1-d/range)**1.35;
+  }
+  // Keep fractional suction until the combined wind has a direction.
+  function suction(d){return force(d,42)/d}
+  function collectHole({x,y}){
+   disk(x,y,42,(i,a,b)=>{
+    if(!mobile(grid[i])||moved[i]===time)return;
+    const u=x-a,v=y-b,d=Math.hypot(u,v);
+    if(d<5){set(i,AIR);return}
+    const speed=suction(d);
+    windX[i]+=u*speed;windY[i]+=v*speed;
+   });
   }
   function absorb({x,y}){
    for(let j=clouds.length-1;j>=0;j--){
@@ -714,9 +729,10 @@ const SandWorld=(()=>{
     c.x+=Math.round(n*dx/d);c.y+=Math.round(n*dy/d);
    }
    disk(x,y,42,(i,a,b)=>{
-    if(!grid[i]||moved[i]===time)return;
+    if(!grid[i])return;
     const u=x-a,v=y-b,d=Math.hypot(u,v);
     if(d<5){set(i,AIR);return}
+    if(moved[i]===time)return;
     const n=pull(d,mobile(grid[i])?42:26);
     let dest=i;
     for(let k=1;k<=n;k++){
@@ -743,10 +759,13 @@ const SandWorld=(()=>{
    if(flakes.length)drift();
    weather();grow();
    if(flying.size)for(const [i,p] of [...flying])if(flying.get(i)===p)fly(i,p);
-   const mixed=tools.some(o=>o.on&&o.t==='typhoon')&&tools.some(o=>o.on&&o.t==='fan');
+   const mixed=tools.some(o=>o.on&&o.t==='typhoon')&&tools.some(o=>o.on&&(o.t==='fan'||o.t==='hole'));
    if(mixed){
     windX.fill(0);windY.fill(0);
-    for(const o of tools)if(o.on&&o.t==='fan')blow(o,true);
+    for(const o of tools)if(o.on){
+     if(o.t==='fan')blow(o,true);
+     if(o.t==='hole')collectHole(o);
+    }
     for(const o of tools)if(o.on&&o.t==='typhoon')typhoon(o,true);
    }
    for(let k=tools.length-1;k>=0;k--){

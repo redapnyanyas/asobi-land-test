@@ -1319,7 +1319,7 @@ main>#game:not(.hidden){
 #bigReference::backdrop,#playGuide::backdrop{background:#39261ebe}
 
 #playHelp{display:none;min-width:44px}
-#app:is([data-screen="kana"],[data-screen="coloring"],[data-screen="colorGallery"]) #playHelp{display:block}
+#app:is([data-screen="kana"],[data-screen="coloring"],[data-screen="colorGallery"],[data-screen="traceMenu"],[data-screen="traceGallery"],[data-screen="tracing"]) #playHelp{display:block}
 @media(max-width:600px){
  #app>header #playHelp{font-size:16px;line-height:1;padding:2px 4px;min-height:40px}
  #playHelp span{display:block;font-size:10px;line-height:1.25}

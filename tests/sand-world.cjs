@@ -436,3 +436,20 @@ for(const x of [45,55,65,70]){
  }
 }
 console.log('PASS fan jet against the swirl');
+
+// To the right of the eye, the vortex lifts the grain while the hole
+// pulls it sideways. Neither tool should get the first move.
+for(const material of [SAND,WATER]){
+ for(const reverse of [false,true]){
+  load(0);
+  const pair=[{t:'typhoon',x:60,y:75,on:true},{t:'hole',x:108,y:75,on:true}];
+  w.tools.push(...(reverse?pair.reverse():pair));
+  w.put(90,75,material);
+  run(1);
+  const i=w.grid.indexOf(material);
+  assert.ok(i%W>90&&Math.floor(i/W)<75,'both forces should bend the path');
+  run(15);
+  assert.equal(count(material),0,'spiralling grains should enter the hole');
+ }
+}
+console.log('PASS overlapping black hole and vortex in both placement orders');

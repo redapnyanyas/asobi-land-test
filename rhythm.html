@@ -11,6 +11,8 @@
 <script defer src="cues.js?v=326"></script>
 <script defer src="rhythm/lights.js?v=28"></script>
 <script defer src="rhythm/play.js?v=27"></script>
+<link rel="stylesheet" href="game-help.css?v=396">
+<script defer src="game-help.js?v=396"></script>
 <main>
  <header><button id="back">← もどる</button><div id="song"><span id="name"></span></div><strong id="score">000000</strong><button id="pause" aria-label="いちじていし">Ⅱ</button></header>
  <div id="journey" hidden>
@@ -33,6 +35,7 @@
   <p id="best"></p>
   <button id="soundOpen" aria-haspopup="dialog" aria-controls="soundOptions">♫ おとの せってい　›</button>
   <small id="credit">BGM・効果音：OtoLogic（CC BY 4.0）</small>
+  <button id="gameHelp" aria-haspopup="dialog" aria-controls="gameGuide">？ あそびかた</button>
  </section>
  <section id="panel" hidden>
   <h1 id="title"></h1><p id="stats"></p>
@@ -42,6 +45,13 @@
 <a id="home" href="./" aria-label="あそびランドに もどる">‹ トップ</a>
 <a id="lab" href="lab/" aria-label="じっけんじょうに もどる">‹</a>
 </main>
+<dialog id="gameGuide" aria-labelledby="gameGuideTitle">
+ <div><strong id="gameGuideTitle">あそびかた</strong><button id="gameGuideClose">× とじる</button></div>
+ <p><b>いちばん てまえは なにいろ？</b><br>うずまきから伸びる光の列を見て、宝石にいちばん近い先頭の光と同じ色の宝石を１回押します。</p>
+ <p><b>光がぶつかるのを見てみよう</b><br>色が合うと、つながった光がまとめて消えます。違う色ははじけるので、もう一度先頭の色を見てみましょう。</p>
+ <p><b>かんたん</b><br>光は迫ってきません。ゆっくり色を探して、全部消せたらクリアです。</p>
+ <p><b>ふつう・むずかしい</b><br>迫ってくる光から40秒間守ります。「むずかしい」は速くなります。光が届いても白い光が押し戻してくれるので、そのまま続けられます。</p>
+</dialog>
 <dialog id="soundOptions" aria-label="おとの せってい">
  <h2>おとの せってい</h2>
  <div id="audio"><button id="songChoice"></button><button id="fx"></button></div>

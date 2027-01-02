@@ -1,0 +1,22 @@
+.song-heading{display:flex;gap:8px;align-items:center;align-self:center}
+#gameHelp{min-height:44px;padding:4px 10px;border:1px solid #ffffff8a;border-radius:24px;background:#18193be8;color:white;box-shadow:none;font:bold clamp(13px,1.9vmin,17px)/1.3 sans-serif}
+#credit + #gameHelp{position:fixed;top:max(4px,env(safe-area-inset-top));right:max(4px,env(safe-area-inset-right));z-index:5}
+#gameGuide{box-sizing:border-box;width:min(550px,94vw);max-height:90vh;max-height:90dvh;margin:auto;padding:0 16px 4px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#fff9e8;color:#583629;border:0;border-radius:24px;text-align:left;font:500 clamp(16px,2vmin,19px)/1.65 system-ui,sans-serif}
+#gameGuide[open]{display:block}
+#gameGuide::backdrop{background:#231939ba}
+#gameGuide>div{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#fff9e8;padding:10px 0;border-bottom:1px solid #efd9b5;font-size:20px}
+#gameGuideClose{min-height:44px;padding:6px 13px;background:#ce4026;color:white;border:0;border-radius:18px;font:bold 16px sans-serif;box-shadow:none}
+#gameGuide p{margin:.8em 0}
+#gameGuide b{color:#a33d26}
+#gameGuide .ka{color:#04668a}
+@media(max-height:480px){#gameGuide{width:min(94vw,740px)}}
+#status[role="status"]{pointer-events:none}
+@media(orientation:portrait) and (max-width:560px){
+ #menu:has(.song-heading){grid-template-rows:minmax(42px,auto) auto minmax(0,1fr)}
+ #menu:has(.song-heading) h1{align-self:center}
+}
+@media(orientation:landscape) and (max-width:530px){
+ .song-heading{gap:4px}
+ .song-heading #songPrompt{padding-inline:6px;font-size:12px}
+ .song-heading #gameHelp{padding-inline:5px;font-size:12px}
+}

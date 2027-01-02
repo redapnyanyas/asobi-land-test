@@ -3,13 +3,14 @@
 (()=>{
  const dialog=$('playGuide'),menu=$('guideMenu');
  function showPanel(panel){
-  for(const page of [menu,$('guideKana'),$('guidePaint')])page.hidden=page!==panel;
+  for(const page of [menu,$('guideTrace'),$('guideKana'),$('guidePaint')])page.hidden=page!==panel;
   dialog.scrollTop=0;
  }
  $('playHelp').onclick=()=>{
-  if(!['kana','coloring','colorGallery'].includes(screen))return;
+  const trace=['traceMenu','traceGallery','tracing'].includes(screen);
+  if(!trace&&!['kana','coloring','colorGallery'].includes(screen))return;
   cancelHolds();
-  showPanel(screen==='kana'?$('guideKana'):menu);
+  showPanel(trace?$('guideTrace'):screen==='kana'?$('guideKana'):menu);
   dialog.showModal();
  };
  $('guideClose').onclick=()=>dialog.close();
